@@ -2,128 +2,123 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#105f49"><title>Online Rishta & Earning — Admin Dashboard</title>
+<meta name="theme-color" content="#105f49">
+<title>Admin — Online Rishta & Earning</title>
 <style>
-:root{--green:#105f49;--green2:#187a5d;--gold:#e4b85c;--bg:#f3f6f4;--ink:#17231e;--muted:#68776f;--line:#e1e9e4;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-header{background:linear-gradient(120deg,#0a4938,#167b5d);color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#fff;color:var(--green);display:grid;place-items:center;font-size:25px}.brand h1{font-size:18px;margin:0}.brand p{font-size:12px;margin:3px 0 0;color:#d5eee4}
-.head-actions{display:flex;gap:8px;align-items:center}button,.btn{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;background:var(--green);color:white;font-size:13px}.head-actions button{background:#ffffff1c;border:1px solid #ffffff55}.head-actions .gold{background:var(--gold);color:#3b2c0c;border:0}
-.layout{max-width:1240px;margin:auto;padding:18px;display:grid;grid-template-columns:235px 1fr;gap:17px}
-aside{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;height:max-content;position:sticky;top:14px}
-.navbtn{width:100%;text-align:left;background:transparent;color:#40534a;margin:3px 0;padding:12px;border-radius:10px}.navbtn.active{background:#eaf4ef;color:var(--green)}
-main{min-width:0}.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 16px;flex-wrap:wrap}.welcome h2{margin:0;font-size:22px}.muted{color:var(--muted);font-size:13px;line-height:1.6}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:6px;color:var(--green)}
-.panel{margin-bottom:14px}.panel h3{margin:0 0 12px;font-size:16px}.section{display:none}.section.active{display:block}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-label{font-size:12px;font-weight:700;display:block;margin:9px 0 5px}input,select,textarea{width:100%;padding:10px 11px;border:1px solid #d7e2db;border-radius:9px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}textarea{min-height:75px;resize:vertical}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-.toggle{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:13px}.toggle input{width:auto}
-.primary{background:var(--green)}.soft{background:#eaf4ef;color:var(--green)}.warning{background:#fff4d8;color:#75520a}.danger{background:#fff0ee;color:#a23d32}
-.preview{background:linear-gradient(140deg,#0c503c,#178262);color:white;border-radius:15px;padding:18px;min-height:145px}.preview h2{margin:0 0 8px}.preview p{color:#d9eee5;margin:0}
-.notice{background:#fff8e6;border:1px solid #f0dfb0;padding:11px;border-radius:10px;font-size:12px;line-height:1.6;margin:10px 0}
-.table{width:100%;border-collapse:collapse;font-size:13px}.table td,.table th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
-.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf4ef;color:var(--green);font-size:11px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
-[dir=rtl] body{font-family:system-ui,"Noto Nastaliq Urdu","Noto Sans Arabic",sans-serif}
-[dir=rtl] .navbtn{text-align:right}[dir=rtl] .table td,[dir=rtl] .table th{text-align:right}
-@media(max-width:850px){.layout{grid-template-columns:1fr}aside{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.navbtn{text-align:center;font-size:12px;padding:10px 4px}.cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.layout{padding:10px}.grid2{grid-template-columns:1fr}.cards{gap:7px}.stat{padding:11px}.stat strong{font-size:19px}.brand h1{font-size:15px}}
-</style></head>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#17231e;font-family:system-ui,Arial,sans-serif}
+header{background:#105f49;color:#fff;padding:18px}header>div,main{max-width:950px;margin:auto}
+h1{font-size:20px;margin:0}.muted{color:#66776e;font-size:13px;line-height:1.6}
+.card{background:#fff;border:1px solid #e1e9e4;border-radius:14px;padding:15px;margin:12px 0}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+input{width:100%;padding:11px;border:1px solid #d5e1da;border-radius:9px;font:inherit}
+button{border:0;border-radius:9px;padding:11px 14px;background:#105f49;color:#fff;font-weight:700;cursor:pointer;margin:3px}
+button:disabled{opacity:.5}.secondary{background:#e6eee9;color:#174c3d}.reject{background:#a63e36}
+.hidden{display:none}.status{background:#edf5ef;padding:11px;border-radius:9px;font-size:13px;white-space:pre-wrap;margin-top:10px}
+.profile{border:1px solid #e1e9e4;border-radius:12px;padding:13px;margin:10px 0}
+.profile h3{margin:0 0 8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;font-size:14px}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{background:#fff2d8;color:#78550b;padding:4px 8px;border-radius:20px;font-size:11px}
+[dir=rtl] body,[dir=rtl] input{text-align:right}
+@media(max-width:560px){main{padding:9px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
-<header>
- <div class="brand"><div class="logo">♥</div><div><h1 id="headName">Online Rishta & Earning</h1><p id="headSub">Pakistan Matrimonial Platform</p></div></div>
- <div class="head-actions"><button id="langBtn" onclick="toggleLang()">اردو</button><button class="gold" onclick="downloadApp()">⬇ <span data-en="Download App" data-ur="ایپ ڈاؤن لوڈ">Download App</span></button></div>
-</header>
-<div class="layout">
-<aside>
- <button class="navbtn active" data-section="overview" data-en="▦ Overview" data-ur="▦ جائزہ">▦ Overview</button>
- <button class="navbtn" data-section="branding" data-en="✎ App Settings" data-ur="✎ ایپ کی سیٹنگز">✎ App Settings</button>
- <button class="navbtn" data-section="features" data-en="☷ Features" data-ur="☷ فیچرز">☷ Features</button>
- <button class="navbtn" data-section="plans" data-en="◇ Membership Plans" data-ur="◇ ممبرشپ پلان">◇ Membership Plans</button>
- <button class="navbtn" data-section="safety" data-en="♧ Privacy & Safety" data-ur="♧ رازداری اور حفاظت">♧ Privacy & Safety</button>
- <button class="navbtn" data-section="publish" data-en="⇧ Publish & Download" data-ur="⇧ پبلش اور ڈاؤن لوڈ">⇧ Publish & Download</button>
-</aside>
+<header><div class="topline"><h1>♥ Online Rishta & Earning — Admin</h1><button class="secondary" id="language">اردو</button></div><p class="muted" style="color:#d8eee5">Profile moderation · Pakistan 🇵🇰</p></header>
 <main>
-<div class="welcome"><div><h2 data-en="Admin Dashboard" data-ur="ایڈمن ڈیش بورڈ">Admin Dashboard</h2><div class="muted" data-en="Manage your app settings from here." data-ur="یہاں سے اپنی ایپ کی سیٹنگز تبدیل کریں۔">Manage your app settings from here.</div></div><span class="badge" data-en="Local editable demo" data-ur="مقامی قابلِ ترمیم ڈیمو">Local editable demo</span></div>
-
-<section id="overview" class="section active">
- <div class="cards"><div class="stat"><small data-en="Profiles (demo)" data-ur="پروفائلز (ڈیمو)">Profiles (demo)</small><strong>0</strong></div><div class="stat"><small data-en="Pending approvals" data-ur="منظوری کے منتظر">Pending approvals</small><strong>0</strong></div><div class="stat"><small data-en="Wallet payouts" data-ur="والٹ ادائیگیاں">Wallet payouts</small><strong>0</strong></div><div class="stat"><small data-en="App status" data-ur="ایپ کی حالت">App status</small><strong style="font-size:16px" data-en="Prototype" data-ur="ابتدائی ڈیمو">Prototype</strong></div></div>
- <div class="panel"><h3 data-en="Your app preview" data-ur="آپ کی ایپ کا نمونہ">Your app preview</h3><div class="preview"><h2 id="previewName">Online Rishta & Earning 🇵🇰</h2><p id="previewTag">Rishta bhi, aitmaad bhi, kamai bhi</p></div><p class="muted" data-en="Change the name, tagline, features and plan prices in the sections on the left. Your edits are saved in this browser." data-ur="بائیں جانب سے نام، نعرہ، فیچرز اور پلان کی قیمتیں تبدیل کریں۔ تبدیلیاں اسی براؤزر میں محفوظ ہوں گی۔">Change the name, tagline, features and plan prices in the sections on the left. Your edits are saved in this browser.</p></div>
- <div class="notice" data-en="Important: this dashboard is a front-end starter. It does not yet have a shared online database, real member accounts, secure admin login, video storage, subscriptions or money transfers." data-ur="اہم: یہ ڈیش بورڈ ابتدائی فرنٹ اینڈ ہے۔ ابھی مشترکہ آن لائن ڈیٹابیس، حقیقی ممبر اکاؤنٹس، محفوظ ایڈمن لاگ اِن، ویڈیو اسٹوریج، سبسکرپشن یا رقم کی منتقلی فعال نہیں۔">Important: this dashboard is a front-end starter. It does not yet have a shared online database, real member accounts, secure admin login, video storage, subscriptions or money transfers.</div>
+<section class="card" id="loginBox">
+<h2 data-en="Admin login" data-ur="ایڈمن لاگ اِن">Admin login</h2>
+<p class="muted" data-en="Only the registered administrator account can open this page." data-ur="صرف رجسٹرڈ ایڈمن اکاؤنٹ یہ صفحہ کھول سکتا ہے۔">Only the registered administrator account can open this page.</p>
+<label>Email</label><input id="email" type="email" autocomplete="username" value="creationsm786@gmail.com">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button id="login">Log in / لاگ اِن</button>
+<div id="loginMsg" class="status">Connecting to Firebase…</div>
 </section>
-
-<section id="branding" class="section">
- <div class="panel"><h3 data-en="App identity" data-ur="ایپ کی شناخت">App identity</h3>
- <div class="grid2"><div><label data-en="App name" data-ur="ایپ کا نام">App name</label><input id="appName" value="Online Rishta & Earning"></div><div><label data-en="Short name" data-ur="مختصر نام">Short name</label><input id="shortName" value="Online Rishta"></div></div>
- <label data-en="Tagline (English)" data-ur="نعرہ (انگلش)">Tagline (English)</label><input id="tagEn" value="Rishta bhi, aitmaad bhi, kamai bhi">
- <label data-en="Tagline (Urdu)" data-ur="نعرہ (اردو)">Tagline (Urdu)</label><input id="tagUr" value="رشتہ بھی، اعتماد بھی، کمائی بھی">
- <label data-en="App region" data-ur="ایپ کا علاقہ">App region</label><select id="region"><option>Pakistan only</option></select>
- <button class="primary" onclick="saveSettings()" data-en="Save changes" data-ur="تبدیلیاں محفوظ کریں">Save changes</button>
- </div>
+<section class="card hidden" id="adminArea">
+<div class="topline"><div><h2 data-en="Pending profiles" data-ur="منظوری کے منتظر پروفائلز">Pending profiles</h2><p id="adminEmail" class="muted"></p></div>
+<div><button class="secondary" id="refresh">Refresh / تازہ کریں</button><button class="secondary" id="logout">Log out / لاگ آؤٹ</button></div></div>
+<div id="mainMsg" class="status">Loading…</div><div id="profiles"></div>
 </section>
-
-<section id="features" class="section">
- <div class="panel"><h3 data-en="Enable or disable app features" data-ur="ایپ کے فیچرز آن یا آف کریں">Enable or disable app features</h3><div class="grid2" id="featureList"></div><p><button onclick="saveFeatures()" data-en="Save feature settings" data-ur="فیچرز کی سیٹنگ محفوظ کریں">Save feature settings</button></p></div>
-</section>
-
-<section id="plans" class="section">
- <div class="panel"><h3 data-en="Membership prices (PKR)" data-ur="ممبرشپ فیس (پاکستانی روپے)">Membership prices (PKR)</h3>
- <div class="grid2"><div><label data-en="1 month" data-ur="1 ماہ">1 month</label><input id="p1" type="number" value="500"></div><div><label data-en="3 months" data-ur="3 ماہ">3 months</label><input id="p3" type="number" value="1000"></div><div><label data-en="6 months" data-ur="6 ماہ">6 months</label><input id="p6" type="number" value="1800"></div><div><label data-en="12 months" data-ur="12 ماہ">12 months</label><input id="p12" type="number" value="3000"></div></div>
- <label data-en="Referral commission (%)" data-ur="ریفرل کمیشن (%)">Referral commission (%)</label><input id="commission" type="number" min="0" max="50" value="10">
- <button onclick="savePlans()" data-en="Save prices" data-ur="قیمتیں محفوظ کریں">Save prices</button>
- <div class="notice" data-en="These are draft settings only. Real subscriptions, commission calculations, refunds and payouts require a compliant payment provider and secure server-side ledger." data-ur="یہ صرف مجوزہ سیٹنگز ہیں۔ حقیقی سبسکرپشن، کمیشن، ریفنڈ اور ادائیگی کے لیے محفوظ سرور اور مناسب پیمنٹ سروس درکار ہے۔">These are draft settings only. Real subscriptions, commission calculations, refunds and payouts require a compliant payment provider and secure server-side ledger.</div></div>
-</section>
-
-<section id="safety" class="section">
- <div class="panel"><h3 data-en="Privacy and safety rules" data-ur="رازداری اور حفاظت کے اصول">Privacy and safety rules</h3>
- <div class="toggle"><input type="checkbox" checked disabled><span data-en="18+ users only (required policy)" data-ur="صرف 18 سال یا زیادہ عمر کے افراد">18+ users only (required policy)</span></div>
- <div class="toggle"><input type="checkbox" checked id="privateRule"><span data-en="Private videos are never public or shared to social media" data-ur="نجی ویڈیوز کبھی عوامی یا سوشل میڈیا پر شیئر نہ ہوں">Private videos are never public or shared to social media</span></div>
- <div class="toggle"><input type="checkbox" checked id="socialRule"><span data-en="Separate explicit consent before public video social sharing" data-ur="عوامی ویڈیو سوشل میڈیا پر ڈالنے سے پہلے الگ واضح اجازت">Separate explicit consent before public video social sharing</span></div>
- <div class="toggle"><input type="checkbox" checked id="adminRule"><span data-en="Admin review before profile/video publication" data-ur="پروفائل یا ویڈیو شائع کرنے سے پہلے ایڈمن منظوری">Admin review before profile/video publication</span></div>
- <p class="muted" data-en="A dashboard checkbox alone cannot enforce security. These rules must be implemented in the backend with private storage, access controls, audit logs and deletion controls." data-ur="صرف ڈیش بورڈ کا چیک باکس حفاظت نافذ نہیں کرتا۔ یہ اصول بیک اینڈ میں نجی اسٹوریج، اجازتوں، ریکارڈ اور ڈیلیٹ کرنے کے نظام کے ساتھ نافذ کرنا ہوں گے۔">A dashboard checkbox alone cannot enforce security. These rules must be implemented in the backend with private storage, access controls, audit logs and deletion controls.</p>
- <button onclick="saveSafety()" data-en="Save safety settings" data-ur="حفاظتی سیٹنگز محفوظ کریں">Save safety settings</button></div>
-</section>
-
-<section id="publish" class="section">
- <div class="panel"><h3 data-en="Download your app package" data-ur="اپنی ایپ کا پیکج ڈاؤن لوڈ کریں">Download your app package</h3>
- <p class="muted" data-en="Download the installable website/PWA source. Upload these files to an HTTPS web host to make the app available online. Android users can then open the site and choose Add to Home Screen / Install." data-ur="انسٹال ہونے والی ویب ایپ (PWA) کا سورس ڈاؤن لوڈ کریں۔ اسے HTTPS ویب ہوسٹ پر اپلوڈ کریں۔ پھر اینڈرائیڈ صارف ویب سائٹ کھول کر Add to Home Screen / Install کر سکیں گے۔">Download the installable website/PWA source. Upload these files to an HTTPS web host to make the app available online. Android users can then open the site and choose Add to Home Screen / Install.</p>
- <button class="primary" onclick="downloadApp()">⬇ <span data-en="Download app ZIP" data-ur="ایپ ZIP ڈاؤن لوڈ کریں">Download app ZIP</span></button>
- <button class="soft" onclick="exportConfig()" data-en="Export my dashboard settings" data-ur="میری ڈیش بورڈ سیٹنگز ایکسپورٹ کریں">Export my dashboard settings</button>
- <div class="notice" data-en="This ZIP is a PWA starter, not a signed Android APK. A live public app needs hosting, backend/database, security review and payment integration. Play Store publishing is a separate optional step." data-ur="یہ ZIP ایک PWA ابتدائی پیکج ہے، سائن شدہ Android APK نہیں۔ عوامی آن لائن ایپ کے لیے ہوسٹنگ، بیک اینڈ/ڈیٹابیس، سکیورٹی جانچ اور پیمنٹ انٹیگریشن ضروری ہیں۔ Play Store پر شائع کرنا الگ اور اختیاری مرحلہ ہے۔">This ZIP is a PWA starter, not a signed Android APK. A live public app needs hosting, backend/database, security review and payment integration. Play Store publishing is a separate optional step.</div>
- </div>
-</section>
-<footer>Online Rishta & Earning · Pakistan 🇵🇰 · Admin dashboard starter</footer>
-</main></div>
-<script>
-const featureDefaults=[
- ["profiles","Member profiles","ممبر پروفائلز",true],
- ["search","City and age search","شہر اور عمر کے حساب سے تلاش",true],
- ["publicVideo","Public video profiles","عوامی ویڈیو پروفائلز",true],
- ["privateVideo","Private video profiles","نجی ویڈیو پروفائلز",true],
- ["adminApproval","Admin approval","ایڈمن منظوری",true],
- ["referral","Referral earning","ریفرل کمائی",true],
- ["agent","Agent earning","ایجنٹ کمائی",true],
- ["wallet","Member wallet","ممبر والٹ",true],
- ["payout","Bank / wallet payouts","بینک / والٹ ادائیگیاں",true],
- ["bilingual","English + Urdu","انگلش + اردو",true]
-];
-let lang="en",features=featureDefaults.map(x=>({...x}));
-function tr(en,ur){return lang==="en"?en:ur}
-function toggleLang(){lang=lang==="en"?"ur":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ur"?"rtl":"ltr";document.getElementById('langBtn').textContent=tr("اردو","English");document.querySelectorAll("[data-en]").forEach(el=>{let v=el.getAttribute("data-"+lang);if(v)el.textContent=v});}
-document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.section).classList.add("active")});
-function renderFeatures(){featureList.innerHTML=features.map((f,i)=>`<label class="toggle"><input type="checkbox" data-i="${i}" ${f[3]?"checked":""}><span>${lang==="en"?f[1]:f[2]}</span></label>`).join("")}
-function saveFeatures(){document.querySelectorAll("#featureList input").forEach(el=>features[+el.dataset.i][3]=el.checked);persist();alert(tr("Feature settings saved in this browser.","فیچرز کی سیٹنگ اسی براؤزر میں محفوظ ہوگئی۔"))}
-function readSettings(){return {appName:appName.value,shortName:shortName.value,tagEn:tagEn.value,tagUr:tagUr.value,region:region.value,plans:{oneMonth:+p1.value,threeMonths:+p3.value,sixMonths:+p6.value,twelveMonths:+p12.value,referralCommission:+commission.value},features:features.map(f=>({id:f[0],enabled:f[3]})),safety:{privateVideosNeverPublic:privateRule.checked,separateSocialConsent:socialRule.checked,adminApproval:adminRule.checked}}}
-function persist(){localStorage.setItem("orae_dashboard_settings",JSON.stringify(readSettings()));updatePreview()}
-function saveSettings(){persist();alert(tr("App settings saved.","ایپ کی سیٹنگز محفوظ ہوگئیں۔"))}
-function savePlans(){persist();alert(tr("Membership prices saved as draft settings.","ممبرشپ قیمتیں بطور ڈرافٹ محفوظ ہوگئیں۔"))}
-function saveSafety(){persist();alert(tr("Safety settings saved locally. Backend enforcement is still required.","حفاظتی سیٹنگز مقامی طور پر محفوظ ہوگئیں۔ بیک اینڈ میں نفاذ ابھی ضروری ہے۔"))}
-function updatePreview(){headName.textContent=appName.value;headSub.textContent=region.value;previewName.textContent=appName.value+" 🇵🇰";previewTag.textContent=lang==="en"?tagEn.value:tagUr.value}
-function exportConfig(){persist();let blob=new Blob([JSON.stringify(readSettings(),null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="online-rishta-dashboard-settings.json";a.click();URL.revokeObjectURL(a.href)}
-function downloadApp(){let a=document.createElement("a");a.href="online_rishta_pwa_starter.zip";a.download="online_rishta_pwa_starter.zip";a.click()}
-["appName","shortName","tagEn","tagUr","region"].forEach(id=>document.getElementById(id).addEventListener("input",updatePreview));
-renderFeatures();updatePreview();
-try{let s=JSON.parse(localStorage.getItem("orae_dashboard_settings")||"null");if(s){appName.value=s.appName||appName.value;shortName.value=s.shortName||shortName.value;tagEn.value=s.tagEn||tagEn.value;tagUr.value=s.tagUr||tagUr.value;if(s.plans){p1.value=s.plans.oneMonth;p3.value=s.plans.threeMonths;p6.value=s.plans.sixMonths;p12.value=s.plans.twelveMonths;commission.value=s.plans.referralCommission}if(s.features)features.forEach(f=>{let x=s.features.find(y=>y.id===f[0]);if(x)f[3]=x.enabled});renderFeatures();updatePreview()}}catch(e){}
+<p class="muted">Online Rishta & Earning · Admin-only page</p>
+</main>
+<script type="module">
+const ADMIN_EMAIL="creationsm786@gmail.com";
+const firebaseConfig={
+ apiKey:"AIzaSyBxoJzfQUinIVof1WDXybvCQG3js6lkoWA",
+ authDomain:"online-rishta-earning.firebaseapp.com",
+ projectId:"online-rishta-earning",
+ storageBucket:"online-rishta-earning.firebasestorage.app",
+ messagingSenderId:"457347878417",
+ appId:"1:457347878417:web:41dc7974130c49d1bc2bb0"
+};
+const $=id=>document.getElementById(id);
+let auth,db,fs,authApi,user=null,lang="en";
+function say(id,en,ur){$(id).textContent=lang==="ur"?ur:en}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("language").onclick=()=>{
+ lang=lang==="en"?"ur":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ur"?"rtl":"ltr";
+ $("language").textContent=lang==="ur"?"English":"اردو";
+ document.querySelectorAll("[data-en]").forEach(e=>e.textContent=e.dataset[lang]);
+};
+async function loadProfiles(){
+ $("profiles").innerHTML="";say("mainMsg","Loading pending profiles…","منظوری کے منتظر پروفائل لوڈ ہو رہے ہیں…");
+ try{
+  const q=fs.query(fs.collection(db,"profiles"),fs.where("status","==","pending"));
+  const snap=await fs.getDocs(q);
+  if(snap.empty){say("mainMsg","No profiles are waiting for approval.","منظوری کے لیے کوئی پروفائل موجود نہیں۔");return}
+  say("mainMsg",snap.size+" profile(s) waiting for approval.",snap.size+" پروفائل منظوری کے منتظر ہیں۔");
+  snap.forEach(ds=>{
+   const p=ds.data(),el=document.createElement("article");el.className="profile";
+   el.innerHTML='<div class="topline"><h3>'+safe(p.name)+'</h3><span class="pill">'+safe(p.status)+'</span></div>'+
+    '<div class="grid"><div><b>Gender / جنس:</b> '+safe(p.gender)+'</div><div><b>Age / عمر:</b> '+safe(p.age)+'</div>'+
+    '<div><b>City / شہر:</b> '+safe(p.city)+'</div><div><b>Education / تعلیم:</b> '+safe(p.education)+'</div>'+
+    '<div><b>Profession / پیشہ:</b> '+safe(p.profession)+'</div><div><b>Profile ID:</b> '+safe(ds.id)+'</div></div>'+
+    '<p>'+safe(p.about)+'</p><div class="buttons">'+
+    '<button data-status="approved" data-id="'+safe(ds.id)+'">✓ Approve / منظور</button>'+
+    '<button class="reject" data-status="rejected" data-id="'+safe(ds.id)+'">✕ Reject / مسترد</button></div>';
+   $("profiles").appendChild(el);
+  });
+ }catch(e){say("mainMsg","Could not load profiles: "+(e.code||e.message),"پروفائل لوڈ نہیں ہوئے: "+(e.code||e.message))}
+}
+$("profiles").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-status]");if(!b)return;
+ const status=b.dataset.status,id=b.dataset.id;
+ if(!confirm(status==="approved"?"Approve this profile?":"Reject this profile?"))return;
+ b.disabled=true;
+ try{
+  await fs.updateDoc(fs.doc(db,"profiles",id),{
+   status:status,reviewedAt:fs.serverTimestamp(),reviewedBy:user.email
+  });
+  await loadProfiles();
+ }catch(err){b.disabled=false;say("mainMsg","Update failed: "+(err.code||err.message),"تبدیلی ناکام: "+(err.code||err.message))}
+});
+function showUser(u){
+ user=u;$("loginBox").classList.toggle("hidden",!!u);$("adminArea").classList.toggle("hidden",!u);
+ if(u){$("adminEmail").textContent="Logged in: "+u.email;loadProfiles()}
+}
+$("login").onclick=async()=>{
+ const email=$("email").value.trim().toLowerCase(),password=$("password").value;
+ if(email!==ADMIN_EMAIL){say("loginMsg","This is not the administrator email.","یہ ایڈمن کی ای میل نہیں ہے۔");return}
+ $("login").disabled=true;
+ try{await authApi.signInWithEmailAndPassword(auth,email,password)}
+ catch(e){say("loginMsg","Login failed: "+(e.code||e.message),"لاگ اِن ناکام: "+(e.code||e.message))}
+ finally{$("login").disabled=false}
+};
+$("refresh").onclick=loadProfiles;
+$("logout").onclick=()=>authApi.signOut(auth);
+(async()=>{
+ try{
+  const appM=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js");
+  authApi=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+  fs=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+  const app=appM.initializeApp(firebaseConfig);auth=authApi.getAuth(app);db=fs.getFirestore(app);
+  authApi.onAuthStateChanged(auth,u=>{
+   if(u&&u.email?.toLowerCase()===ADMIN_EMAIL)showUser(u);
+   else if(u){authApi.signOut(auth);showUser(null);say("loginMsg","This account is not an administrator.","یہ اکاؤنٹ ایڈمن نہیں ہے۔")}
+   else showUser(null);
+  });
+  say("loginMsg","Firebase connected. Enter the administrator password.","Firebase سے رابطہ ہوگیا۔ ایڈمن پاس ورڈ درج کریں۔");
+ }catch(e){say("loginMsg","Firebase error: "+(e.message||e),"Firebase خرابی: "+(e.message||e))}
+})();
 </script>
 </body></html>
