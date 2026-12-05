@@ -1,0 +1,1 @@
+Upload all files in this folder to an HTTPS static web host. This is a PWA starter, not an APK or production service. A secure backend is required for accounts, admin approvals, private video, payments and withdrawals.
