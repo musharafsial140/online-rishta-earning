@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#105f49">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Online Rishta & Earning</title>
+<style>
+:root{font-family:system-ui,Arial,sans-serif;color:#17231e;background:#f3f7f4}
+*{box-sizing:border-box}body{margin:0}header{background:#105f49;color:#fff;padding:20px 16px;border-radius:0 0 20px 20px}
+.top{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0 0 6px}.tag{font-size:14px}
+main{max-width:760px;margin:auto;padding:14px}.card{background:#fff;border:1px solid #e1e9e4;border-radius:15px;padding:16px;margin:12px 0}
+button{background:#105f49;color:#fff;border:0;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer;margin:3px}
+button.secondary{background:#e6eee9;color:#174c3d}button:disabled{opacity:.55;cursor:wait}
+.lang{white-space:nowrap}.lang button{padding:8px 12px}.lang button.active{background:#fff;color:#105f49}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d5e1da;border-radius:9px;margin:5px 0 12px;font:inherit}
+label{font-size:13px;font-weight:700;display:block}.muted{color:#66776e;font-size:13px;line-height:1.7}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}.tabs button{flex:1}
+#message{white-space:pre-wrap;font-weight:600;padding:10px;border-radius:9px;background:#edf5ef;min-height:42px}
+.hidden{display:none}.password-row{display:flex;gap:6px;align-items:stretch}.password-row input{flex:1;min-width:0}.password-row button{margin:5px 0 12px;white-space:nowrap}
+[dir=rtl] body,[dir=rtl] input,[dir=rtl] textarea,[dir=rtl] select{text-align:right}
+[dir=rtl] .top{flex-direction:row-reverse}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><h1>Online Rishta & Earning 🇵🇰</h1><div class="tag" data-en="Rishta bhi, aitmaad bhi, kamai bhi" data-ur="رشتہ بھی، اعتماد بھی، کمائی بھی">Rishta bhi, aitmaad bhi, kamai bhi</div></div>
+  <div class="lang" aria-label="Language">
+   <button id="englishBtn" class="active" type="button">English</button>
+   <button id="urduBtn" class="secondary" type="button">اردو</button>
+  </div>
+ </div>
+</header>
+<main>
+<div class="card">
+ <b data-en="Welcome" data-ur="خوش آمدید">Welcome</b>
+ <p class="muted" data-en="A Pakistan-only matrimonial platform. New profiles remain hidden until admin approval." data-ur="پاکستان کے لیے رشتہ پلیٹ فارم۔ نئے پروفائل ایڈمن کی منظوری تک پوشیدہ رہیں گے۔">A Pakistan-only matrimonial platform. New profiles remain hidden until admin approval.</p>
+</div>
+<div class="tabs">
+ <button type="button" data-en="Profile" data-ur="پروفائل" onclick="showSection('profile')">Profile</button>
+ <button type="button" data-en="Video" data-ur="ویڈیو" onclick="showSection('video')">Video</button>
+ <button type="button" data-en="Earning" data-ur="کمائی" onclick="showSection('earning')">Earning</button>
+</div>
+<section id="profile" class="card">
+ <h2 data-en="Profile" data-ur="پروفائل">Profile</h2>
+ <div class="card">
+  <h3 data-en="Create account or log in" data-ur="اکاؤنٹ بنائیں یا لاگ اِن کریں">Create account or log in</h3>
+  <label for="email" data-en="Email" data-ur="ای میل">Email</label>
+  <input id="email" type="email" autocomplete="username" placeholder="Email">
+  <label for="password" data-en="Password (at least 6 characters)" data-ur="پاس ورڈ (کم از کم 6 حروف)">Password (at least 6 characters)</label>
+  <div class="password-row">
+   <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+   <button id="togglePassword" class="secondary" type="button" aria-label="Show password" data-en="Show" data-ur="دکھائیں">Show</button>
+  </div>
+  <button id="signup" type="button" data-en="Create account" data-ur="نیا اکاؤنٹ بنائیں">Create account</button>
+  <button id="login" type="button" data-en="Log in" data-ur="لاگ اِن کریں">Log in</button>
+  <button id="logout" type="button" class="secondary" data-en="Log out" data-ur="لاگ آؤٹ">Log out</button>
+  <p id="account" class="muted" data-en="Checking account status…" data-ur="اکاؤنٹ کی حالت چیک ہو رہی ہے…">Checking account status…</p>
+ </div>
+ <form id="profileForm">
+  <h3 data-en="Submit your profile" data-ur="اپنا پروفائل جمع کروائیں">Submit your profile</h3>
+  <label for="name" data-en="Name" data-ur="نام">Name</label><input id="name" required>
+  <label for="gender" data-en="Gender" data-ur="جنس">Gender</label>
+  <select id="gender" required><option value="" data-en="Choose" data-ur="منتخب کریں">Choose</option><option value="male" data-en="Male" data-ur="لڑکا">Male</option><option value="female" data-en="Female" data-ur="لڑکی">Female</option></select>
+  <label for="age" data-en="Age (18+)" data-ur="عمر (18 سال یا زیادہ)">Age (18+)</label><input id="age" type="number" min="18" required>
+  <label for="city" data-en="City" data-ur="شہر">City</label><input id="city" required>
+  <label for="education" data-en="Education" data-ur="تعلیم">Education</label><input id="education">
+  <label for="profession" data-en="Profession" data-ur="پیشہ">Profession</label><input id="profession">
+  <label for="about" data-en="About you" data-ur="اپنا تعارف">About you</label><textarea id="about"></textarea>
+  <button id="submitProfile" type="submit" data-en="Submit for approval" data-ur="منظوری کے لیے جمع کروائیں">Submit for approval</button>
+ </form>
+ <p class="muted" data-en="Your profile stays hidden until an administrator approves it. Do not submit another person's personal information without permission." data-ur="آپ کا پروفائل ایڈمن کی منظوری تک پوشیدہ رہے گا۔ کسی دوسرے شخص کی ذاتی معلومات اجازت کے بغیر جمع نہ کروائیں۔">Your profile stays hidden until an administrator approves it. Do not submit another person's personal information without permission.</p>
+</section>
+<section id="video" class="card hidden">
+ <h2 data-en="Video biodata" data-ur="ویڈیو تعارف">Video biodata</h2>
+ <p class="muted" data-en="Video upload is not active yet. Private videos must remain private. Public videos may only be shared with separate explicit permission." data-ur="ویڈیو اپ لوڈ ابھی فعال نہیں ہے۔ نجی ویڈیو نجی ہی رہے گی۔ عوامی ویڈیو بھی الگ واضح اجازت کے بعد ہی شیئر کی جا سکتی ہے۔">Video upload is not active yet. Private videos must remain private. Public videos may only be shared with separate explicit permission.</p>
+</section>
+<section id="earning" class="card hidden">
+ <h2 data-en="Wallet & earning" data-ur="والٹ اور کمائی">Wallet & earning</h2>
+ <p data-en="Balance: PKR 0" data-ur="بیلنس: 0 پاکستانی روپے">Balance: PKR 0</p>
+ <p class="muted" data-en="Referrals and payouts are not active yet." data-ur="ریفرل اور رقم نکلوانے کی سہولت ابھی فعال نہیں ہے۔">Referrals and payouts are not active yet.</p>
+</section>
+<div class="card muted" data-en="For adults aged 18 and above only." data-ur="صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔">For adults aged 18 and above only.</div>
+<p id="message" role="status" aria-live="polite">Starting…</p>
+</main>
+<script>
+window.showSection=function(id){document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==id));};
+</script>
+<script type="module">
+const msg=document.getElementById("message");
+let language="en",auth=null,db=null,currentUser=null;
+function say(en,ur){msg.textContent=language==="ur"?ur:en;}
+function setLanguage(lang){
+ language=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==="ur"?"rtl":"ltr";
+ document.querySelectorAll("[data-en][data-ur]").forEach(el=>{el.textContent=el.dataset[lang];});
+ document.getElementById("englishBtn").classList.toggle("active",lang==="en");
+ document.getElementById("urduBtn").classList.toggle("active",lang==="ur");
+ document.getElementById("englishBtn").classList.toggle("secondary",lang!=="en");
+ document.getElementById("urduBtn").classList.toggle("secondary",lang!=="ur");
+ document.getElementById("email").placeholder=lang==="ur"?"ای میل":"Email";
+ document.getElementById("password").placeholder=lang==="ur"?"پاس ورڈ":"Password";
+ document.getElementById("togglePassword").textContent=lang==="ur"?(document.getElementById("password").type==="password"?"دکھائیں":"چھپائیں"):(document.getElementById("password").type==="password"?"Show":"Hide");
+ if(currentUser) document.getElementById("account").textContent=(lang==="ur"?"لاگ اِن: ":"Logged in: ")+currentUser.email;
+}
+document.getElementById("englishBtn").addEventListener("click",()=>setLanguage("en"));
+document.getElementById("urduBtn").addEventListener("click",()=>setLanguage("ur"));
+document.getElementById("togglePassword").addEventListener("click",()=>{
+ const p=document.getElementById("password"),show=p.type==="password";p.type=show?"text":"password";
+ document.getElementById("togglePassword").textContent=language==="ur"?(show?"چھپائیں":"دکھائیں"):(show?"Hide":"Show");
+});
+function explainError(e){
+ const code=e?.code||"",msg=e?.message||String(e);
+ const map={
+ "auth/email-already-in-use":["This email already has an account. Use Log in.","اس ای میل کا اکاؤنٹ پہلے سے بنا ہوا ہے، Login کریں۔"],
+ "auth/invalid-email":["Please enter a valid email address.","درست ای میل درج کریں۔"],
+ "auth/weak-password":["Password must be at least 6 characters.","پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔"],
+ "auth/invalid-credential":["Email or password is incorrect.","ای میل یا پاس ورڈ درست نہیں۔"],
+ "auth/user-not-found":["No account was found for this email.","اس ای میل کا اکاؤنٹ نہیں ملا۔"],
+ "auth/wrong-password":["Password is incorrect.","پاس ورڈ درست نہیں۔"],
+ "auth/too-many-requests":["Too many attempts. Wait and try again later.","کوششیں زیادہ ہوگئیں، کچھ دیر بعد دوبارہ کوشش کریں۔"],
+ "auth/unauthorized-domain":["This website domain is not authorized in Firebase Authentication settings.","یہ ویب سائٹ Firebase Authentication میں Authorized domains میں شامل نہیں۔"],
+ "auth/network-request-failed":["Network error. Check your internet connection.","انٹرنیٹ کنکشن چیک کریں۔"]
+ };
+ return map[code]||[`${code||"Error"}: ${msg}`,`${code||"خرابی"}: ${msg}`];
+}
+function setBusy(ids,busy){ids.forEach(id=>document.getElementById(id).disabled=busy);}
+async function runAuth(action){
+ const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
+ if(!email||!password){say("Enter your email and password first.","پہلے ای میل اور پاس ورڈ درج کریں۔");return;}
+ if(password.length<6){say("Password must be at least 6 characters.","پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔");return;}
+ const ids=["signup","login","logout"];setBusy(ids,true);say("Please wait…","انتظار کریں…");
+ try{
+  if(action==="signup"){
+   const {createUserWithEmailAndPassword}=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+   await createUserWithEmailAndPassword(auth,email,password);
+   say("Account created and logged in successfully.","اکاؤنٹ بن گیا اور لاگ اِن بھی ہوگیا۔");
+  }else if(action==="login"){
+   const {signInWithEmailAndPassword}=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+   await signInWithEmailAndPassword(auth,email,password);
+   say("Login successful.","لاگ اِن کامیاب ہوگیا۔");
+  }else{
+   const {signOut}=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+   await signOut(auth);say("You are logged out.","آپ لاگ آؤٹ ہوگئے ہیں۔");
+  }
+ }catch(e){const [en,ur]=explainError(e);say(en,ur);}
+ finally{setBusy(ids,false);}
+}
+document.getElementById("signup").addEventListener("click",()=>runAuth("signup"));
+document.getElementById("login").addEventListener("click",()=>runAuth("login"));
+document.getElementById("logout").addEventListener("click",()=>runAuth("logout"));
+document.getElementById("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!currentUser){say("Please log in first. Profile has not been submitted.","پہلے Login کریں۔ پروفائل ابھی جمع نہیں ہوا۔");return;}
+ const age=Number(document.getElementById("age").value);
+ if(age<18){say("Only users aged 18+ can register.","صرف 18 سال یا زیادہ عمر کے افراد رجسٹر ہو سکتے ہیں۔");return;}
+ const btn=document.getElementById("submitProfile");btn.disabled=true;
+ try{
+  const {doc,setDoc,serverTimestamp}=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+  await setDoc(doc(db,"profiles",currentUser.uid),{
+   name:document.getElementById("name").value.trim(),gender:document.getElementById("gender").value,age,
+   city:document.getElementById("city").value.trim(),education:document.getElementById("education").value.trim(),
+   profession:document.getElementById("profession").value.trim(),about:document.getElementById("about").value.trim(),
+   status:"pending",createdAt:serverTimestamp()
+  });
+  say("Profile submitted. It will stay hidden until admin approval.","پروفائل جمع ہوگیا۔ ایڈمن کی منظوری تک پوشیدہ رہے گا۔");
+ }catch(e){const [en,ur]=explainError(e);say("Profile not saved: "+en,"پروفائل محفوظ نہیں ہوا: "+ur);}
+ finally{btn.disabled=false;}
+});
+(async()=>{
+ try{
+  say("Connecting to Firebase…","Firebase سے رابطہ ہو رہا ہے…");
+  const appMod=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js");
+  const authMod=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+  const fsMod=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+  const firebaseConfig={
+   apiKey:"AIzaSyBxoJzfQUinIVof1WDXybvCQG3js6lkoWA",
+   authDomain:"online-rishta-earning.firebaseapp.com",
+   projectId:"online-rishta-earning",
+   storageBucket:"online-rishta-earning.firebasestorage.app",
+   messagingSenderId:"457347878417",
+   appId:"1:457347878417:web:41dc7974130c49d1bc2bb0"
+  };
+  const app=appMod.initializeApp(firebaseConfig);
+  auth=authMod.getAuth(app);db=fsMod.getFirestore(app);
+  authMod.onAuthStateChanged(auth,user=>{
+   currentUser=user;
+   document.getElementById("account").textContent=user?(language==="ur"?"لاگ اِن: ":"Logged in: ")+user.email:(language==="ur"?"لاگ اِن نہیں":"Not logged in");
+  });
+  say("Firebase connected. You can create an account or log in.","Firebase سے رابطہ ہوگیا۔ اب اکاؤنٹ بنائیں یا Login کریں۔");
+ }catch(e){
+  say("Firebase could not start: "+(e?.message||e),"Firebase شروع نہیں ہوا: "+(e?.message||e));
+ }
+})();
+setLanguage("en");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
