@@ -1,1 +1,128 @@
-import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,setDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let user=null;const say=(id,t)=>$(id).textContent=t;$('signup').onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);say('authMsg','Account created');}catch(e){say('authMsg',e.message)}};$('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);say('authMsg','Logged in');}catch(e){say('authMsg',e.message)}};$('logout').onclick=()=>signOut(auth);onAuthStateChanged(auth,u=>{user=u;say('authMsg',u?'Logged in: '+u.email:'Please login');});$('submitProfile').onclick=async()=>{if(!user)return say('profileMsg','پہلے لاگ اِن کریں');const age=Number($('age').value),photoUrl=$('photoUrl').value.trim();if(!Number.isInteger(age)||age<18)return say('profileMsg','عمر کم از کم 18 سال ہونی چاہیے');if(photoUrl&&!photoUrl.startsWith('https://'))return say('profileMsg','Photo URL must start with https://');const data={uid:user.uid,name:$('name').value.trim(),gender:$('gender').value,age,city:$('city').value.trim(),education:$('education').value.trim(),profession:$('profession').value.trim(),about:$('about').value.trim(),photoUrl,status:'pending',createdAt:serverTimestamp()};try{await setDoc(doc(db,'profiles',user.uid),data);say('profileMsg','پروفائل منظوری کے لیے بھیج دیا گیا');}catch(e){say('profileMsg',e.message)}};
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import { getFirestore, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { firebaseConfig } from './firebase-config.js';
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+
+let user = null;
+let submitting = false;
+
+const say = (id, message) => {
+  $(id).textContent = message;
+};
+
+$('signup').onclick = async () => {
+  try {
+    await createUserWithEmailAndPassword(
+      auth,
+      $('email').value.trim(),
+      $('password').value
+    );
+    say('authMsg', 'Account created');
+  } catch (error) {
+    say('authMsg', error.message);
+  }
+};
+
+$('login').onclick = async () => {
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      $('email').value.trim(),
+      $('password').value
+    );
+    say('authMsg', 'Logged in');
+  } catch (error) {
+    say('authMsg', error.message);
+  }
+};
+
+$('logout').onclick = async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    say('authMsg', error.message);
+  }
+};
+
+onAuthStateChanged(auth, currentUser => {
+  user = currentUser;
+  say('authMsg', user ? 'Logged in: ' + user.email : 'Please login');
+});
+
+$('submitProfile').onclick = async () => {
+  if (submitting) return;
+
+  if (!user) {
+    return say('profileMsg', 'پہلے لاگ اِن کریں۔');
+  }
+
+  const name = $('name').value.trim();
+  const gender = $('gender').value;
+  const ageText = $('age').value.trim();
+  const age = Number(ageText);
+  const city = $('city').value.trim();
+  const education = $('education').value.trim();
+  const profession = $('profession').value.trim();
+  const about = $('about').value.trim();
+  const photoUrl = $('photoUrl').value.trim();
+
+  if (!name || !gender || !ageText || !city || !education || !profession) {
+    return say('profileMsg', 'نام، جنس، عمر، شہر، تعلیم اور پیشہ لازمی ہیں۔');
+  }
+
+  if (!['male', 'female'].includes(gender)) {
+    return say('profileMsg', 'درست جنس منتخب کریں۔');
+  }
+
+  if (!Number.isInteger(age) || age < 18 || age > 100) {
+    return say('profileMsg', 'رشتہ پروفائل کے لیے عمر 18 سے 100 سال ہونی چاہیے۔');
+  }
+
+  if (name.length > 80 || city.length > 80 ||
+      education.length > 100 || profession.length > 100 ||
+      about.length > 500) {
+    return say('profileMsg', 'کسی خانے کی معلومات بہت لمبی ہیں۔ مختصر کریں۔');
+  }
+
+  if (photoUrl) {
+    try {
+      const parsedUrl = new URL(photoUrl);
+      if (parsedUrl.protocol !== 'https:') throw new Error();
+    } catch {
+      return say('profileMsg', 'تصویر کا درست HTTPS لنک درج کریں۔');
+    }
+  }
+
+  const data = {
+    uid: user.uid,
+    name,
+    gender,
+    age,
+    city,
+    education,
+    profession,
+    about,
+    photoUrl,
+    status: 'pending',
+    createdAt: serverTimestamp()
+  };
+
+  submitting = true;
+  $('submitProfile').disabled = true;
+  say('profileMsg', 'پروفائل جمع ہو رہی ہے…');
+
+  try {
+    await setDoc(doc(db, 'profiles', user.uid), data);
+    say('profileMsg', 'پروفائل منظوری کے لیے بھیج دی گئی ہے۔ منظوری تک یہ دوسروں کو نظر نہیں آئے گی۔');
+  } catch (error) {
+    say('profileMsg', 'پروفائل جمع نہیں ہو سکی: ' + error.message);
+  } finally {
+    submitting = false;
+    $('submitProfile').disabled = false;
+  }
+};
