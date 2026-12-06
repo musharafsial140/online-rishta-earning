@@ -1,9 +1,1 @@
-{
-  "name": "Online Rishta & Earning",
-  "short_name": "Online Rishta",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#f3f7f4",
-  "theme_color": "#105f49",
-  "icons": []
-}
+{"name": "Online Rishta & Earning", "short_name": "RishtaEarn", "start_url": "/", "display": "standalone", "theme_color": "#14213d"}

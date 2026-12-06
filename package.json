@@ -1,20 +1,12 @@
 {
-  "name": "app_source",
+  "name": "online-rishta-earning",
   "version": "1.0.0",
-  "description": "",
-  "main": "sw.js",
+  "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "deploy": "firebase deploy --only hosting,firestore:rules",
+    "deploy:hosting": "firebase deploy --only hosting"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "firebase": "^13.4.0"
-  },
-  "allowScripts": {
-    "@firebase/util@1.15.3": true,
-    "protobufjs@7.6.6": true
+  "devDependencies": {
+    "firebase-tools": "^15.0.0"
   }
 }
