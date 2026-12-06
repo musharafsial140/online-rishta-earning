@@ -15,7 +15,34 @@ import{getFirestore,collection,getDocs,query,where}from"https://www.gstatic.com/
 const app=initializeApp({apiKey:"AIzaSyBxoJzfQUinIVof1WDXybvCQG3js6lkoWA",authDomain:"online-rishta-earning.firebaseapp.com",projectId:"online-rishta-earning",storageBucket:"online-rishta-earning.firebasestorage.app",messagingSenderId:"457347878417",appId:"1:457347878417:web:41dc7974130c49d1bc2bb0"}),db=getFirestore(app);
 const msg=document.getElementById("message"),out=document.getElementById("results");let data=[];
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function show(){let city=document.getElementById("city").value.trim().toLowerCase(),gender=document.getElementById("gender").value,min=Number(document.getElementById("min").value)||18,max=Number(document.getElementById("max").value)||120;let rows=data.filter(p=>(!city||String(p.city||"").toLowerCase().includes(city))&&(!gender||p.gender===gender)&&p.age>=min&&p.age<=max);out.innerHTML="";msg.textContent=rows.length+" منظور شدہ پروفائل ملے۔";if(!rows.length)msg.textContent="کوئی منظور شدہ پروفائل نہیں ملا۔";rows.forEach(p=>{let d=document.createElement("article");d.className="card";d.innerHTML=`<h3>${esc(p.name)}</h3><b>عمر:</b> ${esc(p.age)} &nbsp; <b>شہر:</b> ${esc(p.city)}<p><b>جنس:</b> ${p.gender==="male"?"لڑکا":"لڑکی"}</p><p><b>تعلیم:</b> ${esc(p.education||"درج نہیں")}</p><p><b>پیشہ:</b> ${esc(p.profession||"درج نہیں")}</p><p>${esc(p.about||"")}</p>`;out.append(d)})}
 async function load(){try{let s=await getDocs(query(collection(db,"profiles"),where("status","==","approved")));data=s.docs.map(x=>x.data()).filter(p=>Number(p.age)>=18);show()}catch(e){msg.textContent="پروفائل لوڈ نہیں ہوئے۔ Firestore Rules میں approved پروفائلز کی read اجازت ضروری ہے۔ "+(e.code||e.message)}}
 document.getElementById("go").onclick=show;document.getElementById("clear").onclick=()=>{["city","min","max"].forEach(x=>document.getElementById(x).value="");document.getElementById("gender").value="";show()};load();
+function show(){
+ let city=document.getElementById("city").value.trim().toLowerCase();
+ let gender=document.getElementById("gender").value;
+ let min=Number(document.getElementById("min").value)||18;
+ let max=Number(document.getElementById("max").value)||120;
+ let rows=data.filter(p=>(!city||String(p.city||"").toLowerCase().includes(city))&&(!gender||p.gender===gender)&&p.age>=min&&p.age<=max);
+ out.innerHTML="";
+ msg.textContent=rows.length+" منظور شدہ پروفائل ملے۔";
+ if(!rows.length)msg.textContent="کوئی منظور شدہ پروفائل نہیں ملا۔";
+ rows.forEach(p=>{
+  let d=document.createElement("article");
+  d.className="card";
+  let photoUrl="";
+  try{let u=new URL(String(p.photoUrl||""));if(u.protocol==="https:")photoUrl=u.href}catch(e){}
+  if(photoUrl){
+   let img=document.createElement("img");
+   img.src=photoUrl;
+   img.alt="پروفائل تصویر";
+   img.style="width:112px;height:112px;object-fit:cover;border-radius:12px;display:block;margin-bottom:10px";
+   img.onerror=()=>img.remove();
+   d.append(img);
+  }
+  let details=document.createElement("div");
+  details.innerHTML=`<h3>${esc(p.name)}</h3><b>عمر:</b> ${esc(p.age)} &nbsp; <b>شہر:</b> ${esc(p.city)}<p><b>جنس:</b> ${p.gender==="male"?"لڑکا":"لڑکی"}</p><p><b>تعلیم:</b> ${esc(p.education||"درج نہیں")}</p><p><b>پیشہ:</b> ${esc(p.profession||"درج نہیں")}</p><p>${esc(p.about||"")}</p>`;
+  d.append(details);
+  out.append(d);
+ });
+}
 </script></html>
