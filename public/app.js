@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
@@ -61,7 +61,7 @@ function ensureMyProfilePanel() {
   panel.className = 'card';
   panel.id = 'myProfilePanel';
   panel.hidden = true;
-  panel.innerHTML = '<div class="section-heading"><div><span class="eyebrow">MY ROGO PROFILE</span><h2>میرا پروفائل</h2><p id="myProfileStatus" class="status-message"></p></div></div><div id="myProfileDetails" class="notice"></div><a class="btn profile-tick-link" href="blue-tick.html">RoGo Blue Tick — Blue Tick درخواست دیں</a>';
+  panel.innerHTML = '<div class="section-heading"><div><span class="eyebrow">MY ROGO PROFILE</span><h2>میرا پروفائل</h2><p id="myProfileStatus" class="status-message"></p></div></div><div id="myProfileDetails" class="notice"></div><div id="myProfileEdit" class="my-profile-edit" hidden><h3>پروفائل میں ترمیم</h3><div class="form-grid"><div><label for="editName">نام</label><input id="editName" maxlength="80"></div><div><label for="editAge">عمر</label><input id="editAge" type="number" min="18" max="100"></div><div><label for="editCity">شہر</label><input id="editCity" maxlength="80"></div><div><label for="editEducation">تعلیم</label><input id="editEducation" maxlength="100"></div><div><label for="editProfession">پیشہ</label><input id="editProfession" maxlength="100"></div></div><label for="editAbout">اپنے بارے میں</label><textarea id="editAbout" rows="3" maxlength="500"></textarea><div class="actions"><button id="saveMyProfile" type="button">تبدیلیاں محفوظ کریں</button><button id="cancelMyProfileEdit" class="button-outline" type="button">منسوخ</button></div></div><div class="actions"><button id="editMyProfile" type="button" class="button-outline" hidden>پروفائل میں ترمیم</button><a class="btn profile-tick-link" href="blue-tick.html">RoGo Blue Tick — Blue Tick درخواست دیں</a></div><p id="myProfileEditMsg" class="status-message" role="status"></p>';
   profileSection.insertAdjacentElement('afterend', panel);
   myProfilePanelReady = true;
 }
@@ -81,12 +81,62 @@ async function loadMyProfile() {
     const p = snap.data();
     const statusLabels = {pending:'منظوری کا انتظار ہے — فی الحال صرف آپ کو نظر آتا ہے۔', approved:'آپ کا پروفائل منظور ہو گیا ہے۔', rejected:'آپ کا پروفائل منظور نہیں ہوا۔ ایڈمن سے رابطہ کریں۔'};
     $('myProfileStatus').textContent = statusLabels[p.status] || 'پروفائل کی حالت: ' + (p.status || 'نامعلوم');
-    $('myProfileDetails').textContent = [p.name, p.age ? p.age + ' سال' : '', p.city, p.education, p.profession].filter(Boolean).join(' • ');
+    $('myProfileDetails').textContent = [p.name, p.age ? p.age + ' سال' : '', p.city, p.education, p.profession, p.about].filter(Boolean).join(' • ');
+    $('editName').value = p.name || '';
+    $('editAge').value = p.age || '';
+    $('editCity').value = p.city || '';
+    $('editEducation').value = p.education || '';
+    $('editProfession').value = p.profession || '';
+    $('editAbout').value = p.about || '';
+    $('editMyProfile').hidden = p.status !== 'pending';
+    $('myProfileEdit').hidden = true;
     $('myProfilePanel').hidden = false;
   } catch (error) {
     say('profileMsg', 'آپ کا پروفائل لوڈ نہیں ہو سکا: ' + error.message);
   }
 }
+
+
+$('editMyProfile').onclick = () => {
+  $('myProfileEdit').hidden = false;
+  $('myProfileEditMsg').textContent = '';
+};
+$('cancelMyProfileEdit').onclick = () => {
+  $('myProfileEdit').hidden = true;
+  loadMyProfile();
+};
+$('saveMyProfile').onclick = async () => {
+  if (!user) return say('myProfileEditMsg', 'پہلے لاگ اِن کریں۔');
+  const values = {
+    name: $('editName').value.trim(),
+    age: Number($('editAge').value),
+    city: $('editCity').value.trim(),
+    education: $('editEducation').value.trim(),
+    profession: $('editProfession').value.trim(),
+    about: $('editAbout').value.trim()
+  };
+  if (!values.name || !values.city || !values.education || !values.profession ||
+      !Number.isInteger(values.age) || values.age < 18 || values.age > 100) {
+    return say('myProfileEditMsg', 'نام، عمر، شہر، تعلیم اور پیشہ درست درج کریں۔');
+  }
+  if (values.name.length > 80 || values.city.length > 80 ||
+      values.education.length > 100 || values.profession.length > 100 ||
+      values.about.length > 500) {
+    return say('myProfileEditMsg', 'کسی خانے کی معلومات مقررہ حد سے زیادہ ہیں۔');
+  }
+  const button = $('saveMyProfile');
+  button.disabled = true;
+  say('myProfileEditMsg', 'تبدیلیاں محفوظ ہو رہی ہیں…');
+  try {
+    await updateDoc(doc(db, 'profiles', user.uid), values);
+    say('myProfileEditMsg', 'آپ کی تبدیلیاں محفوظ ہو گئی ہیں۔');
+    await loadMyProfile();
+  } catch (error) {
+    say('myProfileEditMsg', 'تبدیلیاں محفوظ نہیں ہو سکیں: ' + error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
 
 onAuthStateChanged(auth, currentUser => {
   user = currentUser;
