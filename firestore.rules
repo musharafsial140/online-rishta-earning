@@ -85,10 +85,23 @@ service cloud.firestore {
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['approved','rejected'];
       allow delete: if isAdmin();
     }
+    match /depositTransactionClaims/{txnKey} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','depositId','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.depositId is string
+        && request.resource.data.createdAt is timestamp
+        && txnKey.size() >= 4 && txnKey.size() <= 100;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if false;
+    }
     match /depositRequests/{depositId} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasAll(['uid','trackingId','name','phone','amount','method','transactionId','screenshotData','status','createdAt'])
-        && request.resource.data.keys().hasOnly(['uid','trackingId','name','phone','amount','method','transactionId','screenshotData','status','createdAt'])
+        && request.resource.data.keys().hasAll(['uid','trackingId','name','phone','amount','method','transactionId','txnKey','screenshotData','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','trackingId','name','phone','amount','method','transactionId','txnKey','screenshotData','status','createdAt'])
+        && exists(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey))
+        && get(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.depositId == depositId
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.trackingId is string && request.resource.data.trackingId.size() >= 12 && request.resource.data.trackingId.size() <= 60
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
