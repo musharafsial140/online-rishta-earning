@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ur" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101522">
 <title>RoGo — منظور شدہ پروفائلز</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header><div class="wrap"><h2>منظور شدہ پروفائلز</h2><a class="btn" href="index.html">Home</a></div></header>
+<header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><span class="brand-mark">R</span><span><strong>RoGo</strong><small>APPROVED RISHTA PROFILES</small></span></a><a class="btn button-outline" href="index.html">واپس ہوم</a></div></header>
 <main class="wrap">
-<section class="card"><label for="city">شہر</label><input id="city"><label for="gender">جنس</label><select id="gender"><option value="">سب</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select><button id="go">تلاش کریں</button><p id="msg"></p></section>
+<section class="hero search-hero"><div class="eyebrow">ROGO RISHTA</div><h1>منظور شدہ رشتے</h1><p>صرف ایڈمن کی منظور کردہ پروفائلز یہاں دکھائی جاتی ہیں۔</p></section><section class="card search-filters"><div class="form-grid"><div><label for="city">شہر یا علاقہ</label><input id="city" placeholder="مثلاً لاہور"></div><div><label for="gender">جنس</label><select id="gender"><option value="">سب</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select></div></div><button id="go">پروفائل تلاش کریں</button><p id="msg" class="status-message" aria-live="polite">پروفائل لوڈ ہو رہے ہیں…</p></section>
 <div id="results" class="grid"></div>
 </main>
 <script type="module">
@@ -22,10 +22,10 @@ async function load(){
   let profiles=snapshot.docs.map(d=>d.data());
   const city=$('city').value.toLowerCase(),gender=$('gender').value;
   profiles=profiles.filter(p=>(!city||(p.city||'').toLowerCase().includes(city))&&(!gender||p.gender===gender));
-  $('msg').textContent=profiles.length+' پروفائلز';
+  $('msg').textContent=profiles.length+' منظور شدہ پروفائلز ملے';
   profiles.forEach(p=>{
-   const card=document.createElement('article');card.className='profile';
-   if(p.photoUrl?.startsWith('https://')){const img=document.createElement('img');img.src=p.photoUrl;img.alt='Profile photo';card.append(img)}
+   const card=document.createElement('article');card.className='profile search-profile-card';
+   if(p.photoUrl?.startsWith('https://')){const img=document.createElement('img');img.src=p.photoUrl;img.alt='پروفائل تصویر';img.loading='lazy';img.referrerPolicy='no-referrer';img.className='search-profile-photo';img.onerror=()=>img.remove();card.append(img)}
    const heading=document.createElement('h3');heading.className='profile-name';heading.textContent=p.name||'';
    if(p.creatorVerified===true){
     const badge=document.createElement('span');badge.className='rogo-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','RoGo verified creator');badge.title='RoGo Verified Creator';
@@ -33,14 +33,14 @@ async function load(){
     heading.append(' ',badge);
    }
    card.append(heading);
-   const details=document.createElement('p');
+   const details=document.createElement('p');details.className='search-profile-meta';
    const labels={male:'مرد',female:'عورت',khawaja_sira:'خواجہ سرا'};
    details.textContent=[labels[p.gender]||p.gender,p.age,p.city,p.education,p.profession,p.about].filter(Boolean).join(' • ');
    card.append(details);
    const tickLink=document.createElement('a');tickLink.className='btn profile-tick-link';tickLink.href='blue-tick.html';tickLink.textContent='RoGo Blue Tick — Blue Tick درخواست دیں';card.append(tickLink);
    $('results').append(card);
   });
- }catch(error){$('msg').textContent=error.message}
+ }catch(error){$('msg').textContent='پروفائل لوڈ نہیں ہو سکے۔ براہِ کرم دوبارہ کوشش کریں۔ '+error.message}
 }
 $('go').onclick=load;load();
 </script>
