@@ -4,9 +4,12 @@
   "private": true,
   "scripts": {
     "deploy": "firebase deploy --only hosting,firestore:rules",
-    "deploy:hosting": "firebase deploy --only hosting"
+    "deploy:hosting": "firebase deploy --only hosting",
+    "admin:grant": "node scripts/admin-claims.mjs grant",
+    "admin:revoke": "node scripts/admin-claims.mjs revoke"
   },
   "devDependencies": {
-    "firebase-tools": "^15.0.0"
+    "firebase-tools": "^15.0.0",
+    "firebase-admin": "^13.4.0"
   }
 }
