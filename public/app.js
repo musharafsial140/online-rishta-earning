@@ -61,7 +61,7 @@ function ensureMyProfilePanel() {
   panel.className = 'card';
   panel.id = 'myProfilePanel';
   panel.hidden = true;
-  panel.innerHTML = '<div class="section-heading"><div><span class="eyebrow">MY ROGO PROFILE</span><h2>میرا پروفائل</h2><p id="myProfileStatus" class="status-message"></p></div></div><div id="myProfileDetails" class="notice"></div><a class="btn profile-tick-link" href="blue-tick.html">RoGo Blue Tick — Blue Tick درخواست دیں</a>';
+  panel.innerHTML = '<div class="section-heading"><div><span class="eyebrow">MY ROGO PROFILE</span><h2>میرا پروفائل</h2><p id="myProfileStatus" class="status-message"></p></div></div><article class="my-profile-card"><img id="myProfilePhoto" class="my-profile-photo" alt="پروفائل تصویر" hidden><div class="my-profile-copy"><h3 id="myProfileName"></h3><p id="myProfileMeta"></p><p id="myProfileAbout"></p></div></article><a class="btn profile-tick-link" href="blue-tick.html">RoGo Blue Tick — Blue Tick درخواست دیں</a>';
   profileSection.insertAdjacentElement('afterend', panel);
   myProfilePanelReady = true;
 }
@@ -81,7 +81,18 @@ async function loadMyProfile() {
     const p = snap.data();
     const statusLabels = {pending:'منظوری کا انتظار ہے — فی الحال صرف آپ کو نظر آتا ہے۔', approved:'آپ کا پروفائل منظور ہو گیا ہے۔', rejected:'آپ کا پروفائل منظور نہیں ہوا۔ ایڈمن سے رابطہ کریں۔'};
     $('myProfileStatus').textContent = statusLabels[p.status] || 'پروفائل کی حالت: ' + (p.status || 'نامعلوم');
-    $('myProfileDetails').textContent = [p.name, p.age ? p.age + ' سال' : '', p.city, p.education, p.profession].filter(Boolean).join(' • ');
+    $('myProfileName').textContent = p.name || 'RoGo صارف';
+    $('myProfileMeta').textContent = [p.age ? p.age + ' سال' : '', p.city, p.education, p.profession].filter(Boolean).join(' • ');
+    $('myProfileAbout').textContent = p.about || 'ابھی تعارف شامل نہیں کیا گیا۔';
+    const avatar = $('myProfilePhoto');
+    if (typeof p.photoUrl === 'string' && p.photoUrl.startsWith('https://')) {
+      avatar.src = p.photoUrl;
+      avatar.hidden = false;
+      avatar.onerror = () => { avatar.hidden = true; avatar.removeAttribute('src'); };
+    } else {
+      avatar.hidden = true;
+      avatar.removeAttribute('src');
+    }
     $('myProfilePanel').hidden = false;
   } catch (error) {
     say('profileMsg', 'آپ کا پروفائل لوڈ نہیں ہو سکا: ' + error.message);
