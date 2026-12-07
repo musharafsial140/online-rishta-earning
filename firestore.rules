@@ -145,7 +145,23 @@ service cloud.firestore {
       allow update: if false;
     }
   match /earningTasks/{id}{allow read:if signedIn();allow create,update,delete:if isAdmin();}
-  match /earningSubmissions/{id}{allow create:if signedIn()&&request.resource.data.uid==request.auth.uid&&request.resource.data.keys().hasAll(['uid','taskId','taskTitle','reward','proof','status','createdAt'])&&request.resource.data.keys().hasOnly(['uid','taskId','taskTitle','reward','proof','status','createdAt'])&&request.resource.data.reward is number&&request.resource.data.reward>0&&request.resource.data.proof is string&&request.resource.data.proof.size()>0&&request.resource.data.proof.size()<=500&&request.resource.data.status=='pending'&&request.resource.data.createdAt is timestamp;allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])&&request.resource.data.status in ['approved','rejected'];allow delete:if isAdmin();}
+  match /earningSubmissions/{id}{
+    allow create: if signedIn()
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.keys().hasAll(['uid','taskId','taskTitle','reward','proof','status','createdAt'])
+      && request.resource.data.keys().hasOnly(['uid','taskId','taskTitle','reward','proof','status','createdAt'])
+      && request.resource.data.taskId is string
+      && exists(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId))
+      && get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.active == true
+      && request.resource.data.taskTitle == get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.title
+      && request.resource.data.reward == get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.reward
+      && request.resource.data.reward is number && request.resource.data.reward > 0
+      && request.resource.data.proof is string && request.resource.data.proof.size() > 0 && request.resource.data.proof.size() <= 500
+      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+    allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['approved','rejected'];
+    allow delete: if isAdmin();
+  }
   match /earningWallets/{uid}{allow read:if isAdmin()||(signedIn()&&request.auth.uid==uid);allow write:if isAdmin();}
   match /earningTransactions/{id}{allow create,update,delete:if isAdmin();allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);}
   match /earningWithdrawals/{id}{allow create:if signedIn()&&request.resource.data.uid==request.auth.uid&&request.resource.data.keys().hasAll(['uid','amount','method','account','status','createdAt'])&&request.resource.data.keys().hasOnly(['uid','amount','method','account','status','createdAt'])&&request.resource.data.amount is int&&request.resource.data.amount>0&&request.resource.data.method in ['JazzCash','EasyPaisa','Bank Transfer']&&request.resource.data.account is string&&request.resource.data.account.size()>4&&request.resource.data.account.size()<=80&&request.resource.data.status=='pending'&&request.resource.data.createdAt is timestamp;allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])&&request.resource.data.status in ['paid','rejected'];allow delete:if isAdmin();}
