@@ -1,88 +1,19 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isAdmin() {
-      return signedIn() && request.auth.token.email == 'creationsm786@gmail.com';
-    }
-    function validProfileData() {
-      return request.resource.data.keys().hasAll(['uid','name','gender','age','city','education','profession','about','photoUrl','status','createdAt'])
-        && request.resource.data.keys().hasOnly(['uid','name','gender','age','city','education','profession','about','photoUrl','status','createdAt'])
-        && request.resource.data.uid is string
-        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
-        && request.resource.data.gender in ['male','female','khawaja_sira']
-        && request.resource.data.age is int && request.resource.data.age >= 18 && request.resource.data.age <= 100
-        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
-        && request.resource.data.education is string && request.resource.data.education.size() > 0 && request.resource.data.education.size() <= 100
-        && request.resource.data.profession is string && request.resource.data.profession.size() > 0 && request.resource.data.profession.size() <= 100
-        && request.resource.data.about is string && request.resource.data.about.size() <= 500
-        && request.resource.data.photoUrl is string && (request.resource.data.photoUrl == '' || request.resource.data.photoUrl.matches('https://.*'))
-        && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp
-          && (request.resource.data.plan != 'monetized' || (request.resource.data.keys().hasAll(['creatorPlatform','creatorLink']) && request.resource.data.creatorPlatform in ['youtube','tiktok','instagram','facebook'] && request.resource.data.creatorLink is string && request.resource.data.creatorLink.matches('https://.*')));
-    }
-    match /admins/{document} { allow read: if isAdmin(); allow write: if false; }
-    match /profiles/{profileId} {
-      allow create: if signedIn() && request.auth.uid == profileId && request.resource.data.uid == request.auth.uid && validProfileData();
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == profileId) || resource.data.status == 'approved';
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == profileId && resource.data.uid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.uid == resource.data.uid && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','age','city','education','profession','about','photoUrl']) && validProfileData());
-      allow delete: if isAdmin();
-    }
-    match /creatorApplications/{uid} {
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasAll(['uid','platform','channelUrl','proofUrl','note','status','createdAt','updatedAt'])
-        && request.resource.data.keys().hasOnly(['uid','platform','channelUrl','proofUrl','note','status','createdAt','updatedAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.platform in ['youtube','tiktok']
-        && request.resource.data.channelUrl is string && request.resource.data.channelUrl.matches('https://.*')
-        && request.resource.data.proofUrl is string && (request.resource.data.proofUrl == '' || request.resource.data.proofUrl.matches('https://.*'))
-        && request.resource.data.note is string && request.resource.data.note.size() <= 500
-        && request.resource.data.status == 'pending'
-        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])
-        && request.resource.data.status in ['approved','rejected'];
-      allow delete: if isAdmin();
-    }
-
-    match /blueTickApplications/{applicationId} {
-      function validBlueTickApplication() {
-        return request.resource.data.keys().hasAll(['uid','email','module','plan','status','createdAt'])
-          && request.resource.data.keys().hasOnly(['uid','email','module','plan','status','createdAt','creatorPlatform','creatorLink'])
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.email == request.auth.token.email
-          && request.resource.data.module in ['rishta','earning','video','callchat']
-          && request.resource.data.plan in ['1day','7days','1month','6months','1year','lifetime','monetized']
-          && request.resource.data.status == 'pending'
-          && request.resource.data.createdAt is timestamp
-          && (request.resource.data.plan != 'monetized' || (request.resource.data.keys().hasAll(['creatorPlatform','creatorLink']) && request.resource.data.creatorPlatform in ['youtube','tiktok','instagram','facebook'] && request.resource.data.creatorLink is string && request.resource.data.creatorLink.matches('https://.*')));
-      }
-      allow create: if signedIn() && validBlueTickApplication();
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt'])
-        && request.resource.data.status in ['pending','approved','rejected']
-        && request.resource.data.adminNote is string
-        && request.resource.data.adminNote.size() <= 500
-        && request.resource.data.reviewedAt is timestamp;
-      allow delete: if isAdmin();
-    }
-
-    match /reports/{reportId} {
-      allow create: if signedIn()
-        && request.resource.data.keys().hasAll(['uid','module','subject','message','status','adminReply','createdAt'])
-        && request.resource.data.keys().hasOnly(['uid','module','subject','message','status','adminReply','createdAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.module in ['rishta','earning','video','callchat','general']
-        && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 100
-        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 1500
-        && request.resource.data.status == 'open' && request.resource.data.adminReply == '' && request.resource.data.createdAt is timestamp;
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminReply'])
-        && request.resource.data.status in ['open','in_progress','resolved','rejected']
-        && request.resource.data.adminReply is string && request.resource.data.adminReply.size() <= 1500;
-      allow delete: if isAdmin();
-    }
-    match /{document=**} { allow read, write: if false; }
-  }
+ match /databases/{database}/documents {
+  function signedIn(){return request.auth!=null;}
+  function isAdmin(){return signedIn()&&request.auth.token.email=='creationsm786@gmail.com';}
+  function validProfileData(){return request.resource.data.keys().hasAll(['uid','name','gender','age','city','education','profession','about','photoUrl','status','createdAt'])&&request.resource.data.keys().hasOnly(['uid','name','gender','age','city','education','profession','about','photoUrl','status','createdAt'])&&request.resource.data.uid is string&&request.resource.data.name is string&&request.resource.data.name.size()>0&&request.resource.data.name.size()<=80&&request.resource.data.gender in ['male','female','khawaja_sira']&&request.resource.data.age is int&&request.resource.data.age>=18&&request.resource.data.age<=100&&request.resource.data.city is string&&request.resource.data.city.size()>0&&request.resource.data.city.size()<=80&&request.resource.data.education is string&&request.resource.data.education.size()>0&&request.resource.data.education.size()<=100&&request.resource.data.profession is string&&request.resource.data.profession.size()>0&&request.resource.data.profession.size()<=100&&request.resource.data.about is string&&request.resource.data.about.size()<=500&&request.resource.data.photoUrl is string&&(request.resource.data.photoUrl==''||request.resource.data.photoUrl.matches('https://.*'))&&request.resource.data.status=='pending'&&request.resource.data.createdAt is timestamp;}
+  match /admins/{id}{allow read:if isAdmin();allow write:if false;}
+  match /profiles/{id}{allow create:if signedIn()&&request.auth.uid==id&&request.resource.data.uid==request.auth.uid&&validProfileData();allow read:if isAdmin()||(signedIn()&&request.auth.uid==id)||resource.data.status=='approved';allow update:if isAdmin()||(signedIn()&&request.auth.uid==id&&resource.data.uid==request.auth.uid&&resource.data.status=='pending'&&request.resource.data.uid==resource.data.uid&&request.resource.data.status=='pending'&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','age','city','education','profession','about','photoUrl'])&&validProfileData());allow delete:if isAdmin();}
+  match /creatorApplications/{uid}{allow create:if signedIn()&&request.auth.uid==uid&&request.resource.data.keys().hasAll(['uid','platform','channelUrl','proofUrl','note','status','createdAt','updatedAt'])&&request.resource.data.keys().hasOnly(['uid','platform','channelUrl','proofUrl','note','status','createdAt','updatedAt'])&&request.resource.data.uid==request.auth.uid&&request.resource.data.platform in ['youtube','tiktok']&&request.resource.data.channelUrl is string&&request.resource.data.channelUrl.matches('https://.*')&&request.resource.data.proofUrl is string&&(request.resource.data.proofUrl==''||request.resource.data.proofUrl.matches('https://.*'))&&request.resource.data.note is string&&request.resource.data.note.size()<=500&&request.resource.data.status=='pending'&&request.resource.data.createdAt is timestamp&&request.resource.data.updatedAt is timestamp;allow read:if isAdmin()||(signedIn()&&request.auth.uid==uid);allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])&&request.resource.data.status in ['approved','rejected'];allow delete:if isAdmin();}
+  match /blueTickApplications/{id}{allow create:if signedIn()&&request.resource.data.uid==request.auth.uid&&request.resource.data.email==request.auth.token.email&&request.resource.data.module in ['rishta','earning','video','callchat']&&request.resource.data.plan in ['1day','7days','1month','6months','1year','lifetime','monetized']&&request.resource.data.status=='pending'&&request.resource.data.createdAt is timestamp&&(request.resource.data.plan!='monetized'||(request.resource.data.creatorPlatform in ['youtube','tiktok','instagram','facebook']&&request.resource.data.creatorLink is string&&request.resource.data.creatorLink.matches('https://.*')));allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt'])&&request.resource.data.status in ['pending','approved','rejected']&&request.resource.data.adminNote is string&&request.resource.data.adminNote.size()<=500&&request.resource.data.reviewedAt is timestamp;allow delete:if isAdmin();}
+  match /reports/{id}{allow create:if signedIn()&&request.resource.data.uid==request.auth.uid&&request.resource.data.module in ['rishta','earning','video','callchat','general']&&request.resource.data.subject is string&&request.resource.data.subject.size()>0&&request.resource.data.subject.size()<=100&&request.resource.data.message is string&&request.resource.data.message.size()>0&&request.resource.data.message.size()<=1500&&request.resource.data.status=='open'&&request.resource.data.adminReply==''&&request.resource.data.createdAt is timestamp;allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminReply'])&&request.resource.data.status in ['open','in_progress','resolved','rejected']&&request.resource.data.adminReply is string&&request.resource.data.adminReply.size()<=1500;allow delete:if isAdmin();}
+  match /earningTasks/{id}{allow read:if signedIn();allow create,update,delete:if isAdmin();}
+  match /earningSubmissions/{id}{allow create:if signedIn()&&request.resource.data.uid==request.auth.uid&&request.resource.data.keys().hasAll(['uid','taskId','taskTitle','reward','proof','status','createdAt'])&&request.resource.data.keys().hasOnly(['uid','taskId','taskTitle','reward','proof','status','createdAt'])&&request.resource.data.reward is number&&request.resource.data.reward>0&&request.resource.data.proof is string&&request.resource.data.proof.size()>0&&request.resource.data.proof.size()<=500&&request.resource.data.status=='pending'&&request.resource.data.createdAt is timestamp;allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])&&request.resource.data.status in ['approved','rejected'];allow delete:if isAdmin();}
+  match /earningWallets/{uid}{allow read:if isAdmin()||(signedIn()&&request.auth.uid==uid);allow write:if isAdmin();}
+  match /earningTransactions/{id}{allow create,update,delete:if isAdmin();allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);}
+  match /earningWithdrawals/{id}{allow create:if signedIn()&&request.resource.data.uid==request.auth.uid&&request.resource.data.keys().hasAll(['uid','amount','method','account','status','createdAt'])&&request.resource.data.keys().hasOnly(['uid','amount','method','account','status','createdAt'])&&request.resource.data.amount is int&&request.resource.data.amount>0&&request.resource.data.method in ['JazzCash','EasyPaisa','Bank Transfer']&&request.resource.data.account is string&&request.resource.data.account.size()>4&&request.resource.data.account.size()<=80&&request.resource.data.status=='pending'&&request.resource.data.createdAt is timestamp;allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])&&request.resource.data.status in ['paid','rejected'];allow delete:if isAdmin();}
+  match /{document=**}{allow read,write:if false;}
+ }
 }
