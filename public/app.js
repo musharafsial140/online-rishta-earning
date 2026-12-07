@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
@@ -132,6 +132,41 @@ $('submitProfile').onclick = async () => {
   }
 };
 
+
+
+$('checkReport').onclick = async () => {
+  const trackingNumber = $('trackingNumber').value.trim();
+  const result = $('trackingResult');
+  if (!trackingNumber) {
+    result.textContent = 'براہِ کرم ٹریکنگ نمبر درج کریں۔';
+    return;
+  }
+  result.textContent = 'شکایت کی معلومات تلاش کی جا رہی ہیں…';
+  $('checkReport').disabled = true;
+  try {
+    await authReady;
+    if (!user) {
+      result.textContent = 'براہِ کرم اسی RoGo اکاؤنٹ میں لاگ اِن کریں جس سے شکایت جمع کروائی تھی۔';
+      return;
+    }
+    const reportSnapshot = await getDoc(doc(db, 'reports', trackingNumber));
+    if (!reportSnapshot.exists()) {
+      result.textContent = 'اس ٹریکنگ نمبر سے کوئی شکایت نہیں ملی۔ نمبر دوبارہ چیک کریں۔';
+      return;
+    }
+    const report = reportSnapshot.data();
+    if (report.uid !== user.uid) {
+      result.textContent = 'یہ شکایت اس اکاؤنٹ سے منسلک نہیں ہے۔ اسی اکاؤنٹ میں لاگ اِن کریں جس سے شکایت جمع کروائی تھی۔';
+      return;
+    }
+    const labels = {open:'نئی', in_progress:'جاری', resolved:'حل شدہ', rejected:'مسترد'};
+    result.textContent = 'موضوع: ' + report.subject + '\nحالت: ' + (labels[report.status] || report.status) + '\nایڈمن جواب: ' + (report.adminReply || 'ابھی ایڈمن کا جواب موصول نہیں ہوا۔');
+  } catch (error) {
+    result.textContent = 'شکایت چیک نہیں ہو سکی (' + (error.code || 'error') + '): ' + error.message;
+  } finally {
+    $('checkReport').disabled = false;
+  }
+};
 
 $('submitReport').onclick = async () => {
   if (reporting) return;
