@@ -110,8 +110,7 @@ $('submitProfile').onclick = async () => {
   const education = $('education').value.trim();
   const profession = $('profession').value.trim();
   const about = $('about').value.trim();
-  // Keep an empty photoUrl for compatibility with the current Firestore schema.
-  const photoUrl = ''; 
+  const photoUrl = $('photoUrl').value.trim();
 
   if (!name || !gender || !ageText || !city || !education || !profession) {
     return say('profileMsg', 'نام، جنس، عمر، شہر، تعلیم اور پیشہ لازمی ہیں۔');
@@ -134,7 +133,7 @@ $('submitProfile').onclick = async () => {
   if (photoUrl) {
     try {
       const parsedUrl = new URL(photoUrl);
-      if (parsedUrl.protocol !== 'https:') throw new Error();
+      if (parsedUrl.protocol !== 'https:' || !parsedUrl.hostname) throw new Error();
     } catch {
       return say('profileMsg', 'تصویر کا درست HTTPS لنک درج کریں۔');
     }
@@ -170,6 +169,21 @@ $('submitProfile').onclick = async () => {
   }
 };
 
+const photoUrlInput = $('photoUrl');
+const photoPreview = $('photoPreview');
+photoUrlInput.addEventListener('input', () => {
+  const value = photoUrlInput.value.trim();
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || !url.hostname) throw new Error();
+    photoPreview.src = url.href;
+    photoPreview.hidden = false;
+    photoPreview.onerror = () => { photoPreview.hidden = true; photoPreview.removeAttribute('src'); };
+  } catch {
+    photoPreview.hidden = true;
+    photoPreview.removeAttribute('src');
+  }
+});
 
 
 $('checkReport').onclick = async () => {
