@@ -1,1 +1,114 @@
-<!doctype html><html lang="ur"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Online Rishta & Earning</title><link rel="stylesheet" href="styles.css"></head><body><header><div class="wrap"><b>🇵🇰 Online Rishta & Earning</b><p>Rishta bhi, aitmaad bhi, kamai bhi</p><div class="hero"><h1>رشتہ بھی، اعتماد بھی، کمائی بھی</h1><p>پاکستان کے لیے ایک بااعتماد پلیٹ فارم</p></div></div></header><main class="wrap"><div class="grid"><section class="card big"><div class="emoji">❤️</div><h2>رشتہ</h2><p>پروفائل بنائیں اور منظور شدہ پروفائلز تلاش کریں۔</p><a class="btn" href="#profile">رشتہ شروع کریں</a></section><section class="card big"><div class="emoji">💰</div><h2>ارننگ</h2><p>ہنر اور کاروباری مواقع کے لیے معلومات۔</p><a class="btn" href="#earning">ارننگ دیکھیں</a></section></div><section class="card"><h2>اکاؤنٹ</h2><label>Email</label><input id="email" type="email"><label>Password</label><input id="password" type="password"><button id="signup">Sign up</button> <button id="login">Login</button> <button id="logout">Logout</button><p id="authMsg"></p></section><section class="card" id="profile"><h2>رشتہ پروفائل — عمر 18 سال یا زیادہ</h2><div class="row"><div><label>نام</label><input id="name"></div><div><label>Gender</label><select id="gender"><option value="">Select</option><option value="male">Male</option><option value="female">Female</option></select></div><div><label>Age</label><input id="age" type="number" min="18"></div></div><div class="row"><div><label>City</label><input id="city"></div><div><label>Education</label><input id="education"></div><div><label>Profession</label><input id="profession"></div></div><label>About</label><textarea id="about"></textarea><label>Photo URL (optional)</label><input id="photoUrl" type="url" placeholder="https://..."><button id="submitProfile">منظوری کے لیے بھیجیں</button><p id="profileMsg"></p><div class="note">پروفائل منظوری تک پوشیدہ رہے گا۔ یہ فارم تصویر اپ لوڈ نہیں کرتا، صرف لنک لیتا ہے۔</div></section><section class="card" id="earning"><h2>💰 Earning</h2><p>اس starter میں حقیقی ادائیگی یا کیش آؤٹ فعال نہیں ہے۔</p></section><section class="card"><a class="btn" href="search.html">منظور شدہ پروفائلز تلاش کریں</a> <a class="btn" href="dashboard.html">Admin Dashboard</a></section></main><footer>© Online Rishta & Earning</footer><script type="module" src="app.js"></script></body></html>
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="RoGo App — رشتہ بھی، اعتماد بھی، کمائی بھی">
+  <title>RoGo App | رشتہ بھی، اعتماد بھی، کمائی بھی</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="RoGo home"><span class="brand-mark">R</span><span><strong>RoGo</strong><small>ONE APP · FOUR SERVICES</small></span></a>
+      <button id="languageToggle" class="language-toggle" type="button" aria-label="Switch language">English</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow" data-ur="پاکستان کے لیے ایک پلیٹ فارم" data-en="ONE PLATFORM FOR PAKISTAN">پاکستان کے لیے ایک پلیٹ فارم</div>
+      <h1 data-ur="رشتہ بھی، اعتماد بھی، کمائی بھی" data-en="Rishta bhi, Aitmaad bhi, Kamai bhi">رشتہ بھی، اعتماد بھی، کمائی بھی</h1>
+      <p data-ur="خوش آمدید! اپنی ضرورت کے مطابق RoGo کی سروس منتخب کریں۔" data-en="Welcome! Choose the RoGo service you need.">خوش آمدید! اپنی ضرورت کے مطابق RoGo کی سروس منتخب کریں۔</p>
+      <div class="hero-rule"></div>
+    </section>
+
+    <section class="services" aria-labelledby="servicesTitle">
+      <div class="section-heading">
+        <div><span class="eyebrow" data-ur="ہماری سروسز" data-en="OUR SERVICES">ہماری سروسز</span><h2 id="servicesTitle" data-ur="RoGo کی چار سہولتیں" data-en="Four services. One RoGo.">RoGo کی چار سہولتیں</h2></div>
+        <span class="service-count">01 — 04</span>
+      </div>
+      <div class="service-grid">
+        <article class="service-card rishta-card">
+          <div class="service-top"><span class="service-icon">♡</span><span class="service-number">01</span></div>
+          <h3>RoGo Rishta App</h3>
+          <p data-ur="اپنا رشتہ پروفائل بنائیں اور صرف منظور شدہ پروفائلز دیکھیں۔" data-en="Create your marriage profile and explore approved profiles.">اپنا رشتہ پروفائل بنائیں اور صرف منظور شدہ پروفائلز دیکھیں۔</p>
+          <a class="service-link" href="#profile" data-ur="رشتہ شروع کریں ↗" data-en="Get started ↗">رشتہ شروع کریں ↗</a>
+        </article>
+        <article class="service-card earning-card">
+          <div class="service-top"><span class="service-icon">↗</span><span class="service-number">02</span></div>
+          <h3>RoGo Earning App</h3>
+          <p data-ur="کمائی، ممبرشپ اور ادائیگیوں سے متعلق معلومات۔" data-en="Information about earning, membership and payments.">کمائی، ممبرشپ اور ادائیگیوں سے متعلق معلومات۔</p>
+          <a class="service-link" href="#earning" data-ur="تفصیل دیکھیں ↗" data-en="Explore ↗">تفصیل دیکھیں ↗</a>
+        </article>
+        <article class="service-card video-card">
+          <div class="service-top"><span class="service-icon">▶</span><span class="service-number">03</span></div>
+          <h3>RoGo Video</h3>
+          <p data-ur="ویڈیوز دیکھنے اور شیئر کرنے کی سروس — تیاری کے مرحلے میں۔" data-en="A place to watch and share videos — coming soon.">ویڈیوز دیکھنے اور شیئر کرنے کی سروس — تیاری کے مرحلے میں۔</p>
+          <a class="service-link" href="#video" data-ur="مزید جانیں ↗" data-en="Learn more ↗">مزید جانیں ↗</a>
+        </article>
+        <article class="service-card chat-card">
+          <div class="service-top"><span class="service-icon">⌁</span><span class="service-number">04</span></div>
+          <h3>RoGo Call &amp; Chat</h3>
+          <p data-ur="پیغام، آڈیو اور ویڈیو کال کی سہولت — تیاری کے مرحلے میں۔" data-en="Messaging, audio and video calls — coming soon.">پیغام، آڈیو اور ویڈیو کال کی سہولت — تیاری کے مرحلے میں۔</p>
+          <a class="service-link" href="#callchat" data-ur="مزید جانیں ↗" data-en="Learn more ↗">مزید جانیں ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="card account-card" id="account">
+      <div class="section-heading"><div><span class="eyebrow" data-ur="محفوظ رسائی" data-en="SECURE ACCESS">محفوظ رسائی</span><h2 data-ur="اکاؤنٹ بنائیں یا لاگ اِن کریں" data-en="Create an account or log in">اکاؤنٹ بنائیں یا لاگ اِن کریں</h2></div></div>
+      <div class="account-fields">
+        <div><label for="email" data-ur="ای میل" data-en="Email">ای میل</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+        <div><label for="password" data-ur="پاس ورڈ" data-en="Password">پاس ورڈ</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+      </div>
+      <div class="actions"><button id="signup" data-ur="اکاؤنٹ بنائیں" data-en="Sign up">اکاؤنٹ بنائیں</button><button id="login" class="button-outline" data-ur="لاگ اِن" data-en="Log in">لاگ اِن</button><button id="logout" class="button-quiet" data-ur="لاگ آؤٹ" data-en="Log out">لاگ آؤٹ</button></div>
+      <p id="authMsg" class="status-message" role="status">براہِ کرم لاگ اِن کریں۔</p>
+    </section>
+
+    <section class="card" id="profile">
+      <div class="section-heading"><div><span class="eyebrow">ROGO RISHTA</span><h2 data-ur="اپنا رشتہ پروفائل بنائیں" data-en="Create your Rishta profile">اپنا رشتہ پروفائل بنائیں</h2><p data-ur="صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔ منظوری تک پروفائل دوسروں سے پوشیدہ رہے گا۔" data-en="For adults aged 18+. Your profile stays hidden until an admin approves it.">صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔ منظوری تک پروفائل دوسروں سے پوشیدہ رہے گا۔</p></div></div>
+      <div class="form-grid">
+        <div><label for="name" data-ur="نام" data-en="Name">نام</label><input id="name"></div>
+        <div><label for="gender" data-ur="جنس" data-en="Gender">جنس</label><select id="gender"><option value="" data-ur="منتخب کریں" data-en="Select">منتخب کریں</option><option value="male">Male</option><option value="female">Female</option></select></div>
+        <div><label for="age" data-ur="عمر" data-en="Age">عمر</label><input id="age" type="number" min="18" max="100"></div>
+        <div><label for="city" data-ur="شہر" data-en="City">شہر</label><input id="city"></div>
+        <div><label for="education" data-ur="تعلیم" data-en="Education">تعلیم</label><input id="education"></div>
+        <div><label for="profession" data-ur="پیشہ" data-en="Profession">پیشہ</label><input id="profession"></div>
+      </div>
+      <label for="about" data-ur="اپنے بارے میں" data-en="About you">اپنے بارے میں</label><textarea id="about" rows="4"></textarea>
+      <label for="photoUrl" data-ur="تصویر کا لنک (اختیاری)" data-en="Photo URL (optional)">تصویر کا لنک (اختیاری)</label><input id="photoUrl" type="url" placeholder="https://...">
+      <button id="submitProfile" data-ur="منظوری کے لیے جمع کریں" data-en="Submit for review">منظوری کے لیے جمع کریں</button>
+      <p id="profileMsg" class="status-message" role="status"></p>
+      <div class="notice" data-ur="یاد دہانی: پروفائل پہلے ایڈمن کی منظوری سے گزرے گا۔ زیرِ التوا یا مسترد شدہ پروفائل کسی دوسرے صارف کو نظر نہیں آئے گا۔ تصویر اپ لوڈ فی الحال دستیاب نہیں؛ صرف HTTPS لنک دیا جا سکتا ہے۔" data-en="Note: Every profile is reviewed by an admin first. Pending or rejected profiles are hidden from other users. Image upload is not available yet; an HTTPS link can be provided.">یاد دہانی: پروفائل پہلے ایڈمن کی منظوری سے گزرے گا۔ زیرِ التوا یا مسترد شدہ پروفائل کسی دوسرے صارف کو نظر نہیں آئے گا۔ تصویر اپ لوڈ فی الحال دستیاب نہیں؛ صرف HTTPS لنک دیا جا سکتا ہے۔</div>
+    </section>
+
+    <section class="feature-grid">
+      <article class="card feature-card" id="earning"><span class="eyebrow">ROGO EARNING</span><h2 data-ur="کمائی کی معلومات" data-en="Earning information">کمائی کی معلومات</h2><p data-ur="والٹ، حقیقی ادائیگیاں اور کیش آؤٹ ابھی فعال نہیں ہیں۔ ان فیچرز کو محفوظ ادائیگی کے نظام کے ساتھ الگ مرحلے میں بنایا جائے گا۔" data-en="Wallet, real payments and cash-out are not active yet. These features will be built in a separate phase with secure payment handling.">والٹ، حقیقی ادائیگیاں اور کیش آؤٹ ابھی فعال نہیں ہیں۔ ان فیچرز کو محفوظ ادائیگی کے نظام کے ساتھ الگ مرحلے میں بنایا جائے گا۔</p></article>
+      <article class="card feature-card" id="video"><span class="eyebrow">ROGO VIDEO</span><h2 data-ur="ویڈیو سروس" data-en="Video service">ویڈیو سروس</h2><p data-ur="ویڈیو دیکھنے اور اپ لوڈ کرنے کا حصہ ابھی تیاری میں ہے۔" data-en="Video viewing and upload are still in development.">ویڈیو دیکھنے اور اپ لوڈ کرنے کا حصہ ابھی تیاری میں ہے۔</p></article>
+      <article class="card feature-card" id="callchat"><span class="eyebrow">ROGO CALL &amp; CHAT</span><h2 data-ur="کال اور چیٹ" data-en="Call & Chat">کال اور چیٹ</h2><p data-ur="میسجنگ، آڈیو کال اور ویڈیو کال ابھی فعال نہیں ہیں۔" data-en="Messaging, audio calls and video calls are not active yet.">میسجنگ، آڈیو کال اور ویڈیو کال ابھی فعال نہیں ہیں۔</p></article>
+    </section>
+
+    <section class="card links-card"><a class="btn" href="search.html" data-ur="منظور شدہ رشتے تلاش کریں" data-en="Search approved profiles">منظور شدہ رشتے تلاش کریں</a><a class="btn button-outline" href="dashboard.html" data-ur="ایڈمن پینل" data-en="Admin dashboard">ایڈمن پینل</a></section>
+  </main>
+  <footer><div class="wrap"><strong>RoGo App</strong><p data-ur="رشتہ بھی، اعتماد بھی، کمائی بھی" data-en="Rishta bhi, Aitmaad bhi, Kamai bhi">رشتہ بھی، اعتماد بھی، کمائی بھی</p><small>© RoGo App</small></div></footer>
+
+  <script>
+    (() => {
+      const button = document.getElementById('languageToggle');
+      let language = 'ur';
+      button.addEventListener('click', () => {
+        language = language === 'ur' ? 'en' : 'ur';
+        document.documentElement.lang = language;
+        document.documentElement.dir = language === 'ur' ? 'rtl' : 'ltr';
+        document.querySelectorAll('[data-ur][data-en]').forEach(node => {
+          node.textContent = node.dataset[language];
+        });
+        button.textContent = language === 'ur' ? 'English' : 'اردو';
+      });
+    })();
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
