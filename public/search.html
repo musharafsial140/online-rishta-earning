@@ -36,7 +36,9 @@ async function load(){
    const details=document.createElement('p');
    const labels={male:'مرد',female:'عورت',khawaja_sira:'خواجہ سرا'};
    details.textContent=[labels[p.gender]||p.gender,p.age,p.city,p.education,p.profession,p.about].filter(Boolean).join(' • ');
-   card.append(details);$('results').append(card);
+   card.append(details);
+   const tickLink=document.createElement('a');tickLink.className='btn profile-tick-link';tickLink.href='blue-tick.html';tickLink.textContent='RoGo Blue Tick — Blue Tick درخواست دیں';card.append(tickLink);
+   $('results').append(card);
   });
  }catch(error){$('msg').textContent=error.message}
 }

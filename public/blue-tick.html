@@ -3,23 +3,37 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101522">
-<title>RoGo Blue Tick</title><link rel="stylesheet" href="styles.css">
+<title>RoGo Blue Tick — پیکجز</title><link rel="stylesheet" href="styles.css">
 <style>
-.tick-page{min-height:70vh;display:grid;place-items:center;padding:34px 0}
-.tick-panel{width:min(100%,520px);text-align:center;padding:38px 24px}
-.tick-mark{width:82px;height:82px;margin:0 auto 20px;display:grid;place-items:center;background:#1877f2;border-radius:28px;box-shadow:0 10px 26px #1877f233}
-.tick-mark svg{width:48px;height:48px;fill:#fff}
-.tick-panel h1{font-size:30px;margin:0 0 22px}
-.tick-action{background:#1877f2;border-color:#1877f2;border-radius:14px;padding:15px 28px;font-size:17px;min-width:230px}
+.tick-wrap{max-width:760px;margin:34px auto}
+.tick-head{text-align:center;padding:26px 12px}
+.tick-seal{width:76px;height:76px;margin:auto auto 14px;display:grid;place-items:center;background:#087bea;border:5px solid white;outline:3px solid #087bea;border-radius:34% 42% 36% 44%;box-shadow:0 4px 14px #087bea33}
+.tick-seal svg{width:42px;height:42px;fill:#fff}
+.tick-head h1{margin:8px 0;font-size:30px}
+.tick-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tick-plan{border:1px solid var(--line);border-radius:16px;padding:17px;background:#fff;text-align:center}
+.tick-plan strong{display:block;font-size:19px}.tick-plan span{color:#1768d5;font-weight:800;font-size:22px}
+.free-plan{margin-top:14px;padding:18px;border:1px solid #b8d9ff;background:#f1f7ff;border-radius:16px}
+.tick-apply{display:flex;justify-content:center;margin-top:22px}
+.tick-apply .btn{background:#1877f2;border-color:#1877f2;padding:14px 26px;font-size:16px}
+@media(max-width:520px){.tick-plans{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><span class="brand-mark">R</span><span><strong>RoGo</strong><small>BLUE TICK</small></span></a><a class="button-outline" href="index.html">واپس</a></div></header>
-<main class="wrap tick-page">
-<section class="card tick-panel">
-<div class="tick-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9.2 16.2-4.3-4.2-1.8 1.8 6.1 6.1L21 8.1l-1.8-1.8z"/></svg></div>
-<h1>RoGo Blue Tick</h1>
-<a class="btn tick-action" href="blue-tick-apply.html">Blue Tick درخواست</a>
+<main class="wrap tick-wrap">
+<section class="card">
+<div class="tick-head"><div class="tick-seal" aria-label="Blue Tick"><svg viewBox="0 0 24 24"><path d="m9.2 16.2-4.3-4.2-1.8 1.8 6.1 6.1L21 8.1l-1.8-1.8z"/></svg></div><h1>RoGo Blue Tick</h1><p>اپنا تصدیقی پیکج منتخب کریں</p></div>
+<div class="tick-plans">
+<div class="tick-plan"><strong>1 دن</strong><span>100 روپے</span></div>
+<div class="tick-plan"><strong>7 دن</strong><span>700 روپے</span></div>
+<div class="tick-plan"><strong>1 ماہ</strong><span>3,000 روپے</span></div>
+<div class="tick-plan"><strong>6 ماہ</strong><span>6,000 روپے</span></div>
+<div class="tick-plan"><strong>1 سال</strong><span>12,000 روپے</span></div>
+<div class="tick-plan"><strong>لائف ٹائم</strong><span>20,000 روپے</span></div>
+</div>
+<div class="free-plan"><strong>مونیٹائزڈ کریئیٹرز کے لیے مفت Blue Tick</strong><p>جس صارف کے اکاؤنٹ پر YouTube یا TikTok کی مونیٹائزیشن فعال ہو، وہ ثبوت کے ساتھ مفت Blue Tick کی درخواست دے سکتا ہے۔ تصدیق کے بعد ایڈمن منظوری دے گا۔</p><a href="blue-tick-apply.html?plan=monetized">مفت Blue Tick درخواست دیں</a></div>
+<div class="tick-apply"><a class="btn" href="blue-tick-apply.html">Blue Tick درخواست دیں</a></div>
+<p class="notice">درخواست جمع ہونے سے نشان خودکار طور پر فعال نہیں ہوگا۔ ایڈمن کی جانچ اور منظوری ضروری ہے۔ فی الحال آن لائن ادائیگی اور مونیٹائزیشن کی خودکار جانچ فعال نہیں؛ کسی کو رقم نہ بھیجیں۔</p>
 </section>
-</main>
-<footer><div class="wrap"><strong>RoGo</strong><p>رشتہ بھی، اعتماد بھی، کمائی بھی</p></div></footer>
+</main><footer><div class="wrap"><strong>RoGo</strong><p>رشتہ بھی، اعتماد بھی، کمائی بھی</p></div></footer>
 </body></html>
