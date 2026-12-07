@@ -1,1 +1,178 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin review</title><link rel="stylesheet" href="styles.css"></head><body><header><div class="wrap"><h2>Admin review dashboard</h2><a class="btn" href="index.html">Home</a></div></header><main class="wrap"><section class="card"><p>Demo admin gate only; not production secure.</p><label>Admin email</label><input id="email" type="email" value="creationsm786@gmail.com"><button id="load">Login & load pending</button><p id="msg"></p></section><div id="items" class="grid"></div></main><script type="module">import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,signInWithEmailAndPassword}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,collection,getDocs,query,where,doc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),ADMIN='creationsm786@gmail.com';async function load(){if(auth.currentUser?.email!==ADMIN){$('msg').textContent='Admin login required';return}const s=await getDocs(query(collection(db,'profiles'),where('status','==','pending')));$('msg').textContent=s.size+' pending';s.forEach(d=>{const p=d.data(),e=document.createElement('article');e.className='profile';const h=document.createElement('h3');h.textContent=[p.name,p.age,p.city].join(' — ');e.append(h);for(const status of ['approved','rejected']){const b=document.createElement('button');b.textContent=status;b.onclick=async()=>{await updateDoc(doc(db,'profiles',d.id),{status});e.remove()};e.append(b)}$('items').append(e)})}$('load').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),prompt('Enter admin password locally; never share it'));await load()}catch(e){$('msg').textContent=e.message}};</script></body></html>
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RoGo Admin — Profile Review</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-note{border:1px solid #d9a441;background:#fff8e8;padding:12px;border-radius:10px;margin:12px 0}
+    .admin-form{display:grid;gap:10px;max-width:520px}
+    .admin-form input{width:100%;box-sizing:border-box}
+    .profile img{max-width:120px;max-height:120px;object-fit:cover;border-radius:10px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    button:disabled{opacity:.6;cursor:wait}
+    #msg{white-space:pre-wrap}
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><h2>RoGo — ایڈمن پینل</h2><a class="btn" href="index.html">ہوم</a></div></header>
+  <main class="wrap">
+    <section class="card">
+      <h3>ایڈمن لاگ اِن</h3>
+      <p class="admin-note">اہم: یہ موجودہ ای میل پر مبنی ابتدائی ایڈمن چیک ہے، مکمل production-grade تحفظ نہیں۔ عوامی لانچ سے پہلے Firebase Custom Claims اور محفوظ backend لازمی بنائیں۔</p>
+      <div class="admin-form">
+        <label for="email">ایڈمن ای میل</label>
+        <input id="email" type="email" value="creationsm786@gmail.com" autocomplete="username">
+        <label for="password">پاس ورڈ</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="اپنا ایڈمن پاس ورڈ درج کریں">
+        <div class="actions">
+          <button id="login">لاگ اِن کریں</button>
+          <button id="logout" type="button" hidden>لاگ آؤٹ</button>
+          <button id="refresh" type="button" hidden>Pending دوبارہ لوڈ کریں</button>
+        </div>
+      </div>
+      <p id="msg" role="status" aria-live="polite">صرف مجاز ایڈمن لاگ اِن کر سکتا ہے۔</p>
+    </section>
+    <section>
+      <h3>منظوری کے منتظر پروفائلز</h3>
+      <div id="items" class="grid"></div>
+    </section>
+  </main>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+    import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+    import { firebaseConfig } from './firebase-config.js';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    const ADMIN_EMAIL = 'creationsm786@gmail.com';
+    let loading = false;
+
+    function message(text) { $('msg').textContent = text; }
+    function clearItems() { $('items').replaceChildren(); }
+
+    function addText(parent, tag, value) {
+      const node = document.createElement(tag);
+      node.textContent = value == null || value === '' ? '—' : String(value);
+      parent.append(node);
+      return node;
+    }
+
+    async function loadPending() {
+      if (loading) return;
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+        clearItems();
+        message('ایڈمن اکاؤنٹ سے لاگ اِن کریں۔');
+        return;
+      }
+      loading = true;
+      $('refresh').disabled = true;
+      clearItems();
+      message('پروفائلز لوڈ ہو رہی ہیں…');
+      try {
+        const snapshot = await getDocs(query(collection(db, 'profiles'), where('status', '==', 'pending')));
+        if (snapshot.empty) {
+          message('اس وقت کوئی پروفائل منظوری کے انتظار میں نہیں۔');
+          return;
+        }
+        message('کل ' + snapshot.size + ' پروفائلز منظوری کے منتظر ہیں۔');
+        snapshot.forEach(profileDoc => {
+          const profile = profileDoc.data();
+          const card = document.createElement('article');
+          card.className = 'profile';
+          addText(card, 'h3', profile.name);
+          addText(card, 'p', 'عمر: ' + (profile.age ?? '—') + ' | جنس: ' + (profile.gender ?? '—'));
+          addText(card, 'p', 'شہر: ' + (profile.city ?? '—'));
+          addText(card, 'p', 'تعلیم: ' + (profile.education ?? '—'));
+          addText(card, 'p', 'پیشہ: ' + (profile.profession ?? '—'));
+          addText(card, 'p', 'تعارف: ' + (profile.about ?? '—'));
+          if (typeof profile.photoUrl === 'string' && profile.photoUrl.startsWith('https://')) {
+            const photo = document.createElement('img');
+            photo.src = profile.photoUrl;
+            photo.alt = 'پروفائل تصویر';
+            photo.loading = 'lazy';
+            photo.referrerPolicy = 'no-referrer';
+            card.append(photo);
+          }
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+          for (const status of ['approved', 'rejected']) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = status === 'approved' ? 'منظور کریں' : 'مسترد کریں';
+            button.addEventListener('click', async () => {
+              const question = status === 'approved'
+                ? 'کیا آپ اس پروفائل کو منظور کرنا چاہتے ہیں؟ منظور ہونے پر یہ سرچ میں نظر آئے گا۔'
+                : 'کیا آپ اس پروفائل کو مسترد کرنا چاہتے ہیں؟';
+              if (!window.confirm(question)) return;
+              button.disabled = true;
+              try {
+                await updateDoc(doc(db, 'profiles', profileDoc.id), { status });
+                card.remove();
+                message('پروفائل ' + (status === 'approved' ? 'منظور' : 'مسترد') + ' کر دیا گیا۔');
+                if (!$('items').children.length) message('تمام زیرِ التوا پروفائلز کا جائزہ مکمل ہو گیا۔');
+              } catch (error) {
+                button.disabled = false;
+                message('کارروائی ناکام ہوئی: ' + error.message);
+              }
+            });
+            actions.append(button);
+          }
+          card.append(actions);
+          $('items').append(card);
+        });
+      } catch (error) {
+        message('پروفائلز لوڈ نہیں ہو سکیں: ' + error.message);
+      } finally {
+        loading = false;
+        $('refresh').disabled = false;
+      }
+    }
+
+    $('login').addEventListener('click', async () => {
+      const email = $('email').value.trim().toLowerCase();
+      const password = $('password').value;
+      if (email !== ADMIN_EMAIL) {
+        message('یہ ایڈمن ای میل مجاز نہیں ہے۔');
+        return;
+      }
+      if (!password) {
+        message('پاس ورڈ درج کریں۔');
+        return;
+      }
+      $('login').disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        $('password').value = '';
+      } catch (error) {
+        message('لاگ اِن نہیں ہو سکا: ' + error.message);
+      } finally {
+        $('login').disabled = false;
+      }
+    });
+
+    $('logout').addEventListener('click', async () => {
+      await signOut(auth);
+      clearItems();
+      message('آپ لاگ آؤٹ ہو گئے ہیں۔');
+    });
+    $('refresh').addEventListener('click', loadPending);
+
+    onAuthStateChanged(auth, user => {
+      const isAdmin = !!user && user.email === ADMIN_EMAIL;
+      $('logout').hidden = !isAdmin;
+      $('refresh').hidden = !isAdmin;
+      $('login').disabled = isAdmin;
+      if (isAdmin) loadPending();
+      else {
+        clearItems();
+        message(user ? 'یہ اکاؤنٹ ایڈمن نہیں ہے۔' : 'ایڈمن ای میل اور پاس ورڈ سے لاگ اِن کریں۔');
+      }
+    });
+  </script>
+</body>
+</html>
