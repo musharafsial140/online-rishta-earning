@@ -5,3 +5,13 @@
 .rogo-verified-badge svg{width:17px;height:17px;fill:#fff;stroke:#fff;stroke-width:1.2}
 
 .profile-tick-link{display:inline-flex;margin-top:8px;background:#1877f2;border-color:#1877f2;color:#fff;font-size:12px;padding:9px 13px;border-radius:10px}
+
+/* Personal profile panel */
+#myProfilePanel{border-color:#e8dfd0;background:linear-gradient(145deg,#fff,#fffdf8);box-shadow:0 12px 35px #47351a0a}
+#myProfilePanel .section-heading h2{color:#302a22}
+#myProfileEdit{margin-top:18px;padding:18px;border:1px solid #eee3d1;border-radius:15px;background:#fbf8f2}
+#myProfileEdit h3{margin:0 0 10px;color:#705638}
+#myProfileEdit label{color:#51483d}
+#myProfileEdit input,#myProfileEdit textarea{border-radius:11px;border-color:#e4ded4}
+#myProfileEdit .actions{margin-top:14px}
+#myProfileEditMsg{font-weight:600}
