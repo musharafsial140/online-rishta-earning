@@ -69,7 +69,8 @@ $('submitProfile').onclick = async () => {
   const education = $('education').value.trim();
   const profession = $('profession').value.trim();
   const about = $('about').value.trim();
-  const photoUrl = $('photoUrl').value.trim();
+  // Keep an empty photoUrl for compatibility with the current Firestore schema.
+  const photoUrl = ''; 
 
   if (!name || !gender || !ageText || !city || !education || !profession) {
     return say('profileMsg', 'نام، جنس، عمر، شہر، تعلیم اور پیشہ لازمی ہیں۔');
