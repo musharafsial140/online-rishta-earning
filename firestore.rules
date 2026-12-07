@@ -144,7 +144,7 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.owner==request.auth.uid;
       allow update: if false;
     }
-  match /earningTasks/{id}{allow read:if signedIn();allow create,update,delete:if isAdmin();}
+  match /earningTasks/{id}{allow read:if signedIn();allow create:if isAdmin()&&request.resource.data.keys().hasAll(['title','description','reward','country','active','createdAt','createdBy'])&&request.resource.data.keys().hasOnly(['title','description','reward','country','active','createdAt','createdBy'])&&request.resource.data.title is string&&request.resource.data.title.size()>0&&request.resource.data.title.size()<=100&&request.resource.data.description is string&&request.resource.data.description.size()>0&&request.resource.data.description.size()<=1000&&request.resource.data.reward is int&&request.resource.data.reward>0&&request.resource.data.reward<=1000000&&request.resource.data.country is string&&request.resource.data.country.size()<=80&&request.resource.data.active==true&&request.resource.data.createdAt is timestamp&&request.resource.data.createdBy==request.auth.uid;allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])&&request.resource.data.active is bool;allow delete:if isAdmin();}
   match /earningSubmissions/{id}{
     allow create: if signedIn()
       && request.resource.data.uid == request.auth.uid
