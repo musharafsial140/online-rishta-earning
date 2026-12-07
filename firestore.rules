@@ -1,123 +1,63 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    // Temporary admin check. Replace with a trusted Firebase custom claim
-    // before public production launch.
+    function signedIn() { return request.auth != null; }
     function isAdmin() {
-      return signedIn()
-        && request.auth.token.email == 'creationsm786@gmail.com';
+      return signedIn() && request.auth.token.email == 'creationsm786@gmail.com';
     }
-
     function validProfileData() {
-      return request.resource.data.keys().hasAll([
-          'uid', 'name', 'gender', 'age', 'city', 'education',
-          'profession', 'about', 'photoUrl', 'status', 'createdAt'
-        ])
-        && request.resource.data.keys().hasOnly([
-          'uid', 'name', 'gender', 'age', 'city', 'education',
-          'profession', 'about', 'photoUrl', 'status', 'createdAt'
-        ])
+      return request.resource.data.keys().hasAll(['uid','name','gender','age','city','education','profession','about','photoUrl','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','name','gender','age','city','education','profession','about','photoUrl','status','createdAt'])
         && request.resource.data.uid is string
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 80
-        && request.resource.data.gender in ['male', 'female', 'khawaja_sira']
-        && request.resource.data.age is int
-        && request.resource.data.age >= 18
-        && request.resource.data.age <= 100
-        && request.resource.data.city is string
-        && request.resource.data.city.size() > 0
-        && request.resource.data.city.size() <= 80
-        && request.resource.data.education is string
-        && request.resource.data.education.size() > 0
-        && request.resource.data.education.size() <= 100
-        && request.resource.data.profession is string
-        && request.resource.data.profession.size() > 0
-        && request.resource.data.profession.size() <= 100
-        && request.resource.data.about is string
-        && request.resource.data.about.size() <= 500
-        && request.resource.data.photoUrl is string
-        && (request.resource.data.photoUrl == ''
-          || request.resource.data.photoUrl.matches('https://.*'))
-        && request.resource.data.status == 'pending'
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.gender in ['male','female','khawaja_sira']
+        && request.resource.data.age is int && request.resource.data.age >= 18 && request.resource.data.age <= 100
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
+        && request.resource.data.education is string && request.resource.data.education.size() > 0 && request.resource.data.education.size() <= 100
+        && request.resource.data.profession is string && request.resource.data.profession.size() > 0 && request.resource.data.profession.size() <= 100
+        && request.resource.data.about is string && request.resource.data.about.size() <= 500
+        && request.resource.data.photoUrl is string && (request.resource.data.photoUrl == '' || request.resource.data.photoUrl.matches('https://.*'))
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
     }
-
-    // Preserve the existing admin-document read access; never allow client writes.
-    match /admins/{document} {
-      allow read: if isAdmin();
-      allow write: if false;
-    }
-
+    match /admins/{document} { allow read: if isAdmin(); allow write: if false; }
     match /profiles/{profileId} {
-      // New profiles are private and always start as pending.
-      allow create: if signedIn()
-        && request.auth.uid == profileId
-        && request.resource.data.uid == request.auth.uid
-        && validProfileData();
-
-      // Only the owner and admin can read pending/rejected profiles.
-      // Other signed-in or public visitors can read approved profiles only.
-      allow read: if isAdmin()
-        || (signedIn() && request.auth.uid == profileId)
-        || resource.data.status == 'approved';
-
-      // Owners may edit their own pending profile, but cannot approve it,
-      // change its owner UID, or change its review status.
-      allow update: if isAdmin()
-        || (signedIn()
-          && request.auth.uid == profileId
-          && resource.data.uid == request.auth.uid
-          && resource.data.status == 'pending'
-          && request.resource.data.uid == resource.data.uid
-          && request.resource.data.status == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'name', 'gender', 'age', 'city', 'education',
-            'profession', 'about', 'photoUrl'
-          ])
-          && validProfileData());
-
+      allow create: if signedIn() && request.auth.uid == profileId && request.resource.data.uid == request.auth.uid && validProfileData();
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == profileId) || resource.data.status == 'approved';
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == profileId && resource.data.uid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.uid == resource.data.uid && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','age','city','education','profession','about','photoUrl']) && validProfileData());
       allow delete: if isAdmin();
     }
-
+    match /creatorApplications/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['uid','platform','channelUrl','proofUrl','note','status','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','platform','channelUrl','proofUrl','note','status','createdAt','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.platform in ['youtube','tiktok']
+        && request.resource.data.channelUrl is string && request.resource.data.channelUrl.matches('https://.*')
+        && request.resource.data.proofUrl is string && (request.resource.data.proofUrl == '' || request.resource.data.proofUrl.matches('https://.*'))
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])
+        && request.resource.data.status in ['approved','rejected'];
+      allow delete: if isAdmin();
+    }
     match /reports/{reportId} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasAll([
-          'uid', 'module', 'subject', 'message', 'status', 'adminReply', 'createdAt'
-        ])
-        && request.resource.data.keys().hasOnly([
-          'uid', 'module', 'subject', 'message', 'status', 'adminReply', 'createdAt'
-        ])
+        && request.resource.data.keys().hasAll(['uid','module','subject','message','status','adminReply','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','module','subject','message','status','adminReply','createdAt'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.module in ['rishta', 'earning', 'video', 'callchat', 'general']
-        && request.resource.data.subject is string
-        && request.resource.data.subject.size() > 0
-        && request.resource.data.subject.size() <= 100
-        && request.resource.data.message is string
-        && request.resource.data.message.size() > 0
-        && request.resource.data.message.size() <= 1500
-        && request.resource.data.status == 'open'
-        && request.resource.data.adminReply == ''
-        && request.resource.data.createdAt is timestamp;
-
-      allow read: if isAdmin()
-        || (signedIn() && resource.data.uid == request.auth.uid);
-
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminReply'])
-        && request.resource.data.status in ['open', 'in_progress', 'resolved', 'rejected']
-        && request.resource.data.adminReply is string
-        && request.resource.data.adminReply.size() <= 1500;
-
+        && request.resource.data.module in ['rishta','earning','video','callchat','general']
+        && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 100
+        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 1500
+        && request.resource.data.status == 'open' && request.resource.data.adminReply == '' && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminReply'])
+        && request.resource.data.status in ['open','in_progress','resolved','rejected']
+        && request.resource.data.adminReply is string && request.resource.data.adminReply.size() <= 1500;
       allow delete: if isAdmin();
     }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /{document=**} { allow read, write: if false; }
   }
 }
