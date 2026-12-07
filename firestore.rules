@@ -87,9 +87,12 @@ service cloud.firestore {
     }
     match /depositTransactionClaims/{txnKey} {
       allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','depositId','createdAt'])
         && request.resource.data.keys().hasOnly(['uid','depositId','createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.depositId is string
+        && request.resource.data.depositId.size() > 0
+        && request.resource.data.depositId.size() <= 128
         && request.resource.data.createdAt is timestamp
         && txnKey.size() >= 4 && txnKey.size() <= 100;
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
@@ -99,6 +102,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasAll(['uid','trackingId','name','phone','amount','method','transactionId','txnKey','screenshotData','status','createdAt'])
         && request.resource.data.keys().hasOnly(['uid','trackingId','name','phone','amount','method','transactionId','txnKey','screenshotData','status','createdAt'])
+        && request.resource.data.txnKey is string
+        && request.resource.data.txnKey.size() >= 4
+        && request.resource.data.txnKey.size() <= 100
         && existsAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey))
         && getAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.uid == request.auth.uid
         && getAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.depositId == depositId
