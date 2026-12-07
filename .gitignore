@@ -67,3 +67,8 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# Firebase Admin service-account credentials (never commit)
+service-account*.json
+*-firebase-adminsdk-*.json
+*.service-account.json
