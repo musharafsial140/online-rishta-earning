@@ -7,11 +7,14 @@ service cloud.firestore {
     }
     function validProfileData() {
       return request.resource.data.keys().hasAll(['uid','name','gender','age','city','education','profession','about','photoUrl','status','createdAt'])
-        && request.resource.data.keys().hasOnly(['uid','name','gender','age','city','education','profession','about','photoUrl','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','name','gender','age','province','district','tehsil','city','education','profession','about','photoUrl','status','createdAt'])
         && request.resource.data.uid is string
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
         && request.resource.data.gender in ['male','female','khawaja_sira']
         && request.resource.data.age is int && request.resource.data.age >= 18 && request.resource.data.age <= 100
+        && (!request.resource.data.keys().hasAny(['province']) || (request.resource.data.province is string && request.resource.data.province.size() <= 80))
+        && (!request.resource.data.keys().hasAny(['district']) || (request.resource.data.district is string && request.resource.data.district.size() <= 80))
+        && (!request.resource.data.keys().hasAny(['tehsil']) || (request.resource.data.tehsil is string && request.resource.data.tehsil.size() <= 80))
         && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
         && request.resource.data.education is string && request.resource.data.education.size() > 0 && request.resource.data.education.size() <= 100
         && request.resource.data.profession is string && request.resource.data.profession.size() > 0 && request.resource.data.profession.size() <= 100
@@ -23,7 +26,7 @@ service cloud.firestore {
     match /profiles/{profileId} {
       allow create: if signedIn() && request.auth.uid == profileId && request.resource.data.uid == request.auth.uid && validProfileData();
       allow read: if isAdmin() || (signedIn() && request.auth.uid == profileId) || resource.data.status == 'approved';
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == profileId && resource.data.uid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.uid == resource.data.uid && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','age','city','education','profession','about','photoUrl']) && validProfileData());
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == profileId && resource.data.uid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.uid == resource.data.uid && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','age','province','district','tehsil','city','education','profession','about','photoUrl']) && validProfileData());
       allow delete: if isAdmin();
     }
     match /creatorApplications/{uid} {
