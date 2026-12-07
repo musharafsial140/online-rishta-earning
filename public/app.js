@@ -80,7 +80,7 @@ $('submitProfile').onclick = async () => {
     return say('profileMsg', 'نام، جنس، عمر، شہر، تعلیم اور پیشہ لازمی ہیں۔');
   }
 
-  if (!['male', 'female'].includes(gender)) {
+  if (!['male', 'female', 'khawaja_sira'].includes(gender)) {
     return say('profileMsg', 'درست جنس منتخب کریں۔');
   }
 
