@@ -16,7 +16,11 @@ import{getFirestore,collection,getDocs,query,where}from'https://www.gstatic.com/
 import{firebaseConfig}from'./firebase-config.js';
 const db=getFirestore(initializeApp(firebaseConfig)),$=id=>document.getElementById(id);
 async function load(){
+ const button=$('go');
  $('results').innerHTML='';
+ button.disabled=true;
+ button.textContent='تلاش جاری ہے…';
+ $('msg').textContent='منظور شدہ پروفائلز تلاش ہو رہے ہیں…';
  try{
   const snapshot=await getDocs(query(collection(db,'profiles'),where('status','==','approved')));
   let profiles=snapshot.docs.map(d=>d.data());
@@ -24,6 +28,12 @@ async function load(){
   const matches=(value,filter)=>!filter||(typeof value==='string'&&value.toLowerCase().includes(filter));
   profiles=profiles.filter(p=>matches(p.province,province)&&matches(p.district,district)&&matches(p.tehsil,tehsil)&&matches(p.city,city)&&(!gender||p.gender===gender));
   $('msg').textContent=profiles.length+' منظور شدہ پروفائلز ملے';
+  if(!profiles.length){
+   const empty=document.createElement('section');empty.className='card search-empty-state';
+   const title=document.createElement('h2');title.textContent='کوئی پروفائل نہیں ملی';
+   const note=document.createElement('p');note.textContent='اپنے فلٹرز تبدیل کر کے دوبارہ تلاش کریں۔ صرف ایڈمن کی منظور شدہ پروفائلز یہاں دکھائی جاتی ہیں۔';
+   empty.append(title,note);$('results').append(empty);
+  }
   profiles.forEach(p=>{
    const card=document.createElement('article');card.className='profile search-profile-card';
    if(p.photoUrl?.startsWith('https://')){const img=document.createElement('img');img.src=p.photoUrl;img.alt='پروفائل تصویر';img.loading='lazy';img.referrerPolicy='no-referrer';img.className='search-profile-photo';img.onerror=()=>img.remove();card.append(img)}
@@ -41,8 +51,11 @@ async function load(){
    const tickLink=document.createElement('a');tickLink.className='btn profile-tick-link';tickLink.href='blue-tick.html';tickLink.textContent='RoGo Blue Tick — Blue Tick درخواست دیں';card.append(tickLink);
    $('results').append(card);
   });
- }catch(error){$('msg').textContent='پروفائل لوڈ نہیں ہو سکے۔ براہِ کرم دوبارہ کوشش کریں۔ '+error.message}
+ }catch(error){$('msg').textContent='پروفائل لوڈ نہیں ہو سکے۔ براہِ کرم انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔';console.error('RoGo profile search failed:',error)}
+ finally{button.disabled=false;button.textContent='پروفائل تلاش کریں'}
 }
-$('go').onclick=load;load();
+$('go').onclick=load;
+['province','district','tehsil','city','gender'].forEach(id=>$(id).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();load()}}));
+load();
 </script>
 </body></html>
