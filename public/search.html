@@ -7,7 +7,7 @@
 <body>
 <header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><span class="brand-mark">R</span><span><strong>RoGo</strong><small>APPROVED RISHTA PROFILES</small></span></a><a class="btn button-outline" href="index.html">واپس ہوم</a></div></header>
 <main class="wrap">
-<section class="hero search-hero"><div class="eyebrow">ROGO RISHTA</div><h1>منظور شدہ رشتے</h1><p>صرف ایڈمن کی منظور کردہ پروفائلز یہاں دکھائی جاتی ہیں۔</p></section><section class="card search-filters"><div class="form-grid"><div><label for="city">شہر یا علاقہ</label><input id="city" placeholder="مثلاً لاہور"></div><div><label for="gender">جنس</label><select id="gender"><option value="">سب</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select></div></div><button id="go">پروفائل تلاش کریں</button><p id="msg" class="status-message" aria-live="polite">پروفائل لوڈ ہو رہے ہیں…</p></section>
+<section class="hero search-hero"><div class="eyebrow">ROGO RISHTA</div><h1>منظور شدہ رشتے</h1><p>صرف ایڈمن کی منظور کردہ پروفائلز یہاں دکھائی جاتی ہیں۔</p></section><section class="card search-filters"><div class="form-grid"><div><label for="province">صوبہ</label><select id="province"><option value="">تمام صوبے</option><option>پنجاب</option><option>سندھ</option><option>خیبر پختونخوا</option><option>بلوچستان</option><option>اسلام آباد</option><option>گلگت بلتستان</option><option>آزاد کشمیر</option></select></div><div><label for="district">ضلع</label><input id="district" placeholder="مثلاً وہاڑی"></div><div><label for="tehsil">تحصیل</label><input id="tehsil" placeholder="مثلاً بورےوالا"></div><div><label for="city">شہر / گاؤں / چک</label><input id="city" placeholder="مثلاً چک 140 ای بی"></div><div><label for="gender">جنس</label><select id="gender"><option value="">سب</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select></div></div><button id="go">پروفائل تلاش کریں</button><p id="msg" class="status-message" aria-live="polite">پروفائل لوڈ ہو رہے ہیں…</p></section>
 <div id="results" class="search-profile-grid"></div>
 </main>
 <script type="module">
@@ -20,8 +20,9 @@ async function load(){
  try{
   const snapshot=await getDocs(query(collection(db,'profiles'),where('status','==','approved')));
   let profiles=snapshot.docs.map(d=>d.data());
-  const city=$('city').value.toLowerCase(),gender=$('gender').value;
-  profiles=profiles.filter(p=>(!city||(p.city||'').toLowerCase().includes(city))&&(!gender||p.gender===gender));
+  const province=$('province').value.trim().toLowerCase(),district=$('district').value.trim().toLowerCase(),tehsil=$('tehsil').value.trim().toLowerCase(),city=$('city').value.trim().toLowerCase(),gender=$('gender').value;
+  const matches=(value,filter)=>!filter||(typeof value==='string'&&value.toLowerCase().includes(filter));
+  profiles=profiles.filter(p=>matches(p.province,province)&&matches(p.district,district)&&matches(p.tehsil,tehsil)&&matches(p.city,city)&&(!gender||p.gender===gender));
   $('msg').textContent=profiles.length+' منظور شدہ پروفائلز ملے';
   profiles.forEach(p=>{
    const card=document.createElement('article');card.className='profile search-profile-card';
@@ -35,7 +36,7 @@ async function load(){
    card.append(heading);
    const details=document.createElement('p');details.className='search-profile-meta';
    const labels={male:'مرد',female:'عورت',khawaja_sira:'خواجہ سرا'};
-   details.textContent=[labels[p.gender]||p.gender,p.age,p.city,p.education,p.profession,p.about].filter(Boolean).join(' • ');
+   details.textContent=[labels[p.gender]||p.gender,p.age,[p.province,p.district,p.tehsil,p.city].filter(Boolean).join('، '),p.education,p.profession,p.about].filter(Boolean).join(' • ');
    card.append(details);
    const tickLink=document.createElement('a');tickLink.className='btn profile-tick-link';tickLink.href='blue-tick.html';tickLink.textContent='RoGo Blue Tick — Blue Tick درخواست دیں';card.append(tickLink);
    $('results').append(card);
