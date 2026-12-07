@@ -1,1 +1,45 @@
-<!doctype html><html lang="ur"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Search</title><link rel="stylesheet" href="styles.css"></head><body><header><div class="wrap"><h2>منظور شدہ پروفائلز</h2><a class="btn" href="index.html">Home</a></div></header><main class="wrap"><section class="card"><label>City</label><input id="city"><label>Gender</label><select id="gender"><option value="">All</option><option value="male">Male</option><option value="female">Female</option><option value="khawaja_sira">Transgender</option></select><button id="go">Search</button><p id="msg"></p></section><div id="results" class="grid"></div></main><script type="module">import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getFirestore,collection,getDocs,query,where}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';const db=getFirestore(initializeApp(firebaseConfig)),$=id=>document.getElementById(id);async function load(){ $('results').innerHTML='';try{const s=await getDocs(query(collection(db,'profiles'),where('status','==','approved')));let a=s.docs.map(d=>d.data());const c=$('city').value.toLowerCase(),g=$('gender').value;a=a.filter(p=>(!c||(p.city||'').toLowerCase().includes(c))&&(!g||p.gender===g));$('msg').textContent=a.length+' profiles';a.forEach(p=>{const e=document.createElement('article');e.className='profile';if(p.photoUrl?.startsWith('https://')){const im=document.createElement('img');im.src=p.photoUrl;e.append(im)}const h=document.createElement('h3');h.textContent=p.name;e.append(h);const t=document.createElement('p');const genderLabels={male:'Male',female:'Female',khawaja_sira:'Transgender'};t.textContent=[genderLabels[p.gender]||p.gender,p.age,p.city,p.education,p.profession,p.about].join(' • ');e.append(t);$('results').append(e)})}catch(e){$('msg').textContent=e.message}}$('go').onclick=load;load();</script></body></html>
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoGo — منظور شدہ پروفائلز</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="wrap"><h2>منظور شدہ پروفائلز</h2><a class="btn" href="index.html">Home</a></div></header>
+<main class="wrap">
+<section class="card"><label for="city">شہر</label><input id="city"><label for="gender">جنس</label><select id="gender"><option value="">سب</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select><button id="go">تلاش کریں</button><p id="msg"></p></section>
+<div id="results" class="grid"></div>
+</main>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+import{getFirestore,collection,getDocs,query,where}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{firebaseConfig}from'./firebase-config.js';
+const db=getFirestore(initializeApp(firebaseConfig)),$=id=>document.getElementById(id);
+async function load(){
+ $('results').innerHTML='';
+ try{
+  const snapshot=await getDocs(query(collection(db,'profiles'),where('status','==','approved')));
+  let profiles=snapshot.docs.map(d=>d.data());
+  const city=$('city').value.toLowerCase(),gender=$('gender').value;
+  profiles=profiles.filter(p=>(!city||(p.city||'').toLowerCase().includes(city))&&(!gender||p.gender===gender));
+  $('msg').textContent=profiles.length+' پروفائلز';
+  profiles.forEach(p=>{
+   const card=document.createElement('article');card.className='profile';
+   if(p.photoUrl?.startsWith('https://')){const img=document.createElement('img');img.src=p.photoUrl;img.alt='Profile photo';card.append(img)}
+   const heading=document.createElement('h3');heading.className='profile-name';heading.textContent=p.name||'';
+   if(p.creatorVerified===true){
+    const badge=document.createElement('span');badge.className='rogo-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','RoGo verified creator');badge.title='RoGo Verified Creator';
+    badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 16.2 4.9 12l-1.8 1.8 6.1 6.1L21 8.1l-1.8-1.8z"/></svg>';
+    heading.append(' ',badge);
+   }
+   card.append(heading);
+   const details=document.createElement('p');
+   const labels={male:'مرد',female:'عورت',khawaja_sira:'خواجہ سرا'};
+   details.textContent=[labels[p.gender]||p.gender,p.age,p.city,p.education,p.profession,p.about].filter(Boolean).join(' • ');
+   card.append(details);$('results').append(card);
+  });
+ }catch(error){$('msg').textContent=error.message}
+}
+$('go').onclick=load;load();
+</script>
+</body></html>
