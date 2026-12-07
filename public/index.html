@@ -80,16 +80,28 @@
       <label for="about" data-ur="اپنے بارے میں" data-en="About you">اپنے بارے میں</label><textarea id="about" rows="4"></textarea>
       <button id="submitProfile" data-ur="منظوری کے لیے جمع کریں" data-en="Submit for review">منظوری کے لیے جمع کریں</button>
       <p id="profileMsg" class="status-message" role="status"></p>
-      <div class="notice" data-ur="یاد دہانی: پروفائل پہلے ایڈمن کی منظوری سے گزرے گا۔ زیرِ التوا یا مسترد شدہ پروفائل کسی دوسرے صارف کو نظر نہیں آئے گا۔" data-en="Note: Every profile is reviewed by an admin first. Pending or rejected profiles are hidden from other users.">یاد دہانی: پروفائل پہلے ایڈمن کی منظوری سے گزرے گا۔ زیرِ التوا یا مسترد شدہ پروفائل کسی دوسرے صارف کو نظر نہیں آئے گا۔ تصویر اپ لوڈ فی الحال دستیاب نہیں؛ صرف HTTPS لنک دیا جا سکتا ہے۔</div>
+      <div class="notice" data-ur="یاد دہانی: پروفائل پہلے ایڈمن کی منظوری سے گزرے گا۔ زیرِ التوا یا مسترد شدہ پروفائل کسی دوسرے صارف کو نظر نہیں آئے گا۔" data-en="Note: Every profile is reviewed by an admin first. Pending or rejected profiles are hidden from other users.">یاد دہانی: پروفائل پہلے ایڈمن کی منظوری سے گزرے گا۔ زیرِ التوا یا مسترد شدہ پروفائل کسی دوسرے صارف کو نظر نہیں آئے گا۔ تصویر اپ لوڈ فی الحال دستیاب نہیں۔</div>
     </section>
 
-    <section class="feature-grid">
+
+    <section class="card" id="report">
+      <div class="section-heading"><div><span class="eyebrow">ROGO SUPPORT</span><h2 data-ur="مسئلہ یا شکایت درج کریں" data-en="Report a problem">مسئلہ یا شکایت درج کریں</h2><p data-ur="اپنی سروس منتخب کریں اور مسئلہ واضح لکھیں۔ شکایت صرف آپ اور ایڈمن دیکھ سکیں گے۔" data-en="Choose a service and describe the issue. Only you and the admin can view your report.">اپنی سروس منتخب کریں اور مسئلہ واضح لکھیں۔ شکایت صرف آپ اور ایڈمن دیکھ سکیں گے۔</p></div></div>
+      <label for="reportModule" data-ur="متعلقہ سروس" data-en="Service">متعلقہ سروس</label>
+      <select id="reportModule">
+        <option value="rishta">RoGo Rishta</option><option value="earning">RoGo Earning</option><option value="video">RoGo Video</option><option value="callchat">RoGo Call &amp; Chat</option><option value="general">عام مسئلہ / General</option>
+      </select>
+      <label for="reportSubject" data-ur="موضوع" data-en="Subject">موضوع</label><input id="reportSubject" maxlength="100">
+      <label for="reportMessage" data-ur="تفصیل" data-en="Details">تفصیل</label><textarea id="reportMessage" rows="4" maxlength="1500"></textarea>
+      <button id="submitReport" data-ur="شکایت جمع کریں" data-en="Submit report">شکایت جمع کریں</button>
+      <p id="reportMsg" class="status-message" role="status"></p>
+    </section>
+\n    <section class="feature-grid">
       <article class="card feature-card" id="earning"><span class="eyebrow">ROGO EARNING</span><h2 data-ur="کمائی کی معلومات" data-en="Earning information">کمائی کی معلومات</h2><p data-ur="والٹ، حقیقی ادائیگیاں اور کیش آؤٹ ابھی فعال نہیں ہیں۔ ان فیچرز کو محفوظ ادائیگی کے نظام کے ساتھ الگ مرحلے میں بنایا جائے گا۔" data-en="Wallet, real payments and cash-out are not active yet. These features will be built in a separate phase with secure payment handling.">والٹ، حقیقی ادائیگیاں اور کیش آؤٹ ابھی فعال نہیں ہیں۔ ان فیچرز کو محفوظ ادائیگی کے نظام کے ساتھ الگ مرحلے میں بنایا جائے گا۔</p></article>
       <article class="card feature-card" id="video"><span class="eyebrow">ROGO VIDEO</span><h2 data-ur="ویڈیو سروس" data-en="Video service">ویڈیو سروس</h2><p data-ur="ویڈیو دیکھنے اور اپ لوڈ کرنے کا حصہ ابھی تیاری میں ہے۔" data-en="Video viewing and upload are still in development.">ویڈیو دیکھنے اور اپ لوڈ کرنے کا حصہ ابھی تیاری میں ہے۔</p></article>
       <article class="card feature-card" id="callchat"><span class="eyebrow">ROGO CALL &amp; CHAT</span><h2 data-ur="کال اور چیٹ" data-en="Call & Chat">کال اور چیٹ</h2><p data-ur="میسجنگ، آڈیو کال اور ویڈیو کال ابھی فعال نہیں ہیں۔" data-en="Messaging, audio calls and video calls are not active yet.">میسجنگ، آڈیو کال اور ویڈیو کال ابھی فعال نہیں ہیں۔</p></article>
     </section>
 
-    <section class="card links-card"><a class="btn" href="search.html" data-ur="منظور شدہ رشتے تلاش کریں" data-en="Search approved profiles">منظور شدہ رشتے تلاش کریں</a><a class="btn button-outline" href="dashboard.html" data-ur="ایڈمن پینل" data-en="Admin dashboard">ایڈمن پینل</a></section>
+    <section class="card links-card"><a class="btn" href="search.html" data-ur="منظور شدہ رشتے تلاش کریں" data-en="Search approved profiles">منظور شدہ رشتے تلاش کریں</a><a class="btn button-outline" href="#report" data-ur="شکایت درج کریں" data-en="Report a problem">شکایت درج کریں</a><a class="btn button-outline" href="dashboard.html" data-ur="ایڈمن پینل" data-en="Admin dashboard">ایڈمن پینل</a></section>
   </main>
   <footer><div class="wrap"><strong>RoGo App</strong><p data-ur="رشتہ بھی، اعتماد بھی، کمائی بھی" data-en="Rishta bhi, Aitmaad bhi, Kamai bhi">رشتہ بھی، اعتماد بھی، کمائی بھی</p><small>© RoGo App</small></div></footer>
 
