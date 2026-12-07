@@ -29,14 +29,14 @@
         <div class="actions">
           <button id="login">لاگ اِن کریں</button>
           <button id="logout" type="button" hidden>لاگ آؤٹ</button>
-          <button id="refresh" type="button" hidden>Pending دوبارہ لوڈ کریں</button>
+          <button id="refresh" type="button" hidden>Pending دوبارہ لوڈ کریں</button><button id="refreshReports" type="button" hidden>شکایات دوبارہ لوڈ کریں</button>
         </div>
       </div>
       <p id="msg" role="status" aria-live="polite">صرف مجاز ایڈمن لاگ اِن کر سکتا ہے۔</p>
     </section>
     <section>
       <h3>منظوری کے منتظر پروفائلز</h3>
-      <div id="items" class="grid"></div>
+      <div id="items" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div id="reports" class="grid"></div>
     </section>
   </main>
   <script type="module">
@@ -160,14 +160,14 @@
       clearItems();
       message('آپ لاگ آؤٹ ہو گئے ہیں۔');
     });
-    $('refresh').addEventListener('click', loadPending);
+    $('refresh').addEventListener('click', loadPending);\n    $('refreshReports').addEventListener('click', loadReports);
 
     onAuthStateChanged(auth, user => {
       const isAdmin = !!user && user.email === ADMIN_EMAIL;
       $('logout').hidden = !isAdmin;
-      $('refresh').hidden = !isAdmin;
+      $('refresh').hidden = !isAdmin;\n      $('refreshReports').hidden = !isAdmin;
       $('login').disabled = isAdmin;
-      if (isAdmin) loadPending();
+      if (isAdmin) { loadPending(); loadReports(); }
       else {
         clearItems();
         message(user ? 'یہ اکاؤنٹ ایڈمن نہیں ہے۔' : 'ایڈمن ای میل اور پاس ورڈ سے لاگ اِن کریں۔');
