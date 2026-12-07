@@ -10,6 +10,9 @@ const $ = id => document.getElementById(id);
 
 let user = null;
 let submitting = false;
+let reporting = false;
+let resolveAuthReady;
+const authReady = new Promise(resolve => { resolveAuthReady = resolve; });
 
 const say = (id, message) => {
   $(id).textContent = message;
@@ -51,6 +54,7 @@ $('logout').onclick = async () => {
 
 onAuthStateChanged(auth, currentUser => {
   user = currentUser;
+  resolveAuthReady(currentUser);
   say('authMsg', user ? 'Logged in: ' + user.email : 'Please login');
 });
 
@@ -130,6 +134,8 @@ $('submitProfile').onclick = async () => {
 
 
 $('submitReport').onclick = async () => {
+  if (reporting) return;
+  await authReady;
   if (!user) return say('reportMsg', 'شکایت جمع کرنے سے پہلے لاگ اِن کریں۔');
   const module = $('reportModule').value;
   const subject = $('reportSubject').value.trim();
@@ -137,19 +143,21 @@ $('submitReport').onclick = async () => {
   if (!subject || !message) return say('reportMsg', 'موضوع اور شکایت کی تفصیل دونوں درج کریں۔');
   if (subject.length > 100 || message.length > 1500) return say('reportMsg', 'متن مقررہ حد سے زیادہ ہے۔');
   const button = $('submitReport');
+  reporting = true;
   button.disabled = true;
   say('reportMsg', 'شکایت جمع ہو رہی ہے…');
   try {
-    await addDoc(collection(db, 'reports'), {
+    const reportRef = await addDoc(collection(db, 'reports'), {
       uid: user.uid, module, subject, message,
       status: 'open', adminReply: '', createdAt: serverTimestamp()
     });
     $('reportSubject').value = '';
     $('reportMessage').value = '';
-    say('reportMsg', 'آپ کی شکایت محفوظ ہو گئی ہے۔ ایڈمن اس کا جائزہ لے گا۔');
+    say('reportMsg', 'آپ کی شکایت محفوظ ہو گئی ہے۔ ٹریکنگ نمبر: ' + reportRef.id);
   } catch (error) {
-    say('reportMsg', 'شکایت جمع نہیں ہو سکی: ' + error.message);
+    say('reportMsg', 'شکایت جمع نہیں ہو سکی (' + error.code + '): ' + error.message);
   } finally {
+    reporting = false;
     button.disabled = false;
   }
 };
