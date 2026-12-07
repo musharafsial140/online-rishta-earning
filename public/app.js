@@ -117,6 +117,9 @@ $('submitProfile').onclick = async () => {
   const gender = $('gender').value;
   const ageText = $('age').value.trim();
   const age = Number(ageText);
+  const province = $('province').value.trim();
+  const district = $('district').value.trim();
+  const tehsil = $('tehsil').value.trim();
   const city = $('city').value.trim();
   const education = $('education').value.trim();
   const profession = $('profession').value.trim();
@@ -135,7 +138,7 @@ $('submitProfile').onclick = async () => {
     return say('profileMsg', 'رشتہ پروفائل کے لیے عمر 18 سے 100 سال ہونی چاہیے۔');
   }
 
-  if (name.length > 80 || city.length > 80 ||
+  if (name.length > 80 || province.length > 80 || district.length > 80 || tehsil.length > 80 || city.length > 80 ||
       education.length > 100 || profession.length > 100 ||
       about.length > 500) {
     return say('profileMsg', 'کسی خانے کی معلومات بہت لمبی ہیں۔ مختصر کریں۔');
@@ -155,6 +158,9 @@ $('submitProfile').onclick = async () => {
     name,
     gender,
     age,
+    province,
+    district,
+    tehsil,
     city,
     education,
     profession,
