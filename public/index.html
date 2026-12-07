@@ -67,9 +67,11 @@
       <p id="authMsg" class="status-message" role="status">براہِ کرم لاگ اِن کریں۔</p>
     </section>
 
-    <section class="card" id="profile">
-      <div class="section-heading"><div><span class="eyebrow">ROGO RISHTA</span><h2 data-ur="اپنا رشتہ پروفائل بنائیں" data-en="Create your Rishta profile">اپنا رشتہ پروفائل بنائیں</h2><p data-ur="صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔ منظوری تک پروفائل دوسروں سے پوشیدہ رہے گا۔" data-en="For adults aged 18+. Your profile stays hidden until an admin approves it.">صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔ منظوری تک پروفائل دوسروں سے پوشیدہ رہے گا۔</p></div></div>
-      <div class="form-grid">
+    <section class="card rogo-profile-shell" id="profile">
+      <div class="profile-welcome"><div class="profile-emblem">♡</div><div><span class="eyebrow">ROGO RISHTA · YOUR PROFILE</span><h2 data-ur="ایک خوبصورت آغاز" data-en="A beautiful beginning">ایک خوبصورت آغاز</h2><p data-ur="اپنی بنیادی معلومات پُرسکون انداز میں درج کریں۔ اچھی اور مکمل معلومات سے پروفائل بہتر بنتا ہے۔" data-en="Add your details at your own pace. Clear, complete information makes a better profile.">اپنی بنیادی معلومات پُرسکون انداز میں درج کریں۔ اچھی اور مکمل معلومات سے پروفائل بہتر بنتا ہے۔</p></div></div>
+      <div class="profile-progress"><span>01</span><div><strong data-ur="بنیادی معلومات" data-en="Basic information">بنیادی معلومات</strong><small data-ur="آپ کی شناخت اور تعارف" data-en="Your identity and introduction">آپ کی شناخت اور تعارف</small></div><i></i><span class="profile-lock">🔒</span></div>
+      <p class="profile-privacy" data-ur="آپ کی پروفائل منظوری سے پہلے دوسرے صارفین کو نظر نہیں آئے گی۔" data-en="Your profile stays hidden from other users until approved.">آپ کی پروفائل منظوری سے پہلے دوسرے صارفین کو نظر نہیں آئے گی۔</p>
+      <div class="form-grid profile-form-grid">
         <div><label for="name" data-ur="نام" data-en="Name">نام</label><input id="name"></div>
         <div><label for="gender" data-ur="جنس" data-en="Gender">جنس</label><select id="gender"><option value="" data-ur="منتخب کریں" data-en="Select">منتخب کریں</option><option value="male" data-ur="مرد" data-en="Male">مرد</option><option value="female" data-ur="عورت" data-en="Female">عورت</option><option value="khawaja_sira" data-ur="خواجہ سرا" data-en="Transgender">خواجہ سرا</option></select></div>
         <div><label for="age" data-ur="عمر" data-en="Age">عمر</label><input id="age" type="number" min="18" max="100"></div>
@@ -77,8 +79,8 @@
         <div><label for="education" data-ur="تعلیم" data-en="Education">تعلیم</label><input id="education"></div>
         <div><label for="profession" data-ur="پیشہ" data-en="Profession">پیشہ</label><input id="profession"></div>
       </div>
-      <label for="about" data-ur="اپنے بارے میں" data-en="About you">اپنے بارے میں</label><textarea id="about" rows="4"></textarea>
-      <button id="submitProfile" data-ur="منظوری کے لیے جمع کریں" data-en="Submit for review">منظوری کے لیے جمع کریں</button>
+      <div class="profile-about"><label for="about" data-ur="اپنے بارے میں" data-en="About you">اپنے بارے میں</label><textarea id="about" rows="4" maxlength="500" placeholder="اپنی شخصیت، دلچسپیوں اور ترجیحات کے بارے میں مختصر لکھیں"></textarea><small data-ur="سادہ، سچی اور باوقار معلومات لکھیں۔ زیادہ سے زیادہ 500 حروف۔" data-en="Keep it simple, honest and respectful. Up to 500 characters.">سادہ، سچی اور باوقار معلومات لکھیں۔ زیادہ سے زیادہ 500 حروف۔</small></div>
+      <div class="profile-submit-row"><span data-ur="آپ کی معلومات محفوظ طریقے سے جمع ہوں گی" data-en="Your details will be submitted securely">آپ کی معلومات محفوظ طریقے سے جمع ہوں گی</span><button id="submitProfile" data-ur="پروفائل جمع کریں ←" data-en="Submit profile ←">پروفائل جمع کریں ←</button></div>
       <p id="profileMsg" class="status-message" role="status"></p>
       <div class="notice" data-ur="یاد دہانی: پروفائل پہلے ایڈمن کی منظوری سے گزرے گا۔ زیرِ التوا یا مسترد شدہ پروفائل کسی دوسرے صارف کو نظر نہیں آئے گا۔" data-en="Note: Every profile is reviewed by an admin first. Pending or rejected profiles are hidden from other users.">یاد دہانی: پروفائل پہلے ایڈمن کی منظوری سے گزرے گا۔ زیرِ التوا یا مسترد شدہ پروفائل کسی دوسرے صارف کو نظر نہیں آئے گا۔ تصویر اپ لوڈ فی الحال دستیاب نہیں۔</div>
     </section>
