@@ -67,9 +67,11 @@
       try {
         const snapshot = await getDocs(collection(db, 'reports'));
         if (snapshot.empty) {
-          addText($('reports'), 'p', 'ابھی کوئی شکایت موصول نہیں ہوئی۔');
+          addText($('reports'), 'p', 'ابھی کوئی شکایت موصول نہیں ہوئی۔ (Firestore reports: 0)');
+          message('ایڈمن لاگ اِن ہے؛ reports کلیکشن خالی ہے۔ پہلے ہوم پیج پر شکایت جمع کر کے کامیابی کا ٹریکنگ نمبر دیکھیں۔');
           return;
         }
+        message('کل ' + snapshot.size + ' شکایات موصول ہوئی ہیں۔');
         snapshot.forEach(reportDoc => {
           const report = reportDoc.data();
           const card = document.createElement('article');
@@ -116,7 +118,8 @@
           $('reports').append(card);
         });
       } catch (error) {
-        addText($('reports'), 'p', 'شکایات لوڈ نہیں ہو سکیں: ' + error.message);
+        addText($('reports'), 'p', 'شکایات لوڈ نہیں ہو سکیں (' + error.code + '): ' + error.message);
+        message('شکایات پڑھنے میں مسئلہ: ' + error.code);
       } finally {
         $('refreshReports').disabled = false;
       }
