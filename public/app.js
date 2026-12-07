@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { getFirestore, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
@@ -125,5 +125,31 @@ $('submitProfile').onclick = async () => {
   } finally {
     submitting = false;
     $('submitProfile').disabled = false;
+  }
+};
+
+
+$('submitReport').onclick = async () => {
+  if (!user) return say('reportMsg', 'شکایت جمع کرنے سے پہلے لاگ اِن کریں۔');
+  const module = $('reportModule').value;
+  const subject = $('reportSubject').value.trim();
+  const message = $('reportMessage').value.trim();
+  if (!subject || !message) return say('reportMsg', 'موضوع اور شکایت کی تفصیل دونوں درج کریں۔');
+  if (subject.length > 100 || message.length > 1500) return say('reportMsg', 'متن مقررہ حد سے زیادہ ہے۔');
+  const button = $('submitReport');
+  button.disabled = true;
+  say('reportMsg', 'شکایت جمع ہو رہی ہے…');
+  try {
+    await addDoc(collection(db, 'reports'), {
+      uid: user.uid, module, subject, message,
+      status: 'open', adminReply: '', createdAt: serverTimestamp()
+    });
+    $('reportSubject').value = '';
+    $('reportMessage').value = '';
+    say('reportMsg', 'آپ کی شکایت محفوظ ہو گئی ہے۔ ایڈمن اس کا جائزہ لے گا۔');
+  } catch (error) {
+    say('reportMsg', 'شکایت جمع نہیں ہو سکی: ' + error.message);
+  } finally {
+    button.disabled = false;
   }
 };

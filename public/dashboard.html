@@ -29,14 +29,14 @@
         <div class="actions">
           <button id="login">لاگ اِن کریں</button>
           <button id="logout" type="button" hidden>لاگ آؤٹ</button>
-          <button id="refresh" type="button" hidden>Pending دوبارہ لوڈ کریں</button>
+          <button id="refresh" type="button" hidden>Pending دوبارہ لوڈ کریں</button><button id="refreshReports" type="button" hidden>شکایات دوبارہ لوڈ کریں</button>
         </div>
       </div>
       <p id="msg" role="status" aria-live="polite">صرف مجاز ایڈمن لاگ اِن کر سکتا ہے۔</p>
     </section>
     <section>
       <h3>منظوری کے منتظر پروفائلز</h3>
-      <div id="items" class="grid"></div>
+      <div id="items" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div id="reports" class="grid"></div>
     </section>
   </main>
   <script type="module">
@@ -54,6 +54,73 @@
 
     function message(text) { $('msg').textContent = text; }
     function clearItems() { $('items').replaceChildren(); }
+
+    function clearReports() { $('reports').replaceChildren(); }
+
+    async function loadReports() {
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+        clearReports();
+        return;
+      }
+      $('refreshReports').disabled = true;
+      clearReports();
+      try {
+        const snapshot = await getDocs(collection(db, 'reports'));
+        if (snapshot.empty) {
+          addText($('reports'), 'p', 'ابھی کوئی شکایت موصول نہیں ہوئی۔');
+          return;
+        }
+        snapshot.forEach(reportDoc => {
+          const report = reportDoc.data();
+          const card = document.createElement('article');
+          card.className = 'profile card';
+          const modules = {rishta:'RoGo Rishta',earning:'RoGo Earning',video:'RoGo Video',callchat:'RoGo Call & Chat',general:'عام مسئلہ'};
+          addText(card, 'h3', modules[report.module] || report.module);
+          addText(card, 'p', 'موضوع: ' + report.subject);
+          addText(card, 'p', 'تفصیل: ' + report.message);
+          addText(card, 'p', 'صارف UID: ' + report.uid);
+          addText(card, 'p', 'حالت: ' + report.status);
+          addText(card, 'label', 'ایڈمن جواب');
+          const reply = document.createElement('textarea');
+          reply.maxLength = 1500;
+          reply.rows = 3;
+          reply.value = report.adminReply || '';
+          card.append(reply);
+          const status = document.createElement('select');
+          for (const value of ['open', 'in_progress', 'resolved', 'rejected']) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = ({open:'نئی',in_progress:'جاری',resolved:'حل شدہ',rejected:'مسترد'})[value];
+            status.append(option);
+          }
+          status.value = report.status || 'open';
+          card.append(status);
+          const save = document.createElement('button');
+          save.type = 'button';
+          save.textContent = 'جواب اور حالت محفوظ کریں';
+          save.addEventListener('click', async () => {
+            save.disabled = true;
+            try {
+              await updateDoc(doc(db, 'reports', reportDoc.id), {
+                adminReply: reply.value.trim(),
+                status: status.value
+              });
+              message('شکایت کا جواب اور حالت محفوظ ہو گئے۔');
+            } catch (error) {
+              message('شکایت اپ ڈیٹ نہیں ہو سکی: ' + error.message);
+            } finally {
+              save.disabled = false;
+            }
+          });
+          card.append(save);
+          $('reports').append(card);
+        });
+      } catch (error) {
+        addText($('reports'), 'p', 'شکایات لوڈ نہیں ہو سکیں: ' + error.message);
+      } finally {
+        $('refreshReports').disabled = false;
+      }
+    }
 
     function addText(parent, tag, value) {
       const node = document.createElement(tag);
@@ -161,13 +228,15 @@
       message('آپ لاگ آؤٹ ہو گئے ہیں۔');
     });
     $('refresh').addEventListener('click', loadPending);
+    $('refreshReports').addEventListener('click', loadReports);
 
     onAuthStateChanged(auth, user => {
       const isAdmin = !!user && user.email === ADMIN_EMAIL;
       $('logout').hidden = !isAdmin;
       $('refresh').hidden = !isAdmin;
+      $('refreshReports').hidden = !isAdmin;
       $('login').disabled = isAdmin;
-      if (isAdmin) loadPending();
+      if (isAdmin) { loadPending(); loadReports(); }
       else {
         clearItems();
         message(user ? 'یہ اکاؤنٹ ایڈمن نہیں ہے۔' : 'ایڈمن ای میل اور پاس ورڈ سے لاگ اِن کریں۔');
