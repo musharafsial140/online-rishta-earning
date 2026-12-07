@@ -99,9 +99,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasAll(['uid','trackingId','name','phone','amount','method','transactionId','txnKey','screenshotData','status','createdAt'])
         && request.resource.data.keys().hasOnly(['uid','trackingId','name','phone','amount','method','transactionId','txnKey','screenshotData','status','createdAt'])
-        && exists(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey))
-        && get(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.uid == request.auth.uid
-        && get(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.depositId == depositId
+        && existsAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey))
+        && getAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.depositId == depositId
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.trackingId is string && request.resource.data.trackingId.size() >= 12 && request.resource.data.trackingId.size() <= 60
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
