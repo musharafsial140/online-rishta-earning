@@ -43,6 +43,29 @@ service cloud.firestore {
         && request.resource.data.status in ['approved','rejected'];
       allow delete: if isAdmin();
     }
+
+    match /blueTickApplications/{applicationId} {
+      function validBlueTickApplication() {
+        return request.resource.data.keys().hasAll(['uid','email','module','plan','status','createdAt'])
+          && request.resource.data.keys().hasOnly(['uid','email','module','plan','status','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.module in ['rishta','earning','video','callchat']
+          && request.resource.data.plan in ['1day','7days','1month','6months','1year','lifetime']
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt is timestamp;
+      }
+      allow create: if signedIn() && validBlueTickApplication();
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt'])
+        && request.resource.data.status in ['pending','approved','rejected']
+        && request.resource.data.adminNote is string
+        && request.resource.data.adminNote.size() <= 500
+        && request.resource.data.reviewedAt is timestamp;
+      allow delete: if isAdmin();
+    }
+
     match /reports/{reportId} {
       allow create: if signedIn()
         && request.resource.data.keys().hasAll(['uid','module','subject','message','status','adminReply','createdAt'])
