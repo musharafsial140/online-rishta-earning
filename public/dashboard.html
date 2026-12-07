@@ -29,14 +29,14 @@
         <div class="actions">
           <button id="login">لاگ اِن کریں</button>
           <button id="logout" type="button" hidden>لاگ آؤٹ</button>
-          <button id="refresh" type="button" hidden>Pending دوبارہ لوڈ کریں</button><button id="refreshReports" type="button" hidden>شکایات دوبارہ لوڈ کریں</button>
+          <button id="refresh" type="button" hidden>Pending دوبارہ لوڈ کریں</button><button id="refreshReports" type="button" hidden>شکایات دوبارہ لوڈ کریں</button><button id="refreshApproved" type="button" hidden>منظور شدہ پروفائلز لوڈ کریں</button>
         </div>
       </div>
       <p id="msg" role="status" aria-live="polite">صرف مجاز ایڈمن لاگ اِن کر سکتا ہے۔</p>
     </section>
     <section>
       <h3>منظوری کے منتظر پروفائلز</h3>
-      <div id="items" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
+      <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
         <section class="card"><h3>RoGo Rishta <span id="count-rishta">(0)</span></h3><div id="queue-rishta" class="grid"></div></section>
         <section class="card"><h3>RoGo Earning <span id="count-earning">(0)</span></h3><div id="queue-earning" class="grid"></div></section>
         <section class="card"><h3>RoGo Video <span id="count-video">(0)</span></h3><div id="queue-video" class="grid"></div></section>
@@ -48,7 +48,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-    import { getFirestore, collection, getDocs, query, where, doc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+    import { getFirestore, collection, getDocs, query, where, doc, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
     import { firebaseConfig } from './firebase-config.js';
 
     const app = initializeApp(firebaseConfig);
@@ -66,6 +66,56 @@
         $('queue-' + key).replaceChildren();
         $('count-' + key).textContent = '(0)';
       });
+    }
+
+    async function loadApproved() {
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+        $('approvedItems').replaceChildren();
+        return;
+      }
+      $('refreshApproved').disabled = true;
+      $('approvedItems').replaceChildren();
+      try {
+        const snapshot = await getDocs(query(collection(db, 'profiles'), where('status', '==', 'approved')));
+        if (snapshot.empty) {
+          addText($('approvedItems'), 'p', 'کوئی منظور شدہ پروفائل موجود نہیں۔');
+          return;
+        }
+        snapshot.forEach(profileDoc => {
+          const profile = profileDoc.data();
+          const card = document.createElement('article');
+          card.className = 'profile card';
+          addText(card, 'h3', profile.name);
+          addText(card, 'p', 'UID: ' + profileDoc.id);
+          addText(card, 'p', 'عمر: ' + (profile.age ?? '—') + ' | جنس: ' + (profile.gender ?? '—'));
+          addText(card, 'p', 'شہر: ' + (profile.city ?? '—'));
+          addText(card, 'p', 'تعلیم: ' + (profile.education ?? '—'));
+          addText(card, 'p', 'پیشہ: ' + (profile.profession ?? '—'));
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.textContent = 'یہ پروفائل مستقل حذف کریں';
+          remove.addEventListener('click', async () => {
+            const confirmation = 'کیا آپ واقعی "' + (profile.name || 'یہ پروفائل') + '" کی پروفائل مستقل حذف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہو سکے گا۔';
+            if (!window.confirm(confirmation)) return;
+            remove.disabled = true;
+            try {
+              await deleteDoc(doc(db, 'profiles', profileDoc.id));
+              card.remove();
+              message('منتخب پروفائل مستقل حذف کر دی گئی۔');
+              if (!$('approvedItems').children.length) addText($('approvedItems'), 'p', 'کوئی منظور شدہ پروفائل موجود نہیں۔');
+            } catch (error) {
+              remove.disabled = false;
+              message('پروفائل حذف نہیں ہو سکی: ' + error.message);
+            }
+          });
+          card.append(remove);
+          $('approvedItems').append(card);
+        });
+      } catch (error) {
+        message('منظور شدہ پروفائلز لوڈ نہیں ہو سکیں: ' + error.message);
+      } finally {
+        $('refreshApproved').disabled = false;
+      }
     }
 
     async function loadReports() {
@@ -249,15 +299,15 @@
       message('آپ لاگ آؤٹ ہو گئے ہیں۔');
     });
     $('refresh').addEventListener('click', loadPending);
-    $('refreshReports').addEventListener('click', loadReports);
+    $('refreshReports').addEventListener('click', loadReports);\n    $('refreshApproved').addEventListener('click', loadApproved);
 
     onAuthStateChanged(auth, user => {
       const isAdmin = !!user && user.email === ADMIN_EMAIL;
       $('logout').hidden = !isAdmin;
       $('refresh').hidden = !isAdmin;
-      $('refreshReports').hidden = !isAdmin;
+      $('refreshReports').hidden = !isAdmin;\n      $('refreshApproved').hidden = !isAdmin;
       $('login').disabled = isAdmin;
-      if (isAdmin) { loadPending(); loadReports(); }
+      if (isAdmin) { loadPending(); loadReports(); loadApproved(); }
       else {
         clearItems();
         message(user ? 'یہ اکاؤنٹ ایڈمن نہیں ہے۔' : 'ایڈمن ای میل اور پاس ورڈ سے لاگ اِن کریں۔');
