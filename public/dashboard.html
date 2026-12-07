@@ -36,7 +36,13 @@
     </section>
     <section>
       <h3>منظوری کے منتظر پروفائلز</h3>
-      <div id="items" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div id="reports" class="grid"></div>
+      <div id="items" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
+        <section class="card"><h3>RoGo Rishta <span id="count-rishta">(0)</span></h3><div id="queue-rishta" class="grid"></div></section>
+        <section class="card"><h3>RoGo Earning <span id="count-earning">(0)</span></h3><div id="queue-earning" class="grid"></div></section>
+        <section class="card"><h3>RoGo Video <span id="count-video">(0)</span></h3><div id="queue-video" class="grid"></div></section>
+        <section class="card"><h3>RoGo Call &amp; Chat <span id="count-callchat">(0)</span></h3><div id="queue-callchat" class="grid"></div></section>
+        <section class="card"><h3>عام مسئلہ / General <span id="count-general">(0)</span></h3><div id="queue-general" class="grid"></div></section>
+      </div>
     </section>
   </main>
   <script type="module">
@@ -55,7 +61,12 @@
     function message(text) { $('msg').textContent = text; }
     function clearItems() { $('items').replaceChildren(); }
 
-    function clearReports() { $('reports').replaceChildren(); }
+    function clearReports() {
+      ['rishta','earning','video','callchat','general'].forEach(key => {
+        $('queue-' + key).replaceChildren();
+        $('count-' + key).textContent = '(0)';
+      });
+    }
 
     async function loadReports() {
       if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
@@ -67,16 +78,19 @@
       try {
         const snapshot = await getDocs(collection(db, 'reports'));
         if (snapshot.empty) {
-          addText($('reports'), 'p', 'ابھی کوئی شکایت موصول نہیں ہوئی۔ (Firestore reports: 0)');
+          addText($('queue-rishta'), 'p', 'ابھی کوئی شکایت موصول نہیں ہوئی۔');
           message('ایڈمن لاگ اِن ہے؛ reports کلیکشن خالی ہے۔ پہلے ہوم پیج پر شکایت جمع کر کے کامیابی کا ٹریکنگ نمبر دیکھیں۔');
           return;
         }
         message('کل ' + snapshot.size + ' شکایات موصول ہوئی ہیں۔');
+        const counts = {rishta:0,earning:0,video:0,callchat:0,general:0};
         snapshot.forEach(reportDoc => {
           const report = reportDoc.data();
           const card = document.createElement('article');
           card.className = 'profile card';
           const modules = {rishta:'RoGo Rishta',earning:'RoGo Earning',video:'RoGo Video',callchat:'RoGo Call & Chat',general:'عام مسئلہ'};
+          const moduleKey = Object.prototype.hasOwnProperty.call(counts, report.module) ? report.module : 'general';
+          counts[moduleKey]++;
           addText(card, 'h3', modules[report.module] || report.module);
           addText(card, 'p', 'موضوع: ' + report.subject);
           addText(card, 'p', 'تفصیل: ' + report.message);
@@ -115,10 +129,14 @@
             }
           });
           card.append(save);
-          $('reports').append(card);
+          $('queue-' + moduleKey).append(card);
+        });
+        Object.entries(counts).forEach(([key, count]) => {
+          $('count-' + key).textContent = '(' + count + ')';
+          if (!count) addText($('queue-' + key), 'p', 'اس سروس کی کوئی شکایت نہیں۔');
         });
       } catch (error) {
-        addText($('reports'), 'p', 'شکایات لوڈ نہیں ہو سکیں (' + error.code + '): ' + error.message);
+        addText($('queue-general'), 'p', 'شکایات لوڈ نہیں ہو سکیں (' + error.code + '): ' + error.message);
         message('شکایات پڑھنے میں مسئلہ: ' + error.code);
       } finally {
         $('refreshReports').disabled = false;
