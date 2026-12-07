@@ -11,6 +11,7 @@ const $ = id => document.getElementById(id);
 let user = null;
 let submitting = false;
 let reporting = false;
+let myProfilePanelReady = false;
 let resolveAuthReady;
 const authReady = new Promise(resolve => { resolveAuthReady = resolve; });
 
@@ -52,10 +53,46 @@ $('logout').onclick = async () => {
   }
 };
 
+function ensureMyProfilePanel() {
+  if (myProfilePanelReady) return;
+  const profileSection = $('profile');
+  if (!profileSection) return;
+  const panel = document.createElement('section');
+  panel.className = 'card';
+  panel.id = 'myProfilePanel';
+  panel.hidden = true;
+  panel.innerHTML = '<div class="section-heading"><div><span class="eyebrow">MY ROGO PROFILE</span><h2>میرا پروفائل</h2><p id="myProfileStatus" class="status-message"></p></div></div><div id="myProfileDetails" class="notice"></div><a class="btn profile-tick-link" href="blue-tick.html">RoGo Blue Tick — Blue Tick درخواست دیں</a>';
+  profileSection.insertAdjacentElement('afterend', panel);
+  myProfilePanelReady = true;
+}
+
+async function loadMyProfile() {
+  ensureMyProfilePanel();
+  if (!user || !myProfilePanelReady) {
+    if (myProfilePanelReady) $('myProfilePanel').hidden = true;
+    return;
+  }
+  try {
+    const snap = await getDoc(doc(db, 'profiles', user.uid));
+    if (!snap.exists()) {
+      $('myProfilePanel').hidden = true;
+      return;
+    }
+    const p = snap.data();
+    const statusLabels = {pending:'منظوری کا انتظار ہے — فی الحال صرف آپ کو نظر آتا ہے۔', approved:'آپ کا پروفائل منظور ہو گیا ہے۔', rejected:'آپ کا پروفائل منظور نہیں ہوا۔ ایڈمن سے رابطہ کریں۔'};
+    $('myProfileStatus').textContent = statusLabels[p.status] || 'پروفائل کی حالت: ' + (p.status || 'نامعلوم');
+    $('myProfileDetails').textContent = [p.name, p.age ? p.age + ' سال' : '', p.city, p.education, p.profession].filter(Boolean).join(' • ');
+    $('myProfilePanel').hidden = false;
+  } catch (error) {
+    say('profileMsg', 'آپ کا پروفائل لوڈ نہیں ہو سکا: ' + error.message);
+  }
+}
+
 onAuthStateChanged(auth, currentUser => {
   user = currentUser;
   resolveAuthReady(currentUser);
   say('authMsg', user ? 'Logged in: ' + user.email : 'Please login');
+  loadMyProfile();
 });
 
 $('submitProfile').onclick = async () => {
@@ -124,6 +161,7 @@ $('submitProfile').onclick = async () => {
   try {
     await setDoc(doc(db, 'profiles', user.uid), data);
     say('profileMsg', 'پروفائل منظوری کے لیے بھیج دی گئی ہے۔ منظوری تک یہ دوسروں کو نظر نہیں آئے گی۔');
+    await loadMyProfile();
   } catch (error) {
     say('profileMsg', 'پروفائل جمع نہیں ہو سکی: ' + error.message);
   } finally {
