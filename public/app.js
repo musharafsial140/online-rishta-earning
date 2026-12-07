@@ -160,7 +160,7 @@ $('checkReport').onclick = async () => {
       return;
     }
     const labels = {open:'نئی', in_progress:'جاری', resolved:'حل شدہ', rejected:'مسترد'};
-    result.textContent = 'موضوع: ' + report.subject + '\\nحالت: ' + (labels[report.status] || report.status) + '\\nایڈمن جواب: ' + (report.adminReply || 'ابھی ایڈمن کا جواب موصول نہیں ہوا۔');
+    result.textContent = 'موضوع: ' + report.subject + '\nحالت: ' + (labels[report.status] || report.status) + '\nایڈمن جواب: ' + (report.adminReply || 'ابھی ایڈمن کا جواب موصول نہیں ہوا۔');
   } catch (error) {
     result.textContent = 'شکایت چیک نہیں ہو سکی (' + (error.code || 'error') + '): ' + error.message;
   } finally {
