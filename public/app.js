@@ -149,6 +149,7 @@ $('submitProfile').onclick = async () => {
   if (!currentUser) {
     return say('profileMsg', 'پہلے لاگ اِن کریں۔');
   }
+  const editingExistingProfile = editingPendingProfile;
 
   const name = $('name').value.trim();
   const gender = $('gender').value;
@@ -212,7 +213,7 @@ $('submitProfile').onclick = async () => {
   say('profileMsg', 'پروفائل جمع ہو رہی ہے…');
 
   try {
-    if (editingPendingProfile) {
+    if (editingExistingProfile) {
       const { uid, status, createdAt, ...editableData } = data;
       await updateDoc(doc(db, 'profiles', currentUser.uid), editableData);
       say('profileMsg', 'آپ کی تبدیلیاں محفوظ ہو گئیں۔ پروفائل منظوری کے انتظار میں ہے۔');
