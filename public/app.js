@@ -69,14 +69,21 @@ function ensureMyProfilePanel() {
 
 async function loadMyProfile() {
   ensureMyProfilePanel();
-  if (!user || !myProfilePanelReady) {
+  const currentUser = user;
+  if (!currentUser || !myProfilePanelReady) {
+    editingPendingProfile = false;
     if (myProfilePanelReady) $('myProfilePanel').hidden = true;
     return;
   }
   try {
-    const snap = await getDoc(doc(db, 'profiles', user.uid));
+    const snap = await getDoc(doc(db, 'profiles', currentUser.uid));
+    // Ignore a slow response if the account changed while Firestore was loading.
+    if (user?.uid !== currentUser.uid) return;
     if (!snap.exists()) {
+      editingPendingProfile = false;
       $('myProfilePanel').hidden = true;
+      $('submitProfile').disabled = false;
+      $('submitProfile').textContent = 'منظوری کے لیے جمع کریں';
       return;
     }
     const p = snap.data();
@@ -107,17 +114,29 @@ async function loadMyProfile() {
     }
     $('myProfilePanel').hidden = false;
   } catch (error) {
-    say('profileMsg', 'آپ کا پروفائل لوڈ نہیں ہو سکا: ' + error.message);
+    if (user?.uid === currentUser.uid) {
+      editingPendingProfile = false;
+      $('submitProfile').disabled = true;
+      say('profileMsg', 'آپ کا پروفائل لوڈ نہیں ہو سکا: ' + error.message);
+    }
   }
 }
 
 onAuthStateChanged(auth, currentUser => {
   user = currentUser;
-  if (!user) {
-    editingPendingProfile = false;
-    $('submitProfile').disabled = false;
-    $('submitProfile').textContent = 'منظوری کے لیے جمع کریں';
+  // Clear any previous account's private profile data before loading the next account.
+  editingPendingProfile = false;
+  ['name','gender','age','province','district','tehsil','city','education','profession','about','photoUrl'].forEach(id => {
+    if ($(id)) $(id).value = '';
+  });
+  const preview = $('photoPreview');
+  if (preview) {
+    preview.hidden = true;
+    preview.removeAttribute('src');
   }
+  if (myProfilePanelReady) $('myProfilePanel').hidden = true;
+  $('submitProfile').disabled = false;
+  $('submitProfile').textContent = 'منظوری کے لیے جمع کریں';
   resolveAuthReady(currentUser);
   say('authMsg', user ? 'Logged in: ' + user.email : 'Please login');
   loadMyProfile();
