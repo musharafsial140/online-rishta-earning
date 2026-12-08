@@ -113,6 +113,11 @@ async function loadMyProfile() {
 
 onAuthStateChanged(auth, currentUser => {
   user = currentUser;
+  if (!user) {
+    editingPendingProfile = false;
+    $('submitProfile').disabled = false;
+    $('submitProfile').textContent = 'منظوری کے لیے جمع کریں';
+  }
   resolveAuthReady(currentUser);
   say('authMsg', user ? 'Logged in: ' + user.email : 'Please login');
   loadMyProfile();
