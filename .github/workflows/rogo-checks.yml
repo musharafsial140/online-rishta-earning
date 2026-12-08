@@ -51,8 +51,7 @@ jobs:
                       self.scripts.append("".join(self.parts))
                       self.capture = False
 
-          files = [Path("public/index.html"), Path("public/search.html")]
-          for html_file in files:
+          for html_file in [Path("public/index.html"), Path("public/search.html")]:
               parser = ModuleScripts()
               parser.feed(html_file.read_text(encoding="utf-8"))
               for number, source in enumerate(parser.scripts, start=1):
@@ -62,3 +61,18 @@ jobs:
                       subprocess.run(["node", "--check", temp.name], check=True)
                   print(f"Syntax OK: {html_file} inline module {number}")
           PY
+
+  firestore-rules:
+    name: Firestore profile security tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated test dependencies
+        run: npm install --prefix tests --no-save --no-package-lock firebase@11.6.0 @firebase/rules-unit-testing@4.0.1 firebase-tools@15.0.0
+      - name: Test Firestore rules in emulator
+        run: ./tests/node_modules/.bin/firebase emulators:exec --only firestore --project demo-rogo-rules "node tests/firestore.rules.test.mjs"
