@@ -19,3 +19,11 @@
 
 /* Incremental approved-profile search controls */
 .search-pagination{display:flex;justify-content:center;padding:22px 0 40px}.search-pagination button{min-width:190px;background:#101522;color:#fff;border:1px solid #c8a45d;border-radius:12px;padding:12px 20px;font-weight:700;cursor:pointer}.search-pagination button:disabled{opacity:.6;cursor:wait}.search-pagination button[hidden]{display:none}
+
+
+/* Unified RoGo dashboard and in-page app workspaces */
+.services[hidden],.app-toolbar[hidden],.app-workspace[hidden],#account[hidden],#profile[hidden],#report[hidden],#rishtaLinks[hidden]{display:none!important}
+.service-card{cursor:pointer}.rishta-card{--accent:#c43d86}.earning-card{--accent:#b88a20}.video-card{--accent:#475569}.chat-card{--accent:#1674d2}
+.app-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 4px 8px}.app-toolbar h2{margin:3px 0;font-size:25px}.app-toolbar button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700}
+.app-workspace{width:100%;height:min(82vh,900px);min-height:620px;margin:12px 0 24px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:white;box-shadow:0 8px 26px #1b223008}.app-workspace iframe{display:block;width:100%;height:100%;border:0;background:white}
+@media(max-width:650px){.app-toolbar{align-items:flex-start;flex-direction:column}.app-workspace{height:78vh;min-height:560px;border-radius:14px}}
