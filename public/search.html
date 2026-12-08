@@ -8,54 +8,47 @@
 <header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><span class="brand-mark">R</span><span><strong>RoGo</strong><small>APPROVED RISHTA PROFILES</small></span></a><a class="btn button-outline" href="index.html">واپس ہوم</a></div></header>
 <main class="wrap">
 <section class="hero search-hero"><div class="eyebrow">ROGO RISHTA</div><h1>منظور شدہ رشتے</h1><p>صرف ایڈمن کی منظور کردہ پروفائلز یہاں دکھائی جاتی ہیں۔</p></section><section class="card search-filters"><div class="form-grid"><div><label for="province">صوبہ</label><select id="province"><option value="">تمام صوبے</option><option>پنجاب</option><option>سندھ</option><option>خیبر پختونخوا</option><option>بلوچستان</option><option>اسلام آباد</option><option>گلگت بلتستان</option><option>آزاد کشمیر</option></select></div><div><label for="district">ضلع</label><input id="district" placeholder="مثلاً وہاڑی"></div><div><label for="tehsil">تحصیل</label><input id="tehsil" placeholder="مثلاً بورےوالا"></div><div><label for="city">شہر / گاؤں / چک</label><input id="city" placeholder="مثلاً چک 140 ای بی"></div><div><label for="gender">جنس</label><select id="gender"><option value="">سب</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select></div></div><button id="go">پروفائل تلاش کریں</button><p id="msg" class="status-message" aria-live="polite">پروفائل لوڈ ہو رہے ہیں…</p></section>
-<div id="results" class="search-profile-grid"></div>
+<div id="results" class="search-profile-grid"></div><div class="search-pagination"><button id="loadMore" type="button" hidden>مزید پروفائلز دیکھیں</button></div>
 </main>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
-import{getFirestore,collection,getDocs,query,where}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{getFirestore,collection,getDocs,query,where,limit,startAfter}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{firebaseConfig}from'./firebase-config.js';
 const db=getFirestore(initializeApp(firebaseConfig)),$=id=>document.getElementById(id);
-async function load(){
- const button=$('go');
- $('results').innerHTML='';
- button.disabled=true;
- button.textContent='تلاش جاری ہے…';
- $('msg').textContent='منظور شدہ پروفائلز تلاش ہو رہے ہیں…';
- try{
-  const snapshot=await getDocs(query(collection(db,'profiles'),where('status','==','approved')));
-  let profiles=snapshot.docs.map(d=>d.data());
-  const province=$('province').value.trim().toLowerCase(),district=$('district').value.trim().toLowerCase(),tehsil=$('tehsil').value.trim().toLowerCase(),city=$('city').value.trim().toLowerCase(),gender=$('gender').value;
-  const matches=(value,filter)=>!filter||(typeof value==='string'&&value.toLowerCase().includes(filter));
-  profiles=profiles.filter(p=>matches(p.province,province)&&matches(p.district,district)&&matches(p.tehsil,tehsil)&&matches(p.city,city)&&(!gender||p.gender===gender));
-  $('msg').textContent=profiles.length+' منظور شدہ پروفائلز ملے';
-  if(!profiles.length){
-   const empty=document.createElement('section');empty.className='card search-empty-state';
-   const title=document.createElement('h2');title.textContent='کوئی پروفائل نہیں ملی';
-   const note=document.createElement('p');note.textContent='اپنے فلٹرز تبدیل کر کے دوبارہ تلاش کریں۔ صرف ایڈمن کی منظور شدہ پروفائلز یہاں دکھائی جاتی ہیں۔';
-   empty.append(title,note);$('results').append(empty);
-  }
-  profiles.forEach(p=>{
-   const card=document.createElement('article');card.className='profile search-profile-card';
-   if(p.photoUrl?.startsWith('https://')){const img=document.createElement('img');img.src=p.photoUrl;img.alt='پروفائل تصویر';img.loading='lazy';img.referrerPolicy='no-referrer';img.className='search-profile-photo';img.onerror=()=>img.remove();card.append(img)}
-   const heading=document.createElement('h3');heading.className='profile-name';heading.textContent=p.name||'';
-   if(p.creatorVerified===true){
-    const badge=document.createElement('span');badge.className='rogo-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','RoGo verified creator');badge.title='RoGo Verified Creator';
-    badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 16.2 4.9 12l-1.8 1.8 6.1 6.1L21 8.1l-1.8-1.8z"/></svg>';
-    heading.append(' ',badge);
-   }
-   card.append(heading);
-   const details=document.createElement('p');details.className='search-profile-meta';
-   const labels={male:'مرد',female:'عورت',khawaja_sira:'خواجہ سرا'};
-   details.textContent=[labels[p.gender]||p.gender,p.age,[p.province,p.district,p.tehsil,p.city].filter(Boolean).join('، '),p.education,p.profession,p.about].filter(Boolean).join(' • ');
-   card.append(details);
-   const tickLink=document.createElement('a');tickLink.className='btn profile-tick-link';tickLink.href='blue-tick.html';tickLink.textContent='RoGo Blue Tick — Blue Tick درخواست دیں';card.append(tickLink);
-   $('results').append(card);
-  });
- }catch(error){$('msg').textContent='پروفائل لوڈ نہیں ہو سکے۔ براہِ کرم انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔';console.error('RoGo profile search failed:',error)}
- finally{button.disabled=false;button.textContent='پروفائل تلاش کریں'}
+const PAGE_SIZE=12;
+let lastVisible=null,hasMore=true,loading=false,shown=0;
+function filters(){return{province:$('province').value.trim().toLowerCase(),district:$('district').value.trim().toLowerCase(),tehsil:$('tehsil').value.trim().toLowerCase(),city:$('city').value.trim().toLowerCase(),gender:$('gender').value}}
+function matches(value,filter){return!filter||(typeof value==='string'&&value.toLowerCase().includes(filter))}
+function showEmpty(){const empty=document.createElement('section');empty.className='card search-empty-state';const title=document.createElement('h2');title.textContent='ابھی کوئی پروفائل نہیں ملی';const note=document.createElement('p');note.textContent='مزید نتائج دیکھیں یا اپنے فلٹرز تبدیل کریں۔ صرف ایڈمن کی منظور شدہ پروفائلز یہاں دکھائی جاتی ہیں۔';empty.append(title,note);$('results').append(empty)}
+function renderProfile(p){
+ const card=document.createElement('article');card.className='profile search-profile-card';
+ if(p.photoUrl?.startsWith('https://')){const img=document.createElement('img');img.src=p.photoUrl;img.alt='پروفائل تصویر';img.loading='lazy';img.referrerPolicy='no-referrer';img.className='search-profile-photo';img.onerror=()=>img.remove();card.append(img)}
+ const heading=document.createElement('h3');heading.className='profile-name';heading.textContent=p.name||'';
+ if(p.creatorVerified===true){const badge=document.createElement('span');badge.className='rogo-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','RoGo verified creator');badge.title='RoGo Verified Creator';badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 16.2 4.9 12l-1.8 1.8 6.1 6.1L21 8.1l-1.8-1.8z"/></svg>';heading.append(' ',badge)}
+ card.append(heading);
+ const details=document.createElement('p');details.className='search-profile-meta';const labels={male:'مرد',female:'عورت',khawaja_sira:'خواجہ سرا'};details.textContent=[labels[p.gender]||p.gender,p.age,[p.province,p.district,p.tehsil,p.city].filter(Boolean).join('، '),p.education,p.profession,p.about].filter(Boolean).join(' • ');card.append(details);
+ const tickLink=document.createElement('a');tickLink.className='btn profile-tick-link';tickLink.href='blue-tick.html';tickLink.textContent='RoGo Blue Tick — Blue Tick درخواست دیں';card.append(tickLink);$('results').append(card);
 }
-$('go').onclick=load;
-['province','district','tehsil','city','gender'].forEach(id=>$(id).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();load()}}));
-load();
+async function load(reset=false){
+ if(loading)return;
+ if(reset){lastVisible=null;hasMore=true;shown=0;$('results').innerHTML='';$('loadMore').hidden=true}
+ if(!hasMore)return;
+ loading=true;const button=$('go'),more=$('loadMore');button.disabled=true;more.disabled=true;button.textContent='تلاش جاری ہے…';more.textContent='مزید لوڈ ہو رہے ہیں…';$('msg').textContent='منظور شدہ پروفائلز تلاش ہو رہے ہیں…';
+ try{
+  const constraints=[where('status','==','approved')];if(lastVisible)constraints.push(startAfter(lastVisible));constraints.push(limit(PAGE_SIZE));
+  const snapshot=await getDocs(query(collection(db,'profiles'),...constraints));
+  if(!snapshot.empty)lastVisible=snapshot.docs[snapshot.docs.length-1];
+  hasMore=snapshot.size===PAGE_SIZE;
+  const f=filters();const profiles=snapshot.docs.map(d=>d.data()).filter(p=>matches(p.province,f.province)&&matches(p.district,f.district)&&matches(p.tehsil,f.tehsil)&&matches(p.city,f.city)&&(!f.gender||p.gender===f.gender));
+  profiles.forEach(renderProfile);shown+=profiles.length;
+  if(shown===0&&!hasMore)showEmpty();
+  $('msg').textContent=profiles.length+' مزید منظور شدہ پروفائلز اس حصے میں ملیں۔ کل دکھائی گئی: '+shown+(hasMore?' — مزید نتائج دستیاب ہیں۔':' — تمام نتائج دیکھ لیے گئے۔');
+  more.hidden=!hasMore;
+ }catch(error){$('msg').textContent='پروفائل لوڈ نہیں ہو سکے۔ براہِ کرم انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔';console.error('RoGo profile search failed:',error)}
+ finally{loading=false;button.disabled=false;more.disabled=false;button.textContent='پروفائل تلاش کریں';more.textContent='مزید پروفائلز دیکھیں'}
+}
+$('go').onclick=()=>load(true);$('loadMore').onclick=()=>load(false);
+['province','district','tehsil','city','gender'].forEach(id=>$(id).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();load(true)}}));
+load(true);
 </script>
 </body></html>
