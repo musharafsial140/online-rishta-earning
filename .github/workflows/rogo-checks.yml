@@ -20,6 +20,21 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate Firebase config, indexes, and deploy script
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const firebase = JSON.parse(readFileSync('firebase.json', 'utf8'));
+          const indexes = JSON.parse(readFileSync(firebase.firestore.indexes, 'utf8'));
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          if (!indexes.indexes.some(index => index.collectionGroup === 'profiles' && index.fields.some(field => field.fieldPath === 'status' && field.order === 'ASCENDING') && index.fields.some(field => field.fieldPath === 'createdAt' && field.order === 'DESCENDING'))) {
+            throw new Error('Required approved-profile pagination index is missing');
+          }
+          if (!pkg.scripts.deploy.includes('firestore:indexes')) {
+            throw new Error('Full deploy script must publish Firestore indexes');
+          }
+          console.log('Firebase config, profile index, and deploy script are valid.');
+          NODE
       - name: Check application module syntax
         run: node --check public/app.js
       - name: Check inline JavaScript modules
