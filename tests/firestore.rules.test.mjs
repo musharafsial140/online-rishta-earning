@@ -25,7 +25,7 @@ try {
   await testEnv.clearFirestore();
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), 'profiles/pending-owner'), profile('pending-owner'));
-    await setDoc(doc(context.firestore(), 'profiles/approved-user'), profile('approved-user', { status: 'approved' }));
+    await setDoc(doc(context.firestore(), 'profiles/approved-user'), profile('approved-user', { status: 'approved', createdAt: new Date(Date.UTC(2025, 0, 1)) }));
     for (let i = 0; i < 24; i++) {
       const uid = 'approved-page-' + i;
       await setDoc(doc(context.firestore(), 'profiles/' + uid), profile(uid, {
