@@ -49,8 +49,9 @@ try {
   await assertFails(updateDoc(doc(stranger, 'profiles/pending-owner'), { name: 'Hijack' }));
   await assertFails(updateDoc(doc(owner, 'profiles/approved-user'), { name: 'Edit approved' }));
 
-  await assertSucceeds(setDoc(doc(owner, 'profiles/pending-owner'), profile('pending-owner', {
-    name: 'Resubmitted'
+  const newOwner = testEnv.authenticatedContext('new-owner').firestore();
+  await assertSucceeds(setDoc(doc(newOwner, 'profiles/new-owner'), profile('new-owner', {
+    name: 'New Pending Profile'
   })));
   await assertFails(setDoc(doc(stranger, 'profiles/stranger'), profile('someone-else')));
   await assertFails(setDoc(doc(owner, 'profiles/invalid-age'), profile('invalid-age', { age: 17 })));
