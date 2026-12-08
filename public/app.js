@@ -145,7 +145,8 @@ onAuthStateChanged(auth, currentUser => {
 $('submitProfile').onclick = async () => {
   if (submitting) return;
 
-  if (!user) {
+  const currentUser = user;
+  if (!currentUser) {
     return say('profileMsg', 'پہلے لاگ اِن کریں۔');
   }
 
@@ -190,7 +191,7 @@ $('submitProfile').onclick = async () => {
   }
 
   const data = {
-    uid: user.uid,
+    uid: currentUser.uid,
     name,
     gender,
     age,
@@ -213,10 +214,10 @@ $('submitProfile').onclick = async () => {
   try {
     if (editingPendingProfile) {
       const { uid, status, createdAt, ...editableData } = data;
-      await updateDoc(doc(db, 'profiles', user.uid), editableData);
+      await updateDoc(doc(db, 'profiles', currentUser.uid), editableData);
       say('profileMsg', 'آپ کی تبدیلیاں محفوظ ہو گئیں۔ پروفائل منظوری کے انتظار میں ہے۔');
     } else {
-      await setDoc(doc(db, 'profiles', user.uid), data);
+      await setDoc(doc(db, 'profiles', currentUser.uid), data);
       say('profileMsg', 'پروفائل منظوری کے لیے بھیج دی گئی ہے۔ منظوری تک یہ دوسروں کو نظر نہیں آئے گی۔');
     }
     await loadMyProfile();
