@@ -35,6 +35,13 @@ jobs:
           if (!home.includes('rel="manifest"') || !home.includes("register('./sw.js')")) {
             throw new Error('RoGo dashboard must link its manifest and register its service worker');
           }
+          const worker = readFileSync('public/sw.js', 'utf8');
+          for (const shellPage of ['/earning.html', '/video.html', '/callchat.html', '/search.html']) {
+            if (!worker.includes(shellPage)) throw new Error(`Offline app shell is missing ${shellPage}`);
+          }
+          if (!worker.includes("caches.match(url.pathname)")) {
+            throw new Error('Offline navigation must fall back to the cached path, including embedded pages');
+          }
           if (!indexes.indexes.some(index => index.collectionGroup === 'profiles' && index.fields.some(field => field.fieldPath === 'status' && field.order === 'ASCENDING') && index.fields.some(field => field.fieldPath === 'createdAt' && field.order === 'DESCENDING'))) {
             throw new Error('Required approved-profile pagination index is missing');
           }
