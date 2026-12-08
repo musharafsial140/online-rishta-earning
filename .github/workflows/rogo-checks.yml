@@ -35,6 +35,10 @@ jobs:
           if (!home.includes('rel="manifest"') || !home.includes("register('./sw.js')")) {
             throw new Error('RoGo dashboard must link its manifest and register its service worker');
           }
+          const deployWorkflow = readFileSync('.github/workflows/firebase-hosting-deploy.yml', 'utf8');
+          if (!deployWorkflow.includes('secrets.FIREBASE_TOKEN') || !deployWorkflow.includes('--project online-rishta-earning') || !deployWorkflow.includes('branches: [main]')) {
+            throw new Error('Production deploy workflow must be main-only and use the configured Firebase token');
+          }
           const worker = readFileSync('public/sw.js', 'utf8');
           for (const shellPage of ['/earning.html', '/video.html', '/callchat.html', '/search.html']) {
             if (!worker.includes(shellPage)) throw new Error(`Offline app shell is missing ${shellPage}`);
