@@ -51,3 +51,10 @@ body.embedded-callchat button{background:#1674d2;border-color:#1674d2}
 body.rishta-active #profile,body.rishta-active #report,body.rishta-active #account,body.rishta-active #rishtaLinks{border-color:#f0c9df;box-shadow:0 8px 26px #c43d8610}
 body.rishta-active #profile button,body.rishta-active #report button{background:#bd3d82;border-color:#bd3d82}
 body.rishta-active #profile input:focus,body.rishta-active #profile select:focus,body.rishta-active #profile textarea:focus{border-color:#d45a9a;box-shadow:0 0 0 3px #d45a9a20}
+
+
+/* RoGo install controls */
+.header-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.install-app-button{background:#c8a45d;border-color:#c8a45d;color:#171b28;padding:9px 14px;font-size:13px}
+.install-app-button[hidden]{display:none!important}
+@media(max-width:420px){.header-actions{gap:6px}.install-app-button,.language-toggle{padding:8px 10px;font-size:12px}}
