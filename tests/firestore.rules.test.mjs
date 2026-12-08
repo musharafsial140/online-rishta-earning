@@ -4,7 +4,7 @@ import {
   assertFails,
   assertSucceeds
 } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, orderBy, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, orderBy, limit, startAfter, serverTimestamp } from 'firebase/firestore';
 
 const projectId = 'demo-rogo-rules';
 const rules = await readFile(new URL('../firestore.rules', import.meta.url), 'utf8');
@@ -26,6 +26,13 @@ try {
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), 'profiles/pending-owner'), profile('pending-owner'));
     await setDoc(doc(context.firestore(), 'profiles/approved-user'), profile('approved-user', { status: 'approved' }));
+    for (let i = 0; i < 24; i++) {
+      const uid = 'approved-page-' + i;
+      await setDoc(doc(context.firestore(), 'profiles/' + uid), profile(uid, {
+        status: 'approved',
+        createdAt: new Date(Date.UTC(2026, 0, i + 1))
+      }));
+    }
   });
 
   const owner = testEnv.authenticatedContext('pending-owner').firestore();
@@ -39,6 +46,26 @@ try {
   await assertSucceeds(getDoc(doc(stranger, 'profiles/approved-user')));
   await assertSucceeds(getDoc(doc(anonymous, 'profiles/approved-user')));
   await assertSucceeds(getDocs(query(collection(stranger, 'profiles'), where('status', '==', 'approved'), orderBy('createdAt', 'desc'))));
+  let cursor = null;
+  const pagedIds = [];
+  while (true) {
+    const pageConstraints = [
+      where('status', '==', 'approved'),
+      orderBy('createdAt', 'desc')
+    ];
+    if (cursor) pageConstraints.push(startAfter(cursor));
+    pageConstraints.push(limit(7));
+    const page = await getDocs(query(collection(stranger, 'profiles'), ...pageConstraints));
+    pagedIds.push(...page.docs.map(item => item.id));
+    if (page.size < 7) break;
+    cursor = page.docs[page.docs.length - 1];
+  }
+  if (pagedIds.length !== 25 || new Set(pagedIds).size !== 25) {
+    throw new Error('Approved profile pagination returned missing or duplicate documents.');
+  }
+  if (pagedIds[0] !== 'approved-page-23' || pagedIds[pagedIds.length - 1] !== 'approved-user') {
+    throw new Error('Approved profile pagination order is not stable by createdAt descending.');
+  }
   await assertFails(getDocs(collection(stranger, 'profiles')));
 
   await assertSucceeds(updateDoc(doc(owner, 'profiles/pending-owner'), {
@@ -62,7 +89,7 @@ try {
   await assertSucceeds(updateDoc(doc(admin, 'profiles/pending-owner'), { status: 'approved' }));
   await assertSucceeds(getDoc(doc(stranger, 'profiles/pending-owner')));
 
-  console.log('PASS: pending privacy, approved visibility, owner edits, immutable review fields, profile validation, admin review.');
+  console.log('PASS: pending privacy, approved visibility, ordered pagination without duplicates, owner edits, immutable review fields, profile validation, admin review.');
 } finally {
   await testEnv.cleanup();
 }
