@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
@@ -12,6 +12,7 @@ let user = null;
 let submitting = false;
 let reporting = false;
 let myProfilePanelReady = false;
+let editingPendingProfile = false;
 let resolveAuthReady;
 const authReady = new Promise(resolve => { resolveAuthReady = resolve; });
 
@@ -79,6 +80,17 @@ async function loadMyProfile() {
       return;
     }
     const p = snap.data();
+    editingPendingProfile = p.status === 'pending';
+    const editableFields = ['name','gender','age','province','district','tehsil','city','education','profession','about','photoUrl'];
+    if (editingPendingProfile) {
+      editableFields.forEach(id => { if ($(id)) $(id).value = p[id] ?? ''; });
+      $('submitProfile').textContent = 'تبدیلی محفوظ کریں';
+      const preview = $('photoPreview');
+      if (p.photoUrl && p.photoUrl.startsWith('https://')) { preview.src = p.photoUrl; preview.hidden = false; }
+    } else {
+      $('submitProfile').disabled = true;
+      $('submitProfile').textContent = p.status === 'approved' ? 'پروفائل منظور شدہ ہے' : 'ایڈمن سے رابطہ کریں';
+    }
     const statusLabels = {pending:'منظوری کا انتظار ہے — فی الحال صرف آپ کو نظر آتا ہے۔', approved:'آپ کا پروفائل منظور ہو گیا ہے۔', rejected:'آپ کا پروفائل منظور نہیں ہوا۔ ایڈمن سے رابطہ کریں۔'};
     $('myProfileStatus').textContent = statusLabels[p.status] || 'پروفائل کی حالت: ' + (p.status || 'نامعلوم');
     $('myProfileName').textContent = p.name || 'RoGo صارف';
@@ -175,14 +187,20 @@ $('submitProfile').onclick = async () => {
   say('profileMsg', 'پروفائل جمع ہو رہی ہے…');
 
   try {
-    await setDoc(doc(db, 'profiles', user.uid), data);
-    say('profileMsg', 'پروفائل منظوری کے لیے بھیج دی گئی ہے۔ منظوری تک یہ دوسروں کو نظر نہیں آئے گی۔');
+    if (editingPendingProfile) {
+      const { uid, status, createdAt, ...editableData } = data;
+      await updateDoc(doc(db, 'profiles', user.uid), editableData);
+      say('profileMsg', 'آپ کی تبدیلیاں محفوظ ہو گئیں۔ پروفائل منظوری کے انتظار میں ہے۔');
+    } else {
+      await setDoc(doc(db, 'profiles', user.uid), data);
+      say('profileMsg', 'پروفائل منظوری کے لیے بھیج دی گئی ہے۔ منظوری تک یہ دوسروں کو نظر نہیں آئے گی۔');
+    }
     await loadMyProfile();
   } catch (error) {
     say('profileMsg', 'پروفائل جمع نہیں ہو سکی: ' + error.message);
   } finally {
     submitting = false;
-    $('submitProfile').disabled = false;
+    $('submitProfile').disabled = !editingPendingProfile && !!user && $('myProfilePanel')?.hidden === false;
   }
 };
 
