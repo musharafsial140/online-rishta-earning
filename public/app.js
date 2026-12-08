@@ -216,17 +216,23 @@ $('submitProfile').onclick = async () => {
     if (editingExistingProfile) {
       const { uid, status, createdAt, ...editableData } = data;
       await updateDoc(doc(db, 'profiles', currentUser.uid), editableData);
+      if (user?.uid !== currentUser.uid) return;
       say('profileMsg', 'آپ کی تبدیلیاں محفوظ ہو گئیں۔ پروفائل منظوری کے انتظار میں ہے۔');
     } else {
       await setDoc(doc(db, 'profiles', currentUser.uid), data);
+      if (user?.uid !== currentUser.uid) return;
       say('profileMsg', 'پروفائل منظوری کے لیے بھیج دی گئی ہے۔ منظوری تک یہ دوسروں کو نظر نہیں آئے گی۔');
     }
-    await loadMyProfile();
+    if (user?.uid === currentUser.uid) await loadMyProfile();
   } catch (error) {
-    say('profileMsg', 'پروفائل جمع نہیں ہو سکی: ' + error.message);
+    if (user?.uid === currentUser.uid) {
+      say('profileMsg', 'پروفائل جمع نہیں ہو سکی: ' + error.message);
+    }
   } finally {
     submitting = false;
-    $('submitProfile').disabled = !editingPendingProfile && !!user && $('myProfilePanel')?.hidden === false;
+    if (user?.uid === currentUser.uid) {
+      $('submitProfile').disabled = !editingPendingProfile && !!user && $('myProfilePanel')?.hidden === false;
+    }
   }
 };
 
