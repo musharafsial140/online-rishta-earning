@@ -1,1 +1,14 @@
-{"name": "Online Rishta & Earning", "short_name": "RishtaEarn", "start_url": "/", "display": "standalone", "theme_color": "#14213d"}
+{
+  "id": "/",
+  "name": "RoGo App",
+  "short_name": "RoGo",
+  "description": "RoGo — رشتہ بھی، اعتماد بھی، کمائی بھی",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fb",
+  "theme_color": "#101522",
+  "categories": ["social", "communication", "lifestyle"]
+}
