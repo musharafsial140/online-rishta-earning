@@ -1,11 +1,10 @@
 import { readFile } from 'node:fs/promises';
-import assert from 'node:assert/strict';
 import {
   initializeTestEnvironment,
   assertFails,
   assertSucceeds
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, serverTimestamp } from 'firebase/firestore';
 
 const projectId = 'demo-rogo-rules';
 const rules = await readFile(new URL('../firestore.rules', import.meta.url), 'utf8');
@@ -39,6 +38,8 @@ try {
   await assertFails(getDoc(doc(anonymous, 'profiles/pending-owner')));
   await assertSucceeds(getDoc(doc(stranger, 'profiles/approved-user')));
   await assertSucceeds(getDoc(doc(anonymous, 'profiles/approved-user')));
+  await assertSucceeds(getDocs(query(collection(stranger, 'profiles'), where('status', '==', 'approved'))));
+  await assertFails(getDocs(collection(stranger, 'profiles')));
 
   await assertSucceeds(updateDoc(doc(owner, 'profiles/pending-owner'), {
     name: 'Updated Name', province: 'Punjab'
@@ -59,6 +60,7 @@ try {
 
   await assertSucceeds(getDoc(doc(admin, 'profiles/pending-owner')));
   await assertSucceeds(updateDoc(doc(admin, 'profiles/pending-owner'), { status: 'approved' }));
+  await assertSucceeds(getDoc(doc(stranger, 'profiles/pending-owner')));
 
   console.log('PASS: pending privacy, approved visibility, owner edits, immutable review fields, profile validation, admin review.');
 } finally {
