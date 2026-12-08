@@ -24,7 +24,7 @@
       <div class="hero-rule"></div>
     </section>
 
-    <section class="services" aria-labelledby="servicesTitle">
+    <section class="services" id="services" aria-labelledby="servicesTitle">
       <div class="section-heading">
         <div><span class="eyebrow" data-ur="ہماری سروسز" data-en="OUR SERVICES">ہماری سروسز</span><h2 id="servicesTitle" data-ur="RoGo کی چار سہولتیں" data-en="Four services. One RoGo.">RoGo کی چار سہولتیں</h2></div>
         <span class="service-count">01 — 04</span>
@@ -34,30 +34,36 @@
           <div class="service-top"><span class="service-icon">♡</span><span class="service-number">01</span></div>
           <h3>RoGo Rishta App</h3>
           <p data-ur="اپنا رشتہ پروفائل بنائیں اور صرف منظور شدہ پروفائلز دیکھیں۔" data-en="Create your marriage profile and explore approved profiles.">اپنا رشتہ پروفائل بنائیں اور صرف منظور شدہ پروفائلز دیکھیں۔</p>
-          <a class="service-link" href="#profile" data-ur="رشتہ شروع کریں ↗" data-en="Get started ↗">رشتہ شروع کریں ↗</a>
+          <a class="service-link" href="#profile" data-open-app="rishta" data-ur="رشتہ شروع کریں ↗" data-en="Get started ↗">رشتہ شروع کریں ↗</a>
         </article>
         <article class="service-card earning-card">
           <div class="service-top"><span class="service-icon">↗</span><span class="service-number">02</span></div>
           <h3>RoGo Earning App</h3>
           <p data-ur="کمائی، ممبرشپ اور ادائیگیوں سے متعلق معلومات۔" data-en="Information about earning, membership and payments.">کمائی، ممبرشپ اور ادائیگیوں سے متعلق معلومات۔</p>
-          <a class="service-link" href="earning.html" data-ur="تفصیل دیکھیں ↗" data-en="Explore ↗">تفصیل دیکھیں ↗</a>
+          <a class="service-link" href="earning.html" data-open-app="earning" data-ur="تفصیل دیکھیں ↗" data-en="Explore ↗">تفصیل دیکھیں ↗</a>
         </article>
         <article class="service-card video-card">
           <div class="service-top"><span class="service-icon">▶</span><span class="service-number">03</span></div>
           <h3>RoGo Video</h3>
           <p data-ur="ویڈیوز دیکھنے اور شیئر کرنے کی سروس — تیاری کے مرحلے میں۔" data-en="A place to watch and share videos — coming soon.">ویڈیوز دیکھنے اور شیئر کرنے کی سروس — تیاری کے مرحلے میں۔</p>
-          <a class="service-link" href="video.html" data-ur="ویڈیو دیکھیں اور شیئر کریں ↗" data-en="Watch and share videos ↗">ویڈیو دیکھیں اور شیئر کریں ↗</a>
+          <a class="service-link" href="video.html" data-open-app="video" data-ur="ویڈیو دیکھیں اور شیئر کریں ↗" data-en="Watch and share videos ↗">ویڈیو دیکھیں اور شیئر کریں ↗</a>
         </article>
         <article class="service-card chat-card">
           <div class="service-top"><span class="service-icon">⌁</span><span class="service-number">04</span></div>
           <h3>RoGo Call &amp; Chat</h3>
           <p data-ur="محفوظ پیغام رسانی اور صارف رپورٹنگ کی سہولت۔" data-en="Private messaging and user reporting.">پیغام، آڈیو اور ویڈیو کال کی سہولت — تیاری کے مرحلے میں۔</p>
-          <a class="service-link" href="callchat.html" data-ur="چیٹ شروع کریں ↗" data-en="Open chat ↗">چیٹ شروع کریں ↗</a>
+          <a class="service-link" href="callchat.html" data-open-app="callchat" data-ur="چیٹ شروع کریں ↗" data-en="Open chat ↗">چیٹ شروع کریں ↗</a>
         </article>
       </div>
     </section>
 
-    <section class="card account-card" id="account">
+
+    <section id="appToolbar" class="app-toolbar" hidden aria-live="polite"><div><span class="eyebrow">ROGO WORKSPACE</span><h2 id="activeAppTitle">RoGo</h2></div><button id="backToDashboard" class="button-outline" type="button">← مرکزی ڈیش بورڈ</button></section>
+    <section id="earningWorkspace" class="app-workspace" hidden><iframe title="RoGo Earning" src="earning.html?embedded=1" loading="lazy"></iframe></section>
+    <section id="videoWorkspace" class="app-workspace" hidden><iframe title="RoGo Video" src="video.html?embedded=1" loading="lazy"></iframe></section>
+    <section id="callchatWorkspace" class="app-workspace" hidden><iframe title="RoGo Call and Chat" src="callchat.html?embedded=1" loading="lazy"></iframe></section>
+
+    <section class="card account-card" id="account" hidden>
       <div class="section-heading"><div><span class="eyebrow" data-ur="محفوظ رسائی" data-en="SECURE ACCESS">محفوظ رسائی</span><h2 data-ur="اکاؤنٹ بنائیں یا لاگ اِن کریں" data-en="Create an account or log in">اکاؤنٹ بنائیں یا لاگ اِن کریں</h2></div></div>
       <div class="account-fields">
         <div><label for="email" data-ur="ای میل" data-en="Email">ای میل</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
@@ -67,7 +73,7 @@
       <p id="authMsg" class="status-message" role="status">براہِ کرم لاگ اِن کریں۔</p>
     </section>
 
-    <section class="card" id="profile">
+    <section class="card" id="profile" hidden>
       <div class="section-heading"><div><span class="eyebrow">ROGO RISHTA</span><h2 data-ur="اپنا رشتہ پروفائل بنائیں" data-en="Create your Rishta profile">اپنا رشتہ پروفائل بنائیں</h2><p data-ur="صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔ منظوری تک پروفائل دوسروں سے پوشیدہ رہے گا۔" data-en="For adults aged 18+. Your profile stays hidden until an admin approves it.">صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔ منظوری تک پروفائل دوسروں سے پوشیدہ رہے گا۔</p></div></div>
       <div class="form-grid">
         <div><label for="name" data-ur="نام" data-en="Name">نام</label><input id="name"></div>
@@ -85,7 +91,7 @@
     </section>
 
 
-    <section class="card" id="report">
+    <section class="card" id="report" hidden>
       <div class="section-heading"><div><span class="eyebrow">ROGO SUPPORT</span><h2 data-ur="مسئلہ یا شکایت درج کریں" data-en="Report a problem">مسئلہ یا شکایت درج کریں</h2><p data-ur="اپنی سروس منتخب کریں اور مسئلہ واضح لکھیں۔ شکایت صرف آپ اور ایڈمن دیکھ سکیں گے۔" data-en="Choose a service and describe the issue. Only you and the admin can view your report.">اپنی سروس منتخب کریں اور مسئلہ واضح لکھیں۔ شکایت صرف آپ اور ایڈمن دیکھ سکیں گے۔</p></div></div>
       <label for="reportModule" data-ur="متعلقہ سروس" data-en="Service">متعلقہ سروس</label>
       <select id="reportModule">
@@ -104,13 +110,13 @@
       <div id="trackingResult" class="status-message" role="status" aria-live="polite"></div>
     </section>
 
-    <section class="feature-grid">
+    <section class="feature-grid" hidden>
       <article class="card feature-card" id="earning"><span class="eyebrow">ROGO EARNING</span><h2 data-ur="کمائی کی معلومات" data-en="Earning information">کمائی کی معلومات</h2><p data-ur="والٹ، حقیقی ادائیگیاں اور کیش آؤٹ ابھی فعال نہیں ہیں۔ ان فیچرز کو محفوظ ادائیگی کے نظام کے ساتھ الگ مرحلے میں بنایا جائے گا۔" data-en="Wallet, real payments and cash-out are not active yet. These features will be built in a separate phase with secure payment handling.">والٹ، حقیقی ادائیگیاں اور کیش آؤٹ ابھی فعال نہیں ہیں۔ ان فیچرز کو محفوظ ادائیگی کے نظام کے ساتھ الگ مرحلے میں بنایا جائے گا۔</p></article>
       <article class="card feature-card" id="video"><span class="eyebrow">ROGO VIDEO</span><h2 data-ur="ویڈیو سروس" data-en="Video service">ویڈیو سروس</h2><p data-ur="ویڈیو دیکھنے اور اپ لوڈ کرنے کا حصہ ابھی تیاری میں ہے۔" data-en="Video viewing and upload are still in development.">ویڈیو دیکھنے اور اپ لوڈ کرنے کا حصہ ابھی تیاری میں ہے۔</p></article>
       <article class="card feature-card" id="callchat"><span class="eyebrow">ROGO CALL &amp; CHAT</span><h2 data-ur="کال اور چیٹ" data-en="Call & Chat">کال اور چیٹ</h2><p data-ur="میسجنگ، آڈیو کال اور ویڈیو کال ابھی فعال نہیں ہیں۔" data-en="Messaging, audio calls and video calls are not active yet.">میسجنگ، آڈیو کال اور ویڈیو کال ابھی فعال نہیں ہیں۔</p></article>
     </section>
 
-    <section class="card links-card"><a class="btn" href="blue-tick.html">Blue Tick درخواست</a><a class="btn" href="search.html" data-ur="منظور شدہ رشتے تلاش کریں" data-en="Search approved profiles">منظور شدہ رشتے تلاش کریں</a><a class="btn button-outline" href="#report" data-ur="شکایت درج کریں" data-en="Report a problem">شکایت درج کریں</a><a class="btn button-outline" href="dashboard.html" data-ur="ایڈمن پینل" data-en="Admin dashboard">ایڈمن پینل</a></section>
+    <section class="card links-card" id="rishtaLinks" hidden><a class="btn" href="blue-tick.html">Blue Tick درخواست</a><a class="btn" href="search.html" data-ur="منظور شدہ رشتے تلاش کریں" data-en="Search approved profiles">منظور شدہ رشتے تلاش کریں</a><a class="btn button-outline" href="#report" data-ur="شکایت درج کریں" data-en="Report a problem">شکایت درج کریں</a><a class="btn button-outline" href="dashboard.html" data-ur="ایڈمن پینل" data-en="Admin dashboard">ایڈمن پینل</a></section>
   </main>
   <footer><div class="wrap"><strong>RoGo App</strong><p data-ur="رشتہ بھی، اعتماد بھی، کمائی بھی" data-en="Rishta bhi, Aitmaad bhi, Kamai bhi">رشتہ بھی، اعتماد بھی، کمائی بھی</p><small>© RoGo App</small></div></footer>
 
@@ -126,6 +132,36 @@
           node.textContent = node.dataset[language];
         });
         button.textContent = language === 'ur' ? 'English' : 'اردو';
+      });
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const panels = ['account','profile','report','rishtaLinks','earningWorkspace','videoWorkspace','callchatWorkspace'];
+      const titles = {rishta:'RoGo Rishta',earning:'RoGo Earning',video:'RoGo Video',callchat:'RoGo Call & Chat'};
+      const $ = id => document.getElementById(id);
+      function openApp(app) {
+        $('services').hidden = Boolean(app);
+        $('appToolbar').hidden = !app;
+        panels.forEach(id => { $(id).hidden = true; });
+        if (!app) return;
+        $('activeAppTitle').textContent = titles[app];
+        $('account').hidden = false;
+        if (app === 'rishta') {
+          ['profile','report','rishtaLinks'].forEach(id => { $(id).hidden = false; });
+        } else {
+          $(app + 'Workspace').hidden = false;
+        }
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+      document.querySelectorAll('[data-open-app]').forEach(link => link.addEventListener('click', event => {
+        event.preventDefault(); openApp(link.dataset.openApp);
+      }));
+      $('backToDashboard').addEventListener('click', () => openApp(null));
+      window.addEventListener('message', event => {
+        if (event.origin !== window.location.origin || event.data?.type !== 'rogo-back-dashboard') return;
+        openApp(null);
       });
     })();
   </script>
