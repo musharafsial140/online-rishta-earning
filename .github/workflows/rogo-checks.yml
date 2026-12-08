@@ -1,3 +1,4 @@
+
 name: RoGo pull request checks
 
 on:
@@ -16,10 +17,12 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Validate Firebase config, indexes, and deploy script
         run: |
           node --input-type=module <<'NODE'
@@ -29,33 +32,49 @@ jobs:
           const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
           const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
           const home = readFileSync('public/index.html', 'utf8');
+
           if (manifest.name !== 'RoGo App' || manifest.start_url !== '/' || manifest.display !== 'standalone') {
             throw new Error('RoGo install manifest is invalid');
           }
+
           if (!home.includes('rel="manifest"') || !home.includes("register('./sw.js')")) {
             throw new Error('RoGo dashboard must link its manifest and register its service worker');
           }
+
           const deployWorkflow = readFileSync('.github/workflows/firebase-hosting-deploy.yml', 'utf8');
-          if (!deployWorkflow.includes('secrets.FIREBASE_TOKEN') || !deployWorkflow.includes('--project online-rishta-earning') || !deployWorkflow.includes('branches: [main]')) {
-            throw new Error('Production deploy workflow must be main-only and use the configured Firebase token');
+          if (
+            !deployWorkflow.includes('google-github-actions/auth@v2') ||
+            !deployWorkflow.includes('workload_identity_provider: projects/457347878417/locations/global/workloadIdentityPools/rogo-github-actions/providers/github') ||
+            !deployWorkflow.includes('service_account: github-action-1484744117@online-rishta-earning.iam.gserviceaccount.com') ||
+            !deployWorkflow.includes('--project online-rishta-earning') ||
+            !deployWorkflow.includes('branches: [main]')
+          ) {
+            throw new Error('Production deploy workflow must be main-only and use Workload Identity Federation');
           }
+
           const worker = readFileSync('public/sw.js', 'utf8');
           for (const shellPage of ['/earning.html', '/video.html', '/callchat.html', '/search.html']) {
             if (!worker.includes(shellPage)) throw new Error(`Offline app shell is missing ${shellPage}`);
           }
+
           if (!worker.includes("caches.match(url.pathname)")) {
             throw new Error('Offline navigation must fall back to the cached path, including embedded pages');
           }
+
           if (!indexes.indexes.some(index => index.collectionGroup === 'profiles' && index.fields.some(field => field.fieldPath === 'status' && field.order === 'ASCENDING') && index.fields.some(field => field.fieldPath === 'createdAt' && field.order === 'DESCENDING'))) {
             throw new Error('Required approved-profile pagination index is missing');
           }
+
           if (!pkg.scripts.deploy.includes('firestore:indexes')) {
             throw new Error('Full deploy script must publish Firestore indexes');
           }
+
           console.log('Firebase config, profile index, and deploy script are valid.');
           NODE
+
       - name: Check application module syntax
         run: node --check public/app.js
+
       - name: Check inline JavaScript modules
         run: |
           python3 - <<'PY'
@@ -102,11 +121,14 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Install isolated test dependencies
         run: npm install --prefix tests --no-save --no-package-lock firebase@11.6.0 @firebase/rules-unit-testing@4.0.1 firebase-tools@15.0.0
+
       - name: Test Firestore rules in emulator
         run: ./tests/node_modules/.bin/firebase emulators:exec --only firestore --project demo-rogo-rules "node tests/firestore.rules.test.mjs"
