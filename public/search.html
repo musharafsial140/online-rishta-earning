@@ -7,7 +7,7 @@
 <body>
 <header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><span class="brand-mark">R</span><span><strong>RoGo</strong><small>APPROVED RISHTA PROFILES</small></span></a><a class="btn button-outline" href="index.html">واپس ہوم</a></div></header>
 <main class="wrap">
-<section class="hero search-hero"><div class="eyebrow">ROGO RISHTA</div><h1>منظور شدہ رشتے</h1><p>صرف ایڈمن کی منظور کردہ پروفائلز یہاں دکھائی جاتی ہیں۔</p></section><section class="card search-filters"><div class="form-grid"><div><label for="province">صوبہ</label><select id="province"><option value="">تمام صوبے</option><option>پنجاب</option><option>سندھ</option><option>خیبر پختونخوا</option><option>بلوچستان</option><option>اسلام آباد</option><option>گلگت بلتستان</option><option>آزاد کشمیر</option></select></div><div><label for="district">ضلع</label><input id="district" placeholder="مثلاً وہاڑی"></div><div><label for="tehsil">تحصیل</label><input id="tehsil" placeholder="مثلاً بورےوالا"></div><div><label for="city">شہر / گاؤں / چک</label><input id="city" placeholder="مثلاً چک 140 ای بی"></div><div><label for="gender">جنس</label><select id="gender"><option value="">سب</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select></div></div><button id="go">پروفائل تلاش کریں</button><p id="msg" class="status-message" aria-live="polite">پروفائل لوڈ ہو رہے ہیں…</p></section>
+<section class="hero search-hero"><div class="eyebrow">ROGO RISHTA</div><h1>منظور شدہ رشتے</h1><p>صرف ایڈمن کی منظور کردہ پروفائلز یہاں دکھائی جاتی ہیں۔</p></section><section class="card search-filters"><div class="form-grid"><div><label for="province">صوبہ</label><select id="province"><option value="">تمام صوبے</option><option value="Punjab">پنجاب</option><option value="Sindh">سندھ</option><option value="Khyber Pakhtunkhwa">خیبر پختونخوا</option><option value="Balochistan">بلوچستان</option><option value="Islamabad">اسلام آباد</option><option value="Gilgit-Baltistan">گلگت بلتستان</option><option value="Azad Jammu and Kashmir">آزاد کشمیر</option></select></div><div><label for="district">ضلع</label><input id="district" placeholder="مثلاً وہاڑی"></div><div><label for="tehsil">تحصیل</label><input id="tehsil" placeholder="مثلاً بورےوالا"></div><div><label for="city">شہر / گاؤں / چک</label><input id="city" placeholder="مثلاً چک 140 ای بی"></div><div><label for="gender">جنس</label><select id="gender"><option value="">سب</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select></div></div><button id="go">پروفائل تلاش کریں</button><p id="msg" class="status-message" aria-live="polite">پروفائل لوڈ ہو رہے ہیں…</p></section>
 <div id="results" class="search-profile-grid"></div><div class="search-pagination"><button id="loadMore" type="button" hidden>مزید پروفائلز دیکھیں</button></div>
 </main>
 <script type="module">
@@ -19,7 +19,7 @@ const PAGE_SIZE=12;
 let lastVisible=null,hasMore=true,loading=false,shown=0;
 function filters(){return{province:$('province').value.trim().toLowerCase(),district:$('district').value.trim().toLowerCase(),tehsil:$('tehsil').value.trim().toLowerCase(),city:$('city').value.trim().toLowerCase(),gender:$('gender').value}}
 function matches(value,filter){return!filter||(typeof value==='string'&&value.toLowerCase().includes(filter))}
-function showEmpty(){const empty=document.createElement('section');empty.className='card search-empty-state';const title=document.createElement('h2');title.textContent='ابھی کوئی پروفائل نہیں ملی';const note=document.createElement('p');note.textContent='مزید نتائج دیکھیں یا اپنے فلٹرز تبدیل کریں۔ صرف ایڈمن کی منظور شدہ پروفائلز یہاں دکھائی جاتی ہیں۔';empty.append(title,note);$('results').append(empty)}
+function showEmpty(){const empty=document.createElement('section');empty.className='card search-empty-state';const title=document.createElement('h2');title.textContent='ابھی کوئی پروفائل نہیں ملی';const note=document.createElement('p');note.textContent='منتخب فلٹرز کے مطابق کوئی منظور شدہ پروفائل نہیں ملی۔ فلٹرز تبدیل کرکے دوبارہ تلاش کریں۔';empty.append(title,note);$('results').append(empty)}
 function renderProfile(p){
  const card=document.createElement('article');card.className='profile search-profile-card';
  if(p.photoUrl?.startsWith('https://')){const img=document.createElement('img');img.src=p.photoUrl;img.alt='پروفائل تصویر';img.loading='lazy';img.referrerPolicy='no-referrer';img.className='search-profile-photo';img.onerror=()=>img.remove();card.append(img)}
@@ -35,14 +35,14 @@ async function load(reset=false){
  if(!hasMore)return;
  loading=true;const button=$('go'),more=$('loadMore');button.disabled=true;more.disabled=true;button.textContent='تلاش جاری ہے…';more.textContent='مزید لوڈ ہو رہے ہیں…';$('msg').textContent='منظور شدہ پروفائلز تلاش ہو رہے ہیں…';
  try{
-  const constraints=[where('status','==','approved'),orderBy('status')];if(lastVisible)constraints.push(startAfter(lastVisible));constraints.push(limit(PAGE_SIZE));
+  const constraints=[where('status','==','approved'),orderBy('createdAt','desc')];if(lastVisible)constraints.push(startAfter(lastVisible));constraints.push(limit(PAGE_SIZE));
   const snapshot=await getDocs(query(collection(db,'profiles'),...constraints));
   if(!snapshot.empty)lastVisible=snapshot.docs[snapshot.docs.length-1];
   hasMore=snapshot.size===PAGE_SIZE;
   const f=filters();const profiles=snapshot.docs.map(d=>d.data()).filter(p=>matches(p.province,f.province)&&matches(p.district,f.district)&&matches(p.tehsil,f.tehsil)&&matches(p.city,f.city)&&(!f.gender||p.gender===f.gender));
   profiles.forEach(renderProfile);shown+=profiles.length;
   if(shown===0&&!hasMore)showEmpty();
-  $('msg').textContent=profiles.length+' مزید منظور شدہ پروفائلز اس حصے میں ملیں۔ کل دکھائی گئی: '+shown+(hasMore?' — مزید نتائج دستیاب ہیں۔':' — تمام نتائج دیکھ لیے گئے۔');
+  $('msg').textContent=profiles.length+' منظور شدہ پروفائلز اس صفحے پر ملیں۔ کل دکھائی گئی: '+shown+(hasMore?' — مزید نتائج دستیاب ہیں؛ مزید دیکھنے کے لیے بٹن دبائیں۔':' — تمام نتائج دیکھ لیے گئے۔');
   more.hidden=!hasMore;
  }catch(error){$('msg').textContent='پروفائل لوڈ نہیں ہو سکے۔ براہِ کرم انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔';console.error('RoGo profile search failed:',error)}
  finally{loading=false;button.disabled=false;more.disabled=false;button.textContent='پروفائل تلاش کریں';more.textContent='مزید پروفائلز دیکھیں'}
