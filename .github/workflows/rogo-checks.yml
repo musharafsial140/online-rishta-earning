@@ -27,6 +27,14 @@ jobs:
           const firebase = JSON.parse(readFileSync('firebase.json', 'utf8'));
           const indexes = JSON.parse(readFileSync(firebase.firestore.indexes, 'utf8'));
           const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
+          const home = readFileSync('public/index.html', 'utf8');
+          if (manifest.name !== 'RoGo App' || manifest.start_url !== '/' || manifest.display !== 'standalone') {
+            throw new Error('RoGo install manifest is invalid');
+          }
+          if (!home.includes('rel="manifest"') || !home.includes("register('./sw.js')")) {
+            throw new Error('RoGo dashboard must link its manifest and register its service worker');
+          }
           if (!indexes.indexes.some(index => index.collectionGroup === 'profiles' && index.fields.some(field => field.fieldPath === 'status' && field.order === 'ASCENDING') && index.fields.some(field => field.fieldPath === 'createdAt' && field.order === 'DESCENDING'))) {
             throw new Error('Required approved-profile pagination index is missing');
           }
