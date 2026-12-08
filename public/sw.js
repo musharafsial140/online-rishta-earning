@@ -1,5 +1,15 @@
-const CACHE_NAME = 'rogo-shell-v1';
-const APP_SHELL = ['/', '/index.html', '/styles.css', '/app.js'];
+const CACHE_NAME = 'rogo-shell-v2';
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/styles.css',
+  '/app.js',
+  '/firebase-config.js',
+  '/earning.html',
+  '/video.html',
+  '/callchat.html',
+  '/search.html'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -23,15 +33,17 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
-    if (url.pathname !== '/' && url.pathname !== '/index.html') return;
     event.respondWith(
       fetch(request).then(response => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put('/index.html', copy));
+          caches.open(CACHE_NAME).then(cache => cache.put(url.pathname, copy));
         }
         return response;
-      }).catch(async () => (await caches.match('/index.html')) || (await caches.match('/')))
+      }).catch(async () => {
+        // Embedded app pages may include ?embedded=1; use the path-only shell key.
+        return (await caches.match(url.pathname)) || (await caches.match('/index.html')) || (await caches.match('/'));
+      })
     );
     return;
   }
