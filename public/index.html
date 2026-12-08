@@ -145,6 +145,7 @@
         $('services').hidden = Boolean(app);
         $('appToolbar').hidden = !app;
         panels.forEach(id => { $(id).hidden = true; });
+        document.body.classList.toggle('rishta-active', app === 'rishta');
         if (!app) return;
         $('activeAppTitle').textContent = titles[app];
         $('account').hidden = false;
