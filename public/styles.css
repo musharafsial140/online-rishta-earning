@@ -27,3 +27,27 @@
 .app-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 4px 8px}.app-toolbar h2{margin:3px 0;font-size:25px}.app-toolbar button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700}
 .app-workspace{width:100%;height:min(82vh,900px);min-height:620px;margin:12px 0 24px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:white;box-shadow:0 8px 26px #1b223008}.app-workspace iframe{display:block;width:100%;height:100%;border:0;background:white}
 @media(max-width:650px){.app-toolbar{align-items:flex-start;flex-direction:column}.app-workspace{height:78vh;min-height:560px;border-radius:14px}}
+
+
+/* Distinct RoGo service identities inside the unified dashboard */
+body.embedded-app{margin:0;background:#f7f9fc}
+body.embedded-app main.wrap{width:min(1100px,calc(100% - 24px))}
+body.embedded-earning{--gold:#c69a36;--line:#eadfc5;background:#fffaf0}
+body.embedded-earning .earn-hero{background:linear-gradient(125deg,#201b12,#5d4518);border:1px solid #c69a36;box-shadow:0 10px 28px #8a681b20}
+body.embedded-earning .earn-hero .eyebrow,body.embedded-earning .balance{color:#e0b64d}
+body.embedded-earning .earn-card,body.embedded-earning .task{border-color:#eadfc5;background:#fffdf8}
+body.embedded-earning button,body.embedded-earning .button{background:#9a711b;border-color:#9a711b}
+body.embedded-video{background:#f5f5f5}
+body.embedded-video .vh{background:#171717;border-radius:12px;border-bottom:5px solid #e62117}
+body.embedded-video .vh .eyebrow{color:#ff5149}
+body.embedded-video .vcard{border-color:#e2e2e2;border-radius:10px;box-shadow:0 3px 12px #0000000c}
+body.embedded-video button{background:#e62117;border-color:#e62117}
+body.embedded-callchat{--line:#d8e7f8;background:#f1f7ff}
+body.embedded-callchat .card{border-color:#d5e5f8;box-shadow:0 8px 24px #1765ad10}
+body.embedded-callchat .chatbox{background:#eaf3ff;border-color:#c9def7}
+body.embedded-callchat .bubble{background:#dcecff;border:1px solid #c7def8}
+body.embedded-callchat .bubble.mine{background:#c7e5ff;border-color:#add5fb}
+body.embedded-callchat button{background:#1674d2;border-color:#1674d2}
+body.rishta-active #profile,body.rishta-active #report,body.rishta-active #account,body.rishta-active #rishtaLinks{border-color:#f0c9df;box-shadow:0 8px 26px #c43d8610}
+body.rishta-active #profile button,body.rishta-active #report button{background:#bd3d82;border-color:#bd3d82}
+body.rishta-active #profile input:focus,body.rishta-active #profile select:focus,body.rishta-active #profile textarea:focus{border-color:#d45a9a;box-shadow:0 0 0 3px #d45a9a20}
