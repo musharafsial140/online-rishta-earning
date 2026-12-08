@@ -12,7 +12,7 @@
 </main>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
-import{getFirestore,collection,getDocs,query,where,limit,startAfter}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{getFirestore,collection,getDocs,query,where,limit,startAfter,orderBy}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{firebaseConfig}from'./firebase-config.js';
 const db=getFirestore(initializeApp(firebaseConfig)),$=id=>document.getElementById(id);
 const PAGE_SIZE=12;
@@ -35,7 +35,7 @@ async function load(reset=false){
  if(!hasMore)return;
  loading=true;const button=$('go'),more=$('loadMore');button.disabled=true;more.disabled=true;button.textContent='تلاش جاری ہے…';more.textContent='مزید لوڈ ہو رہے ہیں…';$('msg').textContent='منظور شدہ پروفائلز تلاش ہو رہے ہیں…';
  try{
-  const constraints=[where('status','==','approved')];if(lastVisible)constraints.push(startAfter(lastVisible));constraints.push(limit(PAGE_SIZE));
+  const constraints=[where('status','==','approved'),orderBy('status')];if(lastVisible)constraints.push(startAfter(lastVisible));constraints.push(limit(PAGE_SIZE));
   const snapshot=await getDocs(query(collection(db,'profiles'),...constraints));
   if(!snapshot.empty)lastVisible=snapshot.docs[snapshot.docs.length-1];
   hasMore=snapshot.size===PAGE_SIZE;
