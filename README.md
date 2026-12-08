@@ -15,7 +15,7 @@ Publish `firestore.rules` in Firebase Console.
 
 ## Deploy
 From this folder, with Firebase CLI installed and logged in:
-`firebase deploy --only hosting,firestore:rules`
+`firebase deploy --only hosting,firestore:rules,firestore:indexes`
 
 ## Not implemented
 No file upload, private video storage, real-time chat, payments, payouts, wallet,
