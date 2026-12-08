@@ -16,3 +16,6 @@
 
 /* Helpful empty state for approved profile searches */
 .search-empty-state{grid-column:1/-1;text-align:center;padding:34px 20px}.search-empty-state h2{font-size:21px;margin:0 0 8px;color:var(--ink)}.search-empty-state p{font-size:14px;color:var(--muted);margin:0;line-height:1.8}
+
+/* Incremental approved-profile search controls */
+.search-pagination{display:flex;justify-content:center;padding:22px 0 40px}.search-pagination button{min-width:190px;background:#101522;color:#fff;border:1px solid #c8a45d;border-radius:12px;padding:12px 20px;font-weight:700;cursor:pointer}.search-pagination button:disabled{opacity:.6;cursor:wait}.search-pagination button[hidden]{display:none}
