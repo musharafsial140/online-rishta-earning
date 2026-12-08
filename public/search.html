@@ -38,7 +38,6 @@ async function load(reset=false){
   const f=filters();
   const hasTextFilter=Boolean(f.province||f.district||f.tehsil||f.city||f.gender);
   const profiles=[];
-  let scanned=0;
   do{
    const constraints=[where('status','==','approved'),orderBy('createdAt','desc')];
    if(lastVisible)constraints.push(startAfter(lastVisible));
@@ -46,7 +45,6 @@ async function load(reset=false){
    const snapshot=await getDocs(query(collection(db,'profiles'),...constraints));
    if(!snapshot.empty)lastVisible=snapshot.docs[snapshot.docs.length-1];
    hasMore=snapshot.size===PAGE_SIZE;
-   scanned+=snapshot.size;
    profiles.push(...snapshot.docs.map(d=>d.data()).filter(p=>matches(p.province,f.province)&&matches(p.district,f.district)&&matches(p.tehsil,f.tehsil)&&matches(p.city,f.city)&&(!f.gender||p.gender===f.gender)));
   }while(hasTextFilter&&profiles.length<PAGE_SIZE&&hasMore);
   profiles.forEach(renderProfile);shown+=profiles.length;
