@@ -9,7 +9,7 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
 let user = null;
-let submitting = false;
+const submittingProfileUids = new Set();
 let reporting = false;
 let myProfilePanelReady = false;
 let editingPendingProfile = false;
@@ -94,6 +94,7 @@ async function loadMyProfile() {
       $('submitProfile').textContent = 'تبدیلی محفوظ کریں';
       const preview = $('photoPreview');
       if (p.photoUrl && p.photoUrl.startsWith('https://')) { preview.src = p.photoUrl; preview.hidden = false; }
+      else { preview.hidden = true; preview.removeAttribute('src'); }
     } else {
       $('submitProfile').disabled = true;
       $('submitProfile').textContent = p.status === 'approved' ? 'پروفائل منظور شدہ ہے' : 'ایڈمن سے رابطہ کریں';
@@ -135,7 +136,7 @@ onAuthStateChanged(auth, currentUser => {
     preview.removeAttribute('src');
   }
   if (myProfilePanelReady) $('myProfilePanel').hidden = true;
-  $('submitProfile').disabled = false;
+  $('submitProfile').disabled = !!currentUser && submittingProfileUids.has(currentUser.uid);
   $('submitProfile').textContent = 'منظوری کے لیے جمع کریں';
   resolveAuthReady(currentUser);
   say('authMsg', user ? 'Logged in: ' + user.email : 'Please login');
@@ -143,12 +144,11 @@ onAuthStateChanged(auth, currentUser => {
 });
 
 $('submitProfile').onclick = async () => {
-  if (submitting) return;
-
   const currentUser = user;
   if (!currentUser) {
     return say('profileMsg', 'پہلے لاگ اِن کریں۔');
   }
+  if (submittingProfileUids.has(currentUser.uid)) return;
   const editingExistingProfile = editingPendingProfile;
 
   const name = $('name').value.trim();
@@ -208,7 +208,7 @@ $('submitProfile').onclick = async () => {
     createdAt: serverTimestamp()
   };
 
-  submitting = true;
+  submittingProfileUids.add(currentUser.uid);
   $('submitProfile').disabled = true;
   say('profileMsg', 'پروفائل جمع ہو رہی ہے…');
 
@@ -229,7 +229,7 @@ $('submitProfile').onclick = async () => {
       say('profileMsg', 'پروفائل جمع نہیں ہو سکی: ' + error.message);
     }
   } finally {
-    submitting = false;
+    submittingProfileUids.delete(currentUser.uid);
     if (user?.uid === currentUser.uid) {
       $('submitProfile').disabled = !editingPendingProfile && !!user && $('myProfilePanel')?.hidden === false;
     }
