@@ -41,3 +41,7 @@ This is an approved product direction for a future release, not an active paymen
 - Keep core communication costs funded by genuine operating revenue, not by using new users' deposits or purchases to pay earlier users.
 - Do not promise earnings, rewards, referral commissions, or payouts unless a real revenue source, approved eligibility rules, reserves, and trusted backend accounting support them.
 - Review the final prices and consumer terms before enabling payments. These proposed prices are not yet wired to checkout or payment processing.
+
+## RoGo Call & Chat anti-spam and moderation policy
+
+The approved invite-abuse escalation and report-review requirements are documented in [`docs/CALLCHAT-ANTI-SPAM-MODERATION-POLICY.md`](docs/CALLCHAT-ANTI-SPAM-MODERATION-POLICY.md). This is a product specification, not an implemented feature. Server-side enforcement, case snapshots, audit logging, privacy disclosures and automated tests are still required before launch.
