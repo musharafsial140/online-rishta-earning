@@ -180,6 +180,7 @@ onAuthStateChanged(auth, currentUser => {
   renderNotificationState([]);
   updatePushButtons();
   if (currentUser) {
+    void attachForegroundMessaging();
     const notificationQuery = query(collection(db, 'notifications'), where('uid', '==', currentUser.uid));
     stopNotifications = onSnapshot(notificationQuery, snapshot => {
       if (user?.uid !== currentUser.uid) return;
