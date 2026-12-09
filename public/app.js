@@ -96,8 +96,18 @@ function ensureMyProfilePanel() {
   panel.className = 'card';
   panel.id = 'myProfilePanel';
   panel.hidden = true;
-  panel.innerHTML = '<div class="section-heading"><div><span class="eyebrow">MY ROGO PROFILE</span><h2>میرا پروفائل</h2><p id="myProfileStatus" class="status-message"></p></div></div><article class="my-profile-card"><img id="myProfilePhoto" class="my-profile-photo" alt="پروفائل تصویر" hidden><div class="my-profile-copy"><h3 id="myProfileName"></h3><p id="myProfileMeta"></p><p id="myProfileAbout"></p></div></article><a class="btn profile-tick-link" href="blue-tick.html">RoGo Blue Tick — Blue Tick درخواست دیں</a>';
+  panel.innerHTML = '<div class="section-heading"><div><span class="eyebrow">MY ROGO PROFILE</span><h2>میرا پروفائل</h2><p id="myProfileStatus" class="status-message"></p></div></div><article class="my-profile-card"><img id="myProfilePhoto" class="my-profile-photo" alt="پروفائل تصویر" hidden><div class="my-profile-copy"><h3 id="myProfileName"></h3><p id="myProfileMeta"></p><p id="myProfileAbout"></p></div></article><div class="actions"><button type="button" id="toggleBlueTickPanel" aria-expanded="false">RoGo Blue Tick — ایپ کے اندر درخواست دیں</button></div><section id="blueTickInlinePanel" class="card" hidden><h3>RoGo Blue Tick</h3><p>اپنا پیکج منتخب کریں یا مونیٹائزڈ کریئیٹر کے طور پر مفت درخواست دیں۔ درخواست ایڈمن کی منظوری کے بعد ہی منظور ہوگی۔ ابھی کسی کو رقم نہ بھیجیں۔</p><iframe id="blueTickApplicationFrame" title="RoGo Blue Tick درخواست" loading="lazy" style="display:block;width:100%;min-height:820px;border:0;border-radius:12px;background:transparent"></iframe></section>';
   profileSection.insertAdjacentElement('afterend', panel);
+  $('toggleBlueTickPanel').addEventListener('click', () => {
+    const area = $('blueTickInlinePanel');
+    const opening = area.hidden;
+    area.hidden = !opening;
+    $('toggleBlueTickPanel').setAttribute('aria-expanded', String(opening));
+    $('toggleBlueTickPanel').textContent = opening ? 'Blue Tick درخواست بند کریں' : 'RoGo Blue Tick — ایپ کے اندر درخواست دیں';
+    if (opening && !$('blueTickApplicationFrame').src) {
+      $('blueTickApplicationFrame').src = 'blue-tick-apply.html?embedded=1';
+    }
+  });
   myProfilePanelReady = true;
 }
 
