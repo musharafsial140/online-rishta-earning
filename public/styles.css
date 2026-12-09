@@ -58,3 +58,11 @@ body.rishta-active #profile input:focus,body.rishta-active #profile select:focus
 .install-app-button{background:#c8a45d;border-color:#c8a45d;color:#171b28;padding:9px 14px;font-size:13px}
 .install-app-button[hidden]{display:none!important}
 @media(max-width:420px){.header-actions{gap:6px}.install-app-button,.language-toggle{padding:8px 10px;font-size:12px}}
+
+/* RoGo in-app notification center */
+.notification-bell{position:relative;border:1px solid #344158;background:#172235;color:#fff;border-radius:12px;padding:9px 12px;cursor:pointer}
+.notification-bell span{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-inline-start:4px;padding:0 5px;border-radius:20px;background:#dc3545;color:#fff;font-size:12px;font-weight:700}
+.notification-panel{position:sticky;top:8px;z-index:20;max-width:720px;margin:12px auto;box-shadow:0 8px 28px #0002}
+.notification-item{padding:12px;margin:8px 0;border:1px solid #d7dce5;border-inline-start:4px solid #dc3545;border-radius:10px}
+.notification-good{border-inline-start-color:#38a9e8}
+.notification-item p{margin:6px 0}
