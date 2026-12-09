@@ -164,26 +164,53 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     match /chatRooms/{roomId} {
-      function participant() { return signedIn() && request.auth.uid in resource.data.participants; }
+      function approvedPair(members) {
+        return members is list && members.size() == 2
+          && members[0] is string && members[1] is string
+          && members[0] != members[1]
+          && exists(/databases/$(database)/documents/profiles/$(members[0]))
+          && get(/databases/$(database)/documents/profiles/$(members[0])).data.status == 'approved'
+          && exists(/databases/$(database)/documents/profiles/$(members[1]))
+          && get(/databases/$(database)/documents/profiles/$(members[1])).data.status == 'approved';
+      }
+      function participant() {
+        return signedIn() && request.auth.uid in resource.data.participants
+          && approvedPair(resource.data.participants);
+      }
       function noBlock() {
         return resource.data.participants is list
           && !exists(/databases/$(database)/documents/userBlocks/$(resource.data.participants[0] + '_' + resource.data.participants[1]))
           && !exists(/databases/$(database)/documents/userBlocks/$(resource.data.participants[1] + '_' + resource.data.participants[0]));
       }
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['participants','updatedAt']) && request.resource.data.participants is list && request.resource.data.participants.size()==2 && request.resource.data.participants[0] is string && request.resource.data.participants[1] is string && request.resource.data.participants[0]!=request.resource.data.participants[1] && request.auth.uid in request.resource.data.participants && !exists(/databases/$(database)/documents/userBlocks/$(request.resource.data.participants[0] + '_' + request.resource.data.participants[1])) && !exists(/databases/$(database)/documents/userBlocks/$(request.resource.data.participants[1] + '_' + request.resource.data.participants[0])) && request.resource.data.updatedAt is timestamp;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['participants','updatedAt'])
+        && approvedPair(request.resource.data.participants)
+        && request.auth.uid in request.resource.data.participants
+        && !exists(/databases/$(database)/documents/userBlocks/$(request.resource.data.participants[0] + '_' + request.resource.data.participants[1]))
+        && !exists(/databases/$(database)/documents/userBlocks/$(request.resource.data.participants[1] + '_' + request.resource.data.participants[0]))
+        && request.resource.data.updatedAt is timestamp;
       allow read: if participant() && noBlock();
-      allow update: if participant() && noBlock() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt']) && request.resource.data.updatedAt is timestamp;
+      allow update: if participant() && noBlock()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt'])
+        && request.resource.data.updatedAt is timestamp;
       allow delete: if false;
       match /messages/{messageId} {
         function roomMember() {
           let members = get(/databases/$(database)/documents/chatRooms/$(roomId)).data.participants;
           return signedIn() && request.auth.uid in members
+            && approvedPair(members)
             && !exists(/databases/$(database)/documents/userBlocks/$(members[0] + '_' + members[1]))
             && !exists(/databases/$(database)/documents/userBlocks/$(members[1] + '_' + members[0]));
         }
         allow read: if roomMember();
-        allow create: if roomMember() && request.resource.data.keys().hasOnly(['uid','text','createdAt']) && request.resource.data.uid==request.auth.uid && request.resource.data.text is string && request.resource.data.text.size()>0 && request.resource.data.text.size()<=2000 && request.resource.data.createdAt is timestamp;
-        allow update,delete: if false;
+        allow create: if roomMember()
+          && request.resource.data.keys().hasOnly(['uid','text','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt is timestamp;
+        allow update, delete: if false;
       }
     }
     match /userBlocks/{blockId} {
