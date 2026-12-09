@@ -228,8 +228,8 @@ service cloud.firestore {
   }
   match /promotionRequests/{requestId} {
     allow create: if signedIn()
-      && request.resource.data.keys().hasAll(['uid','type','planId','planName','days','price','reach','follow','details','status','createdAt'])
-      && request.resource.data.keys().hasOnly(['uid','type','planId','planName','days','price','reach','follow','details','status','createdAt'])
+      && request.resource.data.keys().hasAll(['uid','type','planId','planName','days','price','reach','follow','details','media','status','createdAt'])
+      && request.resource.data.keys().hasOnly(['uid','type','planId','planName','days','price','reach','follow','details','media','status','createdAt'])
       && request.resource.data.uid == request.auth.uid
       && request.resource.data.type in ['profile','ad']
       && request.resource.data.planId is string && request.resource.data.planId.size() > 0
@@ -241,6 +241,7 @@ service cloud.firestore {
       && request.resource.data.reach == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.reach
       && request.resource.data.follow == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.follow
       && request.resource.data.details is string && request.resource.data.details.size() >= 5 && request.resource.data.details.size() <= 1000
+      && request.resource.data.media is list && request.resource.data.media.size() <= 3
       && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
     allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     allow update: if isAdmin()
