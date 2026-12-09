@@ -26,8 +26,6 @@ try {
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), 'profiles/pending-owner'), profile('pending-owner'));
     await setDoc(doc(context.firestore(), 'profiles/approved-user'), profile('approved-user', { status: 'approved', createdAt: new Date(Date.UTC(2025, 0, 1)) }));
-    await setDoc(doc(context.firestore(), 'profiles/chat-sender'), profile('chat-sender', { status: 'approved' }));
-    await setDoc(doc(context.firestore(), 'profiles/chat-recipient'), profile('chat-recipient', { status: 'approved' }));
     for (let i = 0; i < 24; i++) {
       const uid = 'approved-page-' + i;
       await setDoc(doc(context.firestore(), 'profiles/' + uid), profile(uid, {
@@ -120,6 +118,11 @@ try {
   });
   await assertFails(duplicateDeposit.commit());
 
+
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'profiles/chat-sender'), profile('chat-sender', { status: 'approved' }));
+    await setDoc(doc(context.firestore(), 'profiles/chat-recipient'), profile('chat-recipient', { status: 'approved' }));
+  });
 
   const sender = testEnv.authenticatedContext('chat-sender').firestore();
   const recipient = testEnv.authenticatedContext('chat-recipient').firestore();
