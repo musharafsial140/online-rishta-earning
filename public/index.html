@@ -67,6 +67,18 @@
 
     <section class="card" style="text-align:center;margin:24px auto"><h2>اپنی پروفائل یا کاروبار کی مشہوری کریں</h2><p>آسان پلان منتخب کریں اور ایڈمن کو درخواست بھیجیں۔</p><a class="btn" href="promotion.html">مشہوری کے پلان دیکھیں</a></section>
 
+    <section class="card install-center" id="installCenter">
+      <div class="section-heading"><div><span class="eyebrow">ROGO INSTALL CENTER</span><h2>RoGo ایپس انسٹال کریں</h2><p>ایک مرکزی ایپ انسٹال کریں یا اپنی مطلوبہ سروس الگ کھولیں۔</p></div></div>
+      <div class="service-grid">
+        <article class="service-card"><span class="service-icon">R</span><h3>RoGo All-in-One</h3><p>تمام سروسز ایک ہی ایپ میں۔</p><button type="button" id="installAllInOne">موبائل ایپ انسٹال کریں</button><p id="installCenterStatus" class="status-message" role="status">اگر انسٹال بٹن دستیاب نہ ہو تو براؤزر کے مینو سے Add to Home Screen منتخب کریں۔</p></article>
+        <article class="service-card"><span class="service-icon">♡</span><h3>RoGo Rishta</h3><p>رشتہ سروس الگ کھولیں۔</p><a class="service-link" href="#profile" data-open-app="rishta">RoGo Rishta کھولیں ↗</a></article>
+        <article class="service-card"><span class="service-icon">↗</span><h3>RoGo Earning</h3><p>کمائی کی سروس الگ کھولیں۔</p><a class="service-link" href="earning.html">RoGo Earning کھولیں ↗</a></article>
+        <article class="service-card"><span class="service-icon">▶</span><h3>RoGo Video</h3><p>ویڈیو سروس الگ کھولیں۔</p><a class="service-link" href="video.html">RoGo Video کھولیں ↗</a></article>
+        <article class="service-card"><span class="service-icon">⌁</span><h3>RoGo Call &amp; Chat</h3><p>کال اور چیٹ سروس الگ کھولیں۔</p><a class="service-link" href="callchat.html">RoGo Call &amp; Chat کھولیں ↗</a></article>
+      </div>
+      <div class="notice"><strong>Windows کمپیوٹر:</strong> Windows انسٹالر کی تیاری اگلے مرحلے میں ہے۔ مکمل EXE تیار ہونے سے پہلے کوئی جعلی ڈاؤن لوڈ بٹن نہیں دکھایا جائے گا۔</div>
+    </section>
+
     <section id="appToolbar" class="app-toolbar" hidden aria-live="polite"><div><span class="eyebrow">ROGO WORKSPACE</span><h2 id="activeAppTitle">RoGo</h2></div><button id="backToDashboard" class="button-outline" type="button">← مرکزی ڈیش بورڈ</button></section>
     <section id="earningWorkspace" class="app-workspace" hidden><iframe title="RoGo Earning" src="earning.html?embedded=1" loading="lazy"></iframe></section>
     <section id="videoWorkspace" class="app-workspace" hidden><iframe title="RoGo Video" src="video.html?embedded=1" loading="lazy"></iframe></section>
@@ -210,6 +222,23 @@ try{const s=await getDocs(query(collection(db,'promotionRequests'),where('status
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
         window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(error => console.warn('RoGo offline setup unavailable:', error)));
       }
+    })();
+  </script>
+<script>
+    (() => {
+      const headerButton = document.getElementById('installApp');
+      const centerButton = document.getElementById('installAllInOne');
+      const status = document.getElementById('installCenterStatus');
+      centerButton?.addEventListener('click', () => {
+        if (!headerButton || headerButton.hidden) {
+          status.textContent = 'اس وقت براہِ راست انسٹال پرامپٹ دستیاب نہیں۔ Chrome مینو کھولیں اور Install app یا Add to Home Screen منتخب کریں۔';
+          return;
+        }
+        headerButton.click();
+      });
+      window.addEventListener('appinstalled', () => {
+        if (status) status.textContent = 'RoGo All-in-One اس ڈیوائس پر انسٹال ہو گئی۔';
+      });
     })();
   </script>
   <script type="module" src="app.js"></script>
