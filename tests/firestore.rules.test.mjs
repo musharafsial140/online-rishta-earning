@@ -163,6 +163,11 @@ try {
   await assertFails(setDoc(doc(stranger, 'chatRooms/' + chatRoomId + '/messages/forbidden'), {
     uid: 'stranger', text: 'Unauthorized', createdAt: serverTimestamp()
   }));
+  await assertSucceeds(getDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+  await assertSucceeds(getDoc(doc(recipient, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+  await assertFails(getDoc(doc(stranger, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+  await assertFails(getDoc(doc(admin, 'chatRooms/' + chatRoomId)));
+  await assertFails(getDoc(doc(admin, 'chatRooms/' + chatRoomId + '/messages/message-1')));
   await assertFails(setDoc(doc(sender, 'chatRooms/pending-owner_chat-sender'), {
     participants: ['chat-sender', 'pending-owner'], updatedAt: serverTimestamp()
   }));
