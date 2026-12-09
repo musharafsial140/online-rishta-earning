@@ -100,10 +100,14 @@
       <div class="section-heading"><div><span class="eyebrow">ROGO SUPPORT</span><h2 data-ur="مسئلہ یا شکایت درج کریں" data-en="Report a problem">مسئلہ یا شکایت درج کریں</h2><p data-ur="اپنی سروس منتخب کریں اور مسئلہ واضح لکھیں۔ شکایت صرف آپ اور ایڈمن دیکھ سکیں گے۔" data-en="Choose a service and describe the issue. Only you and the admin can view your report.">اپنی سروس منتخب کریں اور مسئلہ واضح لکھیں۔ شکایت صرف آپ اور ایڈمن دیکھ سکیں گے۔</p></div></div>
       <label for="reportModule" data-ur="متعلقہ سروس" data-en="Service">متعلقہ سروس</label>
       <select id="reportModule">
-        <option value="rishta">RoGo Rishta</option><option value="earning">RoGo Earning</option><option value="video">RoGo Video</option><option value="callchat">RoGo Call &amp; Chat</option><option value="general">عام مسئلہ / General</option>
+        <option value="rishta">RoGo Rishta</option><option value="video">RoGo Video</option><option value="callchat">RoGo Call &amp; Chat</option><option value="earning">RoGo Earning</option><option value="ads">RoGo Ads</option><option value="general">Other / عام مسئلہ</option>
       </select>
+      <label for="reportCategory">مسئلے کی قسم</label><select id="reportCategory"><option value="">پہلے سروس منتخب کریں</option></select>
       <label for="reportSubject" data-ur="موضوع" data-en="Subject">موضوع</label><input id="reportSubject" maxlength="100">
       <label for="reportMessage" data-ur="تفصیل" data-en="Details">تفصیل</label><textarea id="reportMessage" rows="4" maxlength="1500"></textarea>
+      <label for="reportWhatsApp">آپ کا WhatsApp نمبر (اختیاری، صرف RoGo رابطہ ٹیم کو دکھے گا)</label><input id="reportWhatsApp" type="tel" maxlength="20" autocomplete="tel">
+      <p>آپ کا نمبر عوامی پروفائل یا دوسرے صارفین کو نہیں دکھایا جائے گا۔</p>
+      <div class="actions"><button type="button" id="contactTeam">RoGo رابطہ ٹیم</button><button type="button" id="rogoChat">RoGo چیٹ</button></div>
       <button id="submitReport" data-ur="شکایت جمع کریں" data-en="Submit report">شکایت جمع کریں</button>
       <p id="reportMsg" class="status-message" role="status"></p>
       <hr>
