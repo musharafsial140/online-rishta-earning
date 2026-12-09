@@ -20,9 +20,18 @@ messaging.onBackgroundMessage(payload => {
   };
   self.registration.showNotification(title, options);
 });
+function safeNotificationTarget(value) {
+  try {
+    const url = new URL(typeof value === 'string' ? value : '/', self.location.origin);
+    if (url.origin !== self.location.origin || !['https:', 'http:'].includes(url.protocol) || url.username || url.password) return '/';
+    return url.href;
+  } catch {
+    return '/';
+  }
+}
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = event.notification.data?.url || '/';
+  const target = safeNotificationTarget(event.notification.data?.url);
   event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windows => {
     for (const client of windows) {
       if ('focus' in client) { client.navigate(target); return client.focus(); }
