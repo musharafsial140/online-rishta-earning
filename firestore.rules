@@ -82,7 +82,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid','title','videoUrl','caption','status','createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
-        && request.resource.data.videoUrl is string && request.resource.data.videoUrl.matches('https://.*')
+        && request.resource.data.videoUrl is string && request.resource.data.videoUrl.size() <= 1000 && request.resource.data.videoUrl.matches('^https://(www[.]youtube[.]com|youtube[.]com|youtu[.]be|www[.]vimeo[.]com|vimeo[.]com|www[.]dailymotion[.]com|dailymotion[.]com|www[.]tiktok[.]com|tiktok[.]com)/.*')
         && request.resource.data.caption is string && request.resource.data.caption.size() <= 500
         && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid) || resource.data.status == 'approved';
