@@ -24,7 +24,7 @@ function matches(value,filter){return!filter||(typeof value==='string'&&value.to
 function showEmpty(){const empty=document.createElement('section');empty.className='card search-empty-state';const title=document.createElement('h2');title.textContent='ابھی کوئی پروفائل نہیں ملی';const note=document.createElement('p');note.textContent='منتخب فلٹرز کے مطابق کوئی منظور شدہ پروفائل نہیں ملی۔ فلٹرز تبدیل کرکے دوبارہ تلاش کریں۔';empty.append(title,note);$('results').append(empty)}
 function renderProfile(p){
  const card=document.createElement('article');card.className='profile search-profile-card';
- if(p.photoUrl?.startsWith('https://')){const img=document.createElement('img');img.src=p.photoUrl;img.alt='پروفائل تصویر';img.loading='lazy';img.referrerPolicy='no-referrer';img.className='search-profile-photo';img.onerror=()=>img.remove();card.append(img)}
+ if(typeof p.photoUrl==='string'){try{const photo=new URL(p.photoUrl);if(photo.protocol==='https:'&&!photo.username&&!photo.password){const img=document.createElement('img');img.src=photo.href;img.alt='پروفائل تصویر';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.className='search-profile-photo';img.onerror=()=>img.remove();card.append(img)}}catch{}}
  const heading=document.createElement('h3');heading.className='profile-name';heading.textContent=p.name||'';
  if(p.creatorVerified===true){const badge=document.createElement('span');badge.className='rogo-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','RoGo verified creator');badge.title='RoGo Verified Creator';badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 16.2 4.9 12l-1.8 1.8 6.1 6.1L21 8.1l-1.8-1.8z"/></svg>';heading.append(' ',badge)}
  card.append(heading);
