@@ -106,7 +106,7 @@ jobs:
                       self.scripts.append("".join(self.parts))
                       self.capture = False
 
-          for html_file in [Path("public/index.html"), Path("public/search.html"), Path("public/tutorial-admin.html")]:
+          for html_file in [Path("public/index.html"), Path("public/search.html"), Path("public/dashboard.html"), Path("public/rishta.html"), Path("public/earning.html"), Path("public/video.html"), Path("public/callchat.html"), Path("public/tutorial-admin.html")]:
               parser = ModuleScripts()
               parser.feed(html_file.read_text(encoding="utf-8"))
               for number, source in enumerate(parser.scripts, start=1):
@@ -118,7 +118,7 @@ jobs:
           PY
 
   firestore-rules:
-    name: Firestore profile security tests
+    name: Firestore security tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
