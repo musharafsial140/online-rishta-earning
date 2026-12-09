@@ -299,6 +299,18 @@ $('submitProfile').onclick = async () => {
   }
 };
 
+const helpGuidesButton = $('toggleHelpGuides');
+if (helpGuidesButton) {
+  helpGuidesButton.addEventListener('click', () => {
+    const list = $('helpGuideList');
+    const opening = list.hidden;
+    list.hidden = !opening;
+    helpGuidesButton.setAttribute('aria-expanded', String(opening));
+    helpGuidesButton.textContent = opening ? 'طریقہ کار کی فہرست بند کریں' : 'تمام طریقہ کار اور ویڈیوز دیکھیں';
+    if (opening) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
 const photoUrlInput = $('photoUrl');
 const photoPreview = $('photoPreview');
 photoUrlInput.addEventListener('input', () => {
