@@ -204,11 +204,20 @@
           save.addEventListener('click', async () => {
             save.disabled = true;
             try {
+              const replyText = reply.value.trim();
               await updateDoc(doc(db, 'reports', reportDoc.id), {
-                adminReply: reply.value.trim(),
+                adminReply: replyText,
                 status: status.value
               });
-              message('شکایت کا جواب اور حالت محفوظ ہو گئے۔');
+              await addDoc(collection(db, 'notifications'), {
+                uid: report.uid,
+                title: status.value === 'resolved' ? 'آپ کی شکایت حل کر دی گئی' : 'آپ کی شکایت پر اپ ڈیٹ موجود ہے',
+                body: replyText || ('شکایت کی نئی حالت: ' + ({open:'نئی',in_progress:'جاری',resolved:'حل شدہ',rejected:'مسترد'}[status.value] || status.value)),
+                kind: status.value === 'resolved' ? 'good' : 'alert',
+                read: false,
+                createdAt: serverTimestamp()
+              });
+              message('شکایت کا جواب محفوظ اور صارف کو RoGo نوٹیفیکیشن بھیج دیا گیا۔');
             } catch (error) {
               message('شکایت اپ ڈیٹ نہیں ہو سکی: ' + error.message);
             } finally {
