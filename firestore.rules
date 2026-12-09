@@ -108,7 +108,7 @@ service cloud.firestore {
         && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 100
         && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 1500
         && request.resource.data.status == 'open' && request.resource.data.adminReply == '' && request.resource.data.createdAt is timestamp;
-      allow read: if isAdmin() || resource.data.status == 'published' || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminReply']) && request.resource.data.status in ['open','in_progress','resolved','rejected'] && request.resource.data.adminReply is string && request.resource.data.adminReply.size() <= 1500;
       allow delete: if isAdmin();
     }
