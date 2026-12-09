@@ -36,5 +36,17 @@
       "short_name": "Call & Chat",
       "url": "/callchat.html"
     }
+  ],
+  "icons": [
+    {
+      "src": "/icons/rogo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }
