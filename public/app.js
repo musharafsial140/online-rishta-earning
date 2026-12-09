@@ -1,7 +1,8 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc, updateDoc, onSnapshot, query, where } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
-import { firebaseConfig } from './firebase-config.js';
+import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc, updateDoc, onSnapshot, query, where, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { firebaseConfig, firebaseVapidKey } from './firebase-config.js';
+import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -157,6 +158,7 @@ onAuthStateChanged(auth, currentUser => {
   loadMyProfile();
   if (stopNotifications) { stopNotifications(); stopNotifications = null; }
   renderNotificationState([]);
+  updatePushButtons();
   if (currentUser) {
     const notificationQuery = query(collection(db, 'notifications'), where('uid', '==', currentUser.uid));
     stopNotifications = onSnapshot(notificationQuery, snapshot => {
@@ -393,3 +395,57 @@ if (closeNotifications) closeNotifications.addEventListener('click', () => {
   $('notificationPanel').hidden = true;
   notificationBell?.setAttribute('aria-expanded', 'false');
 });
+
+
+async function updatePushButtons() {
+  const enabled = !!user && Notification.permission === 'granted' && !!localStorage.getItem('rogoFcmToken');
+  if ($('enablePush')) $('enablePush').hidden = enabled;
+  if ($('disablePush')) $('disablePush').hidden = !enabled;
+}
+async function enableMobileNotifications() {
+  await authReady;
+  if (!user) { $('pushStatus').textContent = 'پہلے RoGo میں لاگ اِن کریں۔'; return; }
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+    $('pushStatus').textContent = 'یہ براؤزر موبائل نوٹیفیکیشن کی سہولت نہیں دیتا۔';
+    return;
+  }
+  if (!firebaseVapidKey || firebaseVapidKey.length < 80) {
+    $('pushStatus').textContent = 'Push سروس ابھی مکمل سیٹ نہیں ہوئی: Firebase VAPID Key درکار ہے۔ فی الحال ایپ کے اندر نوٹیفیکیشن چلتے رہیں گے۔';
+    return;
+  }
+  const button = $('enablePush');
+  button.disabled = true;
+  try {
+    const supported = await isSupported();
+    if (!supported) throw new Error('اس ڈیوائس/براؤزر میں Firebase Push دستیاب نہیں۔');
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') throw new Error('آپ نے موبائل نوٹیفیکیشن کی اجازت نہیں دی۔');
+    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+    const messaging = getMessaging(app);
+    const token = await getToken(messaging, { vapidKey: firebaseVapidKey, serviceWorkerRegistration: registration });
+    if (!token) throw new Error('اس ڈیوائس کا Push Token نہیں ملا۔');
+    await setDoc(doc(db, 'notificationTokens', token), {
+      uid: user.uid, token, updatedAt: serverTimestamp()
+    });
+    localStorage.setItem('rogoFcmToken', token);
+    $('pushStatus').textContent = 'اس ڈیوائس پر RoGo موبائل نوٹیفیکیشن کی اجازت محفوظ ہو گئی۔';
+  } catch (error) {
+    $('pushStatus').textContent = 'موبائل نوٹیفیکیشن فعال نہیں ہو سکے: ' + error.message;
+  } finally {
+    button.disabled = false;
+    updatePushButtons();
+  }
+}
+async function disableMobileNotifications() {
+  const token = localStorage.getItem('rogoFcmToken');
+  try {
+    if (token && user) await deleteDoc(doc(db, 'notificationTokens', token));
+    localStorage.removeItem('rogoFcmToken');
+    $('pushStatus').textContent = 'اس ڈیوائس کے لیے RoGo موبائل نوٹیفیکیشن بند کر دیے گئے۔';
+  } catch (error) {
+    $('pushStatus').textContent = 'نوٹیفیکیشن بند نہیں ہو سکے: ' + error.message;
+  }
+  updatePushButtons();
+}
+$('enablePush')?.addEventListener('click', enableMobileNotifications);
+$('disablePush')?.addEventListener('click', disableMobileNotifications);
