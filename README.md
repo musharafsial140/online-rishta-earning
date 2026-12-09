@@ -25,3 +25,15 @@ Do not collect CNIC documents or process real-money transactions with this start
 
 ## Security and launch checklist
 Before enabling real-money deposits, wallet credits, referral commissions, or withdrawals, review [`docs/SECURITY-LAUNCH-CHECKLIST.md`](docs/SECURITY-LAUNCH-CHECKLIST.md). The checklist documents known starter limitations and required production controls; it does not mean those controls are already implemented.
+
+## RoGo Call pricing and sustainable revenue plan
+
+This is an approved product direction for a future release, not an active payment feature:
+
+- Launch RoGo Call & Chat with free basic calling and messaging while the service is being introduced.
+- Consider introducing a PKR 100 one-day pass and a PKR 1,000 lifetime-account pass only after usage, infrastructure, support, payment fees, and abuse costs have been measured.
+- Give users clear advance notice before any change to the free offering or introduction of paid plans. Never silently charge users or imply that a plan is already available.
+- Define “lifetime” in the terms as the lifetime of the user's account/service, with a fair-use policy and clearly disclosed service limitations; do not promise unlimited calls or perpetual availability regardless of operating costs.
+- Keep core communication costs funded by genuine operating revenue, not by using new users' deposits or purchases to pay earlier users.
+- Do not promise earnings, rewards, referral commissions, or payouts unless a real revenue source, approved eligibility rules, reserves, and trusted backend accounting support them.
+- Review the final prices and consumer terms before enabling payments. These proposed prices are not yet wired to checkout or payment processing.
