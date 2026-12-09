@@ -75,6 +75,23 @@ try {
   await assertSucceeds(getDoc(doc(owner, 'reports/private-report')));
   await assertFails(getDoc(doc(stranger, 'reports/private-report')));
   await assertFails(getDoc(doc(anonymous, 'reports/private-report')));
+  const reportRef = doc(owner, 'reports/owner-created-report');
+  await assertSucceeds(setDoc(reportRef, {
+    uid: 'pending-owner', module: 'rishta', subject: 'Profile issue',
+    message: 'Please review my profile.', status: 'open', adminReply: '',
+    createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(admin, 'reports/owner-created-report')));
+  await assertFails(getDoc(doc(stranger, 'reports/owner-created-report')));
+  await assertFails(updateDoc(reportRef, { status: 'resolved' }));
+  await assertFails(setDoc(doc(owner, 'reports/invalid-module-report'), {
+    uid: 'pending-owner', module: 'registration', subject: 'Help',
+    message: 'Need help with registration.', status: 'open', adminReply: '',
+    createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(updateDoc(doc(admin, 'reports/owner-created-report'), {
+    status: 'in_progress', adminReply: 'We are reviewing your report.'
+  }));
 
   await assertSucceeds(updateDoc(doc(owner, 'profiles/pending-owner'), {
     name: 'Updated Name', province: 'Punjab'
@@ -183,7 +200,7 @@ try {
   await assertSucceeds(setDoc(doc(admin, 'tutorialVideos/hidden-guide'), { ...tutorial, active: false }));
   await assertFails(getDoc(doc(anonymous, 'tutorialVideos/hidden-guide')));
 
-  console.log('PASS: profile privacy and pagination, owner edits and validation, admin review, deposit claim uniqueness, chat participant privacy and blocking, approved-profile chat access, and referral attribution rules.');
+  console.log('PASS: profile privacy and pagination, owner edits and validation, admin review, private report creation and replies, deposit claim uniqueness, chat participant privacy and blocking, approved-profile chat access, referral attribution, and tutorial visibility rules.');
 } finally {
   await testEnv.cleanup();
 }
