@@ -26,6 +26,8 @@ try {
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), 'profiles/pending-owner'), profile('pending-owner'));
     await setDoc(doc(context.firestore(), 'profiles/approved-user'), profile('approved-user', { status: 'approved', createdAt: new Date(Date.UTC(2025, 0, 1)) }));
+    await setDoc(doc(context.firestore(), 'profiles/chat-sender'), profile('chat-sender', { status: 'approved' }));
+    await setDoc(doc(context.firestore(), 'profiles/chat-recipient'), profile('chat-recipient', { status: 'approved' }));
     for (let i = 0; i < 24; i++) {
       const uid = 'approved-page-' + i;
       await setDoc(doc(context.firestore(), 'profiles/' + uid), profile(uid, {
@@ -118,7 +120,44 @@ try {
   });
   await assertFails(duplicateDeposit.commit());
 
-  console.log('PASS: pending privacy, approved visibility, ordered pagination without duplicates, owner edits, immutable review fields, profile validation, admin review, private deposit requests and duplicate transaction protection.');
+
+  const sender = testEnv.authenticatedContext('chat-sender').firestore();
+  const recipient = testEnv.authenticatedContext('chat-recipient').firestore();
+  const chatRoomId = 'chat-recipient_chat-sender';
+  await assertSucceeds(setDoc(doc(sender, 'chatRooms/' + chatRoomId), {
+    participants: ['chat-recipient', 'chat-sender'], updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(recipient, 'chatRooms/' + chatRoomId)));
+  await assertFails(getDoc(doc(stranger, 'chatRooms/' + chatRoomId)));
+  await assertSucceeds(setDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1'), {
+    uid: 'chat-sender', text: 'Hello RoGo', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(stranger, 'chatRooms/' + chatRoomId + '/messages/forbidden'), {
+    uid: 'stranger', text: 'Unauthorized', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(sender, 'chatRooms/pending-owner_chat-sender'), {
+    participants: ['chat-sender', 'pending-owner'], updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(sender, 'userBlocks/chat-sender_chat-recipient'), {
+    owner: 'chat-sender', blocked: 'chat-recipient', createdAt: serverTimestamp()
+  }));
+  await assertFails(getDoc(doc(recipient, 'chatRooms/' + chatRoomId)));
+  await assertFails(setDoc(doc(recipient, 'chatRooms/' + chatRoomId + '/messages/blocked-message'), {
+    uid: 'chat-recipient', text: 'Blocked message', createdAt: serverTimestamp()
+  }));
+
+  const inviter = testEnv.authenticatedContext('inviter-user').firestore();
+  const referred = testEnv.authenticatedContext('referred-user').firestore();
+  await assertSucceeds(setDoc(doc(referred, 'referrals/referred-user'), {
+    uid: 'referred-user', inviterUid: 'inviter-user', status: 'joined', joinedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(inviter, 'referrals/referred-user')));
+  await assertFails(getDoc(doc(stranger, 'referrals/referred-user')));
+  await assertFails(setDoc(doc(referred, 'referrals/referred-user-2'), {
+    uid: 'referred-user', inviterUid: 'referred-user', status: 'joined', joinedAt: serverTimestamp()
+  }));
+
+  console.log('PASS: profile privacy and pagination, owner edits and validation, admin review, deposit claim uniqueness, chat participant privacy and blocking, approved-profile chat access, and referral attribution rules.');
 } finally {
   await testEnv.cleanup();
 }
