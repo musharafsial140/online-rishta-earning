@@ -312,7 +312,8 @@ $('checkReport').onclick = async () => {
     const labels = {open:'نئی', in_progress:'جاری', resolved:'حل شدہ', rejected:'مسترد'};
     result.textContent = 'موضوع: ' + report.subject + '\nحالت: ' + (labels[report.status] || report.status) + '\nایڈمن جواب: ' + (report.adminReply || 'ابھی ایڈمن کا جواب موصول نہیں ہوا۔');
   } catch (error) {
-    result.textContent = 'شکایت چیک نہیں ہو سکی (' + (error.code || 'error') + '): ' + error.message;
+    console.warn('RoGo report lookup failed:', error);
+    result.textContent = 'شکایت کی معلومات حاصل نہیں ہو سکیں۔ انٹرنیٹ کنکشن چیک کرکے دوبارہ کوشش کریں۔';
   } finally {
     $('checkReport').disabled = false;
   }
@@ -340,7 +341,8 @@ $('submitReport').onclick = async () => {
     $('reportMessage').value = '';
     say('reportMsg', 'آپ کی شکایت محفوظ ہو گئی ہے۔ ٹریکنگ نمبر: ' + reportRef.id);
   } catch (error) {
-    say('reportMsg', 'شکایت جمع نہیں ہو سکی (' + error.code + '): ' + error.message);
+    console.warn('RoGo report submission failed:', error);
+    say('reportMsg', 'شکایت جمع نہیں ہو سکی۔ براہِ کرم کنکشن چیک کرکے دوبارہ کوشش کریں۔');
   } finally {
     reporting = false;
     button.disabled = false;
