@@ -1,7 +1,7 @@
 importScripts('https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging-compat.js');
 firebase.initializeApp({
-  apiKey: 'AIzaSyBxoJzfQUbiVof1WDXybvCQG3js6lkoWA',
+  apiKey: 'AIzaSyBxoJzfQUinIVof1WDXybvCQG3js6lkoWA',
   authDomain: 'online-rishta-earning.firebaseapp.com',
   projectId: 'online-rishta-earning',
   storageBucket: 'online-rishta-earning.firebasestorage.app',
