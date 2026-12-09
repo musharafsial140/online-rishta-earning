@@ -26,6 +26,8 @@ try {
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), 'profiles/pending-owner'), profile('pending-owner'));
     await setDoc(doc(context.firestore(), 'profiles/approved-user'), profile('approved-user', { status: 'approved', createdAt: new Date(Date.UTC(2025, 0, 1)) }));
+    await setDoc(doc(context.firestore(), 'blueTickApplications/private-blue-tick'), { uid: 'pending-owner', email: 'private@example.test', status: 'published' });
+    await setDoc(doc(context.firestore(), 'reports/private-report'), { uid: 'pending-owner', status: 'published', message: 'Private complaint' });
     for (let i = 0; i < 24; i++) {
       const uid = 'approved-page-' + i;
       await setDoc(doc(context.firestore(), 'profiles/' + uid), profile(uid, {
@@ -67,6 +69,12 @@ try {
     throw new Error('Approved profile pagination order is not stable by createdAt descending.');
   }
   await assertFails(getDocs(collection(stranger, 'profiles')));
+  await assertSucceeds(getDoc(doc(owner, 'blueTickApplications/private-blue-tick')));
+  await assertFails(getDoc(doc(stranger, 'blueTickApplications/private-blue-tick')));
+  await assertFails(getDoc(doc(anonymous, 'blueTickApplications/private-blue-tick')));
+  await assertSucceeds(getDoc(doc(owner, 'reports/private-report')));
+  await assertFails(getDoc(doc(stranger, 'reports/private-report')));
+  await assertFails(getDoc(doc(anonymous, 'reports/private-report')));
 
   await assertSucceeds(updateDoc(doc(owner, 'profiles/pending-owner'), {
     name: 'Updated Name', province: 'Punjab'
