@@ -22,3 +22,6 @@ No file upload, private video storage, real-time chat, payments, payouts, wallet
 KYC workflow, or production-grade admin authorization. Admin email checking in
 the browser/rules is a demo only; use trusted backend custom claims before launch.
 Do not collect CNIC documents or process real-money transactions with this starter.
+
+## Security and launch checklist
+Before enabling real-money deposits, wallet credits, referral commissions, or withdrawals, review [`docs/SECURITY-LAUNCH-CHECKLIST.md`](docs/SECURITY-LAUNCH-CHECKLIST.md). The checklist documents known starter limitations and required production controls; it does not mean those controls are already implemented.
