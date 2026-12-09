@@ -1,0 +1,38 @@
+name: RoGo Firebase Hosting Preview
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: rogo-firebase-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Deploy temporary hosting preview
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Authenticate to Google Cloud with Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/457347878417/locations/global/workloadIdentityPools/rogo-github-actions/providers/github
+          service_account: github-action-1484744117@online-rishta-earning.iam.gserviceaccount.com
+          create_credentials_file: true
+      - name: Deploy hosting only to an expiring preview channel
+        run: npx firebase-tools hosting:channel:deploy pr-${{ github.event.pull_request.number }} --project online-rishta-earning --expires 7d --non-interactive
