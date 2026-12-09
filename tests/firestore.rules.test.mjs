@@ -127,6 +127,27 @@ try {
     account: 'PK00TEST', status: 'pending', createdAt: serverTimestamp()
   }));
 
+  // Client users must never mint balances or ledger entries. Only the trusted admin
+  // path may write these records; withdrawal requests remain disabled until a backend exists.
+  await assertFails(setDoc(doc(owner, 'earningWallets/pending-owner'), {
+    uid: 'pending-owner', balance: 50000, updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'earningTransactions/fake-credit'), {
+    uid: 'pending-owner', amount: 50000, type: 'credit', createdAt: serverTimestamp()
+  }));
+  await assertFails(getDoc(doc(owner, 'earningWallets/another-user')));
+  await assertFails(getDoc(doc(owner, 'earningTransactions/another-user-credit')));
+  await assertSucceeds(setDoc(doc(admin, 'earningWallets/pending-owner'), {
+    uid: 'pending-owner', balance: 0, updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(admin, 'earningTransactions/admin-credit'), {
+    uid: 'pending-owner', amount: 100, type: 'credit', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(owner, 'earningWallets/pending-owner')));
+  await assertSucceeds(getDoc(doc(owner, 'earningTransactions/admin-credit')));
+  await assertFails(updateDoc(doc(owner, 'earningWallets/pending-owner'), { balance: 999999 }));
+  await assertFails(updateDoc(doc(owner, 'earningTransactions/admin-credit'), { amount: 999999 }));
+
   const depositBatch = writeBatch(owner);
   depositBatch.set(doc(owner, 'depositTransactionClaims/testtxn1234'), {
     uid: 'pending-owner', depositId: 'deposit-valid', createdAt: serverTimestamp()
