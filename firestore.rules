@@ -29,7 +29,7 @@ service cloud.firestore {
       allow update: if isAdmin() || (signedIn() && request.auth.uid == profileId && resource.data.uid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.uid == resource.data.uid && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','age','province','district','tehsil','city','education','profession','about','photoUrl']) && validProfileData());
       allow delete: if isAdmin();
       match /followers/{followerUid} {
-        allow read: if true;
+        allow read: if isAdmin() || (signedIn() && (request.auth.uid == profileId || request.auth.uid == followerUid));
         allow create: if signedIn() && request.auth.uid == followerUid && followerUid != profileId
           && get(/databases/$(database)/documents/profiles/$(profileId)).data.status == 'approved'
           && request.resource.data.keys().hasOnly(['uid','createdAt'])
