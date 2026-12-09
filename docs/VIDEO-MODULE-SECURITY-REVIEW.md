@@ -25,7 +25,8 @@ Reviewed on 2026-12-09 against the feature/rishta-photo-preview branch.
 1. Revisit the permitted-host list as product needs change, and validate URLs server-side before publishing.
 2. Add or identify a dedicated admin moderation queue with approve/reject actions, reviewer identity, timestamp, and rejection reason.
 3. Add trusted backend rate limits and abuse monitoring.
-4. Define reporting and takedown handling for published videos.
-5. Do not run tests until the user authorizes testing after feature work is complete. Do not merge or deploy without explicit approval.
+4. Add real-time user/admin support chat and an auditable escalation workflow; the current report UI is not live chat.
+5. Define a secure AI triage service on a trusted backend before connecting any AI API key.
+6. Do not run tests until the user authorizes testing after feature work is complete. Do not merge or deploy without explicit approval.
 
 This is a source-code review, not a security certification or production-readiness approval. Real-money features are unrelated and must remain subject to their separate security controls.
