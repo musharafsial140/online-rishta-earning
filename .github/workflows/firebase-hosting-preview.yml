@@ -1,4 +1,5 @@
 name: RoGo Firebase Hosting Preview
+# Temporary, hosting-only preview; never deploy Firestore rules or indexes.
 
 on:
   pull_request:
