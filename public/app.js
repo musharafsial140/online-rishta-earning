@@ -367,6 +367,7 @@ function renderNotificationState(items) {
   items.slice(0, 50).forEach(item => {
     const row = document.createElement('article');
     row.className = 'notification-item ' + (item.kind === 'good' ? 'notification-good' : 'notification-alert');
+    row.setAttribute('role', 'listitem');
     const heading = document.createElement('strong');
     heading.textContent = (item.kind === 'good' ? '🔵 ' : '🔴 ') + (item.title || 'RoGo اطلاع');
     const body = document.createElement('p');
@@ -391,11 +392,19 @@ if (notificationBell) notificationBell.addEventListener('click', () => {
   const opening = panel.hidden;
   panel.hidden = !opening;
   notificationBell.setAttribute('aria-expanded', String(opening));
+  if (opening) $('closeNotifications')?.focus();
 });
 const closeNotifications = $('closeNotifications');
 if (closeNotifications) closeNotifications.addEventListener('click', () => {
   $('notificationPanel').hidden = true;
   notificationBell?.setAttribute('aria-expanded', 'false');
+  notificationBell?.focus();
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || $('notificationPanel')?.hidden) return;
+  $('notificationPanel').hidden = true;
+  notificationBell?.setAttribute('aria-expanded', 'false');
+  notificationBell?.focus();
 });
 
 
