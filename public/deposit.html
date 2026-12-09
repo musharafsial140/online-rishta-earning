@@ -6,15 +6,42 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,collection,addDoc,getDocs,query,where,serverTimestamp,doc,writeBatch}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';
 const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore(auth.app),$=id=>document.getElementById(id);let user=null;
 const banks=[
-{name:'Habib Bank Limited (HBL)',logo:'https://nift.pk/assets/images/shareholders-bank/hbl-bank-logo.png'},
-{name:'MCB Bank',logo:'https://nift.pk/assets/images/shareholders-bank/mcb-bank-logo.png'},
-{name:'United Bank Limited (UBL)',logo:'https://nift.pk/assets/images/shareholders-bank/ubl-bank-logo.png'},
-{name:'National Bank of Pakistan (NBP)',logo:'https://nift.pk/assets/images/shareholders-bank/nbp-bank-logo.png'},
-{name:'Allied Bank Limited',logo:'https://nift.pk/assets/images/shareholders-bank/allied-bank-logo.png'},
-{name:'First Women Bank Limited',logo:'https://nift.pk/assets/images/shareholders-bank/fwbl-bank-logo.png'}
+{name:"First Women Bank Limited",logo:"https://nift.pk/assets/images/shareholders-bank/fwbl-bank-logo.png"},
+{name:"National Bank of Pakistan",logo:"https://nift.pk/assets/images/shareholders-bank/nbp-bank-logo.png"},
+{name:"Sindh Bank Limited"},
+{name:"The Bank of Khyber"},
+{name:"The Bank of Punjab"},
+{name:"AlBaraka Bank (Pakistan) Limited"},
+{name:"Allied Bank Limited",logo:"https://nift.pk/assets/images/shareholders-bank/allied-bank-logo.png"},
+{name:"Askari Bank Limited"},
+{name:"Bank AL Habib Limited"},
+{name:"Bank Alfalah Limited"},
+{name:"BankIslami Pakistan Limited"},
+{name:"Dubai Islamic Bank Pakistan Limited"},
+{name:"Faysal Bank Limited"},
+{name:"Habib Bank Limited (HBL)",logo:"https://nift.pk/assets/images/shareholders-bank/hbl-bank-logo.png"},
+{name:"Habib Metropolitan Bank Limited"},
+{name:"JS Bank Limited"},
+{name:"MCB Bank Limited",logo:"https://nift.pk/assets/images/shareholders-bank/mcb-bank-logo.png"},
+{name:"MCB Islamic Bank Limited"},
+{name:"Meezan Bank Limited"},
+{name:"SAMBA Bank Limited"},
+{name:"Soneri Bank Limited"},
+{name:"Standard Chartered Bank (Pakistan) Limited"},
+{name:"Bank Makramah Limited"},
+{name:"United Bank Limited (UBL)",logo:"https://nift.pk/assets/images/shareholders-bank/ubl-bank-logo.png"},
+{name:"Citibank N.A."},
+{name:"Deutsche Bank AG"},
+{name:"Industrial and Commercial Bank of China Limited (ICBC)"},
+{name:"Bank of China Limited"},
+{name:"Easypaisa Bank Limited"},
+{name:"Mashreq Bank Pakistan Limited"},
+{name:"Raqami Islamic Digital Bank Limited"},
+{name:"Punjab Provincial Cooperative Bank Limited"},
+{name:"Zarai Taraqiati Bank Limited"},
 ];
 function renderBanks(filter=''){const sel=$('bankName'),keep=sel.value;sel.replaceChildren(new Option('بینک منتخب کریں',''));banks.filter(b=>b.name.toLowerCase().includes(filter.toLowerCase())).forEach(b=>sel.add(new Option(b.name,b.name)));if(banks.some(b=>b.name===keep))sel.value=keep}
-function showBankLogo(){const b=banks.find(x=>x.name===$('bankName').value),box=$('bankLogoBox');box.replaceChildren();if(!b){box.textContent='بینک منتخب کریں تاکہ اس کا اصل لوگو نظر آئے۔';return}const im=document.createElement('img');im.src=b.logo;im.alt=b.name+' official logo';im.style.cssText='max-width:150px;max-height:52px;object-fit:contain';im.onerror=()=>{im.remove();box.textContent=b.name+' — لوگو لوڈ نہیں ہوا'};box.append(im);const label=document.createElement('span');label.textContent=b.name;box.append(label)}
+function showBankLogo(){const b=banks.find(x=>x.name===$('bankName').value),box=$('bankLogoBox');box.replaceChildren();if(!b){box.textContent='بینک منتخب کریں تاکہ اس کا اصل لوگو نظر آئے۔';return}const label=document.createElement('span');label.textContent=b.name;if(b.logo){const im=document.createElement('img');im.src=b.logo;im.alt=b.name+' logo';im.style.cssText='max-width:150px;max-height:52px;object-fit:contain';im.onerror=()=>{im.remove();box.prepend(document.createTextNode('لوگو دستیاب نہیں — '))};box.append(im)}else{const mark=document.createElement('span');mark.textContent='🏦';mark.style.fontSize='30px';mark.setAttribute('aria-hidden','true');box.append(mark)}box.append(label)}
 $('method').addEventListener('change',()=>{$('bankPicker').hidden=$('method').value!=='Bank Transfer';if($('method').value!=='Bank Transfer'){$('bankName').value='';showBankLogo()}});
 $('bankSearch').addEventListener('input',e=>renderBanks(e.target.value));$('bankName').addEventListener('change',showBankLogo);renderBanks();
 function txt(p,s){const n=document.createElement('p');n.textContent=s;p.append(n)}
