@@ -18,6 +18,8 @@ import{firebaseConfig}from'./firebase-config.js';
 const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),$=id=>document.getElementById(id);let currentUser=null;let resolveAuthReady;const authReady=new Promise(resolve=>{resolveAuthReady=resolve});
 onAuthStateChanged(auth,u=>{currentUser=u;resolveAuthReady(u);});
 const PAGE_SIZE=12;
+// Bound Firestore reads per user action, including searches with rare/no matches.
+const MAX_PAGES_PER_LOAD=5;
 let lastVisible=null,hasMore=true,loading=false,shown=0;
 function filters(){return{province:$('province').value.trim().toLowerCase(),district:$('district').value.trim().toLowerCase(),tehsil:$('tehsil').value.trim().toLowerCase(),city:$('city').value.trim().toLowerCase(),gender:$('gender').value}}
 function matches(value,filter){return!filter||(typeof value==='string'&&value.toLowerCase().includes(filter))}
@@ -42,18 +44,20 @@ async function load(reset=false){
   const f=filters();
   const hasTextFilter=Boolean(f.province||f.district||f.tehsil||f.city||f.gender);
   const profiles=[];
+  let pagesScanned=0;
   do{
    const constraints=[where('status','==','approved'),orderBy('createdAt','desc')];
    if(lastVisible)constraints.push(startAfter(lastVisible));
    constraints.push(limit(PAGE_SIZE));
    const snapshot=await getDocs(query(collection(db,'profiles'),...constraints));
+   pagesScanned++;
    if(!snapshot.empty)lastVisible=snapshot.docs[snapshot.docs.length-1];
    hasMore=snapshot.size===PAGE_SIZE;
    profiles.push(...snapshot.docs.map(d=>({...d.data(),id:d.id})).filter(p=>matches(p.province,f.province)&&matches(p.district,f.district)&&matches(p.tehsil,f.tehsil)&&matches(p.city,f.city)&&(!f.gender||p.gender===f.gender)));
-  }while(hasTextFilter&&profiles.length<PAGE_SIZE&&hasMore);
+  }while(hasTextFilter&&profiles.length<PAGE_SIZE&&hasMore&&pagesScanned<MAX_PAGES_PER_LOAD);
   profiles.forEach(renderProfile);shown+=profiles.length;
   if(shown===0&&!hasMore)showEmpty();
-  $('msg').textContent=profiles.length+' منظور شدہ پروفائلز اس بار ملیں۔ کل دکھائی گئی: '+shown+(hasMore?' — مزید نتائج دستیاب ہیں؛ مزید دیکھنے کے لیے بٹن دبائیں۔':' — تمام نتائج دیکھ لیے گئے۔');
+  $('msg').textContent=profiles.length+' منظور شدہ پروفائلز اس بار ملیں۔ کل دکھائی گئی: '+shown+(hasMore?' — مزید نتائج دستیاب ہیں؛ اخراجات قابو میں رکھنے کے لیے ہر بار محدود ریکارڈ دیکھے جاتے ہیں۔ مزید کے لیے بٹن دبائیں۔':' — تمام نتائج دیکھ لیے گئے۔');
   more.hidden=!hasMore;
  }catch(error){$('msg').textContent='پروفائل لوڈ نہیں ہو سکے۔ براہِ کرم انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔';console.error('RoGo profile search failed:',error)}
  finally{loading=false;$('results').setAttribute('aria-busy','false');button.disabled=false;more.disabled=false;button.textContent='پروفائل تلاش کریں';more.textContent='مزید پروفائلز دیکھیں'}
