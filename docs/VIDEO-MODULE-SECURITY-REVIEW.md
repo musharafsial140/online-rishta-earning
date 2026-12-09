@@ -4,7 +4,7 @@ Reviewed on 2026-12-09 against the feature/rishta-photo-preview branch.
 
 ## Observed behavior
 
-- The public video page accepts a title, an HTTPS URL, and an optional caption.
+- The public video page accepts a title, a video URL from the current allowlist (YouTube, Vimeo, Dailymotion, TikTok), and an optional caption.
 - New submissions are written with the authenticated user's UID and a fixed `pending` status.
 - The public feed queries only `approved` posts.
 - Users can read their own submissions; approved posts are publicly readable; admins can read all posts.
@@ -14,7 +14,7 @@ Reviewed on 2026-12-09 against the feature/rishta-photo-preview branch.
 
 ## Risks and gaps
 
-1. HTTPS alone does not establish that a link is a safe or playable video. Arbitrary external hosts can lead users to deceptive or harmful pages.
+1. The host allowlist reduces arbitrary external links, but does not establish that a link is safe, playable, or appropriate. Reviewers must still inspect submissions.
 2. The current page opens the submitted URL in a new tab. It does not embed or validate the media.
 3. A dedicated admin review queue/interface was not found in the inspected files. Firestore authorization prevents non-admin status changes, but an operational review workflow still needs to be confirmed.
 4. No rate limit or abuse throttling is implemented in the client flow shown. Firestore rules alone do not provide a robust per-user submission rate limit.
@@ -22,7 +22,7 @@ Reviewed on 2026-12-09 against the feature/rishta-photo-preview branch.
 
 ## Recommended next steps
 
-1. Decide which video hosts are permitted (for example, an explicit allowlist) and validate URLs server-side before publishing.
+1. Revisit the permitted-host list as product needs change, and validate URLs server-side before publishing.
 2. Add or identify a dedicated admin moderation queue with approve/reject actions, reviewer identity, timestamp, and rejection reason.
 3. Add trusted backend rate limits and abuse monitoring.
 4. Define reporting and takedown handling for published videos.
