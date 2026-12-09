@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522"><meta name="description" content="RoGo Rishta — منظور شدہ رشتہ پروفائلز اور محفوظ اکاؤنٹ">
+<title>RoGo Rishta</title><link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest-rishta.webmanifest"><link rel="apple-touch-icon" href="/icons/rishta.svg">
+</head>
+<body>
+<header class="site-header"><div class="wrap header-inner"><a class="brand" href="rishta.html"><span class="brand-mark">♡</span><span><strong>RoGo Rishta</strong><small>SAFE MATCHING · ADULTS 18+</small></span></a><a class="btn button-outline" href="index.html">مرکزی RoGo</a></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">ROGO RISHTA APP</div><h1>رشتہ بھی، اعتماد بھی</h1><p>اپنا پروفائل بنائیں، منظوری کے بعد رشتے تلاش کریں۔ صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔</p></section>
+<section class="card" id="account"><h2>اکاؤنٹ بنائیں یا لاگ اِن کریں</h2>
+<label for="email">ای میل</label><input id="email" type="email" autocomplete="email">
+<label for="password">پاس ورڈ</label><input id="password" type="password" autocomplete="current-password">
+<div class="actions"><button id="signup">اکاؤنٹ بنائیں</button><button id="login" class="button-outline">لاگ اِن</button><button id="logout" class="button-quiet" hidden>لاگ آؤٹ</button></div><p id="authMsg" class="status-message" role="status">پروفائل بنانے اور محفوظ سہولیات کے لیے لاگ اِن کریں۔</p></section>
+<section class="card" id="profilePanel" hidden><h2>اپنا رشتہ پروفائل</h2><p id="profileState" class="status-message">اپنی معلومات درج کریں۔ پروفائل منظوری تک دوسروں سے پوشیدہ رہے گا۔</p>
+<div class="form-grid">
+<div><label for="name">نام</label><input id="name" maxlength="80"></div>
+<div><label for="gender">جنس</label><select id="gender"><option value="">منتخب کریں</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select></div>
+<div><label for="age">عمر (18 سے 100)</label><input id="age" type="number" min="18" max="100"></div>
+<div><label for="province">صوبہ</label><select id="province"><option value="">منتخب کریں</option><option>پنجاب</option><option>سندھ</option><option>خیبر پختونخوا</option><option>بلوچستان</option><option>اسلام آباد</option><option>گلگت بلتستان</option><option>آزاد کشمیر</option></select></div>
+<div><label for="district">ضلع</label><input id="district" maxlength="80"></div><div><label for="tehsil">تحصیل</label><input id="tehsil" maxlength="80"></div>
+<div><label for="city">شہر / گاؤں / چک</label><input id="city" maxlength="80"></div><div><label for="education">تعلیم</label><input id="education" maxlength="100"></div>
+<div><label for="profession">پیشہ</label><input id="profession" maxlength="100"></div></div>
+<label for="photoUrl">تصویر کا HTTPS لنک (اختیاری)</label><input id="photoUrl" type="url" placeholder="https://example.com/photo.jpg"><img id="photoPreview" class="profile-photo-preview" alt="تصویر کا پیش منظر" hidden>
+<label for="about">اپنے بارے میں</label><textarea id="about" rows="4" maxlength="500"></textarea>
+<button id="submitProfile">منظوری کے لیے جمع کریں</button><p id="profileMsg" class="status-message" role="status"></p>
+</section>
+<section class="card"><div class="section-heading"><div><h2>منظور شدہ رشتے</h2><p>صرف ایڈمن کی منظور کردہ پروفائلز دکھائی جاتی ہیں۔</p></div><a class="btn button-outline" href="search.html">تفصیلی تلاش</a></div>
+<div class="form-grid"><div><label for="filterProvince">صوبہ</label><select id="filterProvince"><option value="">تمام صوبے</option><option>پنجاب</option><option>سندھ</option><option>خیبر پختونخوا</option><option>بلوچستان</option><option>اسلام آباد</option><option>گلگت بلتستان</option><option>آزاد کشمیر</option></select></div><div><label for="filterGender">جنس</label><select id="filterGender"><option value="">سب</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select></div></div>
+<button id="refreshProfiles">پروفائلز دکھائیں</button><p id="listMsg" class="status-message" role="status">پروفائلز لوڈ کرنے کے لیے بٹن دبائیں۔</p><div id="profiles" class="search-profile-grid"></div></section>
+<section class="card"><h2>اہم معلومات</h2><ul><li>صرف 18 سال یا اس سے زیادہ عمر کے افراد پروفائل بنا سکتے ہیں۔</li><li>نیا پروفائل ایڈمن کی منظوری کے بعد ہی دوسروں کو نظر آئے گا۔</li><li>کسی کو رقم یا ذاتی معلومات بھیجنے سے پہلے احتیاط کریں۔</li></ul><a class="btn" href="blue-tick.html">RoGo Blue Tick درخواست</a></section>
+</main><footer><div class="wrap"><strong>RoGo Rishta</strong><p>رشتہ بھی، اعتماد بھی</p></div></footer>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import{getFirestore,doc,getDoc,setDoc,collection,getDocs,query,where,orderBy,limit,serverTimestamp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{firebaseConfig}from'./firebase-config.js';
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let currentUser=null,profileStatus='';
+const fields=['name','gender','age','province','district','tehsil','city','education','profession','about','photoUrl'];
+function message(id,text){$(id).textContent=text}
+$('signup').onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);message('authMsg','اکاؤنٹ بن گیا۔')}catch(e){message('authMsg','اکاؤنٹ نہیں بن سکا: '+e.message)}};
+$('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);message('authMsg','لاگ اِن ہو گیا۔')}catch(e){message('authMsg','لاگ اِن نہیں ہو سکا: '+e.message)}};
+$('logout').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{currentUser=user;$('profilePanel').hidden=!user;$('logout').hidden=!user;$('login').hidden=!!user;$('signup').hidden=!!user;message('authMsg',user?'لاگ اِن: '+(user.email||'RoGo صارف'):'پروفائل کے لیے لاگ اِن کریں۔');if(!user){fields.forEach(k=>{if($(k))$(k).value=''});return}await loadOwnProfile()});
+async function loadOwnProfile(){try{const snap=await getDoc(doc(db,'profiles',currentUser.uid));if(!snap.exists()){profileStatus='';message('profileState','اپنی معلومات درج کریں۔ پروفائل منظوری تک دوسروں سے پوشیدہ رہے گا۔');$('submitProfile').disabled=false;return}const p=snap.data();profileStatus=p.status||'';fields.forEach(k=>{if($(k))$(k).value=p[k]??''});const labels={pending:'پروفائل منظوری کے انتظار میں ہے۔ صرف آپ اسے دیکھ سکتے ہیں۔',approved:'آپ کا پروفائل منظور ہو چکا ہے۔ معلومات تبدیل کرنے کے لیے سپورٹ سے رابطہ کریں۔',rejected:'پروفائل منظور نہیں ہوا۔ سپورٹ سے رابطہ کریں۔'};message('profileState',labels[profileStatus]||'پروفائل کی حالت: '+profileStatus);$('submitProfile').disabled=profileStatus!=='pending'&&profileStatus!=='';$('submitProfile').textContent=profileStatus==='pending'?'زیرِ التوا پروفائل میں تبدیلی محفوظ کریں':'منظوری کے لیے جمع کریں';previewPhoto()}catch(e){message('profileState','پروفائل لوڈ نہیں ہو سکا: '+e.message)}}
+function previewPhoto(){const v=$('photoUrl').value.trim(),img=$('photoPreview');if(v.startsWith('https://')){img.src=v;img.hidden=false;img.onerror=()=>{img.hidden=true}}else{img.hidden=true;img.removeAttribute('src')}}
+$('photoUrl').addEventListener('input',previewPhoto);
+$('submitProfile').onclick=async()=>{if(!currentUser)return message('profileMsg','پہلے لاگ اِن کریں۔');const d={};fields.forEach(k=>d[k]=$(k).value.trim());d.age=Number(d.age);if(!d.name||!['male','female','khawaja_sira'].includes(d.gender)||!Number.isInteger(d.age)||d.age<18||d.age>100||!d.city||!d.education||!d.profession)return message('profileMsg','نام، جنس، درست عمر، شہر، تعلیم اور پیشہ لازمی ہیں۔');if(fields.some(k=>typeof d[k]==='string'&&d[k].length>(k==='about'?500:k==='education'||k==='profession'?100:80)))return message('profileMsg','کسی خانے کی معلومات مقررہ حد سے زیادہ ہیں۔');if(d.photoUrl){try{const u=new URL(d.photoUrl);if(u.protocol!=='https:')throw 0}catch{return message('profileMsg','تصویر کا درست HTTPS لنک دیں۔')}}if(profileStatus&&profileStatus!=='pending')return message('profileMsg','منظور شدہ یا مسترد پروفائل کی تبدیلی کے لیے سپورٹ سے رابطہ کریں۔');$('submitProfile').disabled=true;try{await setDoc(doc(db,'profiles',currentUser.uid),{uid:currentUser.uid,...d,status:'pending',createdAt:serverTimestamp()});profileStatus='pending';message('profileMsg','پروفائل منظوری کے لیے جمع ہو گیا ہے۔');message('profileState','پروفائل منظوری کے انتظار میں ہے۔ صرف آپ اسے دیکھ سکتے ہیں۔')}catch(e){message('profileMsg','محفوظ نہیں ہو سکا: '+e.message)}finally{$('submitProfile').disabled=false}};
+$('refreshProfiles').onclick=async()=>{const area=$('profiles');area.replaceChildren();$('refreshProfiles').disabled=true;message('listMsg','منظور شدہ پروفائلز لوڈ ہو رہے ہیں…');try{const constraints=[where('status','==','approved'),orderBy('createdAt','desc'),limit(30)];const snap=await getDocs(query(collection(db,'profiles'),...constraints));const list=snap.docs.map(x=>({id:x.id,...x.data()})).filter(p=>(!$('filterProvince').value||p.province===$('filterProvince').value)&&(!$('filterGender').value||p.gender===$('filterGender').value));if(!list.length){message('listMsg','ابھی کوئی منظور شدہ پروفائل نہیں ملی۔');return}for(const p of list){const card=document.createElement('article');card.className='profile search-profile-card';if(p.photoUrl?.startsWith('https://')){const img=document.createElement('img');img.src=p.photoUrl;img.alt='پروفائل تصویر';img.loading='lazy';img.className='search-profile-photo';img.onerror=()=>img.remove();card.append(img)}const h=document.createElement('h3');h.textContent=p.name||'RoGo صارف';const meta=document.createElement('p');meta.textContent=[p.age+' سال',p.gender==='male'?'مرد':p.gender==='female'?'عورت':'خواجہ سرا',[p.province,p.district,p.tehsil,p.city].filter(Boolean).join('، '),p.education,p.profession,p.about].filter(Boolean).join(' • ');card.append(h,meta);area.append(card)}message('listMsg',list.length+' منظور شدہ پروفائلز دکھائی جا رہی ہیں۔')}catch(e){message('listMsg','پروفائلز لوڈ نہیں ہو سکیں: '+e.message)}finally{$('refreshProfiles').disabled=false}};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script></body></html>
