@@ -122,8 +122,8 @@ $('report').onclick=async()=>{if(!me||!peer)return;const reason=prompt('رپور
     document.getElementById("rogoCallCompanion").dir = language === "ur" ? "rtl" : "ltr";
     document.getElementById("rogoCallCompanion").lang = language;
   }
-  en.addEventListener("click", () => { language="en"; setGuideLanguage("en"); choose(mode); });
-  ur.addEventListener("click", () => { language="ur"; setGuideLanguage("ur"); choose(mode); });
+  en.addEventListener("click", () => setGuideLanguage("en"));
+  ur.addEventListener("click", () => setGuideLanguage("ur"));
   setGuideLanguage("ur");
 })();
 </script>
@@ -153,6 +153,8 @@ $('report').onclick=async()=>{if(!me||!peer)return;const reason=prompt('رپور
  }
  onlineBtn.addEventListener("click",()=>choose("online"));
  offlineBtn.addEventListener("click",()=>choose("offline"));
+ document.getElementById("callGuideEnglish").addEventListener("click",()=>{language="en";choose(mode);});
+ document.getElementById("callGuideUrdu").addEventListener("click",()=>{language="ur";choose(mode);});
  window.addEventListener("online",refreshNetwork);
  window.addEventListener("offline",refreshNetwork);
  refreshNetwork();
