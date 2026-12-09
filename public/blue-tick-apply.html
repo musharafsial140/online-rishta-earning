@@ -8,11 +8,11 @@
 <label for="creatorPlatform">آپ کا مونیٹائزڈ پلیٹ فارم</label>
 <select id="creatorPlatform"><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option></select>
 <label for="creatorLink">اپنے مونیٹائزڈ پیج یا اکاؤنٹ کا لنک بھیجیں</label>
-<input id="creatorLink" type="url" inputmode="url" placeholder="https://..." maxlength="500">
+<input id="creatorLink" type="url" inputmode="url" autocomplete="url" placeholder="https://..." maxlength="500" aria-describedby="msg">
 <p class="notice">اگر آپ کا YouTube، TikTok، Instagram یا Facebook پیج/اکاؤنٹ مونیٹائز ہے تو اس کا لنک یہاں جمع کریں۔ ایڈمن لنک اور مونیٹائزیشن چیک کرکے درخواست منظور کرے گا۔ منظوری کے بعد آپ کو RoGo پر مفت Blue Tick دیا جائے گا۔</p>
 </div>
 <div class="notice">اہم: درخواست جمع کرنے سے Blue Tick فعال نہیں ہوگا۔ ابھی کسی کو رقم نہ بھیجیں اور شناختی کارڈ کی تصویر یہاں یا عام چیٹ میں نہ دیں۔ ادائیگی اور محفوظ KYC کا باقاعدہ نظام تیار ہونے کے بعد ہی اگلا مرحلہ کھولا جائے گا۔</div>
-<div class="actions"><button id="submit">درخواست جمع کریں</button><button id="refresh" class="button-quiet" type="button">میری درخواستیں دیکھیں</button></div><p id="msg" class="status-message" role="status" aria-live="polite">اکاؤنٹ کی حالت چیک ہو رہی ہے…</p></section><section class="card"><h2>میری درخواستیں</h2><div id="mine"></div></section></main>
+<div class="actions"><button id="submit">درخواست جمع کریں</button><button id="refresh" class="button-quiet" type="button">میری درخواستیں دیکھیں</button></div><p id="msg" class="status-message" role="status" aria-live="polite">اکاؤنٹ کی حالت چیک ہو رہی ہے…</p></section><section class="card"><h2>میری درخواستیں</h2><div id="mine" aria-live="polite"></div></section></main>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
