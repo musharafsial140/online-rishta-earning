@@ -444,8 +444,8 @@ async function attachForegroundMessaging() {
       const title = payload.notification?.title || 'RoGo';
       const options = {
         body: payload.notification?.body || 'آپ کے لیے نئی اطلاع موجود ہے۔',
-        icon: '/icons/icon-192.png',
-        badge: '/icons/icon-192.png',
+        icon: '/icons/rogo.svg',
+        badge: '/icons/rogo.svg',
         data: { url: payload.data?.url || '/' },
         tag: payload.data?.notificationId || 'rogo-notification'
       };
