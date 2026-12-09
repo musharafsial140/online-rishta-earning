@@ -1,33 +1,32 @@
 name: RoGo Firebase Hosting Preview
-# Temporary, hosting-only preview; never deploy Firestore rules or indexes.
+# Manual, trusted-branch-only preview. Never deploy Firestore rules or indexes.
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
+  workflow_dispatch:
 
 permissions:
   contents: read
   id-token: write
 
 concurrency:
-  group: rogo-firebase-preview-${{ github.event.pull_request.number }}
+  group: rogo-firebase-manual-preview
   cancel-in-progress: true
 
 jobs:
   preview:
     name: Deploy temporary hosting preview
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Check out pull request
+      - name: Check out trusted main branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: main
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
+      - name: Install trusted main-branch dependencies
         run: npm install
       - name: Authenticate to Google Cloud with Workload Identity Federation
         uses: google-github-actions/auth@v2
@@ -36,4 +35,4 @@ jobs:
           service_account: github-action-1484744117@online-rishta-earning.iam.gserviceaccount.com
           create_credentials_file: true
       - name: Deploy hosting only to an expiring preview channel
-        run: npx firebase-tools hosting:channel:deploy pr-${{ github.event.pull_request.number }} --project online-rishta-earning --expires 7d --non-interactive
+        run: npx firebase-tools hosting:channel:deploy manual-preview --project online-rishta-earning --expires 7d --non-interactive
