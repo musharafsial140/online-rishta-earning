@@ -73,7 +73,9 @@ jobs:
           NODE
 
       - name: Check application module syntax
-        run: node --check public/app.js
+        run: |
+          node --check public/app.js
+          node --check public/tutorials.js
 
       - name: Check inline JavaScript modules
         run: |
@@ -104,7 +106,7 @@ jobs:
                       self.scripts.append("".join(self.parts))
                       self.capture = False
 
-          for html_file in [Path("public/index.html"), Path("public/search.html")]:
+          for html_file in [Path("public/index.html"), Path("public/search.html"), Path("public/tutorial-admin.html")]:
               parser = ModuleScripts()
               parser.feed(html_file.read_text(encoding="utf-8"))
               for number, source in enumerate(parser.scripts, start=1):
