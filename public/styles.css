@@ -73,3 +73,13 @@ body.rishta-active #profile input:focus,body.rishta-active #profile select:focus
 :focus-visible{outline:3px solid #1674d2;outline-offset:3px}
 button:focus-visible,.btn:focus-visible,a:focus-visible{outline-color:#e3b84e}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* RoGo help center and tutorial topic cards */
+.help-center { margin: 24px auto; }
+.help-guide-list { margin-top: 18px; }
+.help-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.help-guide-card { min-width: 0; padding: 18px; border: 1px solid var(--line, #dce1ea); border-radius: 16px; background: var(--surface, #fff); }
+.help-guide-card h3 { margin: 8px 0; }
+.help-guide-card p { line-height: 1.7; }
+.help-guide-card .guide-video-link { width: 100%; margin-top: 8px; opacity: .72; cursor: not-allowed; }
+
