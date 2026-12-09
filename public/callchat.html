@@ -26,14 +26,14 @@
 </section>
 
 <section class="card" id="rogoConnectionMode" style="border:2px solid #287bd1">
-  <h2>RoGo Call — رابطے کا طریقہ</h2>
-  <p class="muted">صارف یہاں دیکھ سکے گا کہ RoGo انٹرنیٹ کے ذریعے چل رہی ہے یا آف لائن Mesh موڈ منتخب ہے۔ یہ موڈ کا انتخاب ہے؛ فون کا موبائل ڈیٹا یا Wi-Fi خود بند/چالو نہیں کرتا۔</p>
+  <h2 data-ur="RoGo Call — رابطے کا طریقہ" data-en="RoGo Call — Connection mode">RoGo Call — رابطے کا طریقہ</h2>
+  <p class="muted" data-ur="یہ موڈ کا انتخاب ہے؛ فون کا موبائل ڈیٹا یا Wi-Fi خود بند یا چالو نہیں کرتا۔" data-en="This selects the RoGo connection mode; it does not switch the phone’s mobile data or Wi-Fi on or off.">یہ موڈ کا انتخاب ہے؛ فون کا موبائل ڈیٹا یا Wi-Fi خود بند یا چالو نہیں کرتا۔</p>
   <div role="group" aria-label="رابطے کا طریقہ" style="display:flex;gap:8px;flex-wrap:wrap">
-    <button type="button" id="rogoOnlineMode" aria-pressed="true">انٹرنیٹ / Wi-Fi</button>
-    <button type="button" id="rogoOfflineMode" aria-pressed="false">آف لائن Mesh</button>
+    <button type="button" id="rogoOnlineMode" aria-pressed="true" data-ur="انٹرنیٹ / Wi-Fi" data-en="Internet / Wi-Fi">انٹرنیٹ / Wi-Fi</button>
+    <button type="button" id="rogoOfflineMode" aria-pressed="false" data-ur="آف لائن Mesh" data-en="Offline Mesh">آف لائن Mesh</button>
   </div>
-  <p id="rogoNetworkStatus" role="status" aria-live="polite">کنکشن کی حالت معلوم کی جا رہی ہے…</p>
-  <p id="rogoModeExplanation" class="muted">آن لائن موڈ میں کال اور چیٹ کے لیے انٹرنیٹ درکار ہوگا۔ موبائل ڈیٹا کی قیمت آپ کے نیٹ ورک پیکج کے مطابق ہوگی۔</p>
+  <p id="rogoNetworkStatus" role="status" aria-live="polite" data-ur="کنکشن کی حالت معلوم کی جا رہی ہے…" data-en="Checking connection status…">کنکشن کی حالت معلوم کی جا رہی ہے…</p>
+  <p id="rogoModeExplanation" class="muted" data-ur="آن لائن موڈ میں کال اور چیٹ کے لیے انٹرنیٹ درکار ہوگا۔ موبائل ڈیٹا کی قیمت آپ کے نیٹ ورک پیکج کے مطابق ہوگی۔" data-en="Online calls and chat require internet. Mobile-data charges depend on your carrier package.">آن لائن موڈ میں کال اور چیٹ کے لیے انٹرنیٹ درکار ہوگا۔ موبائل ڈیٹا کی قیمت آپ کے نیٹ ورک پیکج کے مطابق ہوگی۔</p>
 </section>
 <section class="card"><h1>محفوظ پیغام رسانی</h1><p class="muted">دوسرے صارف سے اس کا RoGo UID لے کر گفتگو شروع کریں۔ بلاک/رپورٹ کے لیے نیچے سہولت موجود ہے۔</p><label for="peer">دوسرے صارف کا RoGo UID</label><input id="peer" placeholder="صارف کا UID" autocomplete="off" aria-describedby="status"><button id="start">گفتگو کھولیں</button><p id="status" role="status" aria-live="polite"></p></section><section class="card" id="room" hidden><h2 id="roomTitle">گفتگو</h2><div id="messages" class="chatbox" role="log" aria-live="polite" aria-relevant="additions text" aria-label="گفتگو کے پیغامات"></div><textarea id="body" rows="2" maxlength="2000" placeholder="اپنا پیغام لکھیں" aria-label="پیغام لکھیں" aria-describedby="status"></textarea><button id="send">پیغام بھیجیں</button><button id="block">صارف کو بلاک کریں</button><button id="unblock">بلاک ختم کریں</button><button id="report">رپورٹ کریں</button></section></main><script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,orderBy,serverTimestamp,onSnapshot,deleteDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore(auth.app),$=id=>document.getElementById(id);let me=null,peer=null,room=null,unsub=null;
@@ -107,7 +107,7 @@ $('report').onclick=async()=>{if(!me||!peer)return;const reason=prompt('رپور
   const ur = document.getElementById("callGuideUrdu");
   const list = document.getElementById("callGuideSteps");
   function setGuideLanguage(language) {
-    document.querySelectorAll("#rogoCallCompanion [data-en][data-ur]").forEach(element => {
+    document.querySelectorAll("[data-en][data-ur]").forEach(element => {
       element.textContent = element.dataset[language];
     });
     list.replaceChildren(...steps[language].map(text => {
@@ -122,8 +122,8 @@ $('report').onclick=async()=>{if(!me||!peer)return;const reason=prompt('رپور
     document.getElementById("rogoCallCompanion").dir = language === "ur" ? "rtl" : "ltr";
     document.getElementById("rogoCallCompanion").lang = language;
   }
-  en.addEventListener("click", () => setGuideLanguage("en"));
-  ur.addEventListener("click", () => setGuideLanguage("ur"));
+  en.addEventListener("click", () => { language="en"; setGuideLanguage("en"); choose(mode); });
+  ur.addEventListener("click", () => { language="ur"; setGuideLanguage("ur"); choose(mode); });
   setGuideLanguage("ur");
 })();
 </script>
@@ -135,20 +135,20 @@ $('report').onclick=async()=>{if(!me||!peer)return;const reason=prompt('رپور
  const status=document.getElementById("rogoNetworkStatus");
  const explanation=document.getElementById("rogoModeExplanation");
  let mode="online";
+ let language="ur";
  function refreshNetwork(){
    const connected=navigator.onLine;
-   status.textContent=connected
-     ? "نیٹ ورک اسٹیٹس: ڈیوائس آن لائن دکھائی دے رہی ہے۔"
-     : "نیٹ ورک اسٹیٹس: انٹرنیٹ کنکشن دستیاب نہیں دکھائی دے رہا۔";
-   if(mode==="online" && !connected) explanation.textContent="انٹرنیٹ دستیاب نہیں؛ آن لائن کال اور چیٹ اس وقت نہیں چلیں گی۔";
+   status.textContent=language==="ur"
+     ? (connected ? "نیٹ ورک اسٹیٹس: ڈیوائس آن لائن دکھائی دے رہی ہے۔ یہ انٹرنیٹ کی مکمل تصدیق نہیں۔" : "نیٹ ورک اسٹیٹس: ڈیوائس آف لائن دکھائی دے رہی ہے۔")
+     : (connected ? "Network status: device appears online. This does not fully verify internet access." : "Network status: device appears offline.");
  }
  function choose(next){
    mode=next;
    onlineBtn.setAttribute("aria-pressed",String(mode==="online"));
    offlineBtn.setAttribute("aria-pressed",String(mode==="offline"));
-   explanation.textContent=mode==="online"
-    ? "آن لائن موڈ: کال اور چیٹ کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ ڈیٹا چارجز آپ کے نیٹ ورک پیکج کے مطابق ہوں گے۔"
-    : "آف لائن Mesh موڈ: یہ سہولت ابھی تجرباتی/زیرِ تیاری ہے۔ رابطہ صرف تب ممکن ہوگا جب قریب مناسب فعال Mesh ڈیوائسز اور معاون کنکشن موجود ہوں؛ دور دراز کال کی ضمانت نہیں۔";
+   explanation.textContent=language==="ur"
+    ? (mode==="online" ? "آن لائن موڈ: کال اور چیٹ کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ ڈیٹا چارجز آپ کے نیٹ ورک پیکج کے مطابق ہوں گے۔" : "آف لائن Mesh موڈ ابھی تجرباتی/زیرِ تیاری ہے۔ کال یا پیغام صرف مناسب فعال Mesh ڈیوائسز کی دستیابی میں ممکن ہو سکتا ہے؛ دور دراز کال کی ضمانت نہیں۔")
+    : (mode==="online" ? "Online mode: calls and chat need mobile data or Wi-Fi. Carrier data charges may apply." : "Offline Mesh is experimental and not yet active. Calls or messages may work only when suitable participating Mesh devices are available; long-distance calls are not guaranteed.");
    refreshNetwork();
  }
  onlineBtn.addEventListener("click",()=>choose("online"));
