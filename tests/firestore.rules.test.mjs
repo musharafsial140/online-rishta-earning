@@ -174,6 +174,9 @@ try {
   await assertSucceeds(setDoc(doc(sender, 'userBlocks/chat-sender_chat-recipient'), {
     owner: 'chat-sender', blocked: 'chat-recipient', createdAt: serverTimestamp()
   }));
+  await assertSucceeds(getDoc(doc(sender, 'userBlocks/chat-sender_chat-recipient')));
+  await assertFails(getDoc(doc(recipient, 'userBlocks/chat-sender_chat-recipient')));
+  await assertFails(getDoc(doc(stranger, 'userBlocks/chat-sender_chat-recipient')));
   await assertFails(getDoc(doc(recipient, 'chatRooms/' + chatRoomId)));
   await assertFails(getDoc(doc(recipient, 'chatRooms/' + chatRoomId + '/messages/message-1')));
   await assertFails(setDoc(doc(recipient, 'chatRooms/' + chatRoomId + '/messages/blocked-message'), {
