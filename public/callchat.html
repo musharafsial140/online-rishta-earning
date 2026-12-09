@@ -12,14 +12,26 @@ $('report').onclick=async()=>{if(!me||!peer)return;try{await addDoc(collection(d
  let promptEvent = null;
  const btn = document.getElementById('installStandaloneApp');
  const status = document.getElementById('standaloneInstallStatus');
+ const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+ if (isStandalone && btn && status) {
+   btn.hidden = true;
+   status.textContent = 'RoGo Call & Chat اس ڈیوائس پر انسٹال ہے۔';
+ }
  window.addEventListener('beforeinstallprompt', event => {
-   event.preventDefault(); promptEvent = event; btn.hidden = false;
+   event.preventDefault(); promptEvent = event;
+   if (btn && !isStandalone) btn.hidden = false;
  });
- btn.addEventListener('click', async () => {
-   if (!promptEvent) { status.textContent = 'Chrome مینو سے Install app یا Add to Home Screen منتخب کریں۔'; return; }
-   promptEvent.prompt(); await promptEvent.userChoice; promptEvent = null;
+ btn?.addEventListener('click', async () => {
+   if (!promptEvent) { if(status) status.textContent = 'Chrome مینو سے Install app یا Add to Home Screen منتخب کریں۔'; return; }
+   promptEvent.prompt();
+   const choice = await promptEvent.userChoice;
+   if (status) status.textContent = choice.outcome === 'accepted' ? 'انسٹالیشن شروع ہوگئی۔' : 'انسٹالیشن منسوخ ہوگئی۔';
+   promptEvent = null;
  });
- window.addEventListener('appinstalled', () => { status.textContent = 'RoGo Call & Chat انسٹال ہو گئی۔'; btn.hidden = true; });
+ window.addEventListener('appinstalled', () => {
+   if (status) status.textContent = 'RoGo Call & Chat انسٹال ہو گئی۔';
+   if (btn) btn.hidden = true;
+ });
  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 })();
 </script></body></html>
