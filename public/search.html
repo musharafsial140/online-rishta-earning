@@ -15,8 +15,8 @@ import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app
 import{getFirestore,collection,getDocs,query,where,limit,startAfter,orderBy,doc,setDoc,deleteDoc,getDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import{firebaseConfig}from'./firebase-config.js';
-const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),$=id=>document.getElementById(id);let currentUser=null;
-onAuthStateChanged(auth,u=>{currentUser=u;});
+const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),$=id=>document.getElementById(id);let currentUser=null;let resolveAuthReady;const authReady=new Promise(resolve=>{resolveAuthReady=resolve});
+onAuthStateChanged(auth,u=>{currentUser=u;resolveAuthReady(u);});
 const PAGE_SIZE=12;
 let lastVisible=null,hasMore=true,loading=false,shown=0;
 function filters(){return{province:$('province').value.trim().toLowerCase(),district:$('district').value.trim().toLowerCase(),tehsil:$('tehsil').value.trim().toLowerCase(),city:$('city').value.trim().toLowerCase(),gender:$('gender').value}}
@@ -33,6 +33,7 @@ function renderProfile(p){
  const tickLink=document.createElement('a');tickLink.className='btn profile-tick-link';tickLink.href='blue-tick.html';tickLink.textContent='RoGo Blue Tick — Blue Tick درخواست دیں';card.append(tickLink);$('results').append(card);
 }
 async function load(reset=false){
+ await authReady;
  if(loading)return;
  if(reset){lastVisible=null;hasMore=true;shown=0;$('results').innerHTML='';$('loadMore').hidden=true}
  if(!hasMore)return;
