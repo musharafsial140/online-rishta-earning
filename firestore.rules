@@ -65,6 +65,8 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasAll(['uid','module','subject','message','status','adminReply','createdAt'])
         && request.resource.data.keys().hasOnly(['uid','module','subject','message','status','adminReply','createdAt','reportedUid'])
+        && (request.resource.data.module != 'video' || (request.resource.data.videoPostId is string && request.resource.data.videoPostId.size() > 0 && request.resource.data.videoPostId.size() <= 128 && exists(/databases/$(database)/documents/videoPosts/$(request.resource.data.videoPostId))))
+        && (request.resource.data.module == 'video' || !request.resource.data.keys().hasAny(['videoPostId']))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.module in ['rishta','earning','video','callchat','general']
         && (request.resource.data.module != 'callchat' || (request.resource.data.reportedUid is string && request.resource.data.reportedUid.size() > 0 && request.resource.data.reportedUid.size() <= 128 && request.resource.data.reportedUid != request.auth.uid))
