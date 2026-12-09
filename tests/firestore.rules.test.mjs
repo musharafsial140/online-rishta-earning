@@ -92,6 +92,14 @@ try {
   await assertSucceeds(updateDoc(doc(admin, 'reports/owner-created-report'), {
     status: 'in_progress', adminReply: 'We are reviewing your report.'
   }));
+  await assertFails(updateDoc(doc(stranger, 'reports/owner-created-report'), {
+    status: 'resolved', adminReply: 'Unauthorized'
+  }));
+  await assertFails(updateDoc(doc(owner, 'reports/owner-created-report'), {
+    adminReply: 'Self-approved'
+  }));
+  await assertFails((await import('firebase/firestore')).deleteDoc(doc(owner, 'reports/owner-created-report')));
+
 
   await assertSucceeds(updateDoc(doc(owner, 'profiles/pending-owner'), {
     name: 'Updated Name', province: 'Punjab'
@@ -168,6 +176,14 @@ try {
   await assertFails(getDoc(doc(stranger, 'chatRooms/' + chatRoomId + '/messages/message-1')));
   await assertFails(getDoc(doc(admin, 'chatRooms/' + chatRoomId)));
   await assertFails(getDoc(doc(admin, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+  await assertFails(updateDoc(doc(sender, 'chatRooms/' + chatRoomId), {
+    participants: ['chat-sender', 'stranger']
+  }));
+  await assertFails(updateDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1'), {
+    text: 'Edited after sending'
+  }));
+  await assertFails((await import('firebase/firestore')).deleteDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+
   await assertFails(setDoc(doc(sender, 'chatRooms/pending-owner_chat-sender'), {
     participants: ['chat-sender', 'pending-owner'], updatedAt: serverTimestamp()
   }));
