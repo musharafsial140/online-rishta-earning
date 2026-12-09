@@ -22,6 +22,21 @@ const say = (id, message) => {
   $(id).textContent = message;
 };
 
+function friendlyAuthError(error) {
+  const messages = {
+    'auth/email-already-in-use': 'اس ای میل کا اکاؤنٹ پہلے سے موجود ہے۔ لاگ اِن کریں۔',
+    'auth/invalid-email': 'درست ای میل ایڈریس درج کریں۔',
+    'auth/weak-password': 'پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔',
+    'auth/invalid-credential': 'ای میل یا پاس ورڈ درست نہیں۔',
+    'auth/user-not-found': 'اس ای میل کا اکاؤنٹ نہیں ملا۔',
+    'auth/wrong-password': 'پاس ورڈ درست نہیں۔',
+    'auth/too-many-requests': 'کوششیں زیادہ ہو گئی ہیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔',
+    'auth/network-request-failed': 'انٹرنیٹ کنکشن چیک کرکے دوبارہ کوشش کریں۔',
+    'auth/unauthorized-domain': 'یہ ویب سائٹ Firebase Authentication میں منظور شدہ نہیں۔'
+  };
+  return messages[error?.code] || 'عمل مکمل نہیں ہو سکا۔ ای میل، پاس ورڈ اور انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
+}
+
 $('signup').onclick = async () => {
   try {
     const credential = await createUserWithEmailAndPassword(
@@ -44,7 +59,8 @@ $('signup').onclick = async () => {
     }
     say('authMsg', 'Account created');
   } catch (error) {
-    say('authMsg', error.message);
+    console.warn('RoGo signup failed:', error);
+    say('authMsg', friendlyAuthError(error));
   }
 };
 
@@ -57,7 +73,8 @@ $('login').onclick = async () => {
     );
     say('authMsg', 'Logged in');
   } catch (error) {
-    say('authMsg', error.message);
+    console.warn('RoGo login failed:', error);
+    say('authMsg', friendlyAuthError(error));
   }
 };
 
@@ -65,7 +82,8 @@ $('logout').onclick = async () => {
   try {
     await signOut(auth);
   } catch (error) {
-    say('authMsg', error.message);
+    console.warn('RoGo logout failed:', error);
+    say('authMsg', 'لاگ آؤٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔');
   }
 };
 
@@ -133,7 +151,8 @@ async function loadMyProfile() {
     if (user?.uid === currentUser.uid) {
       editingPendingProfile = false;
       $('submitProfile').disabled = true;
-      say('profileMsg', 'آپ کا پروفائل لوڈ نہیں ہو سکا: ' + error.message);
+      console.warn('RoGo profile load failed:', error);
+      say('profileMsg', 'آپ کا پروفائل لوڈ نہیں ہو سکا۔ انٹرنیٹ کنکشن یا اکاؤنٹ کی اجازت چیک کریں۔');
     }
   }
 }
@@ -257,7 +276,8 @@ $('submitProfile').onclick = async () => {
     if (user?.uid === currentUser.uid) await loadMyProfile();
   } catch (error) {
     if (user?.uid === currentUser.uid) {
-      say('profileMsg', 'پروفائل جمع نہیں ہو سکی: ' + error.message);
+      console.warn('RoGo profile submission failed:', error);
+      say('profileMsg', 'پروفائل جمع نہیں ہو سکی۔ انٹرنیٹ کنکشن چیک کرکے دوبارہ کوشش کریں۔');
     }
   } finally {
     submittingProfileUids.delete(currentUser.uid);
@@ -455,7 +475,8 @@ async function disableMobileNotifications() {
     localStorage.removeItem('rogoFcmToken');
     $('pushStatus').textContent = 'اس ڈیوائس کے لیے RoGo موبائل نوٹیفیکیشن بند کر دیے گئے۔';
   } catch (error) {
-    $('pushStatus').textContent = 'نوٹیفیکیشن بند نہیں ہو سکے: ' + error.message;
+    console.warn('RoGo push disable failed:', error);
+    $('pushStatus').textContent = 'نوٹیفیکیشن بند نہیں ہو سکے۔ دوبارہ کوشش کریں۔';
   }
   updatePushButtons();
 }
