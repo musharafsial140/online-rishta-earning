@@ -13,6 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">مرکزی مواد پر جائیں</a>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="index.html" aria-label="RoGo home"><span class="brand-mark">R</span><span><strong>RoGo</strong><small>ONE APP · FOUR SERVICES</small></span></a>
@@ -22,9 +23,9 @@
 
   <section class="card notification-settings" id="notificationSettings"><h3>موبائل نوٹیفیکیشن سیٹنگ</h3><p>موبائل پر RoGo اطلاع حاصل کرنے کے لیے اجازت دیں۔ اسے کسی بھی وقت بند کیا جا سکتا ہے۔</p><button id="enablePush" type="button">موبائل نوٹیفیکیشن آن کریں</button><button id="disablePush" class="button-outline" type="button" hidden>موبائل نوٹیفیکیشن بند کریں</button><p id="pushStatus" class="status-message" role="status" aria-live="polite">موبائل نوٹیفیکیشن ابھی فعال نہیں۔</p></section>
 
-  <section id="notificationPanel" class="notification-panel card" hidden aria-live="polite"><div class="section-heading"><h2>RoGo نوٹیفیکیشن</h2><button id="closeNotifications" type="button" class="button-outline">بند کریں</button></div><div id="notificationList">لاگ اِن ہونے کے بعد نوٹیفیکیشن یہاں آئیں گے۔</div></section>
+  <section id="notificationPanel" class="notification-panel card" hidden aria-label="RoGo نوٹیفیکیشن" aria-live="polite"><div class="section-heading"><h2>RoGo نوٹیفیکیشن</h2><button id="closeNotifications" type="button" class="button-outline" aria-label="نوٹیفیکیشن پینل بند کریں">بند کریں</button></div><div id="notificationList" role="list" aria-label="اطلاعات کی فہرست">لاگ اِن ہونے کے بعد نوٹیفیکیشن یہاں آئیں گے۔</div></section>
 
-  <main class="wrap">
+  <main class="wrap" id="mainContent" tabindex="-1">
     <section class="hero">
       <div class="eyebrow" data-ur="پاکستان کے لیے ایک پلیٹ فارم" data-en="ONE PLATFORM FOR PAKISTAN">پاکستان کے لیے ایک پلیٹ فارم</div>
       <h1 data-ur="رشتہ بھی، اعتماد بھی، کمائی بھی" data-en="Relationships, Trust, and Earnings">رشتہ بھی، اعتماد بھی، کمائی بھی</h1>
