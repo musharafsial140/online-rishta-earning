@@ -16,20 +16,20 @@
 <div class="actions"><button id="signup">اکاؤنٹ بنائیں</button><button id="login" class="button-outline">لاگ اِن</button><button id="logout" class="button-quiet" hidden>لاگ آؤٹ</button></div><p id="authMsg" class="status-message" role="status">پروفائل بنانے اور محفوظ سہولیات کے لیے لاگ اِن کریں۔</p><p id="installMsg" class="status-message" role="status">RoGo Rishta کو موبائل پر الگ ایپ کے طور پر انسٹال کیا جا سکتا ہے۔</p></section>
 <section class="card" id="profilePanel" hidden><h2>اپنا رشتہ پروفائل</h2><p id="profileState" class="status-message">اپنی معلومات درج کریں۔ پروفائل منظوری تک دوسروں سے پوشیدہ رہے گا۔</p>
 <div class="form-grid">
-<div><label for="name">نام</label><input id="name" maxlength="80"></div>
+<div><label for="name">نام</label><input id="name" maxlength="80" autocomplete="name" aria-describedby="profileMsg"></div>
 <div><label for="gender">جنس</label><select id="gender"><option value="">منتخب کریں</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select></div>
-<div><label for="age">عمر (18 سے 100)</label><input id="age" type="number" min="18" max="100"></div>
+<div><label for="age">عمر (18 سے 100)</label><input id="age" type="number" min="18" max="100" inputmode="numeric" aria-describedby="profileMsg"></div>
 <div><label for="province">صوبہ</label><select id="province"><option value="">منتخب کریں</option><option>پنجاب</option><option>سندھ</option><option>خیبر پختونخوا</option><option>بلوچستان</option><option>اسلام آباد</option><option>گلگت بلتستان</option><option>آزاد کشمیر</option></select></div>
 <div><label for="district">ضلع</label><input id="district" maxlength="80"></div><div><label for="tehsil">تحصیل</label><input id="tehsil" maxlength="80"></div>
 <div><label for="city">شہر / گاؤں / چک</label><input id="city" maxlength="80"></div><div><label for="education">تعلیم</label><input id="education" maxlength="100"></div>
 <div><label for="profession">پیشہ</label><input id="profession" maxlength="100"></div></div>
-<label for="photoUrl">تصویر کا HTTPS لنک (اختیاری)</label><input id="photoUrl" type="url" placeholder="https://example.com/photo.jpg"><img id="photoPreview" class="profile-photo-preview" alt="تصویر کا پیش منظر" hidden>
+<label for="photoUrl">تصویر کا HTTPS لنک (اختیاری)</label><input id="photoUrl" type="url" inputmode="url" autocomplete="url" maxlength="1000" placeholder="https://example.com/photo.jpg" aria-describedby="profileMsg"><img id="photoPreview" class="profile-photo-preview" alt="تصویر کا پیش منظر" hidden>
 <label for="about">اپنے بارے میں</label><textarea id="about" rows="4" maxlength="500"></textarea>
 <button id="submitProfile">منظوری کے لیے جمع کریں</button><p id="profileMsg" class="status-message" role="status"></p>
 </section>
 <section class="card"><div class="section-heading"><div><h2>منظور شدہ رشتے</h2><p>صرف ایڈمن کی منظور کردہ پروفائلز دکھائی جاتی ہیں۔</p></div><a class="btn button-outline" href="search.html">تفصیلی تلاش</a></div>
 <div class="form-grid"><div><label for="filterProvince">صوبہ</label><select id="filterProvince"><option value="">تمام صوبے</option><option>پنجاب</option><option>سندھ</option><option>خیبر پختونخوا</option><option>بلوچستان</option><option>اسلام آباد</option><option>گلگت بلتستان</option><option>آزاد کشمیر</option></select></div><div><label for="filterGender">جنس</label><select id="filterGender"><option value="">سب</option><option value="male">مرد</option><option value="female">عورت</option><option value="khawaja_sira">خواجہ سرا</option></select></div></div>
-<button id="refreshProfiles">پروفائلز دکھائیں</button><p id="listMsg" class="status-message" role="status">پروفائلز لوڈ کرنے کے لیے بٹن دبائیں۔</p><div id="profiles" class="search-profile-grid"></div></section>
+<button id="refreshProfiles">پروفائلز دکھائیں</button><p id="listMsg" class="status-message" role="status">پروفائلز لوڈ کرنے کے لیے بٹن دبائیں۔</p><div id="profiles" class="search-profile-grid" aria-live="polite" aria-relevant="additions"></div></section>
 <section class="card"><h2>اہم معلومات</h2><ul><li>صرف 18 سال یا اس سے زیادہ عمر کے افراد پروفائل بنا سکتے ہیں۔</li><li>نیا پروفائل ایڈمن کی منظوری کے بعد ہی دوسروں کو نظر آئے گا۔</li><li>کسی کو رقم یا ذاتی معلومات بھیجنے سے پہلے احتیاط کریں۔</li></ul><a class="btn" href="blue-tick.html">RoGo Blue Tick درخواست</a></section>
 </main><footer><div class="wrap"><strong>RoGo Rishta</strong><p>رشتہ بھی، اعتماد بھی</p></div></footer>
 <script type="module">
