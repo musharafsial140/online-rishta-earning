@@ -4,7 +4,7 @@ import {
   assertFails,
   assertSucceeds
 } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, orderBy, limit, startAfter, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, orderBy, limit, startAfter, serverTimestamp, writeBatch } from 'firebase/firestore';
 
 const projectId = 'demo-rogo-rules';
 const rules = await readFile(new URL('../firestore.rules', import.meta.url), 'utf8');
@@ -94,7 +94,31 @@ try {
     account: 'PK00TEST', status: 'pending', createdAt: serverTimestamp()
   }));
 
-  console.log('PASS: pending privacy, approved visibility, ordered pagination without duplicates, owner edits, immutable review fields, profile validation, admin review.');
+  const depositBatch = writeBatch(owner);
+  depositBatch.set(doc(owner, 'depositTransactionClaims/testtxn1234'), {
+    uid: 'pending-owner', depositId: 'deposit-valid', createdAt: serverTimestamp()
+  });
+  depositBatch.set(doc(owner, 'depositRequests/deposit-valid'), {
+    uid: 'pending-owner', trackingId: 'RGO-TEST-123456', name: 'Test User',
+    phone: '03001234567', amount: 500, method: 'JazzCash', transactionId: 'TEST-TXN-1234',
+    txnKey: 'testtxn1234', screenshotData: '', status: 'pending', createdAt: serverTimestamp()
+  });
+  await assertSucceeds(depositBatch.commit());
+  await assertSucceeds(getDoc(doc(owner, 'depositRequests/deposit-valid')));
+  await assertFails(getDoc(doc(stranger, 'depositRequests/deposit-valid')));
+
+  const duplicateDeposit = writeBatch(owner);
+  duplicateDeposit.set(doc(owner, 'depositTransactionClaims/testtxn1234'), {
+    uid: 'pending-owner', depositId: 'deposit-duplicate', createdAt: serverTimestamp()
+  });
+  duplicateDeposit.set(doc(owner, 'depositRequests/deposit-duplicate'), {
+    uid: 'pending-owner', trackingId: 'RGO-TEST-654321', name: 'Test User',
+    phone: '03001234567', amount: 500, method: 'JazzCash', transactionId: 'TEST-TXN-1234',
+    txnKey: 'testtxn1234', screenshotData: '', status: 'pending', createdAt: serverTimestamp()
+  });
+  await assertFails(duplicateDeposit.commit());
+
+  console.log('PASS: pending privacy, approved visibility, ordered pagination without duplicates, owner edits, immutable review fields, profile validation, admin review, private deposit requests and duplicate transaction protection.');
 } finally {
   await testEnv.cleanup();
 }
