@@ -66,3 +66,10 @@ body.rishta-active #profile input:focus,body.rishta-active #profile select:focus
 .notification-item{padding:12px;margin:8px 0;border:1px solid #d7dce5;border-inline-start:4px solid #dc3545;border-radius:10px}
 .notification-good{border-inline-start-color:#38a9e8}
 .notification-item p{margin:6px 0}
+
+/* Keyboard navigation and reduced-motion support */
+.skip-link{position:fixed;z-index:1000;top:10px;inset-inline-start:10px;transform:translateY(-160%);padding:10px 15px;background:#fff;color:#101522;border:2px solid #c8a45d;border-radius:10px;font-weight:800;box-shadow:0 4px 18px #0003}
+.skip-link:focus{transform:translateY(0)}
+:focus-visible{outline:3px solid #1674d2;outline-offset:3px}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline-color:#e3b84e}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
