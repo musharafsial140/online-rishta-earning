@@ -67,7 +67,7 @@ service cloud.firestore {
           && (request.resource.data.plan != 'monetized' || (request.resource.data.keys().hasAll(['creatorPlatform','creatorLink']) && request.resource.data.creatorPlatform in ['youtube','tiktok','instagram','facebook'] && request.resource.data.creatorLink is string && request.resource.data.creatorLink.matches('https://.*')));
       }
       allow create: if signedIn() && validBlueTickApplication();
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || resource.data.status == 'published' || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt']) && request.resource.data.status in ['pending','approved','rejected'] && request.resource.data.adminNote is string && request.resource.data.adminNote.size() <= 500 && request.resource.data.reviewedAt is timestamp;
       allow delete: if isAdmin();
     }
@@ -246,7 +246,7 @@ service cloud.firestore {
     allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     allow update: if isAdmin()
       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt'])
-      && request.resource.data.status in ['approved','rejected','pending'];
+      && request.resource.data.status in ['approved','rejected','pending','published'];
     allow delete: if isAdmin();
   }
   match /publicSettings/{settingId} {
