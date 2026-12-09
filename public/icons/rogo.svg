@@ -1,1 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#101522"/><path d="M256 390c-18-15-142-105-142-194 0-53 39-91 89-91 26 0 43 11 53 29 10-18 27-29 53-29 50 0 89 38 89 91 0 89-124 179-142 194z" fill="#fff"/><path d="M256 355c-34-28-111-88-111-151 0-34 24-58 57-58 24 0 42 14 54 38 12-24 30-38 54-38 33 0 57 24 57 58 0 63-77 123-111 151z" fill="#e94d78"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">RoGo All In One</title>
+  <desc id="desc">Four original symbols representing video, earning, rishta, and call and chat.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17243b"/>
+      <stop offset="1" stop-color="#080d18"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe7a0"/>
+      <stop offset="1" stop-color="#d89a2b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="47" y="47" width="418" height="418" rx="100" fill="none" stroke="url(#gold)" stroke-width="10"/>
+  <g transform="translate(112 108)">
+    <rect width="126" height="126" rx="38" fill="#e34e62"/>
+    <path d="M49 34v58l49-29z" fill="#fff"/>
+  </g>
+  <g transform="translate(274 108)">
+    <rect width="126" height="126" rx="38" fill="#c99632"/>
+    <circle cx="63" cy="63" r="39" fill="none" stroke="#fff4d4" stroke-width="9"/>
+    <path d="M63 35v56M82 47c-9-13-38-10-39 5-2 17 42 10 39 29-2 14-26 18-40 5" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(112 270)">
+    <rect width="126" height="126" rx="38" fill="#df5a91"/>
+    <path d="M63 96 27 62C3 37 36 13 63 40c27-27 60-3 36 22z" fill="#fff"/>
+  </g>
+  <g transform="translate(274 270)">
+    <rect width="126" height="126" rx="38" fill="#3988df"/>
+    <path d="M27 36c0-9 7-16 16-16h40c9 0 16 7 16 16v38c0 9-7 16-16 16H57l-19 16V90c-7-2-11-8-11-16z" fill="#fff"/>
+    <path d="M45 49h36M45 65h26" stroke="#3988df" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>
