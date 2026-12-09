@@ -175,6 +175,7 @@ try {
     owner: 'chat-sender', blocked: 'chat-recipient', createdAt: serverTimestamp()
   }));
   await assertFails(getDoc(doc(recipient, 'chatRooms/' + chatRoomId)));
+  await assertFails(getDoc(doc(recipient, 'chatRooms/' + chatRoomId + '/messages/message-1')));
   await assertFails(setDoc(doc(recipient, 'chatRooms/' + chatRoomId + '/messages/blocked-message'), {
     uid: 'chat-recipient', text: 'Blocked message', createdAt: serverTimestamp()
   }));
