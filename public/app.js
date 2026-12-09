@@ -398,7 +398,7 @@ if (closeNotifications) closeNotifications.addEventListener('click', () => {
 
 
 async function updatePushButtons() {
-  const enabled = !!user && Notification.permission === 'granted' && !!localStorage.getItem('rogoFcmToken');
+  const enabled = !!user && ('Notification' in window) && Notification.permission === 'granted' && !!localStorage.getItem('rogoFcmToken');
   if ($('enablePush')) $('enablePush').hidden = enabled;
   if ($('disablePush')) $('disablePush').hidden = !enabled;
 }
