@@ -22,11 +22,24 @@ const say = (id, message) => {
 
 $('signup').onclick = async () => {
   try {
-    await createUserWithEmailAndPassword(
+    const credential = await createUserWithEmailAndPassword(
       auth,
       $('email').value.trim(),
       $('password').value
     );
+    const inviterUid = new URLSearchParams(location.search).get('ref') || '';
+    if (inviterUid && inviterUid !== credential.user.uid && inviterUid.length <= 128) {
+      try {
+        await setDoc(doc(db, 'referrals', credential.user.uid), {
+          uid: credential.user.uid,
+          inviterUid,
+          status: 'joined',
+          joinedAt: serverTimestamp()
+        });
+      } catch (referralError) {
+        console.warn('Referral attribution was not saved:', referralError);
+      }
+    }
     say('authMsg', 'Account created');
   } catch (error) {
     say('authMsg', error.message);
