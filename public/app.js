@@ -441,7 +441,8 @@ async function enableMobileNotifications() {
     localStorage.setItem('rogoFcmToken', token);
     $('pushStatus').textContent = 'اس ڈیوائس پر RoGo موبائل نوٹیفیکیشن کی اجازت محفوظ ہو گئی۔';
   } catch (error) {
-    $('pushStatus').textContent = 'موبائل نوٹیفیکیشن فعال نہیں ہو سکے: ' + error.message;
+    console.error('RoGo push enable failed:', error);
+    $('pushStatus').textContent = 'موبائل نوٹیفیکیشن فعال نہیں ہو سکے؛ براہِ کرم اجازت، انٹرنیٹ اور Firebase سیٹنگ چیک کریں۔';
   } finally {
     button.disabled = false;
     updatePushButtons();
