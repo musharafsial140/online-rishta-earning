@@ -203,6 +203,63 @@ service cloud.firestore {
   match /earningWallets/{uid}{allow read:if isAdmin()||(signedIn()&&request.auth.uid==uid);allow write:if isAdmin();}
   match /earningTransactions/{id}{allow create,update,delete:if isAdmin();allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);}
   match /earningWithdrawals/{id}{allow create:if false&&request.resource.data.keys().hasAll(['uid','amount','method','account','status','createdAt'])&&request.resource.data.keys().hasOnly(['uid','amount','method','account','status','createdAt'])&&request.resource.data.amount is int&&request.resource.data.amount>0&&exists(/databases/$(database)/documents/earningWallets/$(request.auth.uid))&&get(/databases/$(database)/documents/earningWallets/$(request.auth.uid)).data.balance is int&&get(/databases/$(database)/documents/earningWallets/$(request.auth.uid)).data.balance>=0&&request.resource.data.amount<=get(/databases/$(database)/documents/earningWallets/$(request.auth.uid)).data.balance&&request.resource.data.method in ['JazzCash','EasyPaisa','Bank Transfer']&&request.resource.data.account is string&&request.resource.data.account.size()>4&&request.resource.data.account.size()<=80&&request.resource.data.status=='pending'&&request.resource.data.createdAt is timestamp;allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])&&request.resource.data.status in ['paid','rejected'];allow delete:if isAdmin();}
+
+  match /promotionPlans/{planId} {
+    allow read: if true;
+    allow create: if isAdmin()
+      && request.resource.data.keys().hasAll(['name','kind','days','price','reach','follow','active','createdAt'])
+      && request.resource.data.keys().hasOnly(['name','kind','days','price','reach','follow','active','createdAt','updatedAt'])
+      && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+      && request.resource.data.kind in ['profile','ad']
+      && request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= 365
+      && request.resource.data.price is int && request.resource.data.price >= 0 && request.resource.data.price <= 10000000
+      && request.resource.data.reach is int && request.resource.data.reach >= 1 && request.resource.data.reach <= 10000000
+      && request.resource.data.follow is bool && request.resource.data.active is bool
+      && request.resource.data.createdAt is timestamp;
+    allow update: if isAdmin()
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','kind','days','price','reach','follow','active','updatedAt'])
+      && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+      && request.resource.data.kind in ['profile','ad']
+      && request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= 365
+      && request.resource.data.price is int && request.resource.data.price >= 0 && request.resource.data.price <= 10000000
+      && request.resource.data.reach is int && request.resource.data.reach >= 1 && request.resource.data.reach <= 10000000
+      && request.resource.data.follow is bool && request.resource.data.active is bool;
+    allow delete: if isAdmin();
+  }
+  match /promotionRequests/{requestId} {
+    allow create: if signedIn()
+      && request.resource.data.keys().hasAll(['uid','type','planId','planName','days','price','reach','follow','details','status','createdAt'])
+      && request.resource.data.keys().hasOnly(['uid','type','planId','planName','days','price','reach','follow','details','status','createdAt'])
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.type in ['profile','ad']
+      && request.resource.data.planId is string && request.resource.data.planId.size() > 0
+      && exists(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId))
+      && get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.active == true
+      && request.resource.data.planName == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.name
+      && request.resource.data.days == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.days
+      && request.resource.data.price == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.price
+      && request.resource.data.reach == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.reach
+      && request.resource.data.follow == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.follow
+      && request.resource.data.details is string && request.resource.data.details.size() >= 5 && request.resource.data.details.size() <= 1000
+      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+    allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    allow update: if isAdmin()
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt'])
+      && request.resource.data.status in ['approved','rejected','pending'];
+    allow delete: if isAdmin();
+  }
+  match /publicSettings/{settingId} {
+    allow read: if true;
+    allow create, update: if isAdmin() && settingId == 'home'
+      && request.resource.data.keys().hasOnly(['memberLabel','whatsapp','youtube','socialLinks','updatedAt'])
+      && request.resource.data.memberLabel is string && request.resource.data.memberLabel.size() <= 20
+      && request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() <= 500
+      && request.resource.data.youtube is string && request.resource.data.youtube.size() <= 500
+      && request.resource.data.socialLinks is list && request.resource.data.socialLinks.size() <= 10
+      && request.resource.data.updatedAt is timestamp;
+    allow delete: if isAdmin() && settingId == 'home';
+  }
+
   match /{document=**}{allow read,write:if false;}
  }
 }
