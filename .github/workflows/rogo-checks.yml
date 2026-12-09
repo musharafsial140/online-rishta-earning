@@ -118,7 +118,7 @@ jobs:
           PY
 
   firestore-rules:
-    name: Firestore security tests
+    name: Firebase security rules tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -132,5 +132,5 @@ jobs:
       - name: Install isolated test dependencies
         run: npm install --prefix tests --no-save --no-package-lock firebase@11.6.0 @firebase/rules-unit-testing@4.0.1 firebase-tools@15.0.0
 
-      - name: Test Firestore rules in emulator
-        run: ./tests/node_modules/.bin/firebase emulators:exec --only firestore --project demo-rogo-rules "node tests/firestore.rules.test.mjs"
+      - name: Test Firestore and Storage rules in emulators
+        run: ./tests/node_modules/.bin/firebase emulators:exec --only firestore,storage --project demo-rogo-rules "node tests/firestore.rules.test.mjs && node tests/storage.rules.test.mjs"
