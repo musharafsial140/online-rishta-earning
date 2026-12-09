@@ -104,7 +104,8 @@ service cloud.firestore {
     match /depositRequests/{depositId} {
       allow create: if signedIn()
         && request.resource.data.keys().hasAll(['uid','trackingId','name','phone','amount','method','transactionId','txnKey','screenshotData','status','createdAt'])
-        && request.resource.data.keys().hasOnly(['uid','trackingId','name','phone','amount','method','transactionId','txnKey','screenshotData','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','trackingId','name','phone','amount','method','bankName','transactionId','txnKey','screenshotData','status','createdAt'])
+        && ((request.resource.data.method == 'Bank Transfer' && request.resource.data.bankName is string && request.resource.data.bankName.size() > 2 && request.resource.data.bankName.size() <= 100) || (request.resource.data.method in ['JazzCash','EasyPaisa'] && (!request.resource.data.keys().hasAny(['bankName']) || request.resource.data.bankName == '')))
         && request.resource.data.txnKey is string
         && request.resource.data.txnKey.size() >= 4
         && request.resource.data.txnKey.size() <= 100
