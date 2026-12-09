@@ -51,3 +51,18 @@ This checklist describes the minimum work required before RoGo handles real user
 ## Release gate
 
 Do not enable real-money deposits, commissions, wallet withdrawals, or public production launch until the relevant trusted backend, authorization, ledger, fraud controls, and security tests are implemented and independently reviewed. A successful website build or a passing client-side check does not satisfy this release gate.
+
+## Review findings — 2026-12-09
+
+The following items were confirmed by reading the current Firestore rules and browser admin pages. They are release blockers, not items that can be safely fixed by changing a browser page alone.
+
+- **Administrator identity:** `isAdmin()` and the admin pages rely on the email `creationsm786@gmail.com`. Replace this with Firebase Authentication custom claims issued by a trusted Admin SDK environment before production. Do not simply change the email string.
+- **Financial approvals:** deposit approval, task-reward crediting, and withdrawal settlement are initiated by browser admin code. Firestore rules currently trust the email-based admin check. Move all balance/ledger mutations to trusted server-side functions with idempotency, audit records, and authorization checks before real-money use.
+- **Reports and published records:** the current rules allow public reads of records marked `published` in `reports` and `blueTickApplications`. Confirm that no private reporter/application fields are exposed; preferably publish a separate, minimal public document rather than exposing the full private record.
+- **Storage uploads:** the promotion upload rule checks declared MIME type and file size, but does not inspect file contents. Treat it as a convenience check, not malware or content validation.
+- **Push notifications:** `firebaseVapidKey` in `public/firebase-config.js` is blank. Web push cannot be fully configured until the project's public Web Push VAPID key is supplied and the browser flow is verified.
+- **Withdrawals:** the earning page currently shows withdrawal as disabled and Firestore rules deny user-created withdrawal records. Keep this state until a trusted withdrawal reservation/payment workflow is implemented. Do not enable the client handler by itself.
+
+### Verification status
+
+This was a source-code review only. Automated rules tests, browser/device tests, deployment, and live Firebase verification have **not** been run. Do not treat this review as a production security certification.
