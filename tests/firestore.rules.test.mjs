@@ -168,6 +168,21 @@ try {
     uid: 'referred-user', inviterUid: 'referred-user', status: 'joined', joinedAt: serverTimestamp()
   }));
 
+  const tutorial = {
+    scope: 'registration', category: 'Account setup', title: 'Create an account',
+    description: 'Registration walkthrough', youtubeUrl: '', active: true,
+    sortOrder: 1, createdAt: new Date(), updatedAt: new Date()
+  };
+  await assertSucceeds(setDoc(doc(admin, 'tutorialVideos/registration-guide'), tutorial));
+  await assertSucceeds(getDoc(doc(anonymous, 'tutorialVideos/registration-guide')));
+  await assertSucceeds(getDoc(doc(stranger, 'tutorialVideos/registration-guide')));
+  await assertFails(setDoc(doc(stranger, 'tutorialVideos/unauthorized-guide'), tutorial));
+  await assertFails(updateDoc(doc(stranger, 'tutorialVideos/registration-guide'), { title: 'Changed' }));
+  await assertFails(setDoc(doc(admin, 'tutorialVideos/invalid-scope'), { ...tutorial, scope: 'unknown' }));
+  await assertFails(setDoc(doc(admin, 'tutorialVideos/unsafe-link'), { ...tutorial, youtubeUrl: 'javascript:alert(1)' }));
+  await assertSucceeds(setDoc(doc(admin, 'tutorialVideos/hidden-guide'), { ...tutorial, active: false }));
+  await assertFails(getDoc(doc(anonymous, 'tutorialVideos/hidden-guide')));
+
   console.log('PASS: profile privacy and pagination, owner edits and validation, admin review, deposit claim uniqueness, chat participant privacy and blocking, approved-profile chat access, and referral attribution rules.');
 } finally {
   await testEnv.cleanup();
