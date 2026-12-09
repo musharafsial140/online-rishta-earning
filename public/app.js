@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc, updateDoc, onSnapshot, query, where } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
@@ -11,6 +11,7 @@ const $ = id => document.getElementById(id);
 let user = null;
 const submittingProfileUids = new Set();
 let reporting = false;
+let stopNotifications = null;
 let myProfilePanelReady = false;
 let editingPendingProfile = false;
 let resolveAuthReady;
@@ -154,6 +155,21 @@ onAuthStateChanged(auth, currentUser => {
   resolveAuthReady(currentUser);
   say('authMsg', user ? 'Logged in: ' + user.email : 'Please login');
   loadMyProfile();
+  if (stopNotifications) { stopNotifications(); stopNotifications = null; }
+  renderNotificationState([]);
+  if (currentUser) {
+    const notificationQuery = query(collection(db, 'notifications'), where('uid', '==', currentUser.uid));
+    stopNotifications = onSnapshot(notificationQuery, snapshot => {
+      if (user?.uid !== currentUser.uid) return;
+      const items = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+        .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      renderNotificationState(items);
+    }, error => {
+      console.warn('RoGo notifications unavailable:', error);
+      const list = $('notificationList');
+      if (list) list.textContent = 'نوٹیفیکیشن اس وقت لوڈ نہیں ہو سکے۔';
+    });
+  }
 });
 
 $('submitProfile').onclick = async () => {
@@ -328,3 +344,52 @@ $('submitReport').onclick = async () => {
     button.disabled = false;
   }
 };
+
+
+function renderNotificationState(items) {
+  const bell = $('notificationBell');
+  const count = $('notificationCount');
+  const list = $('notificationList');
+  if (!bell || !count || !list) return;
+  const unread = items.filter(item => item.read !== true);
+  count.hidden = unread.length === 0;
+  count.textContent = unread.length >= 100 ? '1+' : String(unread.length);
+  bell.setAttribute('aria-label', 'RoGo notifications: ' + unread.length + ' unread');
+  list.replaceChildren();
+  if (!items.length) {
+    list.textContent = user ? 'ابھی کوئی نوٹیفیکیشن نہیں۔' : 'نوٹیفیکیشن دیکھنے کے لیے لاگ اِن کریں۔';
+    return;
+  }
+  items.slice(0, 50).forEach(item => {
+    const row = document.createElement('article');
+    row.className = 'notification-item ' + (item.kind === 'good' ? 'notification-good' : 'notification-alert');
+    const heading = document.createElement('strong');
+    heading.textContent = (item.kind === 'good' ? '🔵 ' : '🔴 ') + (item.title || 'RoGo اطلاع');
+    const body = document.createElement('p');
+    body.textContent = item.body || '';
+    row.append(heading, body);
+    if (item.read !== true) {
+      const mark = document.createElement('button');
+      mark.type = 'button';
+      mark.textContent = 'دیکھ لیا';
+      mark.addEventListener('click', async () => {
+        try { await updateDoc(doc(db, 'notifications', item.id), { read: true }); }
+        catch (error) { console.warn('Could not mark notification read:', error); }
+      });
+      row.append(mark);
+    }
+    list.append(row);
+  });
+}
+const notificationBell = $('notificationBell');
+if (notificationBell) notificationBell.addEventListener('click', () => {
+  const panel = $('notificationPanel');
+  const opening = panel.hidden;
+  panel.hidden = !opening;
+  notificationBell.setAttribute('aria-expanded', String(opening));
+});
+const closeNotifications = $('closeNotifications');
+if (closeNotifications) closeNotifications.addEventListener('click', () => {
+  $('notificationPanel').hidden = true;
+  notificationBell?.setAttribute('aria-expanded', 'false');
+});
