@@ -61,4 +61,59 @@ $('report').onclick=async()=>{if(!me||!peer)return;const reason=prompt('رپور
  });
  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 })();
-</script></body></html>
+</script>
+<script>
+(() => {
+  const playStoreUrl = ""; // Set only after the official RoGo Call listing is published.
+  const link = document.getElementById("rogoPlayStoreLink");
+  const unavailable = document.getElementById("rogoPlayStoreUnavailable");
+  if (playStoreUrl) {
+    try {
+      const parsed = new URL(playStoreUrl);
+      if (parsed.protocol === "https:" && parsed.hostname === "play.google.com") {
+        link.href = parsed.href;
+        link.hidden = false;
+        unavailable.hidden = true;
+      }
+    } catch (_) {}
+  }
+
+  const steps = {
+    ur: [
+      "RoGo Call ایپ صرف Google Play کے اصل صفحے سے انسٹال کریں۔",
+      "ایپ کھولیں اور بنیادی تعارف دیکھیں۔",
+      "Nearby devices کی اجازت صرف تب دیں جب آپ Mesh سہولت استعمال کرنا چاہیں۔",
+      "Mesh میں حصہ لینا اختیاری ہوگا؛ اجازت نہ دینے پر عام انٹرنیٹ کال اور چیٹ دستیاب رہے گی۔"
+    ],
+    en: [
+      "Install RoGo Call only from its official Google Play listing.",
+      "Open the app and watch the short introduction.",
+      "Allow Nearby Devices only if you want to try the Mesh feature.",
+      "Joining the Mesh network is optional. Regular internet calls and chat remain available if you decline."
+    ]
+  };
+  const en = document.getElementById("callGuideEnglish");
+  const ur = document.getElementById("callGuideUrdu");
+  const list = document.getElementById("callGuideSteps");
+  function setGuideLanguage(language) {
+    document.querySelectorAll("#rogoCallCompanion [data-en][data-ur]").forEach(element => {
+      element.textContent = element.dataset[language];
+    });
+    list.replaceChildren(...steps[language].map(text => {
+      const item = document.createElement("li");
+      item.textContent = text;
+      return item;
+    }));
+    en.setAttribute("aria-pressed", String(language === "en"));
+    ur.setAttribute("aria-pressed", String(language === "ur"));
+    en.classList.toggle("button-outline", language !== "en");
+    ur.classList.toggle("button-outline", language !== "ur");
+    document.getElementById("rogoCallCompanion").dir = language === "ur" ? "rtl" : "ltr";
+    document.getElementById("rogoCallCompanion").lang = language;
+  }
+  en.addEventListener("click", () => setGuideLanguage("en"));
+  ur.addEventListener("click", () => setGuideLanguage("ur"));
+  setGuideLanguage("ur");
+})();
+</script>
+</body></html>
