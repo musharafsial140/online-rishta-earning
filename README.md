@@ -23,6 +23,10 @@ KYC workflow, or production-grade admin authorization. Admin email checking in
 the browser/rules is a demo only; use trusted backend custom claims before launch.
 Do not collect CNIC documents or process real-money transactions with this starter.
 
+## RoGo Call & Chat trust and safety
+
+The planned invite-abuse, report-based moderation, private-chat evidence access, channel moderation, appeals, and future channel monetization requirements are documented in [`docs/ROGO-CALLCHAT-TRUST-AND-SAFETY.md`](docs/ROGO-CALLCHAT-TRUST-AND-SAFETY.md). This is a specification only; these controls must not be treated as live until trusted backend enforcement, security rules, privacy notices, audit logs, and tests are implemented.
+
 ## Security and launch checklist
 Before enabling real-money deposits, wallet credits, referral commissions, or withdrawals, review [`docs/SECURITY-LAUNCH-CHECKLIST.md`](docs/SECURITY-LAUNCH-CHECKLIST.md). The checklist documents known starter limitations and required production controls; it does not mean those controls are already implemented.
 
