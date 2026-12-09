@@ -89,6 +89,11 @@ try {
   await assertSucceeds(updateDoc(doc(admin, 'profiles/pending-owner'), { status: 'approved' }));
   await assertSucceeds(getDoc(doc(stranger, 'profiles/pending-owner')));
 
+  await assertFails(setDoc(doc(owner, 'earningWithdrawals/unsafe-request'), {
+    uid: 'pending-owner', amount: 100, method: 'Bank Transfer',
+    account: 'PK00TEST', status: 'pending', createdAt: serverTimestamp()
+  }));
+
   console.log('PASS: pending privacy, approved visibility, ordered pagination without duplicates, owner edits, immutable review fields, profile validation, admin review.');
 } finally {
   await testEnv.cleanup();
