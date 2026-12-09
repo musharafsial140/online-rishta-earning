@@ -2,7 +2,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebas
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc, updateDoc, onSnapshot, query, where, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig, firebaseVapidKey } from './firebase-config.js';
-import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js';
+import { getMessaging, getToken, isSupported, onMessage } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -13,6 +13,7 @@ let user = null;
 const submittingProfileUids = new Set();
 let reporting = false;
 let stopNotifications = null;
+let foregroundMessagingAttached = false;
 let myProfilePanelReady = false;
 let editingPendingProfile = false;
 let resolveAuthReady;
@@ -429,9 +430,37 @@ document.addEventListener('keydown', event => {
 
 
 async function updatePushButtons() {
-  const enabled = !!user && ('Notification' in window) && Notification.permission === 'granted' && !!localStorage.getItem('rogoFcmToken');
+  const enabled = !!user && ('Notification' in window) && Notification.permission === 'granted' && !!localStorage.getItem('rogoFcmToken') && localStorage.getItem('rogoFcmUid') === user.uid;
   if ($('enablePush')) $('enablePush').hidden = enabled;
   if ($('disablePush')) $('disablePush').hidden = !enabled;
+}
+async function attachForegroundMessaging() {
+  if (foregroundMessagingAttached || !('Notification' in window) || !('serviceWorker' in navigator)) return;
+  try {
+    if (!(await isSupported())) return;
+    const messaging = getMessaging(app);
+    onMessage(messaging, async payload => {
+      if (Notification.permission !== 'granted') return;
+      const title = payload.notification?.title || 'RoGo';
+      const options = {
+        body: payload.notification?.body || 'آپ کے لیے نئی اطلاع موجود ہے۔',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        data: { url: payload.data?.url || '/' },
+        tag: payload.data?.notificationId || 'rogo-notification'
+      };
+      try {
+        const registration = await navigator.serviceWorker.getRegistration('/firebase-messaging-sw.js')
+          || await navigator.serviceWorker.ready;
+        await registration.showNotification(title, options);
+      } catch (error) {
+        console.warn('RoGo foreground notification display failed:', error);
+      }
+    });
+    foregroundMessagingAttached = true;
+  } catch (error) {
+    console.warn('RoGo foreground messaging unavailable:', error);
+  }
 }
 async function enableMobileNotifications() {
   await authReady;
@@ -459,6 +488,7 @@ async function enableMobileNotifications() {
       uid: user.uid, token, updatedAt: serverTimestamp()
     });
     localStorage.setItem('rogoFcmToken', token);
+    localStorage.setItem('rogoFcmUid', user.uid);
     $('pushStatus').textContent = 'اس ڈیوائس پر RoGo موبائل نوٹیفیکیشن کی اجازت محفوظ ہو گئی۔';
   } catch (error) {
     console.error('RoGo push enable failed:', error);
@@ -473,6 +503,7 @@ async function disableMobileNotifications() {
   try {
     if (token && user) await deleteDoc(doc(db, 'notificationTokens', token));
     localStorage.removeItem('rogoFcmToken');
+    localStorage.removeItem('rogoFcmUid');
     $('pushStatus').textContent = 'اس ڈیوائس کے لیے RoGo موبائل نوٹیفیکیشن بند کر دیے گئے۔';
   } catch (error) {
     console.warn('RoGo push disable failed:', error);
