@@ -1,7 +1,15 @@
-const CACHE_NAME = 'rogo-shell-v2';
+const CACHE_NAME = 'rogo-shell-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
+  '/manifest.webmanifest',
+  '/manifest-earning.webmanifest',
+  '/manifest-video.webmanifest',
+  '/manifest-callchat.webmanifest',
+  '/icons/rogo.svg',
+  '/icons/earning.svg',
+  '/icons/video.svg',
+  '/icons/callchat.svg',
   '/styles.css',
   '/app.js',
   '/firebase-config.js',
