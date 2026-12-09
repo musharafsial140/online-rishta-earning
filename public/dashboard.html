@@ -34,6 +34,18 @@
       </div>
       <p id="msg" role="status" aria-live="polite">صرف مجاز ایڈمن لاگ اِن کر سکتا ہے۔</p>
     </section>
+    <section class="card">
+      <h3>صارف کو نوٹیفیکیشن بھیجیں</h3>
+      <p>یہ اطلاع صرف درج کیے گئے صارف کے RoGo اکاؤنٹ میں دکھائی دے گی۔</p>
+      <div class="admin-form">
+        <label for="notifyUid">صارف UID</label><input id="notifyUid" maxlength="128" autocomplete="off" placeholder="صارف کا UID">
+        <label for="notifyTitle">عنوان</label><input id="notifyTitle" maxlength="100" placeholder="مثلاً آپ کی درخواست منظور ہو گئی">
+        <label for="notifyBody">تفصیل</label><textarea id="notifyBody" rows="3" maxlength="500"></textarea>
+        <label for="notifyKind">نوٹیفیکیشن کی قسم</label><select id="notifyKind"><option value="alert">سرخ — مسئلہ / اہم اطلاع</option><option value="good">آسمانی نیلا — اچھی خبر / کامیابی</option></select>
+        <button id="sendNotification" type="button">نوٹیفیکیشن بھیجیں</button>
+        <p id="notifyMsg" role="status" aria-live="polite"></p>
+      </div>
+    </section>
     <section>
       <h3>منظوری کے منتظر پروفائلز</h3>
       <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
@@ -48,7 +60,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-    import { getFirestore, collection, getDocs, query, where, doc, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+    import { getFirestore, collection, getDocs, query, where, doc, updateDoc, deleteDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
     import { firebaseConfig } from './firebase-config.js';
 
     const app = initializeApp(firebaseConfig);
@@ -59,6 +71,31 @@
     let loading = false;
 
     function message(text) { $('msg').textContent = text; }
+
+    $('sendNotification').addEventListener('click', async () => {
+      const admin = auth.currentUser;
+      const uid = $('notifyUid').value.trim();
+      const title = $('notifyTitle').value.trim();
+      const body = $('notifyBody').value.trim();
+      const kind = $('notifyKind').value;
+      if (!admin || admin.email !== ADMIN_EMAIL) return $('notifyMsg').textContent = 'صرف مجاز ایڈمن یہ کام کر سکتا ہے۔';
+      if (!uid || uid.length > 128 || !title || title.length > 100 || body.length > 500) return $('notifyMsg').textContent = 'صارف UID اور درست عنوان درج کریں؛ تفصیل 500 حروف تک ہو سکتی ہے۔';
+      const button = $('sendNotification');
+      button.disabled = true;
+      $('notifyMsg').textContent = 'نوٹیفیکیشن بھیجا جا رہا ہے…';
+      try {
+        await addDoc(collection(db, 'notifications'), {
+          uid, title, body, kind, read: false, createdAt: serverTimestamp()
+        });
+        $('notifyMsg').textContent = 'نوٹیفیکیشن صارف کے RoGo ان باکس میں بھیج دیا گیا۔';
+        $('notifyTitle').value = '';
+        $('notifyBody').value = '';
+      } catch (error) {
+        $('notifyMsg').textContent = 'نوٹیفیکیشن نہیں بھیجا جا سکا: ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
     function clearItems() { $('items').replaceChildren(); }
 
     function clearReports() {
