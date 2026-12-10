@@ -196,7 +196,7 @@ try{const s=await getDocs(query(collection(db,'promotionRequests'),where('status
         document.documentElement.lang = language;
         document.documentElement.dir = language === 'ur' ? 'rtl' : 'ltr';
         document.querySelectorAll('[data-ur][data-en]').forEach(node => {
-          node.textContent = node.dataset[language];
+          node.textContent = node.dataset[language] || node.dataset.ur || node.textContent;
         });
         button.textContent = language === 'ur' ? 'English' : language === 'en' ? 'العربية' : 'اردو';
       });
