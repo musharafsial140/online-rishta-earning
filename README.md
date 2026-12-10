@@ -18,10 +18,14 @@ From this folder, with Firebase CLI installed and logged in:
 `firebase deploy --only hosting,firestore:rules,firestore:indexes`
 
 ## Not implemented
-No file upload, private video storage, real-time chat, payments, payouts, wallet,
-KYC workflow, or production-grade admin authorization. Admin email checking in
-the browser/rules is a demo only; use trusted backend custom claims before launch.
-Do not collect CNIC documents or process real-money transactions with this starter.
+RoGo Video now supports direct MP4/WebM uploads (up to 250 MB) to Firebase Storage,
+with private pending uploads and public playback only after admin approval. The
+creator channel system, subscriptions, Shorts/Long-form discovery feeds, transcoding,
+adaptive streaming, and creator monetization are not complete yet. Real-time chat,
+audio/video calling, payments, payouts, and production-grade admin authorization
+also remain incomplete. Admin email checking in the browser/rules is a demo only;
+use trusted backend custom claims before launch. Do not collect CNIC documents or
+process real-money transactions with this starter.
 
 ## RoGo Call & Chat trust and safety
 
