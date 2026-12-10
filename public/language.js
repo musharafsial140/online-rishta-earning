@@ -918,8 +918,78 @@
     "انسٹالیشن منسوخ ہوگئی۔": { en: "Installation cancelled.", hi: "इंस्टॉलेशन रद्द हो गया।" },
     "انسٹال ہو گئی۔": { en: "Installed.", hi: "इंस्टॉल हो गया।" }
   });
-  const langs = ['ur','en','hi'];
-  const labels = {ur:'اردو',en:'English',hi:'हिन्दी'};
+  Object.assign(translations, {
+    "ایپ انسٹال کریں": { ar: "تثبيت التطبيق" },
+    "واپس ہوم": { ar: "العودة إلى الرئيسية" },
+    "منظور شدہ رشتے": { ar: "الملفات الشخصية المعتمدة" },
+    "صوبہ": { ar: "المقاطعة / الولاية" },
+    "ضلع": { ar: "المنطقة" },
+    "تحصیل": { ar: "الناحية" },
+    "شہر / قصبہ": { ar: "المدينة / البلدة" },
+    "چک / گاؤں": { ar: "القرية" },
+    "تعلیم": { ar: "التعليم" },
+    "پیشہ": { ar: "المهنة" },
+    "جنس": { ar: "الجنس" },
+    "منتخب کریں": { ar: "اختر" },
+    "تمام صوبے": { ar: "جميع المناطق" },
+    "مرد": { ar: "ذكر" },
+    "عورت": { ar: "أنثى" },
+    "پروفائل تلاش کریں": { ar: "البحث عن الملفات الشخصية" },
+    "تمام فلٹر صاف کریں": { ar: "مسح جميع عوامل التصفية" },
+    "پروفائل لوڈ ہو رہے ہیں…": { ar: "جارٍ تحميل الملفات الشخصية…" },
+    "نام": { ar: "الاسم" },
+    "عمر": { ar: "العمر" },
+    "پاس ورڈ": { ar: "كلمة المرور" },
+    "پاس ورڈ دکھائیں": { ar: "إظهار كلمة المرور" },
+    "پاس ورڈ چھپائیں": { ar: "إخفاء كلمة المرور" },
+    "ای میل": { ar: "البريد الإلكتروني" },
+    "لاگ اِن": { ar: "تسجيل الدخول" },
+    "اکاؤنٹ بنائیں": { ar: "إنشاء حساب" },
+    "پروفائل محفوظ کریں": { ar: "حفظ الملف الشخصي" },
+    "پروفائل جمع کروائیں": { ar: "إرسال الملف الشخصي" },
+    "اختیاری": { ar: "اختياري" },
+    "پیغام بھیجیں": { ar: "إرسال الرسالة" },
+    "گفتگو": { ar: "الدردشة" },
+    "ہوم": { ar: "الرئيسية" },
+    "لاگ آؤٹ": { ar: "تسجيل الخروج" },
+    "واپس": { ar: "رجوع" },
+    "اگلا": { ar: "التالي" },
+    "پچھلا": { ar: "السابق" },
+    "محفوظ کریں": { ar: "حفظ" },
+    "منسوخ کریں": { ar: "إلغاء" },
+    "حذف کریں": { ar: "حذف" },
+    "ترمیم کریں": { ar: "تعديل" },
+    "تلاش": { ar: "بحث" },
+    "فلٹر": { ar: "تصفية" },
+    "مزید لوڈ کریں": { ar: "تحميل المزيد" },
+    "دوبارہ کوشش کریں": { ar: "إعادة المحاولة" },
+    "لوڈ ہو رہا ہے…": { ar: "جارٍ التحميل…" },
+    "کوئی ریکارڈ موجود نہیں": { ar: "لا توجد سجلات" },
+    "موبائل نمبر": { ar: "رقم الهاتف المحمول" },
+    "ملک منتخب کریں": { ar: "اختر البلد" },
+    "ملک کا کوڈ": { ar: "رمز الدولة" },
+    "پروفائل": { ar: "الملف الشخصي" },
+    "تصویر اپلوڈ کریں": { ar: "تحميل صورة" },
+    "ضروری": { ar: "مطلوب" },
+    "تعلیم منتخب کریں": { ar: "اختر مستوى التعليم" },
+    "پیشہ منتخب کریں": { ar: "اختر المهنة" },
+    "شہر منتخب کریں": { ar: "اختر المدينة" },
+    "ضلع منتخب کریں": { ar: "اختر المنطقة" },
+    "عمر منتخب کریں": { ar: "اختر العمر" },
+    "تاریخ": { ar: "التاريخ" },
+    "وقت": { ar: "الوقت" },
+    "رقم": { ar: "المبلغ" },
+    "والٹ": { ar: "المحفظة" },
+    "بیلنس": { ar: "الرصيد" },
+    "ٹیم": { ar: "الفريق" },
+    "دعوت دیں": { ar: "دعوة" },
+    "ویڈیو اپلوڈ کریں": { ar: "تحميل فيديو" },
+    "ویڈیو دیکھیں": { ar: "مشاهدة الفيديو" },
+    "مختصر ویڈیو": { ar: "فيديو قصير" },
+    "لمبی ویڈیو": { ar: "فيديو طويل" }
+  });
+  const langs = ['ur','en','hi','ar'];
+  const labels = {ur:'اردو',en:'English',hi:'हिन्दी',ar:'العربية (تجريبي)'};
   const countries = [
     ['PK','Pakistan','پاکستان','पाकिस्तान','+92'],['IN','India','بھارت','भारत','+91'],['SA','Saudi Arabia','سعودی عرب','सऊदी अरब','+966'],['AE','United Arab Emirates','متحدہ عرب امارات','संयुक्त अरब अमीरात','+971'],['QA','Qatar','قطر','क़तर','+974'],['KW','Kuwait','کویت','कुवैत','+965'],['OM','Oman','عمان','ओमान','+968'],['BH','Bahrain','بحرین','बहरीन','+973'],['US','United States','امریکہ','अमेरिका','+1'],['GB','United Kingdom','برطانیہ','यूनाइटेड किंगडम','+44'],['CA','Canada','کینیڈا','कनाडा','+1'],['AU','Australia','آسٹریلیا','ऑस्ट्रेलिया','+61'],['TR','Türkiye','ترکیہ','तुर्किये','+90'],['BD','Bangladesh','بنگلہ دیش','बांग्लादेश','+880'],['AF','Afghanistan','افغانستان','अफ़ग़ानिस्तान','+93'],['MY','Malaysia','ملائیشیا','मलेशिया','+60'],['ID','Indonesia','انڈونیشیا','इंडोनेशिया','+62'],['ZA','South Africa','جنوبی افریقہ','दक्षिण अफ्रीका','+27'],['DE','Germany','جرمنی','जर्मनी','+49'],['FR','France','فرانس','फ़्रांस','+33'],
     ['CN','China','چین','चीन','+86'],['JP','Japan','جاپان','जापान','+81'],['KR','South Korea','جنوبی کوریا','दक्षिण कोरिया','+82'],['RU','Russia','روس','रूस','+7'],['ES','Spain','اسپین','स्पेन','+34'],['IT','Italy','اٹلی','इटली','+39'],['NL','Netherlands','نیدرلینڈز','नीदरलैंड','+31'],['BE','Belgium','بیلجیم','बेल्जियम','+32'],['CH','Switzerland','سوئٹزرلینڈ','स्विट्ज़रलैंड','+41'],['AT','Austria','آسٹریا','ऑस्ट्रिया','+43'],['SE','Sweden','سویڈن','स्वीडन','+46'],['NO','Norway','ناروے','नॉर्वे','+47'],['DK','Denmark','ڈنمارک','डेनमार्क','+45'],['FI','Finland','فن لینڈ','फ़िनलैंड','+358'],['IE','Ireland','آئرلینڈ','आयरलैंड','+353'],['PT','Portugal','پرتگال','पुर्तगाल','+351'],['GR','Greece','یونان','ग्रीस','+30'],['PL','Poland','پولینڈ','पोलैंड','+48'],['UA','Ukraine','یوکرین','यूक्रेन','+380'],['IL','Israel','اسرائیل','इज़राइल','+972'],['JO','Jordan','اردن','जॉर्डन','+962'],['LB','Lebanon','لبنان','लेबनान','+961'],['IQ','Iraq','عراق','इराक','+964'],['IR','Iran','ایران','ईरान','+98'],['YE','Yemen','یمن','यमन','+967'],['EG','Egypt','مصر','मिस्र','+20'],['NG','Nigeria','نائیجیریا','नाइजीरिया','+234'],['KE','Kenya','کینیا','केन्या','+254'],['GH','Ghana','گھانا','घाना','+233'],['ET','Ethiopia','ایتھوپیا','इथियोपिया','+251'],['TZ','Tanzania','تنزانیہ','तंज़ानिया','+255'],['UG','Uganda','یوگنڈا','युगांडा','+256'],['LK','Sri Lanka','سری لنکا','श्रीलंका','+94'],['NP','Nepal','نیپال','नेपाल','+977'],['BT','Bhutan','بھوٹان','भूटान','+975'],['MV','Maldives','مالدیپ','मालदीव','+960'],['TH','Thailand','تھائی لینڈ','थाईलैंड','+66'],['VN','Vietnam','ویتنام','वियतनाम','+84'],['PH','Philippines','فلپائن','फ़िलिपींस','+63'],['SG','Singapore','سنگاپور','सिंगापुर','+65'],['HK','Hong Kong','ہانگ کانگ','हांगकांग','+852'],['TW','Taiwan','تائیوان','ताइवान','+886'],['NZ','New Zealand','نیوزی لینڈ','न्यूज़ीलैंड','+64'],['BR','Brazil','برازیل','ब्राज़ील','+55'],['MX','Mexico','میکسیکو','मेक्सिको','+52'],['AR','Argentina','ارجنٹائن','अर्जेंटीना','+54'],['CL','Chile','چلی','चिली','+56'],['CO','Colombia','کولمبیا','कोलंबिया','+57'],['PE','Peru','پیرو','पेरू','+51'],['CU','Cuba','کیوبا','क्यूबा','+53'],['JM','Jamaica','جمیکا','जमैका','+1'],['DO','Dominican Republic','ڈومینیکن ریپبلک','डोमिनिकन गणराज्य','+1'],['FJ','Fiji','فجی','फ़िजी','+679'],['MU','Mauritius','ماریشس','मॉरीशस','+230'],['SN','Senegal','سینیگال','सेनेगल','+221'],['MA','Morocco','مراکش','मोरक्को','+212'],['DZ','Algeria','الجیریا','अल्जीरिया','+213'],['TN','Tunisia','تیونس','ट्यूनीशिया','+216'],['SD','Sudan','سوڈان','सूडान','+249'],['LY','Libya','لیبیا','लीबिया','+218'],['PS','Palestine','فلسطین','फ़िलिस्तीन','+970']
@@ -1002,8 +1072,8 @@
     if(!langs.includes(lang)) lang='ur';
     localStorage.setItem('rogoLanguage',lang);
     document.documentElement.lang=lang;
-    document.documentElement.dir=lang==='ur'?'rtl':'ltr';
-    document.body.classList.toggle('rogo-rtl',lang==='ur');
+    document.documentElement.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
+    document.body.classList.toggle('rogo-rtl',lang==='ur'||lang==='ar');
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     let node;while((node=walker.nextNode())){if(node.parentElement?.closest('script,style,textarea,[data-no-translate]'))continue;const original=node.__rogoOriginal??node.nodeValue;node.__rogoOriginal=original;node.nodeValue=translateText(original,lang);}
     document.querySelectorAll('[placeholder]').forEach(el=>{const original=el.dataset.rogoPlaceholder??el.getAttribute('placeholder');el.dataset.rogoPlaceholder=original;el.setAttribute('placeholder',translateText(original,lang));});
@@ -1015,7 +1085,7 @@
     document.querySelectorAll('#country option[data-en]').forEach(option=>{option.textContent=lang==='ur'?option.dataset.ur:lang==='hi'?option.dataset.hi:option.dataset.en;});
     document.querySelectorAll('.rogo-country-code option[data-en]').forEach(o=>{o.textContent=o.value+' '+(lang==='ur'?o.dataset.ur:lang==='hi'?o.dataset.hi:o.dataset.en);});
     const select=document.getElementById('rogoLanguageSelect');if(select)select.value=lang;
-    const legacy=document.getElementById('languageToggle');if(legacy)legacy.textContent=lang==='ur'?'English':lang==='en'?'हिन्दी':'اردو';
+    const legacy=document.getElementById('languageToggle');if(legacy)legacy.textContent=lang==='ur'?'English':lang==='en'?'हिन्दी':lang==='hi'?'العربية':'اردو';
   }
   function addSelector(){
     if(document.getElementById('rogoLanguageSelect'))return;
