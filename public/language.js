@@ -1088,7 +1088,7 @@
     document.querySelectorAll('[aria-label]').forEach(el=>{const original=el.dataset.rogoAria??el.getAttribute('aria-label');el.dataset.rogoAria=original;el.setAttribute('aria-label',translateText(original,lang));});
     for(const attr of ['title','alt']) document.querySelectorAll('['+attr+']').forEach(el=>{const key='rogo'+attr[0].toUpperCase()+attr.slice(1);const original=el.dataset[key]??el.getAttribute(attr);el.dataset[key]=original;el.setAttribute(attr,translateText(original,lang));});
     document.querySelectorAll('input[type="button"],input[type="submit"]').forEach(el=>{const original=el.dataset.rogoValue??el.value;el.dataset.rogoValue=original;el.value=translateText(original,lang);});
-    document.querySelectorAll('[data-ur][data-en]').forEach(el=>{el.textContent=lang==='ur'?el.dataset.ur:lang==='en'?el.dataset.en:(el.dataset.hi||translateText(el.dataset.ur,lang));});
+    document.querySelectorAll('[data-ur][data-en]').forEach(el=>{el.textContent=lang==='ur'?el.dataset.ur:lang==='en'?el.dataset.en:lang==='hi'?(el.dataset.hi||translateText(el.dataset.ur,lang)):(el.dataset.ar||translateText(el.dataset.ur,lang));});
     document.querySelectorAll('datalist option[value]').forEach(option=>{const original=option.dataset.rogoValue??option.value;option.dataset.rogoValue=original;option.value=translateText(original,lang);});
     document.querySelectorAll('#country option[data-en]').forEach(option=>{option.textContent=localizedCountryName(option.dataset.iso,option.dataset.en,lang);});
     document.querySelectorAll('.rogo-country-code option[data-en]').forEach(o=>{o.textContent=o.value+' '+localizedCountryName(o.dataset.iso,o.dataset.en,lang);});
