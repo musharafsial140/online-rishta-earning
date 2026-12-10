@@ -108,3 +108,15 @@ assert "$('clearFilters').onclick" in search, 'Clear-filters control must reset 
 for field in ['province', 'district', 'tehsil', 'city', 'education', 'profession', 'gender']:
     assert field in search.split("$('clearFilters').onclick", 1)[1].split("};", 1)[0], f'Clear-filters handler must include {field}'
 print('RoGo search usability audit passed: one-tap filter reset is wired.')
+
+
+# Earning and media screens must describe unavailable financial/media capabilities honestly.
+earning = (ROOT / 'earning.html').read_text(encoding='utf-8')
+video = (ROOT / 'video.html').read_text(encoding='utf-8')
+callchat = (ROOT / 'callchat.html').read_text(encoding='utf-8')
+assert 'id="withdraw" disabled' in earning, 'Withdrawals must remain disabled until secure payout integration is ready'
+assert 'فی الحال رقم نکلوانے کی نئی درخواستیں بند ہیں' in earning, 'Earning page must disclose that withdrawals are not active'
+assert 'فی الحال YouTube، Vimeo، Dailymotion یا TikTok کا HTTPS لنک جمع کروائیں' in video, 'Video page must disclose supported external platforms'
+assert 'خودکار ویڈیو ہوسٹنگ نہیں کرتا' in video, 'Video page must not imply hosted uploads are active'
+assert 'آڈیو/ویڈیو کال' in callchat or 'آڈیو کال' in callchat, 'Call & Chat page must clearly describe current calling limitation'
+print('RoGo honest-capability audit passed.')
