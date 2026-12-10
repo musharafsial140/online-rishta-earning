@@ -64,7 +64,7 @@ $('signup').onclick = async () => {
   const signupDialCode = $('phoneCountryCode')?.value || '+92';
   const normalizedPhone = phoneDigits.replace(/^0+/, '');
   const fullE164 = phoneDigits ? signupDialCode + normalizedPhone : '';
-  if (phoneDigits && !/^\\+[1-9][0-9]{6,14}$/.test(fullE164)) {
+  if (phoneDigits && !/^\+[1-9][0-9]{6,14}$/.test(fullE164)) {
     say('authMsg', 'موبائل نمبر اور ملک کا کوڈ درست درج کریں۔');
     $('phoneNumber').focus();
     return;
