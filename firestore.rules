@@ -6,7 +6,7 @@ service cloud.firestore {
       return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com';
     }
     function validProfileData() {
-      return request.resource.data.keys().hasAll(['uid','name','gender','age','country','province','district','city','chak','education','educationDetail','caste','profession','about','photoUrl','status','createdAt'])
+      return request.resource.data.keys().hasAll(['uid','name','gender','age','country','province','district','city','chak','education','profession','about','photoUrl','status','createdAt'])
         && request.resource.data.keys().hasOnly(['uid','name','gender','age','country','province','district','tehsil','city','chak','education','educationDetail','caste','profession','about','photoUrl','qualificationStoragePath','qualificationFileName','status','createdAt'])
         && request.resource.data.uid is string
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
