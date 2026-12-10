@@ -325,3 +325,70 @@ body{background:#f5f8fc;color:var(--rogo-ink);-webkit-font-smoothing:antialiased
  .rogo-callchat-page .chatbox{height:52vh;max-height:58vh}
  .rogo-rishta-page .hero{padding:36px 8px 28px}
 }
+
+
+/* RoGo premium dashboard refresh — clear hierarchy, tactile controls, and mobile-first cards */
+:root{--rogo-night:#101a2b;--rogo-glass:rgba(255,255,255,.82);--rogo-shadow:0 18px 48px rgba(20,35,58,.10)}
+body{background:radial-gradient(ellipse at 8% 8%,rgba(31,157,133,.075),transparent 30%),radial-gradient(ellipse at 92% 18%,rgba(73,111,205,.09),transparent 32%),#f5f7fb}
+.site-header{background:linear-gradient(115deg,#101a2b 0%,#172c48 58%,#173b48 100%);border:0;box-shadow:0 8px 30px #101a2b20;position:relative;z-index:5}
+.brand-mark{background:linear-gradient(145deg,#e7c77f,#b78a3b);color:#142033;border:0;border-radius:16px;box-shadow:0 5px 18px #d7b76a40}
+.hero{position:relative;padding:clamp(42px,7vw,76px) 14px 48px}
+.hero h1{font-weight:900;letter-spacing:-.5px;background:linear-gradient(100deg,#17233a,#247a75 58%,#9b7535);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p{max-width:620px;margin-inline:auto;line-height:2}
+.hero-rule{width:92px;height:5px;background:linear-gradient(90deg,#d4aa55,#1b9b7a);box-shadow:0 4px 14px #b9954b45}
+.section-heading h2{font-weight:850;letter-spacing:-.3px}
+.service-grid{gap:18px}
+.service-card{isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;min-height:255px;padding:24px 23px 21px;border:1px solid rgba(218,226,237,.9);border-radius:25px;background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(248,250,253,.94));box-shadow:0 10px 28px rgba(28,45,72,.065);transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.service-card:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 30%,white));opacity:.95}
+.service-card:after{width:190px;height:190px;inset-inline-end:-65px;bottom:-90px;opacity:.075;filter:blur(1px)}
+.service-card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 35%,white);box-shadow:0 20px 42px rgba(28,45,72,.13)}
+.service-top{width:100%;margin-bottom:5px}
+.service-icon{width:58px;height:58px;border-radius:19px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 17%,white),#fff);border:1px solid color-mix(in srgb,var(--accent) 18%,white);box-shadow:0 7px 17px color-mix(in srgb,var(--accent) 13%,transparent);font-size:30px}
+.service-number{padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 9%,white);color:var(--accent);font-variant-numeric:tabular-nums}
+.service-card h3{font-size:clamp(17px,2vw,20px);font-weight:850;margin:14px 0 5px}
+.service-card p{font-size:13px;line-height:1.85;margin:0 0 17px}
+.service-link{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding:10px 15px;border-radius:13px;background:color-mix(in srgb,var(--accent) 9%,white);border:1px solid color-mix(in srgb,var(--accent) 17%,white);font-size:13px;transition:background .2s,color .2s,transform .2s}
+.service-link:hover{background:var(--accent);color:white;transform:translateY(-2px)}
+.rishta-card{--accent:#d63f91}.earning-card{--accent:#b98720}.video-card{--accent:#e02e36}.chat-card{--accent:#1978d2}
+.card,.install-center,.help-center{border-color:#e4eaf2;border-radius:24px;box-shadow:var(--rogo-shadow);background:var(--rogo-glass);backdrop-filter:blur(12px)}
+.install-center{padding:clamp(18px,3vw,28px)}
+.install-center .service-card{min-height:205px}
+.install-center .service-card button{margin-top:auto;width:100%;min-height:46px;background:linear-gradient(110deg,#172a45,#1b8074);border:0;border-radius:14px;box-shadow:0 7px 16px #1a5d6540}
+.install-center .service-link{margin-top:auto}
+.btn,button{min-height:44px;border-radius:13px;box-shadow:0 5px 13px #17233a12}
+button:active,.btn:active,.service-link:active{transform:translateY(1px) scale(.985)}
+.button-outline{background:#fff;border-color:#d8e0eb;color:#24334b}
+.header-actions{gap:8px}
+.language-toggle,.date-toggle,.notification-bell,.install-app-button{min-height:40px;border-radius:13px}
+.account-screen{border-radius:28px;box-shadow:0 24px 70px #182b4a18}
+.app-toolbar button{min-height:44px}
+.app-workspace{border-radius:22px;box-shadow:0 18px 42px #17233a12}
+:focus-visible{outline:3px solid #1686d4;outline-offset:3px}
+@media(max-width:650px){
+ .wrap{width:min(100% - 22px,1100px)}
+ .hero{padding:39px 7px 31px}
+ .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .service-card{min-height:238px;padding:16px 14px 15px;border-radius:19px}
+ .service-icon{width:48px;height:48px;border-radius:16px;font-size:25px}
+ .service-card h3{font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+ .service-card p{font-size:12px;line-height:1.75}
+ .service-link{font-size:11px;padding:9px 10px;border-radius:11px}
+ .service-number{font-size:10px;padding:5px 8px}
+ .install-center .service-card{min-height:210px}
+ .section-heading h2{font-size:21px}
+ .account-layout{grid-template-columns:1fr}
+ .account-welcome{min-height:auto;padding:24px}
+ .account-promo{margin-top:8px}
+ .card,.help-center,.install-center{border-radius:19px}
+}
+@media(max-width:360px){
+ .service-grid{gap:8px}
+ .service-card{padding:14px 11px;min-height:250px}
+ .service-card h3{font-size:15px}
+ .service-link{font-size:10px;padding:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .service-card{animation:rogo-rise .55s both}
+ .service-card:nth-child(2){animation-delay:.06s}.service-card:nth-child(3){animation-delay:.12s}.service-card:nth-child(4){animation-delay:.18s}
+ @keyframes rogo-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+}
