@@ -17,11 +17,11 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="index.html" aria-label="RoGo home"><span class="brand-mark">R</span><span><strong>RoGo</strong><small>ONE APP · FOUR SERVICES</small></span></a>
-      <div class="header-actions"><button id="notificationBell" class="notification-bell" type="button" aria-label="RoGo notifications" aria-expanded="false">🔔 <span id="notificationCount" hidden role="status" aria-live="polite" aria-atomic="true"></span></button><button id="installApp" class="install-app-button" type="button" hidden>ایپ انسٹال کریں</button><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch language">English</button></div>
+      <div class="header-actions"><button id="notificationBell" class="notification-bell" type="button" aria-label="RoGo notifications" aria-expanded="false">🔔 <span id="notificationCount" hidden role="status" aria-live="polite" aria-atomic="true"></span></button><button id="installApp" class="install-app-button" type="button" hidden>ایپ انسٹال کریں</button><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch language">English</button><button id="dateToggle" class="date-toggle" type="button" aria-controls="rogoTimeCard" aria-expanded="false">تاریخ</button></div>
     </div>
   </header>
 
-  <section class="wrap card rogo-time-card" id="rogoTimeCard" aria-label="Date, time and prayer times">
+  <section class="wrap card rogo-time-card" id="rogoTimeCard" aria-label="Date, time and prayer times" hidden>
     <div class="rogo-time-top"><div><span class="eyebrow" id="clockModeLabel">مقامی وقت</span><div class="rogo-clock" id="rogoClock" aria-live="off">--:--:--</div><div class="rogo-date" id="rogoDate">تاریخ لوڈ ہو رہی ہے…</div><div class="rogo-hijri" id="rogoHijri"></div></div><div class="rogo-location"><span id="rogoLocation">بورےوالا، پاکستان</span><button type="button" class="button-outline" id="changePrayerLocation">مقام تبدیل کریں</button></div></div>
     <div class="rogo-prayer-area"><div class="rogo-prayer-heading"><h3 id="prayerHeading">آج کے نماز کے اوقات</h3><span id="prayerMethod">University of Islamic Sciences, Karachi</span></div><div class="rogo-prayer-grid" id="rogoPrayerTimes"><span>نماز کے اوقات لوڈ ہو رہے ہیں…</span></div><p class="rogo-time-note" id="rogoTimeNote">اوقات منتخب مقام کے حساب سے ہیں؛ مقامی مسجد کے اعلان سے چند منٹ فرق ہو سکتا ہے۔</p></div>
   </section>
@@ -199,6 +199,8 @@ try{const s=await getDocs(query(collection(db,'promotionRequests'),where('status
           node.textContent = node.dataset[language] || node.dataset.ur || node.textContent;
         });
         button.textContent = language === 'ur' ? 'English' : language === 'en' ? 'العربية' : 'اردو';
+        const dateButton = document.getElementById('dateToggle');
+        if (dateButton) dateButton.textContent = language === 'ur' ? 'تاریخ' : language === 'en' ? 'Date' : 'التاريخ';
       });
     })();
   </script>
