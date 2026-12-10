@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, addDoc, query, where, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, addDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, getBlob, deleteObject } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
 import { firebaseConfig } from './firebase-config.js';
 
@@ -8,7 +8,7 @@ const app = initializeApp(firebaseConfig, 'rogo-video-studio');
 const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
 const MAX_BYTES = 250 * 1024 * 1024;
 const TYPES = new Set(['video/mp4', 'video/webm']);
-let currentUser = null, channelReady = false;
+let currentUser = null, channelReady = false, feedCursor = null, feedHasMore = true, feedBusy = false;
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 
 function buildStudio() {
@@ -98,12 +98,19 @@ function buildStudio() {
   return { feed, mine, channelName, handle, description, channelStats };
 }
 
-async function loadNativeFeed(feed, mine) {
-  if (!feed || !mine) return;
-  feed.replaceChildren(); mine.replaceChildren();
+async function loadNativeFeed(feed, mine, append = false) {
+  if (!feed || !mine || feedBusy) return;
+  feedBusy = true;
+  if (!append) { feed.replaceChildren(); mine.replaceChildren(); feedCursor = null; feedHasMore = true; }
+  feed.querySelector('.rogo-load-more')?.remove();
   try {
-    const approved = await getDocs(query(collection(db, 'videoPosts'), where('status', '==', 'approved'), where('videoType', '==', 'upload'), where('uploadState', '==', 'ready'), orderBy('createdAt', 'desc')));
-    if (!approved.size) feed.append(el('p', 'ابھی کوئی منظور شدہ RoGo ویڈیو نہیں۔'));
+    const constraints = [where('status', '==', 'approved'), where('videoType', '==', 'upload'), where('uploadState', '==', 'ready'), orderBy('createdAt', 'desc')];
+    if (feedCursor) constraints.push(startAfter(feedCursor));
+    constraints.push(limit(20));
+    const approved = await getDocs(query(collection(db, 'videoPosts'), ...constraints));
+    if (!append && !approved.size) feed.append(el('p', 'ابھی کوئی منظور شدہ RoGo ویڈیو نہیں۔'));
+    if (approved.size) feedCursor = approved.docs[approved.docs.length - 1];
+    feedHasMore = approved.size === 20;
     for (const item of approved.docs) {
       const v = item.data(), card = el('article', undefined, 'vcard');
       card.append(el('h3', (v.format === 'short' ? 'Short · ' : 'Long Video · ') + (v.title || 'RoGo Video')));
@@ -173,8 +180,13 @@ async function loadNativeFeed(feed, mine) {
       }
       feed.append(card);
     }
+    if (feedHasMore) {
+      const more = el('button', 'مزید ویڈیوز دیکھیں'); more.type = 'button'; more.className = 'rogo-load-more';
+      more.onclick = () => void loadNativeFeed(feed, mine, true);
+      feed.append(more);
+    }
   } catch (error) { console.error('RoGo approved upload feed failed:', error); feed.append(el('p', 'ویڈیو فیڈ لوڈ نہیں ہو سکی۔')); }
-  if (!currentUser) { mine.append(el('p', 'اپنی اپلوڈز دیکھنے کے لیے لاگ اِن کریں۔')); return; }
+  if (!currentUser) { mine.append(el('p', 'اپنی اپلوڈز دیکھنے کے لیے لاگ اِن کریں۔')); feedBusy = false; return; }
   try {
     const own = await getDocs(query(collection(db, 'videoPosts'), where('uid', '==', currentUser.uid), where('videoType', '==', 'upload'), orderBy('createdAt', 'desc')));
     if (!own.size) mine.append(el('p', 'ابھی آپ نے کوئی ویڈیو اپلوڈ نہیں کی۔'));
@@ -185,6 +197,7 @@ async function loadNativeFeed(feed, mine) {
       mine.append(row);
     });
   } catch (error) { console.error('RoGo own uploads failed:', error); mine.append(el('p', 'آپ کی اپلوڈز لوڈ نہیں ہو سکیں۔')); }
+  feedBusy = false;
 }
 
 async function loadChannelStats(target) {
