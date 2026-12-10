@@ -33,9 +33,13 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['phoneE164','phoneCountryCode','phoneNetwork','updatedAt'])
         && request.resource.data.keys().hasAll(['phoneE164','phoneCountryCode','phoneNetwork','updatedAt'])
         && request.resource.data.phoneE164 is string
-        && request.resource.data.phoneE164.matches('^\\+[1-9][0-9]{6,14})
+        && request.resource.data.phoneE164.size() >= 8
+        && request.resource.data.phoneE164.size() <= 16
+        && request.resource.data.phoneE164.matches('^\\+[1-9][0-9]{6,14}')
         && request.resource.data.phoneCountryCode is string
-        && request.resource.data.phoneCountryCode.matches('^\\+[1-9][0-9]{0,3})
+        && request.resource.data.phoneCountryCode.size() >= 2
+        && request.resource.data.phoneCountryCode.size() <= 4
+        && request.resource.data.phoneCountryCode.matches('^\\+[1-9][0-9]{0,2}')
         && request.resource.data.phoneNetwork is string
         && request.resource.data.phoneNetwork in ['Jazz','Zong','Telenor','Ufone','Other']
         && (request.resource.data.phoneCountryCode == '+92'
