@@ -435,3 +435,40 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 @media(max-width:360px){.service-grid{gap:8px}.service-card{padding:12px 10px;min-height:240px}.service-card h3{font-size:14px}.service-link{font-size:9px}}
 @media(prefers-reduced-motion:no-preference){.service-card{animation:rogo-enter .4s ease both}.service-card:nth-child(2){animation-delay:.05s}.service-card:nth-child(3){animation-delay:.1s}.service-card:nth-child(4){animation-delay:.15s}@keyframes rogo-enter{from{opacity:.5;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}}
+
+
+/* RoGo Earning — polished wallet-style clarity inspired by familiar finance apps */
+.rogo-earning-page{background:linear-gradient(180deg,#fffaf0 0,#f7f8fb 440px);color:#202a38}
+.rogo-earning-page>main.wrap{padding-bottom:28px}
+.rogo-earning-page .earn-hero{position:relative;overflow:hidden;padding:30px clamp(20px,4vw,38px);border:1px solid #d9bd79;background:linear-gradient(120deg,#171d2b 0%,#34301f 55%,#6b511c 100%);border-radius:25px;box-shadow:0 15px 35px #73551b20}
+.rogo-earning-page .earn-hero:after{content:"₨";position:absolute;inset-inline-end:22px;bottom:-48px;font-size:190px;font-weight:900;color:#f2d58b;opacity:.075;line-height:1}
+.rogo-earning-page .earn-hero h1{font-size:clamp(28px,5vw,42px);font-weight:900;margin:8px 0}
+.rogo-earning-page .earn-hero .eyebrow{color:#e4c77e}
+.rogo-earning-page .earn-hero p{max-width:620px;font-size:14px;line-height:1.9;color:#f2ead6}
+.rogo-earning-page .earn-hero .pill{background:#ffffff18;border:1px solid #e8cd8b66;color:#ffe4a0;padding:7px 13px}
+.rogo-earning-page main>section.card{padding:clamp(17px,3vw,25px);border:1px solid #e8eaf0;border-radius:21px;background:#fff;box-shadow:0 8px 24px #192a410b;margin:16px 0}
+.rogo-earning-page main>section.card h2{font-size:clamp(18px,3vw,22px);font-weight:850;margin:0 0 8px;color:#253044}
+.rogo-earning-page main>section.card>p{font-size:13px;line-height:1.9;color:#697386}
+.rogo-earning-page .earn-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rogo-earning-page .earn-card{border:1px solid #e8e1d0;border-radius:20px;padding:21px;background:linear-gradient(155deg,#fff,#fffaf0);box-shadow:0 7px 20px #72551b0a}
+.rogo-earning-page .earn-card:first-child{background:linear-gradient(145deg,#fffdf7,#f8f0da);border-color:#e8d5a5}
+.rogo-earning-page .balance{font-size:clamp(25px,4vw,34px);color:#8b681e;font-variant-numeric:tabular-nums}
+.rogo-earning-page #teamCount{display:inline-flex;padding:5px 12px;border-radius:99px;background:#f7efd9;color:#8a671d;font-size:21px}
+.rogo-earning-page .task{border:1px solid #e8eaf0;border-radius:17px;padding:18px;background:#fff;box-shadow:0 4px 14px #192a4108}
+.rogo-earning-page .task h3{font-size:16px;font-weight:800;color:#263449}
+.rogo-earning-page .task button{margin-top:8px;background:#a47b24;border-color:#a47b24}
+.rogo-earning-page label{font-size:12px;color:#475467}
+.rogo-earning-page input,.rogo-earning-page select,.rogo-earning-page textarea{border-radius:12px;border-color:#dfe4eb;background:#fbfcfe;min-height:45px}
+.rogo-earning-page input:focus,.rogo-earning-page select:focus,.rogo-earning-page textarea:focus{border-color:#c29a43;box-shadow:0 0 0 3px #c29a431e}
+.rogo-earning-page button,.rogo-earning-page .button{min-height:44px;border-radius:12px;background:#a47b24;border-color:#a47b24;color:#fff}
+.rogo-earning-page .button-outline{background:#fff;color:#27354a;border-color:#d9e0e9}
+.rogo-earning-page #withdraw:disabled{background:#a7a9ad;border-color:#a7a9ad;cursor:not-allowed}
+.rogo-earning-page .status-message{line-height:1.8}
+.rogo-earning-page #referralLink{font-size:12px;direction:ltr;text-align:left}
+.rogo-earning-page #teamMembers p,.rogo-earning-page #transactionHistory p,.rogo-earning-page #mySubmissions p,.rogo-earning-page #myWithdrawals p{padding:10px 12px;margin:7px 0;border-radius:11px;background:#f7f9fc;border:1px solid #edf0f4;font-size:12px;line-height:1.7}
+@media(max-width:650px){
+ .rogo-earning-page .earn-grid{grid-template-columns:1fr}
+ .rogo-earning-page .earn-hero{padding:24px 19px;border-radius:20px}
+ .rogo-earning-page main>section.card{padding:17px;border-radius:18px}
+ .rogo-earning-page .earn-card{padding:17px}
+}
