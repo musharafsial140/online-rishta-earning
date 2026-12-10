@@ -113,21 +113,35 @@
     <section id="videoWorkspace" class="app-workspace" hidden><iframe title="RoGo Video" src="video.html?embedded=1" loading="lazy"></iframe></section>
     <section id="callchatWorkspace" class="app-workspace" hidden><iframe title="RoGo Call and Chat" src="callchat.html?embedded=1" loading="lazy"></iframe></section>
 
-    <section class="card account-card" id="account" hidden>
-      <div class="section-heading"><div><span class="eyebrow" data-ur="محفوظ رسائی" data-en="SECURE ACCESS">محفوظ رسائی</span><h2 data-ur="اکاؤنٹ بنائیں یا لاگ اِن کریں" data-en="Create an account or log in">اکاؤنٹ بنائیں یا لاگ اِن کریں</h2></div></div>
-      <section class="card" aria-labelledby="rogoPromoShortTitle" style="margin:16px 0;border:2px solid #3b9b69">
-        <span class="eyebrow">ROGO APP PROMOTION</span>
-        <h3 id="rogoPromoShortTitle">RoGo ایپ کی تشہیری ویڈیو</h3>
-        <p>رجسٹریشن سے پہلے RoGo کی تشہیری ویڈیو دیکھیں اور اسے دوسروں کے ساتھ شیئر کریں۔</p>
-        <p><a href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">▶ RoGo کی تشہیری ویڈیو دیکھیں</a></p>
-      </section>
-      <p class="account-help-link"><a class="service-link" href="#helpCenter">اکاؤنٹ بنانے یا RoGo استعمال کرنے کا طریقہ سیکھیں ↓</a></p>
-      <div class="account-fields">
-        <div><label for="email" data-ur="ای میل" data-en="Email">ای میل</label><input id="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="authMsg" placeholder="name@example.com"></div>
-        <div><label for="password" data-ur="پاس ورڈ" data-en="Password">پاس ورڈ</label><input id="password" type="password" autocomplete="current-password" minlength="6" maxlength="128" required aria-describedby="authMsg" placeholder="••••••••"></div>
+    <section class="account-screen" id="account" hidden aria-labelledby="accountTitle">
+      <div class="account-brand-row"><a class="account-brand" href="index.html"><span class="account-brand-mark">R</span><span><strong>RoGo</strong><small>سب کچھ ایک ہی ایپ میں</small></span></a><span class="account-secure"><span aria-hidden="true">✦</span> محفوظ اکاؤنٹ</span></div>
+      <div class="account-layout">
+        <aside class="account-welcome">
+          <span class="account-kicker">WELCOME TO ROGO</span>
+          <h1>خوش آمدید!</h1>
+          <p>ایک اکاؤنٹ، چار سہولتیں۔ اپنا RoGo سفر آج ہی شروع کریں۔</p>
+          <div class="account-service-pills"><span>♡ رشتہ</span><span>✧ ارننگ</span><span>▶ ویڈیو</span><span>⌁ چیٹ</span></div>
+          <div class="account-promo">
+            <span>ROGO INTRODUCTION</span><strong>RoGo کو جانیں</strong>
+            <p>رجسٹریشن سے پہلے ہماری مختصر تشہیری ویڈیو دیکھیں۔</p>
+            <a href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">▶ تعارفی ویڈیو دیکھیں</a>
+          </div>
+        </aside>
+        <div class="account-form-panel">
+          <span class="account-kicker">YOUR ROGO ACCOUNT</span>
+          <h2 id="accountTitle">اکاؤنٹ بنائیں یا لاگ اِن کریں</h2>
+          <p class="account-subtitle">اپنی ای میل اور پاس ورڈ کے ذریعے محفوظ رسائی حاصل کریں۔</p>
+          <div class="account-fields">
+            <div class="account-field"><label for="email">ای میل ایڈریس</label><input id="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="authMsg" placeholder="name@example.com"></div>
+            <div class="account-field"><div class="account-password-heading"><label for="password">پاس ورڈ</label><button type="button" id="togglePassword" class="account-text-button" aria-controls="password" aria-pressed="false">پاس ورڈ دکھائیں</button></div><input id="password" type="password" autocomplete="current-password" minlength="6" maxlength="128" required aria-describedby="authMsg" placeholder="کم از کم 6 حروف"></div>
+          </div>
+          <button type="button" id="resetPassword" class="account-reset">پاس ورڈ بھول گئے؟</button>
+          <div class="account-actions"><button id="signup" type="button">نیا اکاؤنٹ بنائیں</button><button id="login" type="button" class="account-login-button">لاگ اِن کریں</button><button id="logout" type="button" class="button-quiet">لاگ آؤٹ</button></div>
+          <p class="account-security-note">🔒 آپ کا پاس ورڈ محفوظ طریقے سے Firebase Authentication کے ذریعے استعمال ہوتا ہے۔</p>
+          <p id="authMsg" class="status-message" role="status" aria-live="polite">شروع کرنے کے لیے اپنی ای میل اور پاس ورڈ درج کریں۔</p>
+          <p class="account-help-link"><a href="#helpCenter">اکاؤنٹ بنانے کا طریقہ سیکھیں ↓</a></p>
+        </div>
       </div>
-      <div class="actions"><button id="signup" data-ur="اکاؤنٹ بنائیں" data-en="Sign up">اکاؤنٹ بنائیں</button><button id="login" class="button-outline" data-ur="لاگ اِن" data-en="Log in">لاگ اِن</button><button id="logout" class="button-quiet" data-ur="لاگ آؤٹ" data-en="Log out">لاگ آؤٹ</button></div>
-      <p id="authMsg" class="status-message" role="status">براہِ کرم لاگ اِن کریں۔</p>
     </section>
 
     <section class="card" id="profile" hidden>
