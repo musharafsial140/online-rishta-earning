@@ -122,6 +122,28 @@ try {
   await assertSucceeds(updateDoc(doc(admin, 'profiles/pending-owner'), { status: 'approved' }));
   await assertSucceeds(getDoc(doc(stranger, 'profiles/pending-owner')));
 
+  // Wallet balances and ledger entries are server/admin controlled: users may only read their own records.
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'earningWallets/pending-owner'), {
+      uid: 'pending-owner', balance: 1000, updatedAt: new Date()
+    });
+    await setDoc(doc(context.firestore(), 'earningTransactions/owner-credit'), {
+      uid: 'pending-owner', amount: 1000, type: 'credit', createdAt: new Date()
+    });
+  });
+  await assertSucceeds(getDoc(doc(owner, 'earningWallets/pending-owner')));
+  await assertFails(getDoc(doc(stranger, 'earningWallets/pending-owner')));
+  await assertSucceeds(getDoc(doc(owner, 'earningTransactions/owner-credit')));
+  await assertFails(getDoc(doc(stranger, 'earningTransactions/owner-credit')));
+  await assertFails(setDoc(doc(owner, 'earningWallets/stranger'), {
+    uid: 'stranger', balance: 999999, updatedAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(doc(owner, 'earningWallets/pending-owner'), { balance: 999999 }));
+  await assertFails(setDoc(doc(owner, 'earningTransactions/fake-credit'), {
+    uid: 'pending-owner', amount: 50000, type: 'credit', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(updateDoc(doc(admin, 'earningWallets/pending-owner'), { balance: 1200 }));
+
   await assertFails(setDoc(doc(owner, 'earningWithdrawals/unsafe-request'), {
     uid: 'pending-owner', amount: 100, method: 'Bank Transfer',
     account: 'PK00TEST', status: 'pending', createdAt: serverTimestamp()

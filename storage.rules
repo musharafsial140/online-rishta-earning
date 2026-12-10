@@ -2,14 +2,14 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.email == 'creationsm786@gmail.com'; }
+    function isAdmin() { return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com'; }
     match /promotionUploads/{uid}/{fileName} {
-      allow create: if signedIn() && request.auth.uid == uid
+      allow create: if signedIn() && resource == null && request.auth.uid == uid
         && request.resource.size <= 20 * 1024 * 1024
         && (request.resource.contentType.matches('image/.*')
           || request.resource.contentType.matches('audio/.*')
           || request.resource.contentType in ['video/mp4','video/webm']);
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
       allow update, delete: if isAdmin();
     }
   }
