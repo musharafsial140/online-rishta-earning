@@ -67,6 +67,7 @@
     document.querySelectorAll('[placeholder]').forEach(el=>{const original=el.dataset.rogoPlaceholder??el.getAttribute('placeholder');el.dataset.rogoPlaceholder=original;el.setAttribute('placeholder',translateText(original,lang));});
     document.querySelectorAll('[aria-label]').forEach(el=>{const original=el.dataset.rogoAria??el.getAttribute('aria-label');el.dataset.rogoAria=original;el.setAttribute('aria-label',translateText(original,lang));});
     document.querySelectorAll('[data-ur][data-en]').forEach(el=>{el.textContent=lang==='ur'?el.dataset.ur:lang==='en'?el.dataset.en:(el.dataset.hi||translateText(el.dataset.ur,lang));});
+    document.querySelectorAll('.rogo-country-code option[data-en]').forEach(o=>{o.textContent=o.value+' '+(lang==='ur'?o.dataset.ur:lang==='hi'?o.dataset.hi:o.dataset.en);});
     const select=document.getElementById('rogoLanguageSelect');if(select)select.value=lang;
     const legacy=document.getElementById('languageToggle');if(legacy)legacy.textContent=lang==='ur'?'English':lang==='en'?'हिन्दी':'اردو';
   }
@@ -84,7 +85,7 @@
       input.dataset.countryCodeReady='1';
       const wrap=document.createElement('div');wrap.className='rogo-phone-wrap';
       const select=document.createElement('select');select.className='rogo-country-code';select.setAttribute('aria-label','Country calling code');
-      countries.forEach(([code,en,ur,hi,dial])=>{const o=document.createElement('option');o.value=dial;o.textContent=dial+' '+(getLang()==='ur'?ur:getLang()==='hi'?hi:en);if(code==='PK')o.selected=true;select.append(o);});
+      countries.forEach(([code,en,ur,hi,dial])=>{const o=document.createElement('option');o.value=dial;o.dataset.en=en;o.dataset.ur=ur;o.dataset.hi=hi;o.textContent=dial+' '+(getLang()==='ur'?ur:getLang()==='hi'?hi:en);if(code==='PK')o.selected=true;select.append(o);});
       input.parentNode.insertBefore(wrap,input);wrap.append(select,input);
       input.inputMode='tel';input.autocomplete='tel-national';
       input.addEventListener('blur',()=>{input.value=input.value.replace(/^0+/, '').replace(/[^٠-٩۰-۹\d]/g,'');});
