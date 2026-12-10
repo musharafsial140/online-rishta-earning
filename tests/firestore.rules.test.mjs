@@ -42,6 +42,28 @@ try {
   const admin = testEnv.authenticatedContext('admin', { email: 'creationsm786@gmail.com' }).firestore();
   const anonymous = testEnv.unauthenticatedContext().firestore();
 
+  // Native RoGo video uploads remain private until upload completion and admin approval.
+  const nativeVideo = {
+    uid: 'pending-owner', title: 'Test RoGo upload', caption: 'Short test clip',
+    status: 'pending', createdAt: new Date(), videoType: 'upload',
+    uploadState: 'pending', storagePath: 'videoUploads/native-test/clip.mp4',
+    contentType: 'video/mp4', sizeBytes: 1024
+  };
+  await assertSucceeds(setDoc(doc(owner, 'videoPosts/native-test'), nativeVideo));
+  await assertSucceeds(getDoc(doc(owner, 'videoPosts/native-test')));
+  await assertFails(getDoc(doc(stranger, 'videoPosts/native-test')));
+  await assertFails(updateDoc(doc(owner, 'videoPosts/native-test'), { status: 'approved' }));
+  await assertSucceeds(updateDoc(doc(owner, 'videoPosts/native-test'), { uploadState: 'ready' }));
+  await assertSucceeds(updateDoc(doc(admin, 'videoPosts/native-test'), {
+    status: 'approved', reviewedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(stranger, 'videoPosts/native-test')));
+  await assertFails(setDoc(doc(owner, 'videoPosts/external-link'), {
+    uid: 'pending-owner', title: 'External link', videoUrl: 'https://youtu.be/abcdefg',
+    caption: '', status: 'pending', createdAt: serverTimestamp()
+  }));
+
+
   await assertSucceeds(getDoc(doc(owner, 'profiles/pending-owner')));
   await assertFails(getDoc(doc(stranger, 'profiles/pending-owner')));
   await assertFails(getDoc(doc(anonymous, 'profiles/pending-owner')));
