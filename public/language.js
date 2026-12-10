@@ -543,24 +543,30 @@
       });
       const preferred=countries.find(x=>x[4]===defaultDialCode())?.[1]||'Pakistan';
       select.value=current||preferred;
-      select.addEventListener('change',updateCountryRegions);
+      select.addEventListener('change',()=>updateCountryRegions(true));
     }
     updateCountryRegions();
     const lang=getLang();
     select.querySelectorAll('option[data-en]').forEach(o=>o.textContent=lang==='ur'?o.dataset.ur:lang==='hi'?o.dataset.hi:o.dataset.en);
   }
-  function updateCountryRegions(){
-    const country=document.getElementById('country')?.value||'Pakistan';
+  function updateCountryRegions(force=false){
+    const select=document.getElementById('country');
+    const country=select?.value||'Pakistan';
+    if(!force&&select?.dataset.rogoRegionCountry===country)return;
+    if(select)select.dataset.rogoRegionCountry=country;
     const list=document.getElementById('provinceOptions');
     const province=document.getElementById('province');
     if(list){
       list.replaceChildren();
       (countryRegions[country]||[]).forEach(name=>{const o=document.createElement('option');o.value=name;list.append(o);});
     }
+    for(const id of ['districtOptions','tehsilOptions','cityOptions']){
+      const datalist=document.getElementById(id);
+      if(!datalist)continue;
+      if(datalist.dataset.rogoOriginal===undefined)datalist.dataset.rogoOriginal=datalist.innerHTML;
+      datalist.innerHTML=country==='Pakistan'?datalist.dataset.rogoOriginal:'';
+    }
     if(country!=='Pakistan'){
-      for(const id of ['districtOptions','tehsilOptions','cityOptions']){
-        const datalist=document.getElementById(id);if(datalist)datalist.replaceChildren();
-      }
       const cityList=document.getElementById('cityOptions');
       (countryCities[country]||[]).forEach(name=>{const o=document.createElement('option');o.value=name;cityList?.append(o);});
     }
