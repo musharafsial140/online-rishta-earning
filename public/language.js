@@ -50,6 +50,10 @@
   const countries = [
     ['PK','Pakistan','پاکستان','पाकिस्तान','+92'],['IN','India','بھارت','भारत','+91'],['SA','Saudi Arabia','سعودی عرب','सऊदी अरब','+966'],['AE','United Arab Emirates','متحدہ عرب امارات','संयुक्त अरब अमीरात','+971'],['QA','Qatar','قطر','क़तर','+974'],['KW','Kuwait','کویت','कुवैत','+965'],['OM','Oman','عمان','ओमान','+968'],['BH','Bahrain','بحرین','बहरीन','+973'],['US','United States','امریکہ','अमेरिका','+1'],['GB','United Kingdom','برطانیہ','यूनाइटेड किंगडम','+44'],['CA','Canada','کینیڈا','कनाडा','+1'],['AU','Australia','آسٹریلیا','ऑस्ट्रेलिया','+61'],['TR','Türkiye','ترکیہ','तुर्किये','+90'],['BD','Bangladesh','بنگلہ دیش','बांग्लादेश','+880'],['AF','Afghanistan','افغانستان','अफ़ग़ानिस्तान','+93'],['MY','Malaysia','ملائیشیا','मलेशिया','+60'],['ID','Indonesia','انڈونیشیا','इंडोनेशिया','+62'],['ZA','South Africa','جنوبی افریقہ','दक्षिण अफ्रीका','+27'],['DE','Germany','جرمنی','जर्मनी','+49'],['FR','France','فرانس','फ़्रांस','+33']
   ];
+  Object.assign(translations, {
+    "موبائل نمبر (اختیاری)": {en:"Mobile Number (Optional)",hi:"मोबाइल नंबर (वैकल्पिक)"},
+    "ملک کا کوڈ منتخب کریں۔ نمبر نجی رہے گا اور عوامی پروفائل پر نہیں دکھے گا۔": {en:"Choose your country code. Your number stays private and is not shown on your public profile.",hi:"अपना देश कोड चुनें। आपका नंबर निजी रहेगा और सार्वजनिक प्रोफ़ाइल पर नहीं दिखेगा।"}
+  });
   const getLang=()=>localStorage.getItem('rogoLanguage')||'ur';
   function translateText(text,lang){const key=text.trim();return translations[key]?.[lang]||text;}
   function applyLanguage(lang){
