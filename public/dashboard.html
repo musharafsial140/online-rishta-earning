@@ -345,7 +345,8 @@
       message('آپ لاگ آؤٹ ہو گئے ہیں۔');
     });
     $('refresh').addEventListener('click', loadPending);
-    $('refreshReports').addEventListener('click', loadReports);\n    $('refreshApproved').addEventListener('click', loadApproved);
+    $('refreshReports').addEventListener('click', loadReports);
+    $('refreshApproved').addEventListener('click', loadApproved);
 
     onAuthStateChanged(auth, user => {
       const isAdmin = !!user && user.email === ADMIN_EMAIL;
