@@ -518,3 +518,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .rogo-live-messages{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto;padding:10px;background:#eef5fc;border-radius:12px}
 .rogo-live-message{align-self:flex-start;max-width:90%;margin:0;padding:9px 12px;background:#fff;border:1px solid #d7e4f2;border-radius:12px;white-space:pre-wrap}
 .rogo-live-message.mine{align-self:flex-end;background:#dcecff;border-color:#c4dcf6}
+
+.rogo-select-arrow select,.form-grid select{min-height:44px;cursor:pointer}
