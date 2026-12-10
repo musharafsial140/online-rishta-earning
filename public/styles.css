@@ -513,3 +513,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .rogo-network-select-wrap select{font-size:12px;padding-inline:6px 25px}
 .rogo-network-select-wrap[hidden]{display:none!important}
 @media(max-width:390px){.rogo-number-wrap{grid-template-columns:minmax(0,1fr) minmax(100px,39%)}.rogo-network-select-wrap select{font-size:11px}}
+
+.rogo-live-support{margin-top:14px;padding:14px;background:#f7fbff;border:1px solid #c9def7}
+.rogo-live-messages{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto;padding:10px;background:#eef5fc;border-radius:12px}
+.rogo-live-message{align-self:flex-start;max-width:90%;margin:0;padding:9px 12px;background:#fff;border:1px solid #d7e4f2;border-radius:12px;white-space:pre-wrap}
+.rogo-live-message.mine{align-self:flex-end;background:#dcecff;border-color:#c4dcf6}
