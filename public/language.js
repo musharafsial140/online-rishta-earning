@@ -596,6 +596,89 @@
     "اڈا دلاں بنگلہ": { en: "Adda Dallan Bangla", hi: "अड्डा दल्लां बंगला" },
     "چک 140 ای بی": { en: "Chak 140 E.B.", hi: "चक 140 ई.बी." }
   });
+  Object.assign(translations, {
+    "Punjab": { en: "Punjab", ur: "Punjab", hi: "पंजाब" },
+    "Sindh": { en: "Sindh", ur: "Sindh", hi: "सिंध" },
+    "Khyber Pakhtunkhwa": { en: "Khyber Pakhtunkhwa", ur: "خیبر پختونخوا", hi: "खैबर पख्तूनख्वा" },
+    "Balochistan": { en: "Balochistan", ur: "بلوچستان", hi: "बलूचिस्तान" },
+    "Islamabad Capital Territory": { en: "Islamabad Capital Territory", ur: "اسلام آباد", hi: "इस्लामाबाद" },
+    "Gilgit-Baltistan": { en: "Gilgit-Baltistan", ur: "گلگت بلتستان", hi: "गिलगित-बाल्टिस्तान" },
+    "Azad Jammu and Kashmir": { en: "Azad Jammu and Kashmir", ur: "آزاد کشمیر", hi: "आज़ाद जम्मू और कश्मीर" },
+    "Andhra Pradesh": { en: "Andhra Pradesh", ur: "آندھرا پردیش", hi: "आंध्र प्रदेश" },
+    "Arunachal Pradesh": { en: "Arunachal Pradesh", ur: "اروناچل پردیش", hi: "अरुणाचल प्रदेश" },
+    "Assam": { en: "Assam", ur: "آسام", hi: "असम" },
+    "Bihar": { en: "Bihar", ur: "بہار", hi: "बिहार" },
+    "Chhattisgarh": { en: "Chhattisgarh", ur: "چھتیس گڑھ", hi: "छत्तीसगढ़" },
+    "Goa": { en: "Goa", ur: "گوا", hi: "गोवा" },
+    "Gujarat": { en: "Gujarat", ur: "گجرات", hi: "गुजरात" },
+    "Haryana": { en: "Haryana", ur: "ہریانہ", hi: "हरियाणा" },
+    "Himachal Pradesh": { en: "Himachal Pradesh", ur: "ہماچل پردیش", hi: "हिमाचल प्रदेश" },
+    "Jharkhand": { en: "Jharkhand", ur: "جھارکھنڈ", hi: "झारखंड" },
+    "Karnataka": { en: "Karnataka", ur: "کرناٹک", hi: "कर्नाटक" },
+    "Kerala": { en: "Kerala", ur: "کیرالا", hi: "केरल" },
+    "Madhya Pradesh": { en: "Madhya Pradesh", ur: "مدھیہ پردیش", hi: "मध्य प्रदेश" },
+    "Maharashtra": { en: "Maharashtra", ur: "مہاراشٹر", hi: "महाराष्ट्र" },
+    "Manipur": { en: "Manipur", ur: "منی پور", hi: "मणिपुर" },
+    "Meghalaya": { en: "Meghalaya", ur: "میگھالیہ", hi: "मेघालय" },
+    "Mizoram": { en: "Mizoram", ur: "میزورم", hi: "मिज़ोरम" },
+    "Nagaland": { en: "Nagaland", ur: "ناگالینڈ", hi: "नागालैंड" },
+    "Odisha": { en: "Odisha", ur: "اوڈیشہ", hi: "ओडिशा" },
+    "Rajasthan": { en: "Rajasthan", ur: "راجستھان", hi: "राजस्थान" },
+    "Sikkim": { en: "Sikkim", ur: "سکم", hi: "सिक्किम" },
+    "Tamil Nadu": { en: "Tamil Nadu", ur: "تمل ناڈو", hi: "तमिलनाडु" },
+    "Telangana": { en: "Telangana", ur: "تلنگانہ", hi: "तेलंगाना" },
+    "Tripura": { en: "Tripura", ur: "تریپورہ", hi: "त्रिपुरा" },
+    "Uttar Pradesh": { en: "Uttar Pradesh", ur: "اتر پردیش", hi: "उत्तर प्रदेश" },
+    "Uttarakhand": { en: "Uttarakhand", ur: "اتراکھنڈ", hi: "उत्तराखंड" },
+    "West Bengal": { en: "West Bengal", ur: "مغربی بنگال", hi: "पश्चिम बंगाल" },
+    "Delhi": { en: "Delhi", ur: "دہلی", hi: "दिल्ली" },
+    "Jammu and Kashmir": { en: "Jammu and Kashmir", ur: "جموں و کشمیر", hi: "जम्मू और कश्मीर" },
+    "Ladakh": { en: "Ladakh", ur: "لداخ", hi: "लद्दाख" },
+    "Riyadh Region": { en: "Riyadh Region", ur: "ریاض ریجن", hi: "रियाद क्षेत्र" },
+    "Makkah Region": { en: "Makkah Region", ur: "مکہ ریجن", hi: "मक्का क्षेत्र" },
+    "Madinah Region": { en: "Madinah Region", ur: "مدینہ ریجن", hi: "मदीना क्षेत्र" },
+    "Eastern Province": { en: "Eastern Province", ur: "مشرقی صوبہ", hi: "पूर्वी प्रांत" },
+    "Asir Region": { en: "Asir Region", ur: "عسیر ریجن", hi: "असीर क्षेत्र" },
+    "Tabuk Region": { en: "Tabuk Region", ur: "تبوک ریجن", hi: "तबूक क्षेत्र" },
+    "Hail Region": { en: "Hail Region", ur: "حائل ریجن", hi: "हाइल क्षेत्र" },
+    "Northern Borders Region": { en: "Northern Borders Region", ur: "شمالی سرحدی ریجن", hi: "उत्तरी सीमा क्षेत्र" },
+    "Jazan Region": { en: "Jazan Region", ur: "جازان ریجن", hi: "जाज़ान क्षेत्र" },
+    "Najran Region": { en: "Najran Region", ur: "نجران ریجن", hi: "नजरान क्षेत्र" },
+    "Abu Dhabi": { en: "Abu Dhabi", ur: "ابوظہبی", hi: "अबू धाबी" },
+    "Dubai": { en: "Dubai", ur: "دبئی", hi: "दुबई" },
+    "Sharjah": { en: "Sharjah", ur: "شارجہ", hi: "शारजाह" },
+    "Ajman": { en: "Ajman", ur: "عجمان", hi: "अजमान" },
+    "Umm Al Quwain": { en: "Umm Al Quwain", ur: "ام القوین", hi: "उम्म अल क़ुवैन" },
+    "Ras Al Khaimah": { en: "Ras Al Khaimah", ur: "راس الخیمہ", hi: "रास अल खैमाह" },
+    "Fujairah": { en: "Fujairah", ur: "فجیرہ", hi: "फ़ुजैरा" },
+    "Mumbai": { en: "Mumbai", ur: "ممبئی", hi: "मुंबई" },
+    "Bengaluru": { en: "Bengaluru", ur: "بنگلورو", hi: "बेंगलुरु" },
+    "Hyderabad": { en: "Hyderabad", ur: "حیدرآباد", hi: "हैदराबाद" },
+    "Chennai": { en: "Chennai", ur: "چنئی", hi: "चेन्नई" },
+    "Kolkata": { en: "Kolkata", ur: "کولکتہ", hi: "कोलकाता" },
+    "Ahmedabad": { en: "Ahmedabad", ur: "احمد آباد", hi: "अहमदाबाद" },
+    "Pune": { en: "Pune", ur: "پونے", hi: "पुणे" },
+    "Jaipur": { en: "Jaipur", ur: "جے پور", hi: "जयपुर" },
+    "Lucknow": { en: "Lucknow", ur: "لکھنؤ", hi: "लखनऊ" },
+    "Chandigarh": { en: "Chandigarh", ur: "چندی گڑھ", hi: "चंडीगढ़" },
+    "Riyadh": { en: "Riyadh", ur: "ریاض", hi: "रियाद" },
+    "Jeddah": { en: "Jeddah", ur: "جدہ", hi: "जेद्दा" },
+    "Makkah": { en: "Makkah", ur: "مکہ", hi: "मक्का" },
+    "Madinah": { en: "Madinah", ur: "مدینہ", hi: "मदीना" },
+    "Dammam": { en: "Dammam", ur: "دمام", hi: "दम्माम" },
+    "Khobar": { en: "Khobar", ur: "خبر", hi: "ख़ोबर" },
+    "Taif": { en: "Taif", ur: "طائف", hi: "ताइफ़" },
+    "Tabuk": { en: "Tabuk", ur: "تبوک", hi: "तबूक" },
+    "Abha": { en: "Abha", ur: "ابہا", hi: "अभा" },
+    "Jazan": { en: "Jazan", ur: "جازان", hi: "जाज़ान" },
+    "Yanbu": { en: "Yanbu", ur: "ینبع", hi: "यन्बू" },
+    "Jubail": { en: "Jubail", ur: "جبیل", hi: "जुबैल" },
+    "Dhaka": { en: "Dhaka", ur: "ڈھاکہ", hi: "ढाका" },
+    "Chattogram": { en: "Chattogram", ur: "چٹاگانگ", hi: "चटगाँव" },
+    "Sylhet": { en: "Sylhet", ur: "سلہٹ", hi: "सिलहट" },
+    "Khulna": { en: "Khulna", ur: "کھلنا", hi: "खुलना" },
+    "Rajshahi": { en: "Rajshahi", ur: "راجشاہی", hi: "राजशाही" }
+  });
   const langs = ['ur','en','hi'];
   const labels = {ur:'اردو',en:'English',hi:'हिन्दी'};
   const countries = [
@@ -661,7 +744,7 @@
     const province=document.getElementById('province');
     if(list){
       list.replaceChildren();
-      (countryRegions[country]||[]).forEach(name=>{const o=document.createElement('option');o.value=name;list.append(o);});
+      (countryRegions[country]||[]).forEach(name=>{const o=document.createElement('option');o.value=translateText(name,getLang());list.append(o);});
     }
     for(const id of ['districtOptions','tehsilOptions','cityOptions']){
       const datalist=document.getElementById(id);
@@ -671,7 +754,7 @@
     }
     if(country!=='Pakistan'){
       const cityList=document.getElementById('cityOptions');
-      (countryCities[country]||[]).forEach(name=>{const o=document.createElement('option');o.value=name;cityList?.append(o);});
+      (countryCities[country]||[]).forEach(name=>{const o=document.createElement('option');o.value=translateText(name,getLang());cityList?.append(o);});
     }
     if(province)province.placeholder=country==='Pakistan'?'Select Province':country==='India'?'Select State':'Select Region / Province';
   }
