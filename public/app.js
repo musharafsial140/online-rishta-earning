@@ -173,23 +173,16 @@ populateRoGoCountryCodes();
 
 let selectedPhoneNetwork = '';
 const phoneNetworkPicker = $('phoneNetworkPicker');
-const phoneNetworkButtons = [...document.querySelectorAll('.phone-network-option')];
+const phoneNetworkSelect = $('phoneNetworkSelect');
 function selectPhoneNetwork(network) {
-  selectedPhoneNetwork = network;
-  phoneNetworkButtons.forEach(button => {
-    const selected = button.dataset.network === network;
-    button.classList.toggle('is-selected', selected);
-    button.setAttribute('aria-pressed', String(selected));
-  });
+  selectedPhoneNetwork = network || '';
+  if (phoneNetworkSelect) phoneNetworkSelect.value = selectedPhoneNetwork;
 }
-phoneNetworkButtons.forEach(button => button.addEventListener('click', () => selectPhoneNetwork(button.dataset.network)));
+phoneNetworkSelect?.addEventListener('change', () => selectPhoneNetwork(phoneNetworkSelect.value));
 $('phoneCountryCode')?.addEventListener('change', () => {
   const isPakistan = $('phoneCountryCode').value === '+92';
   if (phoneNetworkPicker) phoneNetworkPicker.hidden = !isPakistan;
   if (!isPakistan) selectPhoneNetwork('');
-});
-$('phoneNumber')?.addEventListener('input', () => {
-  if (!$('phoneNumber').value.trim()) selectPhoneNetwork('');
 });
 if (phoneNetworkPicker) phoneNetworkPicker.hidden = $('phoneCountryCode')?.value !== '+92';
 
@@ -492,6 +485,27 @@ photoUrlInput.addEventListener('input', () => {
 });
 
 
+const reportOptions = {
+  rishta: { stages: ['اکاؤنٹ رجسٹریشن','لاگ اِن / پاس ورڈ','پروفائل بنانا','تصویر / دستاویز','پروفائل منظوری','رشتے تلاش کرنا','پروفائل دیکھنا','پسند / فالو','پیغام / رابطہ','Blue Tick','ادائیگی / پیکج','دیگر'], categories: ['اکاؤنٹ نہیں بن رہا','موبائل / ای میل مسئلہ','پروفائل محفوظ نہیں ہو رہی','غلط یا نامناسب پروفائل','جعلی اکاؤنٹ / دھوکا','تصویر یا معلومات کا مسئلہ','تلاش یا فلٹر مسئلہ','ہراسانی / بدسلوکی','پرائیویسی / بلاک','ادائیگی / Blue Tick','ایپ کی خرابی','دیگر'] },
+  earning: { stages: ['رجسٹریشن','لاگ اِن','اکاؤنٹ / پروفائل','دعوتی لنک','ٹیم / نیٹ ورک','کارکردگی / بونس','والٹ','رقم جمع / ادائیگی','رقم نکلوانا','JazzCash / Easypaisa / بینک','دیگر'], categories: ['اکاؤنٹ / تصدیق مسئلہ','دعوتی لنک کام نہیں کرتا','ٹیم ممبر شامل نہیں ہوا','نیٹ ورک / ٹیم شمار غلط','کمائی / بونس دکھائی نہیں دیتا','والٹ بیلنس مسئلہ','رقم نکلوانے کی درخواست','ادائیگی تاخیر / ناکام','مشکوک سرگرمی / فراڈ','ایپ کی خرابی','دیگر'] },
+  video: { stages: ['رجسٹریشن','لاگ اِن','پروفائل / چینل','ویڈیو دیکھنا','ویڈیو اپ لوڈ','ویڈیو منظوری','لائک / کمنٹ','شیئر / رپورٹ','کریئیٹر / مونیٹائزیشن','دیگر'], categories: ['اکاؤنٹ مسئلہ','ویڈیو نہیں چل رہی','ویڈیو اپ لوڈ نہیں ہو رہی','کاپی رائٹ / اجازت','نامناسب یا نقصان دہ ویڈیو','جعلی / گمراہ کن مواد','لائک / کمنٹ مسئلہ','چینل / کریئیٹر مسئلہ','مونیٹائزیشن / ادائیگی','ایپ کی خرابی','دیگر'] },
+  callchat: { stages: ['رجسٹریشن','لاگ اِن','پروفائل / رابطہ','چیٹ شروع کرنا','پیغام بھیجنا','آڈیو کال','ویڈیو کال','بلاک / رپورٹ','نوٹیفیکیشن','دیگر'], categories: ['اکاؤنٹ مسئلہ','چیٹ نہیں کھلتی','پیغام نہیں جا رہا','پیغام / میڈیا غائب','جعلی اکاؤنٹ','ہراسانی / دھمکی','بلاک / رپورٹ مسئلہ','آڈیو / ویڈیو کال مسئلہ','پرائیویسی / حفاظت','ایپ کی خرابی','دیگر'] },
+  ads: { stages: ['رجسٹریشن','اشتہار بنانا','تصویر / ویڈیو شامل کرنا','پلان / قیمت','ادائیگی','ایڈمن منظوری','اشتہار چلنا','نتائج / رپورٹ','دیگر'], categories: ['اشتہار جمع نہیں ہو رہا','مواد / تصویر مسئلہ','پلان / قیمت مسئلہ','ادائیگی مسئلہ','منظوری میں تاخیر','اشتہار نظر نہیں آ رہا','غلط / گمراہ کن اشتہار','اکاؤنٹ / فراڈ','دیگر'] },
+  general: { stages: ['رجسٹریشن سے پہلے','رجسٹریشن','لاگ اِن','ایپ کے اندر','ادائیگی','حفاظت / پرائیویسی','دیگر'], categories: ['اکاؤنٹ مدد','تکنیکی مسئلہ','حفاظت / شکایت','تجویز','دیگر'] }
+};
+function refreshReportOptions() {
+  const module = $('reportModule')?.value || 'general';
+  const data = reportOptions[module] || reportOptions.general;
+  for (const [id, values, placeholder] of [['reportStage', data.stages, 'مرحلہ منتخب کریں'], ['reportCategory', data.categories, 'مسئلے کی قسم منتخب کریں']]) {
+    const select = $(id);
+    if (!select) continue;
+    select.replaceChildren(new Option(placeholder, ''));
+    values.forEach(value => select.add(new Option(value, value)));
+  }
+}
+$('reportModule')?.addEventListener('change', refreshReportOptions);
+refreshReportOptions();
+
 $('checkReport').onclick = async () => {
   const trackingNumber = $('trackingNumber').value.trim();
   const result = $('trackingResult');
@@ -536,7 +550,7 @@ $('submitReport').onclick = async () => {
   const message = $('reportMessage').value.trim().split(/\s+/).filter(Boolean).join(' ');
   const reportWordCount = message ? message.split(' ').length : 0;
   if (!subject || !message) return say('reportMsg', 'موضوع اور شکایت کی تفصیل دونوں درج کریں۔');
-  if (reportWordCount < 100) return say('reportMsg', 'رپورٹ کم از کم 100 الفاظ میں لکھیں۔ ابھی ' + reportWordCount + ' الفاظ ہیں۔');
+  if (reportWordCount < 10) return say('reportMsg', 'رپورٹ کم از کم 10 الفاظ میں لکھیں۔ ابھی ' + reportWordCount + ' الفاظ ہیں۔');
   if (subject.length > 100 || message.length > 1500) return say('reportMsg', 'متن مقررہ حد سے زیادہ ہے۔');
   const button = $('submitReport');
   reporting = true;
@@ -544,7 +558,8 @@ $('submitReport').onclick = async () => {
   say('reportMsg', 'شکایت جمع ہو رہی ہے…');
   try {
     const reportRef = await addDoc(collection(db, 'reports'), {
-      uid: user.uid, module, subject, message,
+      uid: user.uid, module, stage: $('reportStage').value, category: $('reportCategory').value, subject, message,
+      contactWhatsApp: $('reportWhatsApp')?.value.trim() || '',
       status: 'open', adminReply: '', createdAt: serverTimestamp()
     });
     $('reportSubject').value = '';
