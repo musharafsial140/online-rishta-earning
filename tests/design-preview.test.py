@@ -80,8 +80,8 @@ assert 'createUserWithEmailAndPassword' in account_js and 'signInWithEmailAndPas
 assert 'function validateAccountFields()' in account_js, 'Account form validation helper is missing'
 assert 'emailField.checkValidity()' in account_js and 'emailField.reportValidity()' in account_js, 'Email format validation is missing'
 assert 'passwordField.value.length < 6' in account_js, 'Password minimum length validation is missing'
-assert 'passwordField.value.length > 8' in account_js, 'Password maximum length validation is missing'
-assert 'maxlength="8"' in account_html and 'minlength="6"' in account_html, 'Password input length limits are missing'
+assert 'passwordField.value.length > 15' in account_js, 'Password maximum length validation is missing'
+assert 'maxlength="15"' in account_html and 'minlength="6"' in account_html, 'Password input length limits are missing'
 
 assert "button.disabled = true;" in account_js, 'Auth duplicate-submit protection is missing'
 assert "button.disabled = !!user;" in account_js, 'Auth button state is not restored after request'
