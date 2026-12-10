@@ -4,11 +4,11 @@ service firebase.storage {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com'; }
     match /promotionUploads/{uid}/{fileName} {
-      allow create: if resource == null && signedIn() && request.auth.uid == uid
+      allow create: if isAdmin() || (resource == null && signedIn() && request.auth.uid == uid
         && request.resource.size <= 20 * 1024 * 1024
         && (request.resource.contentType.matches('image/.*')
           || request.resource.contentType.matches('audio/.*')
-          || request.resource.contentType in ['video/mp4','video/webm']);
+          || request.resource.contentType in ['video/mp4','video/webm']));
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow update, delete: if isAdmin();
     }
