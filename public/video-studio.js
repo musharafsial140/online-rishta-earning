@@ -18,7 +18,7 @@ function buildStudio() {
   if (!host || document.getElementById('rogoNativeVideoStudio')) return;
   const panel = el('section', undefined, 'card');
   panel.id = 'rogoNativeVideoStudio';
-  panel.innerHTML = '<h2>RoGo Video Creator Studio</h2><p>اپنا چینل بنائیں، Shorts یا Long Video منتخب کریں اور اپنی ویڈیو براہِ راست RoGo پر اپلوڈ کریں۔ MP4/WebM، زیادہ سے زیادہ 250 MB۔ منظوری کے بعد ویڈیو عوامی فیڈ میں آئے گی۔</p>';
+  panel.innerHTML = '<h2>RoGo Video Creator Studio</h2><p>اپنا چینل بنائیں، Shorts یا Long Video منتخب کریں اور اپنی ویڈیو براہِ راست RoGo پر اپلوڈ کریں۔ MP4/WebM، 720p اور Full HD 1080p سمیت، زیادہ سے زیادہ 250 MB۔ ویڈیو اصل کوالٹی میں محفوظ ہوگی؛ منظوری کے بعد دیکھی اور ڈاؤن لوڈ کی جا سکے گی۔</p>';
   const channelBox = el('section', undefined, 'card');
   channelBox.innerHTML = '<h3>میرا RoGo چینل</h3><p id="rogoChannelStatus">چینل کی معلومات لوڈ ہو رہی ہیں…</p>';
   const channelName = el('input'); channelName.maxLength = 60; channelName.placeholder = 'چینل کا نام';
@@ -61,7 +61,16 @@ function buildStudio() {
     if (!channelReady) { status.textContent = 'ویڈیو اپلوڈ کرنے سے پہلے اپنا RoGo چینل بنائیں۔'; return; }
     const selected = file.files?.[0];
     if (!title.value.trim() || !selected) { status.textContent = 'عنوان اور ویڈیو فائل منتخب کریں۔'; return; }
-    if (!TYPES.has(selected.type) || selected.size <= 0 || selected.size > MAX_BYTES) { status.textContent = 'صرف MP4 یا WebM ویڈیو، زیادہ سے زیادہ 250 MB، اپلوڈ کریں۔'; return; }
+    if (!TYPES.has(selected.type) || selected.size <= 0 || selected.size > MAX_BYTES) { status.textContent = 'MP4 یا WebM ویڈیو، زیادہ سے زیادہ 250 MB، اپلوڈ کریں۔'; return; }
+    // Inspect the source file without transcoding or reducing its resolution.
+    const previewUrl = URL.createObjectURL(selected);
+    try {
+      const probe = document.createElement('video'); probe.preload = 'metadata'; probe.src = previewUrl;
+      await new Promise((resolve,reject)=>{probe.onloadedmetadata=resolve;probe.onerror=()=>reject(new Error('ویڈیو فائل پڑھی نہیں جا سکی۔'))});
+      if (probe.videoWidth > 1920 || probe.videoHeight > 1080) { status.textContent='فی الحال زیادہ سے زیادہ Full HD 1080p ویڈیو اپلوڈ کریں۔'; URL.revokeObjectURL(previewUrl); return; }
+      if (probe.videoWidth < 640 || probe.videoHeight < 360) { status.textContent='کم از کم 360p ویڈیو اپلوڈ کریں۔'; URL.revokeObjectURL(previewUrl); return; }
+      URL.revokeObjectURL(previewUrl);
+    } catch { URL.revokeObjectURL(previewUrl); status.textContent='اس ویڈیو کی معلومات نہیں پڑھی جا سکیں؛ MP4 یا WebM فائل آزمائیں۔'; return; }
     submit.disabled = true; file.disabled = true; progress.hidden = false; progress.value = 0;
     status.textContent = 'اپلوڈ شروع ہو رہا ہے…';
     const postRef = doc(collection(db, 'videoPosts'));
@@ -102,7 +111,12 @@ async function loadNativeFeed(feed, mine) {
       try {
         const player = el('video'); player.controls = true; player.preload = 'metadata'; player.playsInline = true;
         player.style.width = '100%'; player.style.maxHeight = '70vh'; player.style.background = '#111'; player.style.borderRadius = '14px';
-        player.src = await getDownloadURL(ref(storage, v.storagePath)); card.append(player);
+        const downloadUrl = await getDownloadURL(ref(storage, v.storagePath));
+        player.src = downloadUrl; card.append(player);
+        const download = el('a','ویڈیو ڈاؤن لوڈ کریں'); download.href=downloadUrl;
+        download.download=(v.title||'rogo-video').replace(/[^a-zA-Z0-9_-]/g,'_')+'.'+(v.contentType==='video/webm'?'webm':'mp4');
+        download.target='_blank'; download.rel='noopener noreferrer'; download.className='button secondary';
+        card.append(download);
       } catch { card.append(el('p', 'یہ ویڈیو فی الحال دستیاب نہیں۔')); }
       feed.append(card);
     }
