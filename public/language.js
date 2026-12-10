@@ -143,6 +143,18 @@
     "ملک کا کوڈ منتخب کریں۔ نمبر نجی رہے گا اور عوامی پروفائل پر نہیں دکھے گا۔": {en:"Choose your country code. Your number stays private and is not shown on your public profile.",hi:"अपना देश कोड चुनें। आपका नंबर निजी रहेगा और सार्वजनिक प्रोफ़ाइल पर नहीं दिखेगा।"}
   });
   const getLang=()=>localStorage.getItem('rogoLanguage')||'ur';
+  const defaultDialCode=()=>{
+    const locale=(navigator.language||'').toLowerCase();
+    if(locale.endsWith('-in')||locale==='hi')return '+91';
+    if(locale.endsWith('-sa')||locale.startsWith('ar-sa'))return '+966';
+    if(locale.endsWith('-ae'))return '+971';
+    if(locale.endsWith('-gb'))return '+44';
+    if(locale.endsWith('-us')||locale.endsWith('-ca'))return '+1';
+    if(locale.endsWith('-bd'))return '+880';
+    if(locale.endsWith('-lk'))return '+94';
+    if(locale.endsWith('-np'))return '+977';
+    return '+92';
+  };
   function translateText(text,lang){const key=text.trim();return translations[key]?.[lang]||text;}
   function applyLanguage(lang){
     if(!langs.includes(lang)) lang='ur';
@@ -175,7 +187,7 @@
       input.dataset.countryCodeReady='1';
       const wrap=document.createElement('div');wrap.className='rogo-phone-wrap';
       const select=document.createElement('select');select.className='rogo-country-code';select.setAttribute('aria-label','Country calling code');
-      countries.forEach(([code,en,ur,hi,dial])=>{const o=document.createElement('option');o.value=dial;o.dataset.en=en;o.dataset.ur=ur;o.dataset.hi=hi;o.textContent=dial+' '+(getLang()==='ur'?ur:getLang()==='hi'?hi:en);if(code==='PK')o.selected=true;select.append(o);});
+      countries.forEach(([code,en,ur,hi,dial])=>{const o=document.createElement('option');o.value=dial;o.dataset.en=en;o.dataset.ur=ur;o.dataset.hi=hi;o.textContent=dial+' '+(getLang()==='ur'?ur:getLang()==='hi'?hi:en);if(dial===defaultDialCode())o.selected=true;select.append(o);});
       input.parentNode.insertBefore(wrap,input);wrap.append(select,input);
       input.inputMode='tel';input.autocomplete='tel-national';
       input.addEventListener('blur',()=>{input.value=input.value.replace(/^0+/, '').replace(/[^٠-٩۰-۹\d]/g,'');});
