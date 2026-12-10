@@ -161,3 +161,13 @@ assert "navigator.clipboard.writeText(value)" in callchat, 'UID copy must use th
 assert "$('myUid').select()" in callchat, 'UID copy must provide a manual selection fallback'
 assert "UID کاپی ہو گیا" in callchat and "UID منتخب کر دیا ہے" in callchat, 'UID copy outcomes must be explained to the user'
 print('RoGo Call & Chat UID sharing audit passed.')
+
+# Blue Tick approvals must activate the verified badge atomically for Rishta profiles only.
+blue_tick_admin = (ROOT / 'blue-tick-admin.html').read_text(encoding='utf-8')
+search_page = (ROOT / 'search.html').read_text(encoding='utf-8')
+assert 'writeBatch(db)' in blue_tick_admin, 'Blue Tick approval and profile verification must be committed atomically'
+assert "status==='approved'&&x.module==='rishta'" in blue_tick_admin, 'Only approved Rishta applications may activate this profile badge'
+assert "batch.update(profileRef,{creatorVerified:true,creatorVerifiedAt:serverTimestamp()})" in blue_tick_admin, 'Admin approval must set the verified profile flag'
+assert "if(p.creatorVerified===true)" in search_page, 'Approved verified profiles must render the badge'
+assert 'rogo-verified-badge' in search_page and 'RoGo Verified Creator' in search_page, 'Verified badge must have visible and accessible identity'
+print('RoGo Blue Tick approval audit passed: admin approval activates the Rishta profile badge atomically.')
