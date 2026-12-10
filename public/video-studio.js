@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDocs, query, where, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, query, where, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
 import { firebaseConfig } from './firebase-config.js';
 
@@ -8,7 +8,7 @@ const app = initializeApp(firebaseConfig, 'rogo-video-studio');
 const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
 const MAX_BYTES = 250 * 1024 * 1024;
 const TYPES = new Set(['video/mp4', 'video/webm']);
-let currentUser = null;
+let currentUser = null, channelReady = false;
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 
 function buildStudio() {
@@ -18,8 +18,33 @@ function buildStudio() {
   if (!host || document.getElementById('rogoNativeVideoStudio')) return;
   const panel = el('section', undefined, 'card');
   panel.id = 'rogoNativeVideoStudio';
-  panel.innerHTML = '<h2>اپنی ویڈیو اپلوڈ کریں</h2><p>یہاں ویڈیو فائل براہِ راست RoGo پر اپلوڈ ہوگی؛ بیرونی ویڈیو لنک کی ضرورت نہیں۔ فی الحال MP4 اور WebM، زیادہ سے زیادہ 250 MB۔ ہر ویڈیو منظوری کے بعد عوامی فیڈ میں آئے گی۔</p>';
+  panel.innerHTML = '<h2>RoGo Video Creator Studio</h2><p>اپنا چینل بنائیں، Shorts یا Long Video منتخب کریں اور اپنی ویڈیو براہِ راست RoGo پر اپلوڈ کریں۔ MP4/WebM، زیادہ سے زیادہ 250 MB۔ منظوری کے بعد ویڈیو عوامی فیڈ میں آئے گی۔</p>';
+  const channelBox = el('section', undefined, 'card');
+  channelBox.innerHTML = '<h3>میرا RoGo چینل</h3><p id="rogoChannelStatus">چینل کی معلومات لوڈ ہو رہی ہیں…</p>';
+  const channelName = el('input'); channelName.maxLength = 60; channelName.placeholder = 'چینل کا نام';
+  const handle = el('input'); handle.maxLength = 24; handle.placeholder = 'چینل ہینڈل مثلاً rogo_creator';
+  const description = el('textarea'); description.maxLength = 500; description.rows = 2; description.placeholder = 'چینل کا تعارف';
+  const saveChannel = el('button', 'چینل بنائیں / محفوظ کریں'); saveChannel.type = 'button';
+  const channelStats = el('p', '');
+  channelBox.append(el('label','چینل کا نام'),channelName,el('label','چینل ہینڈل'),handle,el('label','تعارف'),description,saveChannel,channelStats);
+  saveChannel.addEventListener('click', async () => {
+    if (!currentUser) { document.getElementById('rogoChannelStatus').textContent='پہلے لاگ اِن کریں۔'; return; }
+    const name=channelName.value.trim(), slug=handle.value.trim().toLowerCase(), about=description.value.trim();
+    if(name.length<2 || !/^[a-z0-9_]{3,24}$/.test(slug) || about.length>500) { document.getElementById('rogoChannelStatus').textContent='چینل کا نام کم از کم 2 حروف اور ہینڈل 3–24 انگریزی حروف/اعداد/underscore میں لکھیں۔'; return; }
+    saveChannel.disabled=true;
+    try {
+      const channelRef=doc(db,'videoChannels',currentUser.uid), existing=await getDoc(channelRef);
+      const values={uid:currentUser.uid,channelName:name,handle:slug,description:about,updatedAt:serverTimestamp()};
+      if(existing.exists()) await updateDoc(channelRef,values);
+      else await setDoc(channelRef,{...values,createdAt:serverTimestamp()});
+      channelReady=true; document.getElementById('rogoChannelStatus').textContent='آپ کا چینل محفوظ ہوگیا۔ اب ویڈیو اپلوڈ کر سکتے ہیں۔';
+      await loadChannelStats(channelStats);
+    } catch(error) { console.error('RoGo channel save failed:',error); document.getElementById('rogoChannelStatus').textContent='چینل محفوظ نہیں ہوا؛ دوبارہ کوشش کریں۔'; }
+    finally { saveChannel.disabled=false; }
+  });
   const titleLabel = el('label', 'ویڈیو کا عنوان'); const title = el('input'); title.maxLength = 100; title.required = true;
+  const formatLabel=el('label','ویڈیو کی قسم'); const format=el('select');
+  for(const [value,label] of [['short','Short Video'],['long','Long Video']]){const option=el('option',label);option.value=value;format.append(option);}
   const captionLabel = el('label', 'تفصیل'); const caption = el('textarea'); caption.maxLength = 500; caption.rows = 3;
   const fileLabel = el('label', 'ویڈیو فائل'); const file = el('input'); file.type = 'file'; file.accept = 'video/mp4,video/webm'; file.required = true;
   const submit = el('button', 'RoGo پر ویڈیو اپلوڈ کریں'); submit.type = 'button';
@@ -29,10 +54,11 @@ function buildStudio() {
   const feed = el('div'); feed.className = 'vgrid'; feed.id = 'rogoNativeVideoFeed';
   const mineTitle = el('h2', 'میری اپلوڈز');
   const mine = el('div'); mine.id = 'rogoNativeVideoMine';
-  panel.append(titleLabel, title, captionLabel, caption, fileLabel, file, submit, progress, status, feedTitle, feed, mineTitle, mine);
+  panel.append(channelBox,titleLabel,title,formatLabel,format,captionLabel,caption,fileLabel,file,submit,progress,status,feedTitle,feed,mineTitle,mine);
   host.insertBefore(panel, document.getElementById('feed').closest('.card'));
   submit.addEventListener('click', async () => {
     if (!currentUser) { status.textContent = 'پہلے ہوم پیج سے لاگ اِن کریں۔'; return; }
+    if (!channelReady) { status.textContent = 'ویڈیو اپلوڈ کرنے سے پہلے اپنا RoGo چینل بنائیں۔'; return; }
     const selected = file.files?.[0];
     if (!title.value.trim() || !selected) { status.textContent = 'عنوان اور ویڈیو فائل منتخب کریں۔'; return; }
     if (!TYPES.has(selected.type) || selected.size <= 0 || selected.size > MAX_BYTES) { status.textContent = 'صرف MP4 یا WebM ویڈیو، زیادہ سے زیادہ 250 MB، اپلوڈ کریں۔'; return; }
@@ -41,7 +67,7 @@ function buildStudio() {
     const postRef = doc(collection(db, 'videoPosts'));
     const storagePath = 'videoUploads/' + postRef.id + '/' + selected.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100);
     try {
-      await setDoc(postRef, { uid: currentUser.uid, title: title.value.trim(), caption: caption.value.trim(), status: 'pending', createdAt: serverTimestamp(), videoType: 'upload', uploadState: 'pending', storagePath, contentType: selected.type, sizeBytes: selected.size });
+      await setDoc(postRef, { uid: currentUser.uid, title: title.value.trim(), caption: caption.value.trim(), status: 'pending', createdAt: serverTimestamp(), videoType: 'upload', format: format.value, uploadState: 'pending', storagePath, contentType: selected.type, sizeBytes: selected.size });
       const task = uploadBytesResumable(ref(storage, storagePath), selected, { contentType: selected.type, customMetadata: { postId: postRef.id, ownerUid: currentUser.uid } });
       await new Promise((resolve, reject) => {
         task.on('state_changed', snap => {
@@ -60,7 +86,7 @@ function buildStudio() {
       status.textContent = 'اپلوڈ مکمل نہیں ہوئی۔ انٹرنیٹ اور فائل چیک کرکے دوبارہ کوشش کریں۔';
     } finally { submit.disabled = false; file.disabled = false; }
   });
-  return { feed, mine };
+  return { feed, mine, channelName, handle, description, channelStats };
 }
 
 async function loadNativeFeed(feed, mine) {
