@@ -5,7 +5,7 @@
   const fallback = {lat:30.163, lon:72.684, label:'Burewala, Pakistan'};
   let place = {...fallback};
   let language = document.documentElement.lang || 'ur';
-  let prayerData = null;
+  let prayerData = null;\n  let networkOffsetMs = 0;
   const labels = {
     ur:{mode:'مقامی وقت — پاکستان',prayer:'آج کے نماز کے اوقات',note:'اوقات منتخب مقام کے حساب سے ہیں؛ مقامی مسجد کے اعلان سے چند منٹ فرق ہو سکتا ہے۔',location:'مقام تبدیل کریں',loading:'نماز کے اوقات لوڈ ہو رہے ہیں…',error:'نماز کے اوقات دستیاب نہیں؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔',names:{Fajr:'فجر',Sunrise:'طلوعِ آفتاب',Dhuhr:'ظہر',Asr:'عصر',Maghrib:'مغرب',Isha:'عشاء'}},
     en:{mode:'LOCAL TIME — PAKISTAN',prayer:"Today's prayer times",note:'Times are calculated for the selected location and may differ slightly from your local mosque.',location:'Change location',loading:'Loading prayer times…',error:'Prayer times are unavailable. Check your internet and try again.',names:{Fajr:'Fajr',Sunrise:'Sunrise',Dhuhr:'Dhuhr',Asr:'Asr',Maghrib:'Maghrib',Isha:'Isha'}},
@@ -14,7 +14,7 @@
   const getLang = () => ['ur','en','ar'].includes(document.documentElement.lang) ? document.documentElement.lang : 'ur';
   function updateClock(){
     language=getLang();
-    const now=new Date();
+    const now=new Date(Date.now()+networkOffsetMs);
     const locale=language==='ur'?'ur-PK':language==='ar'?'ar-SA':'en-PK';
     $('rogoClock').textContent=new Intl.DateTimeFormat(locale,{timeZone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:language!=='en'}).format(now);
     $('rogoDate').textContent=new Intl.DateTimeFormat(locale,{timeZone,weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(now);
@@ -64,7 +64,7 @@
       const response=await fetch('https://worldtimeapi.org/api/timezone/Asia/Karachi',{cache:'no-store'});
       if(!response.ok) return;
       const data=await response.json();
-      if(data.datetime){const networkDate=new Date(data.datetime);if(!Number.isNaN(networkDate.getTime())){const drift=Math.abs(networkDate.getTime()-Date.now());if(drift>120000)$('rogoTimeNote').textContent=(labels[getLang()].note)+' '+(getLang()==='en'?'Device clock differs from network time.':'ڈیوائس کی گھڑی نیٹ ورک وقت سے مختلف ہے۔')}}
+      if(data.datetime){const networkDate=new Date(data.datetime);if(!Number.isNaN(networkDate.getTime())){networkOffsetMs=networkDate.getTime()-Date.now();updateClock()}}
     }catch(error){console.info('RoGo network time check unavailable; using device clock.',error)}
   }
   updateClock();loadPrayer();syncNetworkTime();
