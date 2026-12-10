@@ -854,3 +854,838 @@ service cloud.firestore {
   match /{document=**}{allow read,write:if false;}
  }
 }
+)))
+        && request.resource.data.profession is string && request.resource.data.profession.size() > 0 && request.resource.data.profession.size() <= 100
+        && request.resource.data.about is string && request.resource.data.about.size() <= 500
+        && request.resource.data.photoUrl is string && (request.resource.data.photoUrl == '' || request.resource.data.photoUrl.matches('https://.*'))
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+    }
+    match /admins/{document} { allow read: if isAdmin(); allow write: if false; }
+    match /profiles/{profileId} {
+      allow create: if signedIn() && request.auth.uid == profileId && request.resource.data.uid == request.auth.uid && validProfileData();
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == profileId) || resource.data.status == 'approved';
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == profileId && resource.data.uid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.uid == resource.data.uid && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','age','province','district','tehsil','city','chak','education','educationDetail','profession','about','photoUrl','qualificationStoragePath','qualificationFileName']) && validProfileData());
+      allow delete: if isAdmin();
+      match /followers/{followerUid} {
+        allow read: if isAdmin() || (signedIn() && (request.auth.uid == profileId || request.auth.uid == followerUid));
+        allow create: if signedIn() && request.auth.uid == followerUid && followerUid != profileId
+          && get(/databases/$(database)/documents/profiles/$(profileId)).data.status == 'approved'
+          && request.resource.data.keys().hasOnly(['uid','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == followerUid;
+        allow update: if false;
+      }
+    }
+    match /creatorApplications/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['uid','platform','channelUrl','proofUrl','note','status','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','platform','channelUrl','proofUrl','note','status','createdAt','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.platform in ['youtube','tiktok']
+        && request.resource.data.channelUrl is string && request.resource.data.channelUrl.matches('https://.*')
+        && request.resource.data.proofUrl is string && (request.resource.data.proofUrl == '' || request.resource.data.proofUrl.matches('https://.*'))
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['approved','rejected'];
+      allow delete: if isAdmin();
+    }
+    match /blueTickApplications/{applicationId} {
+      function validBlueTickApplication() {
+        return request.resource.data.keys().hasAll(['uid','email','module','plan','status','createdAt'])
+          && request.resource.data.keys().hasOnly(['uid','email','module','plan','status','createdAt','creatorPlatform','creatorLink'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.module in ['rishta','earning','video','callchat']
+          && request.resource.data.plan in ['1day','7days','1month','6months','1year','lifetime','monetized']
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt is timestamp
+          && (request.resource.data.plan != 'monetized' || (request.resource.data.keys().hasAll(['creatorPlatform','creatorLink']) && request.resource.data.creatorPlatform in ['youtube','tiktok','instagram','facebook'] && request.resource.data.creatorLink is string && request.resource.data.creatorLink.matches('https://.*')));
+      }
+      allow create: if signedIn() && validBlueTickApplication();
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt','paymentStatus']) && request.resource.data.status in ['pending','approved','rejected'] && request.resource.data.adminNote is string && request.resource.data.adminNote.size() <= 500 && request.resource.data.reviewedAt is timestamp;
+      allow delete: if isAdmin();
+    }
+    match /notificationTokens/{tokenId} {
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','token','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','token','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.token is string && request.resource.data.token.size() >= 50 && request.resource.data.token.size() <= 4096
+        && request.resource.data.updatedAt is timestamp;
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /notifications/{notificationId} {
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['uid','title','body','kind','read','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','title','body','kind','read','createdAt'])
+        && request.resource.data.uid is string && request.resource.data.uid.size() > 0 && request.resource.data.uid.size() <= 128
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+        && request.resource.data.body is string && request.resource.data.body.size() <= 500
+        && request.resource.data.kind in ['alert','good']
+        && request.resource.data.read == false
+        && request.resource.data.createdAt is timestamp;
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow delete: if isAdmin();
+    }
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','module','subject','message','status','adminReply','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','module','subject','message','status','adminReply','createdAt','reportedUid','videoPostId'])
+        && (request.resource.data.module != 'video' || (request.resource.data.videoPostId is string && request.resource.data.videoPostId.size() > 0 && request.resource.data.videoPostId.size() <= 128 && exists(/databases/$(database)/documents/videoPosts/$(request.resource.data.videoPostId))))
+        && (request.resource.data.module == 'video' || !request.resource.data.keys().hasAny(['videoPostId']))
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.module in ['rishta','earning','video','callchat','general']
+        && (request.resource.data.module != 'callchat' || (request.resource.data.reportedUid is string && request.resource.data.reportedUid.size() > 0 && request.resource.data.reportedUid.size() <= 128 && request.resource.data.reportedUid != request.auth.uid))
+        && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 100
+        && request.resource.data.message is string && request.resource.data.message.size() <= 1500 && request.resource.data.message.split(' ').size() >= 100
+        && request.resource.data.status == 'open' && request.resource.data.adminReply == '' && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminReply']) && request.resource.data.status in ['open','in_progress','resolved','rejected'] && request.resource.data.adminReply is string && request.resource.data.adminReply.size() <= 1500;
+      allow delete: if isAdmin();
+    }
+
+    match /videoPosts/{postId} {
+      // Native RoGo uploads only. A post stays private until moderation.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','title','caption','status','createdAt','videoType','format','uploadState','storagePath','contentType','sizeBytes'])
+        && request.resource.data.keys().hasOnly(['uid','title','caption','status','createdAt','videoType','format','uploadState','storagePath','contentType','sizeBytes'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 500
+        && request.resource.data.videoType == 'upload'
+        && request.resource.data.format in ['short','long']
+        && request.resource.data.uploadState == 'pending'
+        && request.resource.data.storagePath is string
+        && request.resource.data.storagePath.matches('^videoUploads/' + postId + '/[A-Za-z0-9._-]{1,100}$')
+        && request.resource.data.contentType in ['video/mp4','video/webm']
+        && request.resource.data.sizeBytes is int
+        && request.resource.data.sizeBytes > 0
+        && request.resource.data.sizeBytes <= 262144000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid)
+        || (resource.data.status == 'approved'
+          && resource.data.videoType == 'upload'
+          && resource.data.uploadState == 'ready');
+      allow update: if (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])
+          && request.resource.data.status in ['approved','rejected']
+          && (request.resource.data.status != 'approved' || resource.data.uploadState == 'ready'))
+        || (signedIn()
+          && resource.data.uid == request.auth.uid
+          && resource.data.status == 'pending'
+          && resource.data.uploadState == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uploadState'])
+          && request.resource.data.uploadState == 'ready');
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'pending');
+
+      match /likes/{userUid} {
+        allow read: if get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
+        allow create: if signedIn()
+          && request.auth.uid == userUid
+          && request.resource.data.keys().hasOnly(['uid','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is timestamp
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
+        allow delete: if signedIn() && request.auth.uid == userUid
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
+        allow update: if false;
+      }
+      match /comments/{commentId} {
+        allow read: if get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['uid','text','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 2
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt is timestamp
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
+        allow delete: if signedIn()
+          && (request.auth.uid == resource.data.uid || isAdmin());
+        allow update: if false;
+      }
+    }
+
+    match /videoChannels/{channelUid} {
+      allow create: if signedIn()
+        && request.auth.uid == channelUid
+        && request.resource.data.keys().hasAll(['uid','channelName','handle','description','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','channelName','handle','description','createdAt','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.channelName is string
+        && request.resource.data.channelName.size() >= 2
+        && request.resource.data.channelName.size() <= 60
+        && request.resource.data.handle is string
+        && request.resource.data.handle.matches('^[a-z0-9_]{3,24}$')
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow read: if true;
+      allow update: if signedIn()
+        && request.auth.uid == channelUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['channelName','handle','description','updatedAt'])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.channelName is string
+        && request.resource.data.channelName.size() >= 2
+        && request.resource.data.channelName.size() <= 60
+        && request.resource.data.handle is string
+        && request.resource.data.handle.matches('^[a-z0-9_]{3,24}$')
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+
+      match /subscribers/{subscriberUid} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.auth.uid == subscriberUid
+          && request.resource.data.keys().hasOnly(['uid','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == subscriberUid;
+        allow update: if false;
+      }
+    }
+
+    match /depositTransactionClaims/{txnKey} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','depositId','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','depositId','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.depositId is string
+        && request.resource.data.depositId.size() > 0
+        && request.resource.data.depositId.size() <= 128
+        && request.resource.data.createdAt is timestamp
+        && txnKey.size() >= 4 && txnKey.size() <= 100;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if false;
+    }
+    match /depositRequests/{depositId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','trackingId','name','phone','amount','method','transactionId','txnKey','screenshotData','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','trackingId','name','phone','amount','method','bankName','transactionId','txnKey','screenshotData','status','createdAt'])
+        && ((request.resource.data.method == 'Bank Transfer' && request.resource.data.bankName is string && request.resource.data.bankName.size() > 2 && request.resource.data.bankName.size() <= 100) || (request.resource.data.method in ['JazzCash','EasyPaisa'] && (!request.resource.data.keys().hasAny(['bankName']) || request.resource.data.bankName == '')))
+        && request.resource.data.txnKey is string
+        && request.resource.data.txnKey.size() >= 4
+        && request.resource.data.txnKey.size() <= 100
+        && existsAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey))
+        && getAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.depositId == depositId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.trackingId is string && request.resource.data.trackingId.size() >= 12 && request.resource.data.trackingId.size() <= 60
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 20
+        && request.resource.data.amount is int && request.resource.data.amount > 0
+        && request.resource.data.method in ['JazzCash','EasyPaisa','Bank Transfer']
+        && request.resource.data.transactionId is string && request.resource.data.transactionId.size() > 0 && request.resource.data.transactionId.size() <= 100
+        && request.resource.data.screenshotData is string && request.resource.data.screenshotData.size() <= 800000
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','adminNote']) && request.resource.data.status in ['approved','rejected'];
+      allow delete: if isAdmin();
+    }
+    match /chatRooms/{roomId} {
+      function approvedPair(members) {
+        return members is list && members.size() == 2
+          && members[0] is string && members[1] is string
+          && members[0] != members[1]
+          && exists(/databases/$(database)/documents/profiles/$(members[0]))
+          && get(/databases/$(database)/documents/profiles/$(members[0])).data.status == 'approved'
+          && exists(/databases/$(database)/documents/profiles/$(members[1]))
+          && get(/databases/$(database)/documents/profiles/$(members[1])).data.status == 'approved';
+      }
+      function participant() {
+        return signedIn() && request.auth.uid in resource.data.participants
+          && approvedPair(resource.data.participants);
+      }
+      function noBlock() {
+        return resource.data.participants is list
+          && !exists(/databases/$(database)/documents/userBlocks/$(resource.data.participants[0] + '_' + resource.data.participants[1]))
+          && !exists(/databases/$(database)/documents/userBlocks/$(resource.data.participants[1] + '_' + resource.data.participants[0]));
+      }
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['participants','updatedAt'])
+        && approvedPair(request.resource.data.participants)
+        && request.auth.uid in request.resource.data.participants
+        && !exists(/databases/$(database)/documents/userBlocks/$(request.resource.data.participants[0] + '_' + request.resource.data.participants[1]))
+        && !exists(/databases/$(database)/documents/userBlocks/$(request.resource.data.participants[1] + '_' + request.resource.data.participants[0]))
+        && request.resource.data.updatedAt is timestamp;
+      allow read: if participant() && noBlock();
+      allow update: if participant() && noBlock()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt'])
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+      match /messages/{messageId} {
+        function roomMember() {
+          let members = get(/databases/$(database)/documents/chatRooms/$(roomId)).data.participants;
+          return signedIn() && request.auth.uid in members
+            && approvedPair(members)
+            && !exists(/databases/$(database)/documents/userBlocks/$(members[0] + '_' + members[1]))
+            && !exists(/databases/$(database)/documents/userBlocks/$(members[1] + '_' + members[0]));
+        }
+        allow read: if roomMember();
+        allow create: if roomMember()
+          && request.resource.data.keys().hasOnly(['uid','text','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt is timestamp;
+        allow update, delete: if false;
+      }
+    }
+    match /userBlocks/{blockId} {
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['owner','blocked','createdAt']) && request.resource.data.owner==request.auth.uid && request.resource.data.blocked is string && request.resource.data.blocked!=request.auth.uid && request.resource.data.createdAt is timestamp && blockId == request.auth.uid + '_' + request.resource.data.blocked;
+      allow read: if signedIn() && resource.data.owner==request.auth.uid;
+      allow delete: if signedIn() && resource.data.owner==request.auth.uid;
+      allow update: if false;
+    }
+  match /earningTasks/{id}{allow read:if signedIn();allow create:if isAdmin()&&request.resource.data.keys().hasAll(['title','description','reward','country','active','createdAt','createdBy'])&&request.resource.data.keys().hasOnly(['title','description','reward','country','active','createdAt','createdBy'])&&request.resource.data.title is string&&request.resource.data.title.size()>0&&request.resource.data.title.size()<=100&&request.resource.data.description is string&&request.resource.data.description.size()>0&&request.resource.data.description.size()<=1000&&request.resource.data.reward is int&&request.resource.data.reward>0&&request.resource.data.reward<=1000000&&request.resource.data.country is string&&request.resource.data.country.size()<=80&&request.resource.data.active==true&&request.resource.data.createdAt is timestamp&&request.resource.data.createdBy==request.auth.uid;allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])&&request.resource.data.active is bool;allow delete:if isAdmin();}
+  match /earningSubmissions/{id}{
+    allow create: if signedIn()
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.keys().hasAll(['uid','taskId','taskTitle','reward','proof','status','createdAt'])
+      && request.resource.data.keys().hasOnly(['uid','taskId','taskTitle','reward','proof','status','createdAt'])
+      && request.resource.data.taskId is string
+      && exists(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId))
+      && get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.active == true
+      && request.resource.data.taskTitle == get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.title
+      && request.resource.data.reward == get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.reward
+      && request.resource.data.reward is number && request.resource.data.reward > 0
+      && request.resource.data.proof is string && request.resource.data.proof.size() > 0 && request.resource.data.proof.size() <= 500
+      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+    allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['approved','rejected'];
+    allow delete: if isAdmin();
+  }
+  match /referrals/{uid} {
+    allow create: if signedIn()
+      && request.auth.uid == uid
+      && request.resource.data.keys().hasAll(['uid','inviterUid','status','joinedAt'])
+      && request.resource.data.keys().hasOnly(['uid','inviterUid','status','joinedAt'])
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.inviterUid is string
+      && request.resource.data.inviterUid.size() > 0
+      && request.resource.data.inviterUid.size() <= 128
+      && request.resource.data.inviterUid != request.auth.uid
+      && request.resource.data.status == 'joined'
+      && request.resource.data.joinedAt is timestamp;
+    allow read: if isAdmin() || (signedIn() && (resource.data.uid == request.auth.uid || resource.data.inviterUid == request.auth.uid));
+    allow update, delete: if isAdmin();
+  }
+  match /earningWallets/{uid}{allow read:if isAdmin()||(signedIn()&&request.auth.uid==uid);allow write:if isAdmin();}
+  match /earningTransactions/{id}{allow create,update,delete:if isAdmin();allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);}
+  match /earningWithdrawals/{id}{allow create:if false&&request.resource.data.keys().hasAll(['uid','amount','method','account','status','createdAt'])&&request.resource.data.keys().hasOnly(['uid','amount','method','account','status','createdAt'])&&request.resource.data.amount is int&&request.resource.data.amount>0&&exists(/databases/$(database)/documents/earningWallets/$(request.auth.uid))&&get(/databases/$(database)/documents/earningWallets/$(request.auth.uid)).data.balance is int&&get(/databases/$(database)/documents/earningWallets/$(request.auth.uid)).data.balance>=0&&request.resource.data.amount<=get(/databases/$(database)/documents/earningWallets/$(request.auth.uid)).data.balance&&request.resource.data.method in ['JazzCash','EasyPaisa','Bank Transfer']&&request.resource.data.account is string&&request.resource.data.account.size()>4&&request.resource.data.account.size()<=80&&request.resource.data.status=='pending'&&request.resource.data.createdAt is timestamp;allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])&&request.resource.data.status in ['paid','rejected'];allow delete:if isAdmin();}
+
+  match /promotionPlans/{planId} {
+    allow read: if true;
+    allow create: if isAdmin()
+      && request.resource.data.keys().hasAll(['name','kind','days','price','reach','follow','active','createdAt'])
+      && request.resource.data.keys().hasOnly(['name','kind','days','price','reach','follow','active','createdAt','updatedAt'])
+      && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+      && request.resource.data.kind in ['profile','ad']
+      && request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= 365
+      && request.resource.data.price is int && request.resource.data.price >= 0 && request.resource.data.price <= 10000000
+      && request.resource.data.reach is int && request.resource.data.reach >= 1 && request.resource.data.reach <= 10000000
+      && request.resource.data.follow is bool && request.resource.data.active is bool
+      && request.resource.data.createdAt is timestamp;
+    allow update: if isAdmin()
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','kind','days','price','reach','follow','active','updatedAt'])
+      && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+      && request.resource.data.kind in ['profile','ad']
+      && request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= 365
+      && request.resource.data.price is int && request.resource.data.price >= 0 && request.resource.data.price <= 10000000
+      && request.resource.data.reach is int && request.resource.data.reach >= 1 && request.resource.data.reach <= 10000000
+      && request.resource.data.follow is bool && request.resource.data.active is bool;
+    allow delete: if isAdmin();
+  }
+  match /promotionRequests/{requestId} {
+    allow create: if signedIn()
+      && request.resource.data.keys().hasAll(['uid','type','planId','planName','days','price','reach','follow','details','media','status','createdAt'])
+      && request.resource.data.keys().hasOnly(['uid','type','planId','planName','days','price','reach','follow','details','media','status','createdAt'])
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.type in ['profile','ad']
+      && request.resource.data.planId is string && request.resource.data.planId.size() > 0
+      && exists(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId))
+      && get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.active == true
+      && request.resource.data.planName == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.name
+      && request.resource.data.days == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.days
+      && request.resource.data.price == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.price
+      && request.resource.data.reach == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.reach
+      && request.resource.data.follow == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.follow
+      && request.resource.data.details is string && request.resource.data.details.size() >= 5 && request.resource.data.details.size() <= 1000
+      && request.resource.data.media is list && request.resource.data.media.size() <= 3
+      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+    allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    allow update: if isAdmin()
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt'])
+      && request.resource.data.status in ['approved','rejected','pending','published']
+      && (!request.resource.data.keys().hasAny(['paymentStatus']) || request.resource.data.paymentStatus in ['unpaid','paid','not_required']);
+    allow delete: if isAdmin();
+  }
+  match /tutorialVideos/{videoId} {
+    function validTutorial() {
+      return request.resource.data.keys().hasAll(['scope','category','title','description','youtubeUrl','active','sortOrder','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['scope','category','title','description','youtubeUrl','active','sortOrder','createdAt','updatedAt'])
+        && request.resource.data.scope in ['registration','rishta','earning','video','callchat']
+        && request.resource.data.category is string && request.resource.data.category.size() > 0 && request.resource.data.category.size() <= 80
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.description is string && request.resource.data.description.size() <= 500
+        && request.resource.data.youtubeUrl is string && request.resource.data.youtubeUrl.size() <= 300
+        && (request.resource.data.youtubeUrl == '' || request.resource.data.youtubeUrl.matches('^https://(www[.]youtube[.]com|youtube[.]com|youtu[.]be)/.*'))
+        && request.resource.data.active is bool && request.resource.data.sortOrder is int
+        && request.resource.data.sortOrder >= 0 && request.resource.data.sortOrder <= 10000
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+    }
+    allow read: if isAdmin() || resource.data.active == true;
+    allow create: if isAdmin() && validTutorial();
+    allow update: if isAdmin() && validTutorial() && request.resource.data.createdAt == resource.data.createdAt;
+    allow delete: if isAdmin();
+  }
+  match /publicSettings/{settingId} {
+    allow read: if true;
+    allow create, update: if isAdmin() && settingId == 'home'
+      && request.resource.data.keys().hasOnly(['memberLabel','whatsapp','youtube','socialLinks','updatedAt'])
+      && request.resource.data.memberLabel is string && request.resource.data.memberLabel.size() <= 20
+      && request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() <= 500
+      && request.resource.data.youtube is string && request.resource.data.youtube.size() <= 500
+      && request.resource.data.socialLinks is list && request.resource.data.socialLinks.size() <= 10
+      && request.resource.data.updatedAt is timestamp;
+    allow delete: if isAdmin() && settingId == 'home';
+  }
+
+  match /{document=**}{allow read,write:if false;}
+ }
+}
+)))
+        && (!request.resource.data.keys().hasAny(['qualificationFileName']) || (request.resource.data.qualificationFileName is string && request.resource.data.qualificationFileName.size() <= 150))
+        && request.resource.data.profession is string && request.resource.data.profession.size() > 0 && request.resource.data.profession.size() <= 100
+        && request.resource.data.about is string && request.resource.data.about.size() <= 500
+        && request.resource.data.photoUrl is string && (request.resource.data.photoUrl == '' || request.resource.data.photoUrl.matches('https://.*'))
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+    }
+    match /admins/{document} { allow read: if isAdmin(); allow write: if false; }
+    match /profiles/{profileId} {
+      allow create: if signedIn() && request.auth.uid == profileId && request.resource.data.uid == request.auth.uid && validProfileData();
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == profileId) || resource.data.status == 'approved';
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == profileId && resource.data.uid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.uid == resource.data.uid && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','age','province','district','tehsil','city','chak','education','profession','about','photoUrl']) && validProfileData());
+      allow delete: if isAdmin();
+      match /followers/{followerUid} {
+        allow read: if isAdmin() || (signedIn() && (request.auth.uid == profileId || request.auth.uid == followerUid));
+        allow create: if signedIn() && request.auth.uid == followerUid && followerUid != profileId
+          && get(/databases/$(database)/documents/profiles/$(profileId)).data.status == 'approved'
+          && request.resource.data.keys().hasOnly(['uid','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == followerUid;
+        allow update: if false;
+      }
+    }
+    match /creatorApplications/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['uid','platform','channelUrl','proofUrl','note','status','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','platform','channelUrl','proofUrl','note','status','createdAt','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.platform in ['youtube','tiktok']
+        && request.resource.data.channelUrl is string && request.resource.data.channelUrl.matches('https://.*')
+        && request.resource.data.proofUrl is string && (request.resource.data.proofUrl == '' || request.resource.data.proofUrl.matches('https://.*'))
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['approved','rejected'];
+      allow delete: if isAdmin();
+    }
+    match /blueTickApplications/{applicationId} {
+      function validBlueTickApplication() {
+        return request.resource.data.keys().hasAll(['uid','email','module','plan','status','createdAt'])
+          && request.resource.data.keys().hasOnly(['uid','email','module','plan','status','createdAt','creatorPlatform','creatorLink'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.module in ['rishta','earning','video','callchat']
+          && request.resource.data.plan in ['1day','7days','1month','6months','1year','lifetime','monetized']
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt is timestamp
+          && (request.resource.data.plan != 'monetized' || (request.resource.data.keys().hasAll(['creatorPlatform','creatorLink']) && request.resource.data.creatorPlatform in ['youtube','tiktok','instagram','facebook'] && request.resource.data.creatorLink is string && request.resource.data.creatorLink.matches('https://.*')));
+      }
+      allow create: if signedIn() && validBlueTickApplication();
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt','paymentStatus']) && request.resource.data.status in ['pending','approved','rejected'] && request.resource.data.adminNote is string && request.resource.data.adminNote.size() <= 500 && request.resource.data.reviewedAt is timestamp;
+      allow delete: if isAdmin();
+    }
+    match /notificationTokens/{tokenId} {
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','token','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','token','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.token is string && request.resource.data.token.size() >= 50 && request.resource.data.token.size() <= 4096
+        && request.resource.data.updatedAt is timestamp;
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /notifications/{notificationId} {
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['uid','title','body','kind','read','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','title','body','kind','read','createdAt'])
+        && request.resource.data.uid is string && request.resource.data.uid.size() > 0 && request.resource.data.uid.size() <= 128
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+        && request.resource.data.body is string && request.resource.data.body.size() <= 500
+        && request.resource.data.kind in ['alert','good']
+        && request.resource.data.read == false
+        && request.resource.data.createdAt is timestamp;
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow delete: if isAdmin();
+    }
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','module','subject','message','status','adminReply','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','module','subject','message','status','adminReply','createdAt','reportedUid','videoPostId'])
+        && (request.resource.data.module != 'video' || (request.resource.data.videoPostId is string && request.resource.data.videoPostId.size() > 0 && request.resource.data.videoPostId.size() <= 128 && exists(/databases/$(database)/documents/videoPosts/$(request.resource.data.videoPostId))))
+        && (request.resource.data.module == 'video' || !request.resource.data.keys().hasAny(['videoPostId']))
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.module in ['rishta','earning','video','callchat','general']
+        && (request.resource.data.module != 'callchat' || (request.resource.data.reportedUid is string && request.resource.data.reportedUid.size() > 0 && request.resource.data.reportedUid.size() <= 128 && request.resource.data.reportedUid != request.auth.uid))
+        && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 100
+        && request.resource.data.message is string && request.resource.data.message.size() <= 1500 && request.resource.data.message.split(' ').size() >= 100
+        && request.resource.data.status == 'open' && request.resource.data.adminReply == '' && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminReply']) && request.resource.data.status in ['open','in_progress','resolved','rejected'] && request.resource.data.adminReply is string && request.resource.data.adminReply.size() <= 1500;
+      allow delete: if isAdmin();
+    }
+
+    match /videoPosts/{postId} {
+      // Native RoGo uploads only. A post stays private until moderation.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','title','caption','status','createdAt','videoType','format','uploadState','storagePath','contentType','sizeBytes'])
+        && request.resource.data.keys().hasOnly(['uid','title','caption','status','createdAt','videoType','format','uploadState','storagePath','contentType','sizeBytes'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 500
+        && request.resource.data.videoType == 'upload'
+        && request.resource.data.format in ['short','long']
+        && request.resource.data.uploadState == 'pending'
+        && request.resource.data.storagePath is string
+        && request.resource.data.storagePath.matches('^videoUploads/' + postId + '/[A-Za-z0-9._-]{1,100}$')
+        && request.resource.data.contentType in ['video/mp4','video/webm']
+        && request.resource.data.sizeBytes is int
+        && request.resource.data.sizeBytes > 0
+        && request.resource.data.sizeBytes <= 262144000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid)
+        || (resource.data.status == 'approved'
+          && resource.data.videoType == 'upload'
+          && resource.data.uploadState == 'ready');
+      allow update: if (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])
+          && request.resource.data.status in ['approved','rejected']
+          && (request.resource.data.status != 'approved' || resource.data.uploadState == 'ready'))
+        || (signedIn()
+          && resource.data.uid == request.auth.uid
+          && resource.data.status == 'pending'
+          && resource.data.uploadState == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uploadState'])
+          && request.resource.data.uploadState == 'ready');
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'pending');
+
+      match /likes/{userUid} {
+        allow read: if get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
+        allow create: if signedIn()
+          && request.auth.uid == userUid
+          && request.resource.data.keys().hasOnly(['uid','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is timestamp
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
+        allow delete: if signedIn() && request.auth.uid == userUid
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
+        allow update: if false;
+      }
+      match /comments/{commentId} {
+        allow read: if get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['uid','text','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 2
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt is timestamp
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
+        allow delete: if signedIn()
+          && (request.auth.uid == resource.data.uid || isAdmin());
+        allow update: if false;
+      }
+    }
+
+    match /videoChannels/{channelUid} {
+      allow create: if signedIn()
+        && request.auth.uid == channelUid
+        && request.resource.data.keys().hasAll(['uid','channelName','handle','description','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','channelName','handle','description','createdAt','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.channelName is string
+        && request.resource.data.channelName.size() >= 2
+        && request.resource.data.channelName.size() <= 60
+        && request.resource.data.handle is string
+        && request.resource.data.handle.matches('^[a-z0-9_]{3,24}$')
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow read: if true;
+      allow update: if signedIn()
+        && request.auth.uid == channelUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['channelName','handle','description','updatedAt'])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.channelName is string
+        && request.resource.data.channelName.size() >= 2
+        && request.resource.data.channelName.size() <= 60
+        && request.resource.data.handle is string
+        && request.resource.data.handle.matches('^[a-z0-9_]{3,24}$')
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+
+      match /subscribers/{subscriberUid} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.auth.uid == subscriberUid
+          && request.resource.data.keys().hasOnly(['uid','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == subscriberUid;
+        allow update: if false;
+      }
+    }
+
+    match /depositTransactionClaims/{txnKey} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','depositId','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','depositId','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.depositId is string
+        && request.resource.data.depositId.size() > 0
+        && request.resource.data.depositId.size() <= 128
+        && request.resource.data.createdAt is timestamp
+        && txnKey.size() >= 4 && txnKey.size() <= 100;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if false;
+    }
+    match /depositRequests/{depositId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['uid','trackingId','name','phone','amount','method','transactionId','txnKey','screenshotData','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','trackingId','name','phone','amount','method','bankName','transactionId','txnKey','screenshotData','status','createdAt'])
+        && ((request.resource.data.method == 'Bank Transfer' && request.resource.data.bankName is string && request.resource.data.bankName.size() > 2 && request.resource.data.bankName.size() <= 100) || (request.resource.data.method in ['JazzCash','EasyPaisa'] && (!request.resource.data.keys().hasAny(['bankName']) || request.resource.data.bankName == '')))
+        && request.resource.data.txnKey is string
+        && request.resource.data.txnKey.size() >= 4
+        && request.resource.data.txnKey.size() <= 100
+        && existsAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey))
+        && getAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/depositTransactionClaims/$(request.resource.data.txnKey)).data.depositId == depositId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.trackingId is string && request.resource.data.trackingId.size() >= 12 && request.resource.data.trackingId.size() <= 60
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 20
+        && request.resource.data.amount is int && request.resource.data.amount > 0
+        && request.resource.data.method in ['JazzCash','EasyPaisa','Bank Transfer']
+        && request.resource.data.transactionId is string && request.resource.data.transactionId.size() > 0 && request.resource.data.transactionId.size() <= 100
+        && request.resource.data.screenshotData is string && request.resource.data.screenshotData.size() <= 800000
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','adminNote']) && request.resource.data.status in ['approved','rejected'];
+      allow delete: if isAdmin();
+    }
+    match /chatRooms/{roomId} {
+      function approvedPair(members) {
+        return members is list && members.size() == 2
+          && members[0] is string && members[1] is string
+          && members[0] != members[1]
+          && exists(/databases/$(database)/documents/profiles/$(members[0]))
+          && get(/databases/$(database)/documents/profiles/$(members[0])).data.status == 'approved'
+          && exists(/databases/$(database)/documents/profiles/$(members[1]))
+          && get(/databases/$(database)/documents/profiles/$(members[1])).data.status == 'approved';
+      }
+      function participant() {
+        return signedIn() && request.auth.uid in resource.data.participants
+          && approvedPair(resource.data.participants);
+      }
+      function noBlock() {
+        return resource.data.participants is list
+          && !exists(/databases/$(database)/documents/userBlocks/$(resource.data.participants[0] + '_' + resource.data.participants[1]))
+          && !exists(/databases/$(database)/documents/userBlocks/$(resource.data.participants[1] + '_' + resource.data.participants[0]));
+      }
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['participants','updatedAt'])
+        && approvedPair(request.resource.data.participants)
+        && request.auth.uid in request.resource.data.participants
+        && !exists(/databases/$(database)/documents/userBlocks/$(request.resource.data.participants[0] + '_' + request.resource.data.participants[1]))
+        && !exists(/databases/$(database)/documents/userBlocks/$(request.resource.data.participants[1] + '_' + request.resource.data.participants[0]))
+        && request.resource.data.updatedAt is timestamp;
+      allow read: if participant() && noBlock();
+      allow update: if participant() && noBlock()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt'])
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+      match /messages/{messageId} {
+        function roomMember() {
+          let members = get(/databases/$(database)/documents/chatRooms/$(roomId)).data.participants;
+          return signedIn() && request.auth.uid in members
+            && approvedPair(members)
+            && !exists(/databases/$(database)/documents/userBlocks/$(members[0] + '_' + members[1]))
+            && !exists(/databases/$(database)/documents/userBlocks/$(members[1] + '_' + members[0]));
+        }
+        allow read: if roomMember();
+        allow create: if roomMember()
+          && request.resource.data.keys().hasOnly(['uid','text','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt is timestamp;
+        allow update, delete: if false;
+      }
+    }
+    match /userBlocks/{blockId} {
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['owner','blocked','createdAt']) && request.resource.data.owner==request.auth.uid && request.resource.data.blocked is string && request.resource.data.blocked!=request.auth.uid && request.resource.data.createdAt is timestamp && blockId == request.auth.uid + '_' + request.resource.data.blocked;
+      allow read: if signedIn() && resource.data.owner==request.auth.uid;
+      allow delete: if signedIn() && resource.data.owner==request.auth.uid;
+      allow update: if false;
+    }
+  match /earningTasks/{id}{allow read:if signedIn();allow create:if isAdmin()&&request.resource.data.keys().hasAll(['title','description','reward','country','active','createdAt','createdBy'])&&request.resource.data.keys().hasOnly(['title','description','reward','country','active','createdAt','createdBy'])&&request.resource.data.title is string&&request.resource.data.title.size()>0&&request.resource.data.title.size()<=100&&request.resource.data.description is string&&request.resource.data.description.size()>0&&request.resource.data.description.size()<=1000&&request.resource.data.reward is int&&request.resource.data.reward>0&&request.resource.data.reward<=1000000&&request.resource.data.country is string&&request.resource.data.country.size()<=80&&request.resource.data.active==true&&request.resource.data.createdAt is timestamp&&request.resource.data.createdBy==request.auth.uid;allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])&&request.resource.data.active is bool;allow delete:if isAdmin();}
+  match /earningSubmissions/{id}{
+    allow create: if signedIn()
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.keys().hasAll(['uid','taskId','taskTitle','reward','proof','status','createdAt'])
+      && request.resource.data.keys().hasOnly(['uid','taskId','taskTitle','reward','proof','status','createdAt'])
+      && request.resource.data.taskId is string
+      && exists(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId))
+      && get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.active == true
+      && request.resource.data.taskTitle == get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.title
+      && request.resource.data.reward == get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.reward
+      && request.resource.data.reward is number && request.resource.data.reward > 0
+      && request.resource.data.proof is string && request.resource.data.proof.size() > 0 && request.resource.data.proof.size() <= 500
+      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+    allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['approved','rejected'];
+    allow delete: if isAdmin();
+  }
+  match /referrals/{uid} {
+    allow create: if signedIn()
+      && request.auth.uid == uid
+      && request.resource.data.keys().hasAll(['uid','inviterUid','status','joinedAt'])
+      && request.resource.data.keys().hasOnly(['uid','inviterUid','status','joinedAt'])
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.inviterUid is string
+      && request.resource.data.inviterUid.size() > 0
+      && request.resource.data.inviterUid.size() <= 128
+      && request.resource.data.inviterUid != request.auth.uid
+      && request.resource.data.status == 'joined'
+      && request.resource.data.joinedAt is timestamp;
+    allow read: if isAdmin() || (signedIn() && (resource.data.uid == request.auth.uid || resource.data.inviterUid == request.auth.uid));
+    allow update, delete: if isAdmin();
+  }
+  match /earningWallets/{uid}{allow read:if isAdmin()||(signedIn()&&request.auth.uid==uid);allow write:if isAdmin();}
+  match /earningTransactions/{id}{allow create,update,delete:if isAdmin();allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);}
+  match /earningWithdrawals/{id}{allow create:if false&&request.resource.data.keys().hasAll(['uid','amount','method','account','status','createdAt'])&&request.resource.data.keys().hasOnly(['uid','amount','method','account','status','createdAt'])&&request.resource.data.amount is int&&request.resource.data.amount>0&&exists(/databases/$(database)/documents/earningWallets/$(request.auth.uid))&&get(/databases/$(database)/documents/earningWallets/$(request.auth.uid)).data.balance is int&&get(/databases/$(database)/documents/earningWallets/$(request.auth.uid)).data.balance>=0&&request.resource.data.amount<=get(/databases/$(database)/documents/earningWallets/$(request.auth.uid)).data.balance&&request.resource.data.method in ['JazzCash','EasyPaisa','Bank Transfer']&&request.resource.data.account is string&&request.resource.data.account.size()>4&&request.resource.data.account.size()<=80&&request.resource.data.status=='pending'&&request.resource.data.createdAt is timestamp;allow read:if isAdmin()||(signedIn()&&resource.data.uid==request.auth.uid);allow update:if isAdmin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])&&request.resource.data.status in ['paid','rejected'];allow delete:if isAdmin();}
+
+  match /promotionPlans/{planId} {
+    allow read: if true;
+    allow create: if isAdmin()
+      && request.resource.data.keys().hasAll(['name','kind','days','price','reach','follow','active','createdAt'])
+      && request.resource.data.keys().hasOnly(['name','kind','days','price','reach','follow','active','createdAt','updatedAt'])
+      && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+      && request.resource.data.kind in ['profile','ad']
+      && request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= 365
+      && request.resource.data.price is int && request.resource.data.price >= 0 && request.resource.data.price <= 10000000
+      && request.resource.data.reach is int && request.resource.data.reach >= 1 && request.resource.data.reach <= 10000000
+      && request.resource.data.follow is bool && request.resource.data.active is bool
+      && request.resource.data.createdAt is timestamp;
+    allow update: if isAdmin()
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','kind','days','price','reach','follow','active','updatedAt'])
+      && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+      && request.resource.data.kind in ['profile','ad']
+      && request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= 365
+      && request.resource.data.price is int && request.resource.data.price >= 0 && request.resource.data.price <= 10000000
+      && request.resource.data.reach is int && request.resource.data.reach >= 1 && request.resource.data.reach <= 10000000
+      && request.resource.data.follow is bool && request.resource.data.active is bool;
+    allow delete: if isAdmin();
+  }
+  match /promotionRequests/{requestId} {
+    allow create: if signedIn()
+      && request.resource.data.keys().hasAll(['uid','type','planId','planName','days','price','reach','follow','details','media','status','createdAt'])
+      && request.resource.data.keys().hasOnly(['uid','type','planId','planName','days','price','reach','follow','details','media','status','createdAt'])
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.type in ['profile','ad']
+      && request.resource.data.planId is string && request.resource.data.planId.size() > 0
+      && exists(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId))
+      && get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.active == true
+      && request.resource.data.planName == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.name
+      && request.resource.data.days == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.days
+      && request.resource.data.price == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.price
+      && request.resource.data.reach == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.reach
+      && request.resource.data.follow == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.follow
+      && request.resource.data.details is string && request.resource.data.details.size() >= 5 && request.resource.data.details.size() <= 1000
+      && request.resource.data.media is list && request.resource.data.media.size() <= 3
+      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+    allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    allow update: if isAdmin()
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt'])
+      && request.resource.data.status in ['approved','rejected','pending','published']
+      && (!request.resource.data.keys().hasAny(['paymentStatus']) || request.resource.data.paymentStatus in ['unpaid','paid','not_required']);
+    allow delete: if isAdmin();
+  }
+  match /tutorialVideos/{videoId} {
+    function validTutorial() {
+      return request.resource.data.keys().hasAll(['scope','category','title','description','youtubeUrl','active','sortOrder','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['scope','category','title','description','youtubeUrl','active','sortOrder','createdAt','updatedAt'])
+        && request.resource.data.scope in ['registration','rishta','earning','video','callchat']
+        && request.resource.data.category is string && request.resource.data.category.size() > 0 && request.resource.data.category.size() <= 80
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.description is string && request.resource.data.description.size() <= 500
+        && request.resource.data.youtubeUrl is string && request.resource.data.youtubeUrl.size() <= 300
+        && (request.resource.data.youtubeUrl == '' || request.resource.data.youtubeUrl.matches('^https://(www[.]youtube[.]com|youtube[.]com|youtu[.]be)/.*'))
+        && request.resource.data.active is bool && request.resource.data.sortOrder is int
+        && request.resource.data.sortOrder >= 0 && request.resource.data.sortOrder <= 10000
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+    }
+    allow read: if isAdmin() || resource.data.active == true;
+    allow create: if isAdmin() && validTutorial();
+    allow update: if isAdmin() && validTutorial() && request.resource.data.createdAt == resource.data.createdAt;
+    allow delete: if isAdmin();
+  }
+  match /publicSettings/{settingId} {
+    allow read: if true;
+    allow create, update: if isAdmin() && settingId == 'home'
+      && request.resource.data.keys().hasOnly(['memberLabel','whatsapp','youtube','socialLinks','updatedAt'])
+      && request.resource.data.memberLabel is string && request.resource.data.memberLabel.size() <= 20
+      && request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() <= 500
+      && request.resource.data.youtube is string && request.resource.data.youtube.size() <= 500
+      && request.resource.data.socialLinks is list && request.resource.data.socialLinks.size() <= 10
+      && request.resource.data.updatedAt is timestamp;
+    allow delete: if isAdmin() && settingId == 'home';
+  }
+
+  match /{document=**}{allow read,write:if false;}
+ }
+}
