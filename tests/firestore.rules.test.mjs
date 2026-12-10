@@ -49,21 +49,14 @@ try {
   }));
   await assertSucceeds(getDoc(privatePhone));
   await assertFails(getDoc(doc(stranger, 'userPrivate/pending-owner')));
-  await assertFails(setDoc(doc(owner, 'userPrivate/invalid-network'), {
-    phoneE164: '+923001234567', phoneCountryCode: '+92',
-    phoneNetwork: 'Unknown', updatedAt: serverTimestamp()
-  }));
-  await assertFails(setDoc(doc(owner, 'userPrivate/invalid-phone'), {
-    phoneE164: 'not-a-phone', phoneCountryCode: '+92',
-    phoneNetwork: 'Jazz', updatedAt: serverTimestamp()
-  }));
-  await assertSucceeds(setDoc(doc(owner, 'userPrivate/international-phone'), {
+  await assertFails(updateDoc(privatePhone, { phoneNetwork: 'Unknown' }));
+  await assertFails(updateDoc(privatePhone, { phoneE164: 'not-a-phone' }));
+  await assertSucceeds(updateDoc(privatePhone, {
     phoneE164: '+14155552671', phoneCountryCode: '+1',
     phoneNetwork: 'Other', updatedAt: serverTimestamp()
   }));
-  await assertFails(setDoc(doc(owner, 'userPrivate/international-wrong-network'), {
-    phoneE164: '+14155552671', phoneCountryCode: '+1',
-    phoneNetwork: 'Jazz', updatedAt: serverTimestamp()
+  await assertFails(updateDoc(privatePhone, {
+    phoneCountryCode: '+1', phoneNetwork: 'Jazz', updatedAt: serverTimestamp()
   }));
 
 
