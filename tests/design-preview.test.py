@@ -33,7 +33,7 @@ for name, target in PAGES.items():
     assert (ROOT / target).is_file(), f"Missing app page: {target}"
 assert "چاروں ایپس کا ابتدائی ڈیزائن پری ویو" in source
 assert "حقیقی کمائی یا ادائیگی ظاہر نہیں کی جا رہی" in source
-assert "اصل اپلوڈ/مونیٹائزیشن فیچر الگ تکمیل چاہتا ہے" in source
+assert "براہِ راست ویڈیو فائل اپ لوڈ اور مونیٹائزیشن ابھی دستیاب نہیں" in source
 assert "کال فیچر ابھی فعال نہیں" in source
 assert "مرکزی ڈیش بورڈ پر واپس جائیں" in source
 assert not audit.buttons, "Preview must not show inert buttons as working controls"
