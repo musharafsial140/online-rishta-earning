@@ -66,3 +66,15 @@ worker = (ROOT / 'sw.js').read_text(encoding='utf-8')
 for shell in ['/', '/index.html', '/rishta.html', '/earning.html', '/video.html', '/callchat.html', '/design-preview.html']:
     assert "'" + shell + "'" in worker or '"' + shell + '"' in worker, 'Offline shell missing: ' + shell
 print('RoGo routing/install/offline shell audit passed.')
+# Registration screen structure and accessible account actions.
+account_html = (ROOT / 'index.html').read_text(encoding='utf-8')
+account_js = (ROOT / 'app.js').read_text(encoding='utf-8')
+account_css = (ROOT / 'styles.css').read_text(encoding='utf-8')
+for element_id in ['account', 'email', 'password', 'signup', 'login', 'logout', 'authMsg', 'togglePassword', 'resetPassword']:
+    assert account_html.count('id="' + element_id + '"') == 1, 'Registration page element missing or duplicated: ' + element_id
+assert 'sendPasswordResetEmail' in account_js, 'Password reset is not connected to Firebase Auth'
+assert "$('resetPassword')?.addEventListener" in account_js, 'Password reset button has no handler'
+assert 'passwordToggle?.addEventListener' in account_js, 'Password visibility button has no handler'
+assert '.account-layout' in account_css and '@media(max-width:720px)' in account_css, 'Responsive account layout styles are missing'
+assert 'createUserWithEmailAndPassword' in account_js and 'signInWithEmailAndPassword' in account_js, 'Existing Firebase sign-up/login flow missing'
+print('RoGo registration screen audit passed.')
