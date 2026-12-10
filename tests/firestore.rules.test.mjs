@@ -275,6 +275,30 @@ try {
     uid: 'referred-user', inviterUid: 'referred-user', status: 'joined', joinedAt: serverTimestamp()
   }));
 
+  // Ad campaign requests capture advertiser identity and selected placements, but stay private and pending until admin review.
+  const adRequest = {
+    uid: 'pending-owner', type: 'ad', planId: 'test-ad-plan', planName: 'Starter Ad',
+    days: 7, price: 500, reach: 500, follow: false, details: 'A genuine local business advertisement',
+    media: [], advertiserName: 'Test Shop', advertiserCountry: 'Pakistan', websiteUrl: 'https://example.test',
+    placements: ['profileFeed','videoPreRoll'], targetApps: ['video','rishta'],
+    status: 'pending', createdAt: serverTimestamp()
+  };
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'promotionPlans/test-ad-plan'), {
+      name: 'Starter Ad', kind: 'ad', days: 7, price: 500, reach: 500,
+      follow: false, active: true, createdAt: new Date()
+    });
+  });
+  await assertSucceeds(setDoc(doc(owner, 'promotionRequests/ad-campaign-valid'), adRequest));
+  await assertFails(setDoc(doc(owner, 'promotionRequests/ad-campaign-bad-placement'), {
+    ...adRequest, placements: ['fake-placement']
+  }));
+  await assertFails(setDoc(doc(owner, 'promotionRequests/ad-campaign-no-brand'), {
+    ...adRequest, advertiserName: ''
+  }));
+  await assertFails(getDoc(doc(stranger, 'promotionRequests/ad-campaign-valid')));
+  await assertSucceeds(getDoc(doc(admin, 'promotionRequests/ad-campaign-valid')));
+
   const tutorial = {
     scope: 'registration', category: 'Account setup', title: 'Create an account',
     description: 'Registration walkthrough', youtubeUrl: '', active: true,
