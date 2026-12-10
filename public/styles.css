@@ -503,3 +503,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .network-telenor{color:#1684c7;font-weight:800}
 .network-ufone{color:#7a4b9b}
 @media(max-width:390px){.phone-network-options{gap:5px}.phone-network-option{font-size:11px;padding:7px 2px}.network-logo{font-size:15px}}
+
+/* Country and network selectors with clear dropdown arrows */
+.rogo-select-arrow,.rogo-network-select-wrap{position:relative;min-width:0}
+.rogo-select-arrow select,.rogo-network-select-wrap select{appearance:none;-webkit-appearance:none;width:100%;height:44px;padding-inline:10px 30px;border:1px solid #d9d7d1;border-radius:10px;background:#fff;color:#202838;font-weight:700;cursor:pointer}
+.rogo-select-arrow>span,.rogo-network-select-wrap>span{position:absolute;right:9px;top:50%;transform:translateY(-55%);pointer-events:none;font-size:19px;font-weight:900;color:#536174}
+.rogo-number-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,38%);gap:5px;min-width:0;align-items:start}
+.rogo-number-wrap input{width:100%;min-width:0;box-sizing:border-box;direction:ltr}
+.rogo-network-select-wrap select{font-size:12px;padding-inline:6px 25px}
+.rogo-network-select-wrap[hidden]{display:none!important}
+@media(max-width:390px){.rogo-number-wrap{grid-template-columns:minmax(0,1fr) minmax(100px,39%)}.rogo-network-select-wrap select{font-size:11px}}
