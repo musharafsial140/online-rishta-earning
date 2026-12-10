@@ -1,7 +1,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, query, where, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
-import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
+import { getStorage, ref, uploadBytesResumable, getDownloadURL, getBlob, deleteObject } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig, 'rogo-video-studio');
@@ -67,8 +67,8 @@ function buildStudio() {
     try {
       const probe = document.createElement('video'); probe.preload = 'metadata'; probe.src = previewUrl;
       await new Promise((resolve,reject)=>{probe.onloadedmetadata=resolve;probe.onerror=()=>reject(new Error('ویڈیو فائل پڑھی نہیں جا سکی۔'))});
-      if (probe.videoWidth > 1920 || probe.videoHeight > 1080) { status.textContent='فی الحال زیادہ سے زیادہ Full HD 1080p ویڈیو اپلوڈ کریں۔'; URL.revokeObjectURL(previewUrl); return; }
-      if (probe.videoWidth < 640 || probe.videoHeight < 360) { status.textContent='کم از کم 360p ویڈیو اپلوڈ کریں۔'; URL.revokeObjectURL(previewUrl); return; }
+      if (Math.max(probe.videoWidth, probe.videoHeight) > 1920) { status.textContent='فی الحال زیادہ سے زیادہ Full HD 1080p ویڈیو اپلوڈ کریں۔'; URL.revokeObjectURL(previewUrl); return; }
+      if (Math.min(probe.videoWidth, probe.videoHeight) < 360) { status.textContent='کم از کم 360p ویڈیو اپلوڈ کریں۔'; URL.revokeObjectURL(previewUrl); return; }
       URL.revokeObjectURL(previewUrl);
     } catch { URL.revokeObjectURL(previewUrl); status.textContent='اس ویڈیو کی معلومات نہیں پڑھی جا سکیں؛ MP4 یا WebM فائل آزمائیں۔'; return; }
     submit.disabled = true; file.disabled = true; progress.hidden = false; progress.value = 0;
@@ -113,10 +113,21 @@ async function loadNativeFeed(feed, mine) {
         player.style.width = '100%'; player.style.maxHeight = '70vh'; player.style.background = '#111'; player.style.borderRadius = '14px';
         const downloadUrl = await getDownloadURL(ref(storage, v.storagePath));
         player.src = downloadUrl; card.append(player);
-        const download = el('a','ویڈیو ڈاؤن لوڈ کریں'); download.href=downloadUrl;
-        download.download=(v.title||'rogo-video').replace(/[^a-zA-Z0-9_-]/g,'_')+'.'+(v.contentType==='video/webm'?'webm':'mp4');
-        download.target='_blank'; download.rel='noopener noreferrer'; download.className='button secondary';
-        card.append(download);
+        const download = el('button','ویڈیو ڈاؤن لوڈ کریں'); download.type='button';
+        download.addEventListener('click', async () => {
+          download.disabled=true; download.textContent='ڈاؤن لوڈ تیار ہو رہی ہے…';
+          try {
+            const blob=await getBlob(ref(storage,v.storagePath));
+            const objectUrl=URL.createObjectURL(blob), link=document.createElement('a');
+            link.href=objectUrl;
+            link.download=(v.title||'rogo-video').replace(/[^a-zA-Z0-9_-]/g,'_')+'.'+(v.contentType==='video/webm'?'webm':'mp4');
+            document.body.append(link); link.click(); link.remove();
+            setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+            download.textContent='دوبارہ ڈاؤن لوڈ کریں';
+          } catch(error) { console.error('RoGo video download failed:',error); download.textContent='ڈاؤن لوڈ ناکام — دوبارہ کوشش کریں'; }
+          finally { download.disabled=false; }
+        });
+        download.className='button secondary'; card.append(download);
       } catch { card.append(el('p', 'یہ ویڈیو فی الحال دستیاب نہیں۔')); }
       feed.append(card);
     }
