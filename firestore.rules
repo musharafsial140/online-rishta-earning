@@ -6,20 +6,20 @@ service cloud.firestore {
       return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com';
     }
     function validProfileData() {
-      return request.resource.data.keys().hasAll(['uid','name','gender','age','country','city','education','educationDetail','profession','about','photoUrl','status','createdAt'])
+      return request.resource.data.keys().hasAll(['uid','name','gender','age','country','province','district','city','chak','education','profession','about','photoUrl','status','createdAt'])
         && request.resource.data.keys().hasOnly(['uid','name','gender','age','country','province','district','tehsil','city','chak','education','educationDetail','profession','about','photoUrl','qualificationStoragePath','qualificationFileName','status','createdAt'])
         && request.resource.data.uid is string
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
         && request.resource.data.gender in ['male','female','khawaja_sira']
         && request.resource.data.age is int && request.resource.data.age >= 18 && request.resource.data.age <= 100
         && request.resource.data.country is string && request.resource.data.country.size() > 0 && request.resource.data.country.size() <= 80
-        && (!request.resource.data.keys().hasAny(['province']) || (request.resource.data.province is string && request.resource.data.province.size() <= 80))
-        && (!request.resource.data.keys().hasAny(['district']) || (request.resource.data.district is string && request.resource.data.district.size() <= 80))
+        && request.resource.data.province is string && request.resource.data.province.size() > 0 && request.resource.data.province.size() <= 80
+        && request.resource.data.district is string && request.resource.data.district.size() > 0 && request.resource.data.district.size() <= 80
         && (!request.resource.data.keys().hasAny(['tehsil']) || (request.resource.data.tehsil is string && request.resource.data.tehsil.size() <= 80))
-        && (!request.resource.data.keys().hasAny(['chak']) || (request.resource.data.chak is string && request.resource.data.chak.size() <= 80))
+        && request.resource.data.chak is string && request.resource.data.chak.size() > 0 && request.resource.data.chak.size() <= 80
         && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
         && request.resource.data.education is string && request.resource.data.education.size() > 0 && request.resource.data.education.size() <= 30
-        && request.resource.data.educationDetail is string && request.resource.data.educationDetail.size() > 0 && request.resource.data.educationDetail.size() <= 120
+        && (!request.resource.data.keys().hasAny(['educationDetail']) || (request.resource.data.educationDetail is string && request.resource.data.educationDetail.size() <= 120))
         && (!request.resource.data.keys().hasAny(['qualificationStoragePath']) || (request.resource.data.qualificationStoragePath is string && request.resource.data.qualificationStoragePath.size() <= 220 && request.resource.data.qualificationStoragePath.matches('^qualificationDocuments/' + request.auth.uid + '/.*')))
         && request.resource.data.profession is string && request.resource.data.profession.size() > 0 && request.resource.data.profession.size() <= 100
         && request.resource.data.about is string && request.resource.data.about.size() <= 500
