@@ -119,3 +119,6 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline-color:#e3b84e}
 .account-screen .account-help-link{font-size:12px;text-align:center;margin:18px 0 0}.account-screen .account-help-link a{color:#1677b8;text-decoration:none;font-weight:700}
 @media(max-width:720px){.account-screen{padding:14px;border-radius:20px}.account-layout{grid-template-columns:1fr}.account-welcome{min-height:0;padding:24px}.account-welcome h1{font-size:30px}.account-service-pills{margin:16px 0}.account-promo{margin-top:4px}.account-form-panel{padding:24px 20px}}
 @media(max-width:380px){.account-brand-row{align-items:flex-start}.account-secure{font-size:10px}.account-actions{grid-template-columns:1fr}}
+
+/* Clear hints for searchable, free-typing profile fields */
+.field-help{font-size:12px;color:#697386;margin:4px 0 12px;line-height:1.7}.field-suggestions{margin:0 0 8px}.search-filters .field-help{margin-top:0}
