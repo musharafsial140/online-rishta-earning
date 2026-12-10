@@ -45,6 +45,14 @@ function buildStudio() {
   const titleLabel = el('label', 'ویڈیو کا عنوان'); const title = el('input'); title.maxLength = 100; title.required = true;
   const formatLabel=el('label','ویڈیو کی قسم'); const format=el('select');
   for(const [value,label] of [['short','Short Video'],['long','Long Video']]){const option=el('option',label);option.value=value;format.append(option);}
+  const categoryLabel = el('label', 'Category · ویڈیو کی قسم'); const category = el('select');
+  const categories = [['entertainment','Entertainment'],['education','Education'],['islamic','Islamic'],['sports','Sports'],['gaming','Gaming'],['news','News'],['comedy','Comedy'],['music','Music'],['technology','Technology'],['cooking','Cooking'],['travel','Travel'],['beauty','Beauty & Fashion'],['kids','Kids'],['other','Other']];
+  for (const [value,label] of categories) { const option=el('option',label); option.value=value; category.append(option); }
+  const aiLabel = el('label', 'AI معلومات · درست آپشن منتخب کریں');
+  const aiGeneratedWrap=el('label','AI Generated Video'); const aiGenerated=el('input'); aiGenerated.type='checkbox'; aiGeneratedWrap.prepend(aiGenerated);
+  const aiVoiceWrap=el('label','AI Voice'); const aiVoice=el('input'); aiVoice.type='checkbox'; aiVoiceWrap.prepend(aiVoice);
+  const aiEditedWrap=el('label','AI Edited'); const aiEdited=el('input'); aiEdited.type='checkbox'; aiEditedWrap.prepend(aiEdited);
+  const aiThumbnailWrap=el('label','AI Thumbnail'); const aiThumbnail=el('input'); aiThumbnail.type='checkbox'; aiThumbnailWrap.prepend(aiThumbnail);
   const captionLabel = el('label', 'تفصیل'); const caption = el('textarea'); caption.maxLength = 500; caption.rows = 3;
   const fileLabel = el('label', 'ویڈیو فائل'); const file = el('input'); file.type = 'file'; file.accept = 'video/mp4,video/webm'; file.required = true;
   const submit = el('button', 'RoGo پر ویڈیو اپلوڈ کریں'); submit.type = 'button';
@@ -54,12 +62,18 @@ function buildStudio() {
   const feedSearch = el('input'); feedSearch.id = 'rogoVideoFeedSearch'; feedSearch.type = 'search'; feedSearch.placeholder = 'ویڈیو یا چینل تلاش کریں';
   const feedFilter = el('select'); feedFilter.id = 'rogoVideoFeedFilter';
   for (const [value,label] of [['all','تمام ویڈیوز'],['short','صرف Shorts'],['long','صرف Long Videos']]) { const option=el('option',label); option.value=value; feedFilter.append(option); }
+  const categoryFilter=el('select'); categoryFilter.id='rogoVideoCategoryFilter';
+  for(const [value,label] of [['all','تمام Categories'],...categories]){const option=el('option',label);option.value=value;categoryFilter.append(option);}
+  const aiFilter=el('select'); aiFilter.id='rogoVideoAiFilter';
+  for(const [value,label] of [['all','AI اور عام ویڈیوز'],['ai','صرف AI ویڈیوز'],['non-ai','صرف عام ویڈیوز']]){const option=el('option',label);option.value=value;aiFilter.append(option);}
   const feed = el('div'); feed.className = 'vgrid'; feed.id = 'rogoNativeVideoFeed';
   feedSearch.addEventListener('input', applyVideoFilters);
   feedFilter.addEventListener('change', applyVideoFilters);
+  categoryFilter.addEventListener('change', applyVideoFilters);
+  aiFilter.addEventListener('change', applyVideoFilters);
   const mineTitle = el('h2', 'میری اپلوڈز');
   const mine = el('div'); mine.id = 'rogoNativeVideoMine';
-  panel.append(channelBox,titleLabel,title,formatLabel,format,captionLabel,caption,fileLabel,file,submit,progress,status,feedTitle,feedSearch,feedFilter,feed,mineTitle,mine);
+  panel.append(channelBox,titleLabel,title,formatLabel,format,categoryLabel,category,aiLabel,aiGeneratedWrap,aiVoiceWrap,aiEditedWrap,aiThumbnailWrap,captionLabel,caption,fileLabel,file,submit,progress,status,feedTitle,feedSearch,feedFilter,categoryFilter,aiFilter,feed,mineTitle,mine);
   host.insertBefore(panel, document.getElementById('feed').closest('.card'));
   submit.addEventListener('click', async () => {
     if (!currentUser) { status.textContent = 'پہلے ہوم پیج سے لاگ اِن کریں۔'; return; }
@@ -81,7 +95,7 @@ function buildStudio() {
     const postRef = doc(collection(db, 'videoPosts'));
     const storagePath = 'videoUploads/' + postRef.id + '/' + selected.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100);
     try {
-      await setDoc(postRef, { uid: currentUser.uid, title: title.value.trim(), caption: caption.value.trim(), status: 'pending', createdAt: serverTimestamp(), videoType: 'upload', format: format.value, uploadState: 'pending', storagePath, contentType: selected.type, sizeBytes: selected.size });
+      await setDoc(postRef, { uid: currentUser.uid, title: title.value.trim(), caption: caption.value.trim(), status: 'pending', createdAt: serverTimestamp(), videoType: 'upload', format: format.value, category: category.value, aiGenerated: aiGenerated.checked, aiVoice: aiVoice.checked, aiEdited: aiEdited.checked, aiThumbnail: aiThumbnail.checked, uploadState: 'pending', storagePath, contentType: selected.type, sizeBytes: selected.size });
       const task = uploadBytesResumable(ref(storage, storagePath), selected, { contentType: selected.type, customMetadata: { postId: postRef.id, ownerUid: currentUser.uid } });
       await new Promise((resolve, reject) => {
         task.on('state_changed', snap => {
@@ -90,7 +104,7 @@ function buildStudio() {
         }, reject, resolve);
       });
       await updateDoc(postRef, { uploadState: 'ready' });
-      title.value = ''; caption.value = ''; file.value = ''; progress.value = 100;
+      title.value = ''; caption.value = ''; file.value = ''; aiGenerated.checked=false; aiVoice.checked=false; aiEdited.checked=false; aiThumbnail.checked=false; progress.value = 100;
       status.textContent = 'ویڈیو اپلوڈ ہوگئی۔ ایڈمن کی منظوری کے بعد سب کو نظر آئے گی۔';
       await loadNativeFeed(feed, mine);
     } catch (error) {
@@ -106,10 +120,14 @@ function buildStudio() {
 function applyVideoFilters() {
   const search = document.getElementById('rogoVideoFeedSearch')?.value.trim().toLowerCase() || '';
   const format = document.getElementById('rogoVideoFeedFilter')?.value || 'all';
+  const category = document.getElementById('rogoVideoCategoryFilter')?.value || 'all';
+  const ai = document.getElementById('rogoVideoAiFilter')?.value || 'all';
   document.querySelectorAll('#rogoNativeVideoFeed .vcard').forEach(card => {
     const matchesFormat = format === 'all' || card.dataset.videoFormat === format;
+    const matchesCategory = category === 'all' || card.dataset.videoCategory === category;
+    const matchesAi = ai === 'all' || (ai === 'ai' ? card.dataset.aiGenerated === 'true' : card.dataset.aiGenerated !== 'true');
     const matchesSearch = !search || (card.dataset.videoSearch || '').includes(search);
-    card.hidden = !(matchesFormat && matchesSearch);
+    card.hidden = !(matchesFormat && matchesCategory && matchesAi && matchesSearch);
   });
 }
 
@@ -128,7 +146,9 @@ async function loadNativeFeed(feed, mine, append = false) {
     feedHasMore = approved.size === 20;
     for (const item of approved.docs) {
       const v = item.data(), card = el('article', undefined, 'vcard');
-      card.dataset.videoFormat = v.format || 'long'; card.dataset.videoSearch = ((v.title || '') + ' ' + (v.caption || '')).toLowerCase();\n      card.append(el('h3', (v.format === 'short' ? 'Short · ' : 'Long Video · ') + (v.title || 'RoGo Video')));
+      card.dataset.videoFormat = v.format || 'long'; card.dataset.videoCategory=v.category||'other'; card.dataset.aiGenerated=String(v.aiGenerated===true); card.dataset.videoSearch = ((v.title || '') + ' ' + (v.caption || '')).toLowerCase();\n      card.append(el('h3', (v.format === 'short' ? 'Short · ' : 'Long Video · ') + (v.title || 'RoGo Video')));
+      const categoryNames={entertainment:'Entertainment',education:'Education',islamic:'Islamic',sports:'Sports',gaming:'Gaming',news:'News',comedy:'Comedy',music:'Music',technology:'Technology',cooking:'Cooking',travel:'Travel',beauty:'Beauty & Fashion',kids:'Kids',other:'Other'};
+      card.append(el('p','Category: '+(categoryNames[v.category]||'Other')+(v.aiGenerated?' · AI Generated':' · عام ویڈیو')+(v.aiVoice?' · AI Voice':'')+(v.aiEdited?' · AI Edited':'')+(v.aiThumbnail?' · AI Thumbnail':'')));
       try {
         const channelSnap = await getDoc(doc(db, 'videoChannels', v.uid));
         if (channelSnap.exists()) {
