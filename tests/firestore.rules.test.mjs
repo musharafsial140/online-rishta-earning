@@ -64,6 +64,7 @@ try {
   const nativeVideo = {
     uid: 'pending-owner', title: 'Test RoGo upload', caption: 'Short test clip',
     status: 'pending', createdAt: new Date(), videoType: 'upload', format: 'short',
+    category: 'education', aiGenerated: false, aiVoice: false, aiEdited: false, aiThumbnail: false,
     uploadState: 'pending', storagePath: 'videoUploads/native-test/clip.mp4',
     contentType: 'video/mp4', sizeBytes: 1024
   };
