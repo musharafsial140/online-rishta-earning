@@ -575,6 +575,69 @@ $('submitReport').onclick = async () => {
 };
 
 
+
+let activeSupportChatId = '';
+let stopSupportMessages = null;
+function renderSupportMessages(snapshot) {
+  const box = $('rogoLiveMessages');
+  if (!box) return;
+  box.replaceChildren();
+  if (snapshot.empty) { box.textContent = 'آپ کا پیغام بھیجنے کے بعد جواب یہاں نظر آئے گا۔'; return; }
+  const items = snapshot.docs.map(item => ({id:item.id,...item.data()}));
+  items.sort((a,b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+  items.forEach(item => {
+    const row = document.createElement('p');
+    row.className = item.uid === user?.uid ? 'rogo-live-message mine' : 'rogo-live-message';
+    row.textContent = (item.uid === user?.uid ? 'آپ: ' : 'RoGo سپورٹ: ') + (item.text || '');
+    box.append(row);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+$('rogoChat')?.addEventListener('click', async () => {
+  await authReady;
+  if (!user) { say('reportMsg', 'Live Chat کھولنے سے پہلے لاگ اِن کریں۔'); return; }
+  const panel = $('rogoLiveSupport');
+  panel.hidden = false;
+  if (activeSupportChatId) return;
+  $('rogoLiveStatus').textContent = 'محفوظ چیٹ کھولی جا رہی ہے…';
+  try {
+    const ref = await addDoc(collection(db,'supportChats'), {
+      uid:user.uid, module:$('reportModule')?.value || 'general',
+      status:'open', lastMessage:'', createdAt:serverTimestamp(), updatedAt:serverTimestamp()
+    });
+    activeSupportChatId = ref.id;
+    if (stopSupportMessages) stopSupportMessages();
+    stopSupportMessages = onSnapshot(query(collection(db,'supportChats',activeSupportChatId,'messages')), renderSupportMessages, error => {
+      $('rogoLiveStatus').textContent = 'چیٹ لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+      console.warn('RoGo live support listener failed:', error);
+    });
+    $('rogoLiveStatus').textContent = 'RoGo سپورٹ سے رابطہ قائم ہو گیا۔';
+  } catch (error) {
+    console.warn('RoGo live support could not open:', error);
+    $('rogoLiveStatus').textContent = 'Live Chat شروع نہیں ہو سکی؛ بعد میں دوبارہ کوشش کریں۔';
+  }
+});
+$('sendRogoLiveMessage')?.addEventListener('click', async () => {
+  await authReady;
+  if (!user || !activeSupportChatId) { $('rogoLiveStatus').textContent = 'پہلے RoGo چیٹ کھولیں۔'; return; }
+  const field = $('rogoLiveMessage'), value = field.value.trim();
+  if (!value || value.length > 1500) return;
+  const button = $('sendRogoLiveMessage'); button.disabled = true;
+  try {
+    await addDoc(collection(db,'supportChats',activeSupportChatId,'messages'), {
+      uid:user.uid, text:value, createdAt:serverTimestamp()
+    });
+    await updateDoc(doc(db,'supportChats',activeSupportChatId), {
+      lastMessage:value.slice(0,300), updatedAt:serverTimestamp()
+    });
+    field.value = '';
+    $('rogoLiveStatus').textContent = 'پیغام سپورٹ ٹیم کو بھیج دیا گیا۔';
+  } catch (error) {
+    console.warn('RoGo live support message failed:', error);
+    $('rogoLiveStatus').textContent = 'پیغام نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں۔';
+  } finally { button.disabled = false; }
+});
+
 function renderNotificationState(items) {
   const bell = $('notificationBell');
   const count = $('notificationCount');
