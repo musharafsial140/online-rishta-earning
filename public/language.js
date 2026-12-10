@@ -744,7 +744,7 @@
     const province=document.getElementById('province');
     if(list){
       list.replaceChildren();
-      (countryRegions[country]||[]).forEach(name=>{const o=document.createElement('option');o.value=translateText(name,getLang());list.append(o);});
+      (countryRegions[country]||[]).forEach(name=>{const o=document.createElement('option');o.dataset.rogoValue=name;o.value=translateText(name,getLang());list.append(o);});
     }
     for(const id of ['districtOptions','tehsilOptions','cityOptions']){
       const datalist=document.getElementById(id);
@@ -754,8 +754,9 @@
     }
     if(country!=='Pakistan'){
       const cityList=document.getElementById('cityOptions');
-      (countryCities[country]||[]).forEach(name=>{const o=document.createElement('option');o.value=translateText(name,getLang());cityList?.append(o);});
+      (countryCities[country]||[]).forEach(name=>{const o=document.createElement('option');o.dataset.rogoValue=name;o.value=translateText(name,getLang());cityList?.append(o);});
     }
+    document.querySelectorAll('datalist option[value]').forEach(option=>{const original=option.dataset.rogoValue??option.value;option.dataset.rogoValue=original;option.value=translateText(original,getLang());});
     if(province)province.placeholder=country==='Pakistan'?'Select Province':country==='India'?'Select State':'Select Region / Province';
   }
   function applyLanguage(lang){
