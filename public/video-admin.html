@@ -1,5 +1,33 @@
-<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoGo Video Admin</title><link rel="stylesheet" href="styles.css"></head><body><main class="wrap"><section class="card"><h1>RoGo Video — ایڈمن منظوری</h1><p id="status">لاگ اِن چیک ہو رہا ہے…</p><div id="queue"></div><a href="dashboard.html">ڈیش بورڈ</a></section></main><script type="module">
-import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,collection,getDocs,query,where,orderBy,doc,updateDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=x=>document.getElementById(x),ADMIN='creationsm786@gmail.com';function el(p,t,s){let n=document.createElement(t);n.textContent=s;p.append(n);return n}
-async function load(){let q=await getDocs(query(collection(db,'videoPosts'),where('status','==','pending'),orderBy('createdAt','asc')));$('queue').replaceChildren();if(!q.size)el($('queue'),'p','کوئی زیرِ جائزہ درخواست نہیں۔');q.forEach(d=>{let v=d.data(),c=el($('queue'),'article','');c.className='card';el(c,'h3',v.title);el(c,'p',v.caption||'');let a=el(c,'a','ویڈیو کھولیں ↗');a.href=v.videoUrl;a.target='_blank';a.rel='noopener noreferrer';for(let [label,status] of [['منظور کریں','approved'],['مسترد کریں','rejected']]){let b=el(c,'button',label);b.onclick=async()=>{b.disabled=true;try{await updateDoc(doc(db,'videoPosts',d.id),{status,reviewedAt:serverTimestamp()});await load()}catch(e){alert(e.message);b.disabled=false}}}})}
-onAuthStateChanged(auth,u=>{if(!u||u.email!==ADMIN){$('status').textContent='صرف مجاز ایڈمن رسائی حاصل کر سکتا ہے۔';return}$('status').textContent='ایڈمن لاگ اِن ہے۔';load().catch(e=>$('status').textContent=e.message)});
+<!doctype html>
+<html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoGo Video Admin</title><link rel="stylesheet" href="styles.css"><style>video{width:100%;max-height:65vh;background:#111;border-radius:12px}.queue-card{margin:14px 0;padding:16px;border:1px solid #ddd;border-radius:14px}</style></head>
+<body><main class="wrap"><section class="card"><h1>RoGo Video — ایڈمن منظوری</h1><p id="status" role="status">لاگ اِن چیک ہو رہا ہے…</p><div id="queue"></div><a href="dashboard.html">ڈیش بورڈ</a></section></main>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import{getFirestore,collection,getDocs,query,where,orderBy,doc,updateDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{getStorage,ref,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
+import{firebaseConfig}from'./firebase-config.js';
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),$=x=>document.getElementById(x),ADMIN='creationsm786@gmail.com';
+function el(p,t,s){let n=document.createElement(t);n.textContent=s;p.append(n);return n}
+async function load(){
+ const q=await getDocs(query(collection(db,'videoPosts'),where('status','==','pending'),orderBy('createdAt','asc')));
+ $('queue').replaceChildren();
+ if(!q.size)el($('queue'),'p','کوئی زیرِ جائزہ درخواست نہیں۔');
+ for(const d of q.docs){
+  const v=d.data(),c=el($('queue'),'article','');c.className='queue-card';
+  el(c,'h3',v.title||'بغیر عنوان');if(v.caption)el(c,'p',v.caption);
+  if(v.videoType==='upload'&&v.storagePath){
+   try{const player=el(c,'video');player.controls=true;player.preload='metadata';player.playsInline=true;player.src=await getDownloadURL(ref(storage,v.storagePath))}
+   catch{el(c,'p','اپلوڈ فائل ابھی دستیاب نہیں؛ اس درخواست کو منظور نہ کریں۔')}
+   el(c,'p','اپلوڈ حالت: '+(v.uploadState||'نامعلوم')+' · '+Math.round((v.sizeBytes||0)/1048576)+' MB');
+  }else if(v.videoUrl){const a=el(c,'a','پرانا بیرونی لنک کھولیں ↗');a.href=v.videoUrl;a.target='_blank';a.rel='noopener noreferrer'}
+  const ready=v.videoType!=='upload'||v.uploadState==='ready';
+  for(const [label,status] of [['منظور کریں','approved'],['مسترد کریں','rejected']]){
+   const b=el(c,'button',label);b.disabled=status==='approved'&&!ready;
+   b.title=b.disabled?'ویڈیو فائل اپلوڈ مکمل نہیں ہوئی۔':'';
+   b.onclick=async()=>{b.disabled=true;try{await updateDoc(doc(db,'videoPosts',d.id),{status,reviewedAt:serverTimestamp()});await load()}catch(e){alert('درخواست محفوظ نہیں ہوئی: '+e.message);b.disabled=false}}
+  }
+ }
+}
+onAuthStateChanged(auth,u=>{if(!u||u.email!==ADMIN){$('status').textContent='صرف مجاز ایڈمن رسائی حاصل کر سکتا ہے۔';return}$('status').textContent='ایڈمن لاگ اِن ہے۔';load().catch(e=>$('status').textContent='قطار لوڈ نہیں ہوئی: '+e.message)});
 </script></body></html>
