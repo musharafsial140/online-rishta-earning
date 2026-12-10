@@ -77,4 +77,11 @@ assert "$('resetPassword')?.addEventListener" in account_js, 'Password reset but
 assert 'passwordToggle?.addEventListener' in account_js, 'Password visibility button has no handler'
 assert '.account-layout' in account_css and '@media(max-width:720px)' in account_css, 'Responsive account layout styles are missing'
 assert 'createUserWithEmailAndPassword' in account_js and 'signInWithEmailAndPassword' in account_js, 'Existing Firebase sign-up/login flow missing'
+assert 'function validateAccountFields()' in account_js, 'Account form validation helper is missing'
+assert 'emailField.checkValidity()' in account_js and 'emailField.reportValidity()' in account_js, 'Email format validation is missing'
+assert 'passwordField.value.length < 6' in account_js, 'Password minimum length validation is missing'
+assert "button.disabled = true;" in account_js, 'Auth duplicate-submit protection is missing'
+assert "button.disabled = !!user;" in account_js, 'Auth button state is not restored after request'
+assert "$('signup').hidden = !!user;" in account_js and "$('logout').hidden = !user;" in account_js, 'Signed-in account actions are not toggled'
+
 print('RoGo registration screen audit passed.')
