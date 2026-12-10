@@ -518,6 +518,54 @@
     return '+92';
   };
   function translateText(text,lang){const key=text.trim();return translations[key]?.[lang]||text;}
+  const countryRegions = {
+    Pakistan: ['Punjab','Sindh','Khyber Pakhtunkhwa','Balochistan','Islamabad Capital Territory','Gilgit-Baltistan','Azad Jammu and Kashmir'],
+    India: ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi','Jammu and Kashmir','Ladakh'],
+    'Saudi Arabia': ['Riyadh Region','Makkah Region','Madinah Region','Eastern Province','Asir Region','Tabuk Region','Hail Region','Northern Borders Region','Jazan Region','Najran Region','Al Bahah Region','Al Jawf Region','Qassim Region'],
+    'United Arab Emirates': ['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'],
+    Bangladesh: ['Dhaka','Chattogram','Rajshahi','Khulna','Barishal','Sylhet','Rangpur','Mymensingh']
+  };
+  const countryCities = {
+    India: ['Delhi','Mumbai','Bengaluru','Hyderabad','Chennai','Kolkata','Ahmedabad','Pune','Jaipur','Lucknow','Chandigarh','Amritsar','Ludhiana','Surat','Indore','Bhopal'],
+    'Saudi Arabia': ['Riyadh','Jeddah','Makkah','Madinah','Dammam','Khobar','Taif','Tabuk','Abha','Jazan','Yanbu','Jubail'],
+    'United Arab Emirates': ['Dubai','Abu Dhabi','Sharjah','Ajman','Al Ain','Ras Al Khaimah'],
+    Bangladesh: ['Dhaka','Chattogram','Sylhet','Khulna','Rajshahi','Barishal']
+  };
+  function setupCountrySelector(){
+    const select=document.getElementById('country');
+    if(!select)return;
+    if(!select.dataset.rogoReady){
+      select.dataset.rogoReady='1';
+      const current=select.value;
+      select.replaceChildren();
+      countries.forEach(([code,en,ur,hi,dial])=>{
+        const option=document.createElement('option');option.value=en;option.dataset.en=en;option.dataset.ur=ur;option.dataset.hi=hi;option.dataset.dial=dial;select.append(option);
+      });
+      const preferred=countries.find(x=>x[4]===defaultDialCode())?.[1]||'Pakistan';
+      select.value=current||preferred;
+      select.addEventListener('change',updateCountryRegions);
+    }
+    updateCountryRegions();
+    const lang=getLang();
+    select.querySelectorAll('option[data-en]').forEach(o=>o.textContent=lang==='ur'?o.dataset.ur:lang==='hi'?o.dataset.hi:o.dataset.en);
+  }
+  function updateCountryRegions(){
+    const country=document.getElementById('country')?.value||'Pakistan';
+    const list=document.getElementById('provinceOptions');
+    const province=document.getElementById('province');
+    if(list){
+      list.replaceChildren();
+      (countryRegions[country]||[]).forEach(name=>{const o=document.createElement('option');o.value=name;list.append(o);});
+    }
+    if(country!=='Pakistan'){
+      for(const id of ['districtOptions','tehsilOptions','cityOptions']){
+        const datalist=document.getElementById(id);if(datalist)datalist.replaceChildren();
+      }
+      const cityList=document.getElementById('cityOptions');
+      (countryCities[country]||[]).forEach(name=>{const o=document.createElement('option');o.value=name;cityList?.append(o);});
+    }
+    if(province)province.placeholder=country==='Pakistan'?'Select Province':country==='India'?'Select State':'Select Region / Province';
+  }
   function applyLanguage(lang){
     if(!langs.includes(lang)) lang='ur';
     localStorage.setItem('rogoLanguage',lang);
@@ -531,6 +579,8 @@
     for(const attr of ['title','alt']) document.querySelectorAll('['+attr+']').forEach(el=>{const key='rogo'+attr[0].toUpperCase()+attr.slice(1);const original=el.dataset[key]??el.getAttribute(attr);el.dataset[key]=original;el.setAttribute(attr,translateText(original,lang));});
     document.querySelectorAll('input[type="button"],input[type="submit"]').forEach(el=>{const original=el.dataset.rogoValue??el.value;el.dataset.rogoValue=original;el.value=translateText(original,lang);});
     document.querySelectorAll('[data-ur][data-en]').forEach(el=>{el.textContent=lang==='ur'?el.dataset.ur:lang==='en'?el.dataset.en:(el.dataset.hi||translateText(el.dataset.ur,lang));});
+    document.querySelectorAll('datalist option[value]').forEach(option=>{const original=option.dataset.rogoValue??option.value;option.dataset.rogoValue=original;option.value=translateText(original,lang);});
+    document.querySelectorAll('#country option[data-en]').forEach(option=>{option.textContent=lang==='ur'?option.dataset.ur:lang==='hi'?option.dataset.hi:option.dataset.en;});
     document.querySelectorAll('.rogo-country-code option[data-en]').forEach(o=>{o.textContent=o.value+' '+(lang==='ur'?o.dataset.ur:lang==='hi'?o.dataset.hi:o.dataset.en);});
     const select=document.getElementById('rogoLanguageSelect');if(select)select.value=lang;
     const legacy=document.getElementById('languageToggle');if(legacy)legacy.textContent=lang==='ur'?'English':lang==='en'?'हिन्दी':'اردو';
@@ -556,9 +606,9 @@
       input.dataset.countrySelectId=select.id='rogoCountry_'+Math.random().toString(36).slice(2,8);
     });
   }
-  addSelector();applyLanguage(getLang());setupCountryCodes();
+  addSelector();applyLanguage(getLang());setupCountryCodes();setupCountrySelector();
   const observer=new MutationObserver(records=>{
-    setupCountryCodes();
+    setupCountryCodes();setupCountrySelector();
     const lang=getLang();
     for(const record of records) for(const node of record.addedNodes){
       if(node.nodeType===Node.TEXT_NODE){const original=node.nodeValue;node.__rogoOriginal=original;node.nodeValue=translateText(original,lang);}
