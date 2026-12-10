@@ -35,6 +35,7 @@ function friendlyAuthError(error) {
     'auth/network-request-failed': 'انٹرنیٹ کنکشن چیک کرکے دوبارہ کوشش کریں۔',
     'auth/unauthorized-domain': 'یہ ویب سائٹ Firebase Authentication میں منظور شدہ نہیں۔'
   };
+  if (error?.message === 'PHONE_INVALID') return 'موبائل نمبر درست درج کریں۔';
   return messages[error?.code] || 'عمل مکمل نہیں ہو سکا۔ ای میل، پاس ورڈ اور انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
 }
 
@@ -66,6 +67,17 @@ $('signup').onclick = async () => {
       $('email').value,
       $('password').value
     );
+    const phoneField = $('phoneNumber');
+    const phoneDigits = (phoneField?.value || '').replace(/\\D/g, '');
+    if (phoneDigits) {
+      if (phoneDigits.length < 7 || phoneDigits.length > 15) throw new Error('PHONE_INVALID');
+      const dialCode = phoneField.closest('.rogo-phone-wrap')?.querySelector('.rogo-country-code')?.value || '+92';
+      await setDoc(doc(db, 'userPrivate', credential.user.uid), {
+        phoneE164: dialCode + phoneDigits.replace(/^0+/, ''),
+        phoneCountryCode: dialCode,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
     const inviterUid = new URLSearchParams(location.search).get('ref') || '';
     if (inviterUid && inviterUid !== credential.user.uid && inviterUid.length <= 128) {
       try {
