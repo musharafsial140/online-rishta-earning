@@ -41,6 +41,31 @@ try {
   const stranger = testEnv.authenticatedContext('stranger').firestore();
   const admin = testEnv.authenticatedContext('admin', { email: 'creationsm786@gmail.com' }).firestore();
   const anonymous = testEnv.unauthenticatedContext().firestore();
+  // Private phone details are owner-only and accept only the supported Pakistan SIM brands.
+  const privatePhone = doc(owner, 'userPrivate/pending-owner');
+  await assertSucceeds(setDoc(privatePhone, {
+    phoneE164: '+923001234567', phoneCountryCode: '+92',
+    phoneNetwork: 'Jazz', updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(privatePhone));
+  await assertFails(getDoc(doc(stranger, 'userPrivate/pending-owner')));
+  await assertFails(setDoc(doc(owner, 'userPrivate/invalid-network'), {
+    phoneE164: '+923001234567', phoneCountryCode: '+92',
+    phoneNetwork: 'Unknown', updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'userPrivate/invalid-phone'), {
+    phoneE164: 'not-a-phone', phoneCountryCode: '+92',
+    phoneNetwork: 'Jazz', updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(owner, 'userPrivate/international-phone'), {
+    phoneE164: '+14155552671', phoneCountryCode: '+1',
+    phoneNetwork: 'Other', updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'userPrivate/international-wrong-network'), {
+    phoneE164: '+14155552671', phoneCountryCode: '+1',
+    phoneNetwork: 'Jazz', updatedAt: serverTimestamp()
+  }));
+
 
   // Native RoGo video uploads remain private until upload completion and admin approval.
   const nativeVideo = {
