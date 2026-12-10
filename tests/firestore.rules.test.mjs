@@ -69,6 +69,8 @@ try {
     contentType: 'video/mp4', sizeBytes: 1024
   };
   await assertSucceeds(setDoc(doc(owner, 'videoPosts/native-test'), nativeVideo));
+  await assertFails(setDoc(doc(owner, 'videoPosts/bad-category'), { ...nativeVideo, category: 'fake-category' }));
+  await assertFails(setDoc(doc(owner, 'videoPosts/bad-ai-flag'), { ...nativeVideo, aiGenerated: 'yes' }));
   await assertSucceeds(getDoc(doc(owner, 'videoPosts/native-test')));
   await assertFails(getDoc(doc(stranger, 'videoPosts/native-test')));
   await assertFails(updateDoc(doc(owner, 'videoPosts/native-test'), { status: 'approved' }));
