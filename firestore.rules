@@ -125,14 +125,17 @@ service cloud.firestore {
     match /reports/{reportId} {
       allow create: if signedIn()
         && request.resource.data.keys().hasAll(['uid','module','subject','message','status','adminReply','createdAt'])
-        && request.resource.data.keys().hasOnly(['uid','module','subject','message','status','adminReply','createdAt','reportedUid','videoPostId'])
-        && (request.resource.data.module != 'video' || (request.resource.data.videoPostId is string && request.resource.data.videoPostId.size() > 0 && request.resource.data.videoPostId.size() <= 128 && exists(/databases/$(database)/documents/videoPosts/$(request.resource.data.videoPostId))))
+        && request.resource.data.keys().hasOnly(['uid','module','stage','category','subject','message','status','adminReply','createdAt','reportedUid','videoPostId','contactWhatsApp'])
+        && (!request.resource.data.keys().hasAny(['videoPostId']) || (request.resource.data.module == 'video' && request.resource.data.videoPostId is string && request.resource.data.videoPostId.size() > 0 && request.resource.data.videoPostId.size() <= 128 && exists(/databases/$(database)/documents/videoPosts/$(request.resource.data.videoPostId))))
         && (request.resource.data.module == 'video' || !request.resource.data.keys().hasAny(['videoPostId']))
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.module in ['rishta','earning','video','callchat','general']
+        && request.resource.data.module in ['rishta','earning','video','callchat','ads','general']
         && (request.resource.data.module != 'callchat' || (request.resource.data.reportedUid is string && request.resource.data.reportedUid.size() > 0 && request.resource.data.reportedUid.size() <= 128 && request.resource.data.reportedUid != request.auth.uid))
         && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 100
-        && request.resource.data.message is string && request.resource.data.message.size() <= 1500 && request.resource.data.message.split(' ').size() >= 100
+        && request.resource.data.message is string && request.resource.data.message.size() <= 1500 && request.resource.data.message.split(' ').size() >= 10
+        && request.resource.data.stage is string && request.resource.data.stage.size() <= 80
+        && request.resource.data.category is string && request.resource.data.category.size() <= 100
+        && (!request.resource.data.keys().hasAny(['contactWhatsApp']) || (request.resource.data.contactWhatsApp is string && request.resource.data.contactWhatsApp.size() <= 20))
         && request.resource.data.status == 'open' && request.resource.data.adminReply == '' && request.resource.data.createdAt is timestamp;
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminReply']) && request.resource.data.status in ['open','in_progress','resolved','rejected'] && request.resource.data.adminReply is string && request.resource.data.adminReply.size() <= 1500;
