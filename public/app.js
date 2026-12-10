@@ -3,6 +3,7 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, se
 import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc, updateDoc, onSnapshot, query, where, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig, firebaseVapidKey } from './firebase-config.js';
 import { getMessaging, getToken, isSupported, onMessage } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js';
+import { getCountries, getCountryCallingCode } from 'https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/+esm';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -60,7 +61,7 @@ $('signup').onclick = async () => {
   if (!validateAccountFields()) return;
   const phoneDigits = ($('phoneNumber')?.value || '').replace(/\D/g, '');
   const signupPhoneField = $('phoneNumber');
-  const signupDialCode = signupPhoneField?.closest('.rogo-phone-wrap')?.querySelector('.rogo-country-code')?.value || '+92';
+  const signupDialCode = $('phoneCountryCode')?.value || '+92';
   const normalizedPhone = phoneDigits.replace(/^0+/, '');
   const fullE164 = phoneDigits ? signupDialCode + normalizedPhone : '';
   if (phoneDigits && !/^\\+[1-9][0-9]{6,14}$/.test(fullE164)) {
@@ -79,7 +80,7 @@ $('signup').onclick = async () => {
     const phoneField = $('phoneNumber');
     const phoneDigits = (phoneField?.value || '').replace(/\D/g, '');
     if (phoneDigits) {
-      const dialCode = phoneField.closest('.rogo-phone-wrap')?.querySelector('.rogo-country-code')?.value || '+92';
+      const dialCode = $('phoneCountryCode')?.value || '+92';
       await setDoc(doc(db, 'userPrivate', credential.user.uid), {
         phoneE164: fullE164,
         phoneCountryCode: dialCode,
@@ -138,13 +139,42 @@ $('logout').onclick = async () => {
 };
 
 
+function populateRoGoCountryCodes() {
+  const select = $('phoneCountryCode');
+  if (!select) return;
+  try {
+    const names = new Intl.DisplayNames(['ur'], { type: 'region' });
+    const options = getCountries().map(country => ({
+      country,
+      dial: getCountryCallingCode(country),
+      name: names.of(country) || country
+    })).sort((a, b) => a.name.localeCompare(b.name, 'ur'));
+    const fragment = document.createDocumentFragment();
+    for (const item of options) {
+      const option = document.createElement('option');
+      option.value = '+' + item.dial;
+      option.textContent = item.name + ' (+' + item.dial + ')';
+      option.dataset.country = item.country;
+      if (item.country === 'PK') option.selected = true;
+      fragment.append(option);
+    }
+    select.replaceChildren(fragment);
+  } catch (error) {
+    console.warn('Country calling codes could not be loaded:', error);
+  }
+}
+populateRoGoCountryCodes();
+
 const passwordToggle = $('togglePassword');
 passwordToggle?.addEventListener('click', () => {
   const field = $('password');
   const showing = field.type === 'password';
   field.type = showing ? 'text' : 'password';
-  passwordToggle.textContent = showing ? 'پاس ورڈ چھپائیں' : 'پاس ورڈ دکھائیں';
+  passwordToggle.setAttribute('aria-label', showing ? 'پاس ورڈ چھپائیں' : 'پاس ورڈ دکھائیں');
   passwordToggle.setAttribute('aria-pressed', String(showing));
+  passwordToggle.innerHTML = showing
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a15 15 0 01-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 004-.8"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 });
 $('resetPassword')?.addEventListener('click', async () => {
   const email = $('email').value.trim();
