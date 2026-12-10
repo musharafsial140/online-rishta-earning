@@ -80,6 +80,7 @@ jobs:
         run: |
           node --check public/app.js
           node --check public/tutorials.js
+          node --check public/video-studio.js
 
       - name: Check inline JavaScript modules
         run: |
@@ -110,7 +111,7 @@ jobs:
                       self.scripts.append("".join(self.parts))
                       self.capture = False
 
-          for html_file in [Path("public/index.html"), Path("public/search.html"), Path("public/dashboard.html"), Path("public/rishta.html"), Path("public/earning.html"), Path("public/video.html"), Path("public/callchat.html"), Path("public/tutorial-admin.html"), Path("public/blue-tick.html"), Path("public/blue-tick-apply.html"), Path("public/blue-tick-admin.html")]:
+          for html_file in [Path("public/index.html"), Path("public/search.html"), Path("public/dashboard.html"), Path("public/rishta.html"), Path("public/earning.html"), Path("public/video.html"), Path("public/callchat.html"), Path("public/tutorial-admin.html"), Path("public/blue-tick.html"), Path("public/blue-tick-apply.html"), Path("public/blue-tick-admin.html"), Path("public/video-admin.html")]:
               parser = ModuleScripts()
               parser.feed(html_file.read_text(encoding="utf-8"))
               for number, source in enumerate(parser.scripts, start=1):
