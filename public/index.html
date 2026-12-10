@@ -202,24 +202,7 @@ try{const s=await getDocs(query(collection(db,'promotionRequests'),where('status
 </script>
   <footer><div class="wrap"><strong>RoGo App</strong><p data-ur="رشتہ بھی، اعتماد بھی، کمائی بھی" data-en="Rishta bhi, Aitmaad bhi, Kamai bhi">رشتہ بھی، اعتماد بھی، کمائی بھی</p><small>© RoGo App</small></div></footer>
 
-  <script>
-    (() => {
-      const button = document.getElementById('languageToggle');
-      let language = 'ur';
-      const languageOrder = ['ur', 'en', 'ar'];
-      button.addEventListener('click', () => {
-        language = languageOrder[(languageOrder.indexOf(language) + 1) % languageOrder.length];
-        document.documentElement.lang = language;
-        document.documentElement.dir = language === 'ur' ? 'rtl' : 'ltr';
-        document.querySelectorAll('[data-ur][data-en]').forEach(node => {
-          node.textContent = node.dataset[language] || node.dataset.ur || node.textContent;
-        });
-        button.textContent = language === 'ur' ? 'English' : language === 'en' ? 'العربية' : 'اردو';
-        const dateButton = document.getElementById('dateToggle');
-        if (dateButton) dateButton.textContent = language === 'ur' ? 'تاریخ' : language === 'en' ? 'Date' : 'التاريخ';
-      });
-    })();
-  </script>
+
 
   <script>
     (() => {
@@ -297,5 +280,6 @@ try{const s=await getDocs(query(collection(db,'promotionRequests'),where('status
   <script type="module" src="tutorials.js"></script>
   <script type="module" src="app.js"></script>
   <script src="clock-widget.js" defer></script>
+  <script src="language.js" defer></script>
 </body>
 </html>
