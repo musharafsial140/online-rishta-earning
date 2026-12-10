@@ -29,7 +29,13 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['phoneE164','phoneCountryCode','updatedAt'])
-        && (!request.resource.data.keys().hasAny(['phoneE164']) || (request.resource.data.phoneE164 is string && request.resource.data.phoneE164.matches('^\\\\+[1-9][0-9]{6,14} { allow read: if isAdmin(); allow write: if false; }
+        && request.resource.data.keys().hasAll(['phoneE164','phoneCountryCode','updatedAt'])
+        && request.resource.data.phoneE164 is string && request.resource.data.phoneE164.matches('^\\\\+[1-9][0-9]{6,14}$')
+        && request.resource.data.phoneCountryCode is string && request.resource.data.phoneCountryCode.matches('^\\\\+[1-9][0-9]{0,3}$')
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    match /admins/{document} { allow read: if isAdmin(); allow write: if false; }
     match /profiles/{profileId} {
       allow create: if signedIn() && request.auth.uid == profileId && request.resource.data.uid == request.auth.uid && validProfileData();
       allow read: if isAdmin() || (signedIn() && request.auth.uid == profileId) || resource.data.status == 'approved';
