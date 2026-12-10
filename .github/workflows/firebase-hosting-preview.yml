@@ -1,12 +1,9 @@
 name: RoGo Firebase Hosting Preview
-# Temporary, hosting-only preview; never deploy Firestore rules or indexes.
 
 on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
-  push:
-    branches: [feature/rishta-photo-preview]
 
 permissions:
   contents: read
