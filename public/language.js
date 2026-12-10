@@ -679,6 +679,17 @@
     "Khulna": { en: "Khulna", ur: "کھلنا", hi: "खुलना" },
     "Rajshahi": { en: "Rajshahi", ur: "راجشاہی", hi: "राजशाही" }
   });
+  Object.assign(translations, {
+    "ملک": { en: "Country", hi: "देश" },
+    "صوبہ / ریاست / علاقہ": { en: "Province / State / Region", hi: "प्रांत / राज्य / क्षेत्र" },
+    "صوبہ یا ریاست منتخب کریں": { en: "Select Province or State", hi: "प्रांत या राज्य चुनें" },
+    "Select Province": { en: "Select Province", hi: "प्रांत चुनें" },
+    "Select State": { en: "Select State", hi: "राज्य चुनें" },
+    "Select Region / Province": { en: "Select Region / Province", hi: "क्षेत्र / प्रांत चुनें" },
+    "Country calling code": { en: "Country Calling Code", hi: "देश का कॉलिंग कोड" },
+    "موبائل نمبر (اختیاری)": { en: "Mobile Number (Optional)", hi: "मोबाइल नंबर (वैकल्पिक)" },
+    "ملک کا کوڈ منتخب کریں۔ نمبر نجی رہے گا اور عوامی پروفائل پر نہیں دکھے گا۔": { en: "Choose your country code. Your number stays private and is not shown on your public profile.", hi: "अपना देश कोड चुनें। आपका नंबर निजी रहेगा और सार्वजनिक प्रोफ़ाइल पर नहीं दिखेगा।" }
+  });
   const langs = ['ur','en','hi'];
   const labels = {ur:'اردو',en:'English',hi:'हिन्दी'};
   const countries = [
