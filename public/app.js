@@ -197,7 +197,7 @@ async function loadMyProfile() {
     }
     const statusLabels = {pending:'منظوری کا انتظار ہے — فی الحال صرف آپ کو نظر آتا ہے۔', approved:'آپ کا پروفائل منظور ہو گیا ہے۔', rejected:'آپ کا پروفائل منظور نہیں ہوا۔ ایڈمن سے رابطہ کریں۔'};
     $('myProfileStatus').textContent = statusLabels[p.status] || 'پروفائل کی حالت: ' + (p.status || 'نامعلوم');
-    $('myProfileName').textContent = p.name || 'RoGo صارف';
+    $('myProfileName').replaceChildren(document.createTextNode(p.name || 'RoGo صارف')); if (p.creatorVerified === true) { const badge = document.createElement('span'); badge.className = 'rogo-verified-badge'; badge.setAttribute('role', 'img'); badge.setAttribute('aria-label', 'RoGo verified creator'); badge.title = 'RoGo Verified Creator'; badge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 16.2 4.9 12l-1.8 1.8 6.1 6.1L21 8.1l-1.8-1.8z"/></svg>'; $('myProfileName').append(' ', badge); }
     $('myProfileMeta').textContent = [p.age ? p.age + ' سال' : '', [p.city,p.chak].filter(Boolean).join('، '), p.education, p.profession].filter(Boolean).join(' • ');
     $('myProfileAbout').textContent = p.about || 'ابھی تعارف شامل نہیں کیا گیا۔';
     const avatar = $('myProfilePhoto');
