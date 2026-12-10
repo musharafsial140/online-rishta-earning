@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rogo-shell-v9';
+const CACHE_NAME = 'rogo-shell-v10';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -19,6 +19,7 @@ const APP_SHELL = [
   '/firebase-config.js',
   '/earning.html',
   '/video.html',
+  '/video-studio.js',
   '/callchat.html',
   '/search.html',
   '/blue-tick.html',
