@@ -120,3 +120,14 @@ assert 'فی الحال YouTube، Vimeo، Dailymotion یا TikTok کا HTTPS ل�
 assert 'خودکار ویڈیو ہوسٹنگ نہیں کرتا' in video, 'Video page must not imply hosted uploads are active'
 assert 'آڈیو/ویڈیو کال' in callchat or 'آڈیو کال' in callchat, 'Call & Chat page must clearly describe current calling limitation'
 print('RoGo honest-capability audit passed.')
+
+# Call & Chat must expose the signed-in user's own UID with a safe copy fallback.
+assert 'id="myUid" readonly' in callchat, 'Call & Chat must show the signed-in user UID as read-only'
+assert 'id="copyMyUid"' in callchat, 'Call & Chat must provide an own-UID copy control'
+assert 'id="uidStatus"' in callchat, 'UID copy feedback must be announced accessibly'
+assert "$('myUid').value=u.uid" in callchat, 'Signed-in user UID must populate after authentication'
+assert "$('copyMyUid').disabled=false" in callchat, 'UID copy must become available after sign-in'
+assert "navigator.clipboard.writeText(value)" in callchat, 'UID copy must use the browser clipboard when available'
+assert "$('myUid').select()" in callchat, 'UID copy must provide a manual selection fallback'
+assert "UID کاپی ہو گیا" in callchat and "UID منتخب کر دیا ہے" in callchat, 'UID copy outcomes must be explained to the user'
+print('RoGo Call & Chat UID sharing audit passed.')
