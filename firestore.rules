@@ -180,8 +180,8 @@ service cloud.firestore {
     match /videoPosts/{postId} {
       // Native RoGo uploads only. A post stays private until moderation.
       allow create: if signedIn()
-        && request.resource.data.keys().hasAll(['uid','title','caption','status','createdAt','videoType','format','uploadState','storagePath','contentType','sizeBytes'])
-        && request.resource.data.keys().hasOnly(['uid','title','caption','status','createdAt','videoType','format','uploadState','storagePath','contentType','sizeBytes'])
+        && request.resource.data.keys().hasAll(['uid','title','caption','status','createdAt','videoType','format','category','aiGenerated','aiVoice','aiEdited','aiThumbnail','uploadState','storagePath','contentType','sizeBytes'])
+        && request.resource.data.keys().hasOnly(['uid','title','caption','status','createdAt','videoType','format','category','aiGenerated','aiVoice','aiEdited','aiThumbnail','uploadState','storagePath','contentType','sizeBytes'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
@@ -190,6 +190,11 @@ service cloud.firestore {
         && request.resource.data.caption.size() <= 500
         && request.resource.data.videoType == 'upload'
         && request.resource.data.format in ['short','long']
+        && request.resource.data.category in ['entertainment','education','islamic','sports','gaming','news','comedy','music','technology','cooking','travel','beauty','kids','other']
+        && request.resource.data.aiGenerated is bool
+        && request.resource.data.aiVoice is bool
+        && request.resource.data.aiEdited is bool
+        && request.resource.data.aiThumbnail is bool
         && request.resource.data.uploadState == 'pending'
         && request.resource.data.storagePath is string
         && request.resource.data.storagePath.matches('^videoUploads/' + postId + '/[A-Za-z0-9._-]{1,100}$')
