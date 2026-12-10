@@ -106,6 +106,7 @@ try {
     name: 'Updated Name', province: 'Punjab', chak: 'Chak 140 EB North'
   }));
   await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { status: 'approved' }));
+  await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { creatorVerified: true, creatorVerifiedAt: serverTimestamp() }));
   await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { uid: 'stranger' }));
   await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { createdAt: serverTimestamp() }));
   await assertFails(updateDoc(doc(stranger, 'profiles/pending-owner'), { name: 'Hijack' }));
@@ -121,6 +122,9 @@ try {
 
   await assertSucceeds(getDoc(doc(admin, 'profiles/pending-owner')));
   await assertSucceeds(updateDoc(doc(admin, 'profiles/pending-owner'), { status: 'approved' }));
+  await assertSucceeds(updateDoc(doc(admin, 'profiles/approved-user'), { creatorVerified: true, creatorVerifiedAt: serverTimestamp() }));
+  const verifiedPublicProfile = await getDoc(doc(stranger, 'profiles/approved-user'));
+  if (verifiedPublicProfile.data()?.creatorVerified !== true) throw new Error('Admin-approved verified badge was not visible on the public profile.');
   await assertSucceeds(getDoc(doc(stranger, 'profiles/pending-owner')));
 
   await assertFails(setDoc(doc(owner, 'earningWithdrawals/unsafe-request'), {
