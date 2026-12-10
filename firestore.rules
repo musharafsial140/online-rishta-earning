@@ -26,17 +26,7 @@ service cloud.firestore {
         && request.resource.data.about is string && request.resource.data.about.size() <= 500
         && request.resource.data.photoUrl is string && (request.resource.data.photoUrl == '' || request.resource.data.photoUrl.matches('https://.*'))
         && (!request.resource.data.keys().hasAny(['qualificationFileName']) || (request.resource.data.qualificationFileName is string && request.resource.data.qualificationFileName.size() <= 150))
-        && (request.resource.data.type != 'ad' || (
-         request.resource.data.keys().hasAll(['advertiserName','advertiserCountry','websiteUrl','placements','targetApps'])
-         && request.resource.data.advertiserName is string && request.resource.data.advertiserName.size() > 0 && request.resource.data.advertiserName.size() <= 80
-         && request.resource.data.advertiserCountry is string && request.resource.data.advertiserCountry.size() > 0 && request.resource.data.advertiserCountry.size() <= 80
-         && request.resource.data.websiteUrl is string && (request.resource.data.websiteUrl == '' || request.resource.data.websiteUrl.matches('^https://.*'))
-         && request.resource.data.placements is list && request.resource.data.placements.size() > 0 && request.resource.data.placements.size() <= 4
-         && request.resource.data.placements.hasOnly(['profileFeed','videoPreRoll','videoMidRoll','videoPostRoll'])
-         && request.resource.data.targetApps is list && request.resource.data.targetApps.size() > 0 && request.resource.data.targetApps.size() <= 4
-         && request.resource.data.targetApps.hasOnly(['rishta','earning','video','callchat'])
-       ))
-       && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
     }
     match /userPrivate/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -470,6 +460,16 @@ service cloud.firestore {
       && request.resource.data.follow == get(/databases/$(database)/documents/promotionPlans/$(request.resource.data.planId)).data.follow
       && request.resource.data.details is string && request.resource.data.details.size() >= 5 && request.resource.data.details.size() <= 1000
       && request.resource.data.media is list && request.resource.data.media.size() <= 3
+      && (request.resource.data.type != 'ad' || (
+        request.resource.data.keys().hasAll(['advertiserName','advertiserCountry','websiteUrl','placements','targetApps'])
+        && request.resource.data.advertiserName is string && request.resource.data.advertiserName.size() > 0 && request.resource.data.advertiserName.size() <= 80
+        && request.resource.data.advertiserCountry is string && request.resource.data.advertiserCountry.size() > 0 && request.resource.data.advertiserCountry.size() <= 80
+        && request.resource.data.websiteUrl is string && (request.resource.data.websiteUrl == '' || request.resource.data.websiteUrl.matches('^https://.*'))
+        && request.resource.data.placements is list && request.resource.data.placements.size() > 0 && request.resource.data.placements.size() <= 4
+        && request.resource.data.placements.hasOnly(['profileFeed','videoPreRoll','videoMidRoll','videoPostRoll'])
+        && request.resource.data.targetApps is list && request.resource.data.targetApps.size() > 0 && request.resource.data.targetApps.size() <= 4
+        && request.resource.data.targetApps.hasOnly(['rishta','earning','video','callchat'])
+      ))
       && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
     allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     allow update: if isAdmin()
