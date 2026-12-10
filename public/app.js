@@ -58,7 +58,7 @@ $('signup').onclick = async () => {
         console.warn('Referral attribution was not saved:', referralError);
       }
     }
-    say('authMsg', 'Account created');
+    say('authMsg', 'اکاؤنٹ بن گیا ہے۔ RoGo میں خوش آمدید!');
   } catch (error) {
     console.warn('RoGo signup failed:', error);
     say('authMsg', friendlyAuthError(error));
@@ -72,7 +72,7 @@ $('login').onclick = async () => {
       $('email').value.trim(),
       $('password').value
     );
-    say('authMsg', 'Logged in');
+    say('authMsg', 'آپ کامیابی سے لاگ اِن ہو گئے ہیں۔');
   } catch (error) {
     console.warn('RoGo login failed:', error);
     say('authMsg', friendlyAuthError(error));
