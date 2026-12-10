@@ -38,11 +38,31 @@ function friendlyAuthError(error) {
   return messages[error?.code] || 'عمل مکمل نہیں ہو سکا۔ ای میل، پاس ورڈ اور انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
 }
 
+function validateAccountFields() {
+  const emailField = $('email');
+  const passwordField = $('password');
+  emailField.value = emailField.value.trim();
+  if (!emailField.checkValidity()) {
+    emailField.reportValidity();
+    emailField.focus();
+    return false;
+  }
+  if (!passwordField.value || passwordField.value.length < 6) {
+    say('authMsg', 'پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔');
+    passwordField.focus();
+    return false;
+  }
+  return true;
+}
+
 $('signup').onclick = async () => {
+  if (!validateAccountFields()) return;
+  const button = $('signup');
+  button.disabled = true;
   try {
     const credential = await createUserWithEmailAndPassword(
       auth,
-      $('email').value.trim(),
+      $('email').value,
       $('password').value
     );
     const inviterUid = new URLSearchParams(location.search).get('ref') || '';
@@ -62,20 +82,27 @@ $('signup').onclick = async () => {
   } catch (error) {
     console.warn('RoGo signup failed:', error);
     say('authMsg', friendlyAuthError(error));
+  } finally {
+    button.disabled = !!user;
   }
 };
 
 $('login').onclick = async () => {
+  if (!validateAccountFields()) return;
+  const button = $('login');
+  button.disabled = true;
   try {
     await signInWithEmailAndPassword(
       auth,
-      $('email').value.trim(),
+      $('email').value,
       $('password').value
     );
     say('authMsg', 'آپ کامیابی سے لاگ اِن ہو گئے ہیں۔');
   } catch (error) {
     console.warn('RoGo login failed:', error);
     say('authMsg', friendlyAuthError(error));
+  } finally {
+    button.disabled = !!user;
   }
 };
 
