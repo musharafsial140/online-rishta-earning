@@ -44,7 +44,94 @@
     "ویڈیو دیکھیں اور شیئر کریں ↗": { en: "Watch and Share Videos ↗", hi: "वीडियो देखें और साझा करें ↗" },
     "پیغام رسانی کھولیں ↗": { en: "Open Messaging ↗", hi: "मैसेजिंग खोलें ↗" },
     "صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔": { en: "For adults aged 18 and above.", hi: "केवल 18 वर्ष या उससे अधिक उम्र के लोगों के लिए।" }
-  };
+  Object.assign(translations, {
+    "لاگ آؤٹ": { en: "Log Out", hi: "लॉग आउट" },
+    "لاگ آؤٹ کریں": { en: "Log Out", hi: "लॉग आउट करें" },
+    "واپس": { en: "Back", hi: "वापस" },
+    "اگلا": { en: "Next", hi: "अगला" },
+    "پچھلا": { en: "Previous", hi: "पिछला" },
+    "محفوظ کریں": { en: "Save", hi: "सहेजें" },
+    "منسوخ کریں": { en: "Cancel", hi: "रद्द करें" },
+    "حذف کریں": { en: "Delete", hi: "हटाएँ" },
+    "ترمیم کریں": { en: "Edit", hi: "बदलें" },
+    "تلاش": { en: "Search", hi: "खोजें" },
+    "فلٹر": { en: "Filter", hi: "फ़िल्टर" },
+    "تمام": { en: "All", hi: "सभी" },
+    "مزید دیکھیں": { en: "View More", hi: "और देखें" },
+    "مزید لوڈ کریں": { en: "Load More", hi: "और लोड करें" },
+    "دوبارہ کوشش کریں": { en: "Try Again", hi: "फिर कोशिश करें" },
+    "لوڈ ہو رہا ہے…": { en: "Loading…", hi: "लोड हो रहा है…" },
+    "کوئی ریکارڈ موجود نہیں": { en: "No records found", hi: "कोई रिकॉर्ड नहीं मिला" },
+    "نام درج کریں": { en: "Enter Name", hi: "नाम दर्ज करें" },
+    "موبائل نمبر": { en: "Mobile Number", hi: "मोबाइल नंबर" },
+    "ملک منتخب کریں": { en: "Select Country", hi: "देश चुनें" },
+    "ملک کا کوڈ": { en: "Country Code", hi: "देश कोड" },
+    "پاس ورڈ بھول گئے؟": { en: "Forgot Password?", hi: "पासवर्ड भूल गए?" },
+    "پاس ورڈ تبدیل کریں": { en: "Change Password", hi: "पासवर्ड बदलें" },
+    "نیا پاس ورڈ": { en: "New Password", hi: "नया पासवर्ड" },
+    "پاس ورڈ کی تصدیق": { en: "Confirm Password", hi: "पासवर्ड की पुष्टि करें" },
+    "رجسٹر کریں": { en: "Register", hi: "रजिस्टर करें" },
+    "سائن اَپ": { en: "Sign Up", hi: "साइन अप" },
+    "سائن اِن": { en: "Sign In", hi: "साइन इन" },
+    "اکاؤنٹ بنائیں": { en: "Create Account", hi: "खाता बनाएँ" },
+    "اکاؤنٹ موجود ہے؟": { en: "Already have an account?", hi: "क्या आपका खाता पहले से है?" },
+    "پروفائل": { en: "Profile", hi: "प्रोफ़ाइल" },
+    "پروفائل کی تفصیل": { en: "Profile Details", hi: "प्रोफ़ाइल विवरण" },
+    "تصویر اپلوڈ کریں": { en: "Upload Photo", hi: "फ़ोटो अपलोड करें" },
+    "تصویر منتخب کریں": { en: "Choose Photo", hi: "फ़ोटो चुनें" },
+    "ڈگری / سرٹیفکیٹ اپلوڈ کریں": { en: "Upload Degree / Certificate", hi: "डिग्री / प्रमाणपत्र अपलोड करें" },
+    "اختیاری": { en: "Optional", hi: "वैकल्पिक" },
+    "ضروری": { en: "Required", hi: "ज़रूरी" },
+    "مرد": { en: "Male", hi: "पुरुष" },
+    "عورت": { en: "Female", hi: "महिला" },
+    "شادی شدہ": { en: "Married", hi: "विवाहित" },
+    "غیر شادی شدہ": { en: "Single", hi: "अविवाहित" },
+    "طلاق یافتہ": { en: "Divorced", hi: "तलाकशुदा" },
+    "بیوہ": { en: "Widowed", hi: "विधवा" },
+    "بیوہ / رنڈوا": { en: "Widowed", hi: "विधवा / विधुर" },
+    "تعلیم منتخب کریں": { en: "Select Education", hi: "शिक्षा चुनें" },
+    "پیشہ منتخب کریں": { en: "Select Profession", hi: "पेशा चुनें" },
+    "شہر منتخب کریں": { en: "Select City", hi: "शहर चुनें" },
+    "ضلع منتخب کریں": { en: "Select District", hi: "ज़िला चुनें" },
+    "عمر منتخب کریں": { en: "Select Age", hi: "उम्र चुनें" },
+    "اپنی معلومات درج کریں": { en: "Enter Your Details", hi: "अपनी जानकारी दर्ज करें" },
+    "تفصیل": { en: "Details", hi: "विवरण" },
+    "تاریخ": { en: "Date", hi: "तारीख" },
+    "وقت": { en: "Time", hi: "समय" },
+    "رقم": { en: "Amount", hi: "राशि" },
+    "والٹ": { en: "Wallet", hi: "वॉलेट" },
+    "بیلنس": { en: "Balance", hi: "बैलेंस" },
+    "ٹیم": { en: "Team", hi: "टीम" },
+    "دعوت دیں": { en: "Invite", hi: "आमंत्रित करें" },
+    "ویڈیو اپلوڈ کریں": { en: "Upload Video", hi: "वीडियो अपलोड करें" },
+    "ویڈیو دیکھیں": { en: "Watch Video", hi: "वीडियो देखें" },
+    "مختصر ویڈیو": { en: "Short Video", hi: "छोटा वीडियो" },
+    "لمبی ویڈیو": { en: "Long Video", hi: "लंबा वीडियो" },
+    "چینل": { en: "Channel", hi: "चैनल" },
+    "سبسکرائب": { en: "Subscribe", hi: "सब्सक्राइब करें" },
+    "پیغام": { en: "Message", hi: "संदेश" },
+    "پیغام بھیجیں": { en: "Send Message", hi: "संदेश भेजें" },
+    "کال کریں": { en: "Call", hi: "कॉल करें" },
+    "ویڈیو کال": { en: "Video Call", hi: "वीडियो कॉल" },
+    "آڈیو کال": { en: "Audio Call", hi: "ऑडियो कॉल" },
+    "آن لائن": { en: "Online", hi: "ऑनलाइन" },
+    "آف لائن": { en: "Offline", hi: "ऑफ़लाइन" },
+    "منظوری کے منتظر": { en: "Pending Approval", hi: "मंज़ूरी लंबित" },
+    "منظور شدہ": { en: "Approved", hi: "स्वीकृत" },
+    "مسترد": { en: "Rejected", hi: "अस्वीकृत" },
+    "درخواست جمع کروائیں": { en: "Submit Request", hi: "अनुरोध जमा करें" },
+    "رپورٹ کریں": { en: "Report", hi: "रिपोर्ट करें" },
+    "شکایت درج کریں": { en: "Submit a Report", hi: "शिकायत दर्ज करें" },
+    "واپس جائیں": { en: "Go Back", hi: "वापस जाएँ" },
+    "ہوم پیج": { en: "Home Page", hi: "होम पेज" },
+    "ایڈمن": { en: "Admin", hi: "एडमिन" },
+    "ڈیش بورڈ": { en: "Dashboard", hi: "डैशबोर्ड" },
+    "ترتیبات": { en: "Settings", hi: "सेटिंग्स" },
+    "زبان منتخب کریں": { en: "Choose Language", hi: "भाषा चुनें" },
+    "English منتخب کریں": { en: "Choose English", hi: "अंग्रेज़ी चुनें" },
+    "اردو منتخب کریں": { en: "Choose Urdu", hi: "उर्दू चुनें" },
+    "ہندی منتخب کریں": { en: "Choose Hindi", hi: "हिंदी चुनें" }
+  });
   const langs = ['ur','en','hi'];
   const labels = {ur:'اردو',en:'English',hi:'हिन्दी'};
   const countries = [
@@ -93,5 +180,18 @@
     });
   }
   addSelector();applyLanguage(getLang());setupCountryCodes();
-  new MutationObserver(()=>{setupCountryCodes();}).observe(document.body,{childList:true,subtree:true});
+  const observer=new MutationObserver(records=>{
+    setupCountryCodes();
+    const lang=getLang();
+    for(const record of records) for(const node of record.addedNodes){
+      if(node.nodeType===Node.TEXT_NODE){const original=node.nodeValue;node.__rogoOriginal=original;node.nodeValue=translateText(original,lang);}
+      else if(node.nodeType===Node.ELEMENT_NODE&&!node.matches('script,style,[data-no-translate]')){
+        const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let child;
+        while((child=walker.nextNode())){if(child.parentElement?.closest('script,style,textarea,[data-no-translate]'))continue;const original=child.nodeValue;child.__rogoOriginal=original;child.nodeValue=translateText(original,lang);}
+        node.querySelectorAll?.('[placeholder]').forEach(el=>{const original=el.getAttribute('placeholder');el.dataset.rogoPlaceholder=original;el.setAttribute('placeholder',translateText(original,lang));});
+        node.querySelectorAll?.('[aria-label]').forEach(el=>{const original=el.getAttribute('aria-label');el.dataset.rogoAria=original;el.setAttribute('aria-label',translateText(original,lang));});
+      }
+    }
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
 })();
