@@ -177,3 +177,6 @@ blue_tick_apply = (ROOT / 'blue-tick-apply.html').read_text(encoding='utf-8')
 assert "where('uid','==',current.uid)" in blue_tick_apply, 'Blue Tick duplicate check must be scoped to the signed-in user'
 assert "d.data().status==='pending'&&d.data().module===application.module" in blue_tick_apply, 'Duplicate pending requests must be blocked per service without requiring a new composite index'
 assert 'Earning، Video اور Call & Chat کے بیجز ابھی مکمل نہیں' in blue_tick_admin, 'Admin must not imply unsupported module badges are live'
+
+app_js = (ROOT / 'app.js').read_text(encoding='utf-8')
+assert "p.creatorVerified === true" in app_js and "$('myProfileName').append(' ', badge)" in app_js, 'The profile owner must see their approved Blue Tick'
