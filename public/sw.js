@@ -1,7 +1,8 @@
-const CACHE_NAME = 'rogo-shell-v8';
+const CACHE_NAME = 'rogo-shell-v9';
 const APP_SHELL = [
   '/',
   '/index.html',
+  '/design-preview.html',
   '/rishta.html',
   '/manifest-rishta.webmanifest',
   '/icons/rishta.svg',
