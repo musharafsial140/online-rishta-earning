@@ -30,8 +30,8 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['phoneE164','phoneCountryCode','updatedAt'])
         && request.resource.data.keys().hasAll(['phoneE164','phoneCountryCode','updatedAt'])
-        && request.resource.data.phoneE164 is string && request.resource.data.phoneE164.matches('^\\\\+[1-9][0-9]{6,14}$')
-        && request.resource.data.phoneCountryCode is string && request.resource.data.phoneCountryCode.matches('^\\\\+[1-9][0-9]{0,3}$')
+        && request.resource.data.phoneE164 is string && request.resource.data.phoneE164.matches('^\\+[1-9][0-9]{6,14}$')
+        && request.resource.data.phoneCountryCode is string && request.resource.data.phoneCountryCode.matches('^\\+[1-9][0-9]{0,3}$')
         && request.resource.data.updatedAt is timestamp;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
@@ -1700,7 +1700,7 @@ service cloud.firestore {
  }
 }
 )))
-        && (!request.resource.data.keys().hasAny(['phoneCountryCode']) || (request.resource.data.phoneCountryCode is string && request.resource.data.phoneCountryCode.matches('^\\\\+[1-9][0-9]{0,3} { allow read: if isAdmin(); allow write: if false; }
+        && request.resource.data.phoneCountryCode is string && request.resource.data.phoneCountryCode.matches('^\\+[1-9][0-9]{0,3}$')
     match /profiles/{profileId} {
       allow create: if signedIn() && request.auth.uid == profileId && request.resource.data.uid == request.auth.uid && validProfileData();
       allow read: if isAdmin() || (signedIn() && request.auth.uid == profileId) || resource.data.status == 'approved';
