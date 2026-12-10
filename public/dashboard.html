@@ -53,6 +53,7 @@
         <section class="card"><h3>RoGo Earning <span id="count-earning">(0)</span></h3><div id="queue-earning" class="grid"></div></section>
         <section class="card"><h3>RoGo Video <span id="count-video">(0)</span></h3><div id="queue-video" class="grid"></div></section>
         <section class="card"><h3>RoGo Call &amp; Chat <span id="count-callchat">(0)</span></h3><div id="queue-callchat" class="grid"></div></section>
+        <section class="card"><h3>RoGo Ads <span id="count-ads">(0)</span></h3><div id="queue-ads" class="grid"></div></section>
         <section class="card"><h3>عام مسئلہ / General <span id="count-general">(0)</span></h3><div id="queue-general" class="grid"></div></section>
       </div>
     </section>
@@ -99,7 +100,7 @@
     function clearItems() { $('items').replaceChildren(); }
 
     function clearReports() {
-      ['rishta','earning','video','callchat','general'].forEach(key => {
+      ['rishta','earning','video','callchat','ads','general'].forEach(key => {
         $('queue-' + key).replaceChildren();
         $('count-' + key).textContent = '(0)';
       });
@@ -170,17 +171,20 @@
           return;
         }
         message('کل ' + snapshot.size + ' شکایات موصول ہوئی ہیں۔');
-        const counts = {rishta:0,earning:0,video:0,callchat:0,general:0};
+        const counts = {rishta:0,earning:0,video:0,callchat:0,ads:0,general:0};
         snapshot.forEach(reportDoc => {
           const report = reportDoc.data();
           const card = document.createElement('article');
           card.className = 'profile card';
-          const modules = {rishta:'RoGo Rishta',earning:'RoGo Earning',video:'RoGo Video',callchat:'RoGo Call & Chat',general:'عام مسئلہ'};
+          const modules = {rishta:'RoGo Rishta',earning:'RoGo Earning',video:'RoGo Video',callchat:'RoGo Call & Chat',ads:'RoGo Ads',general:'عام مسئلہ'};
           const moduleKey = Object.prototype.hasOwnProperty.call(counts, report.module) ? report.module : 'general';
           counts[moduleKey]++;
           addText(card, 'h3', modules[report.module] || report.module);
+          addText(card, 'p', 'مرحلہ: ' + (report.stage || '—'));
+          addText(card, 'p', 'قسم: ' + (report.category || '—'));
           addText(card, 'p', 'موضوع: ' + report.subject);
           addText(card, 'p', 'تفصیل: ' + report.message);
+          if (report.contactWhatsApp) addText(card, 'p', 'نجی رابطہ WhatsApp: ' + report.contactWhatsApp);
           addText(card, 'p', 'صارف UID: ' + report.uid);
           addText(card, 'p', 'حالت: ' + report.status);
           addText(card, 'label', 'ایڈمن جواب');
