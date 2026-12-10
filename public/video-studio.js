@@ -106,7 +106,30 @@ async function loadNativeFeed(feed, mine) {
     if (!approved.size) feed.append(el('p', 'ابھی کوئی منظور شدہ RoGo ویڈیو نہیں۔'));
     for (const item of approved.docs) {
       const v = item.data(), card = el('article', undefined, 'vcard');
-      card.append(el('h3', v.title || 'RoGo Video'));
+      card.append(el('h3', (v.format === 'short' ? 'Short · ' : 'Long Video · ') + (v.title || 'RoGo Video')));
+      try {
+        const channelSnap = await getDoc(doc(db, 'videoChannels', v.uid));
+        if (channelSnap.exists()) {
+          const channel = channelSnap.data();
+          card.append(el('p', 'چینل: ' + channel.channelName + ' · @' + channel.handle));
+          if (currentUser && currentUser.uid !== v.uid) {
+            const subscriptionRef = doc(db, 'videoChannels', v.uid, 'subscribers', currentUser.uid);
+            const subscription = await getDoc(subscriptionRef);
+            const subscribe = el('button', subscription.exists() ? 'Subscribed' : 'Subscribe');
+            subscribe.type = 'button';
+            subscribe.onclick = async () => {
+              subscribe.disabled = true;
+              try {
+                const latest = await getDoc(subscriptionRef);
+                if (latest.exists()) { await deleteDoc(subscriptionRef); subscribe.textContent = 'Subscribe'; }
+                else { await setDoc(subscriptionRef, { uid: currentUser.uid, createdAt: serverTimestamp() }); subscribe.textContent = 'Subscribed'; }
+              } catch (error) { console.error('RoGo subscription failed:', error); subscribe.textContent = 'دوبارہ کوشش کریں'; }
+              finally { subscribe.disabled = false; }
+            };
+            card.append(subscribe);
+          }
+        }
+      } catch (error) { console.error('RoGo channel card failed:', error); }
       if (v.caption) card.append(el('p', v.caption));
       try {
         const player = el('video'); player.controls = true; player.preload = 'metadata'; player.playsInline = true;
@@ -164,5 +187,38 @@ async function loadNativeFeed(feed, mine) {
   } catch (error) { console.error('RoGo own uploads failed:', error); mine.append(el('p', 'آپ کی اپلوڈز لوڈ نہیں ہو سکیں۔')); }
 }
 
+async function loadChannelStats(target) {
+  if (!currentUser || !target) return;
+  try {
+    const subs = await getDocs(collection(db, 'videoChannels', currentUser.uid, 'subscribers'));
+    target.textContent = 'آپ کے چینل کے سبسکرائبرز: ' + subs.size;
+  } catch (error) { console.error('Channel stats failed:', error); target.textContent = 'سبسکرائبر معلومات دستیاب نہیں۔'; }
+}
+async function loadOwnChannel() {
+  channelReady = false;
+  if (!ui || !currentUser) {
+    if (ui) document.getElementById('rogoChannelStatus').textContent = 'چینل بنانے کے لیے لاگ اِن کریں۔';
+    return;
+  }
+  try {
+    const snap = await getDoc(doc(db, 'videoChannels', currentUser.uid));
+    if (snap.exists()) {
+      const channel = snap.data();
+      ui.channelName.value = channel.channelName || '';
+      ui.handle.value = channel.handle || '';
+      ui.description.value = channel.description || '';
+      channelReady = true;
+      document.getElementById('rogoChannelStatus').textContent = 'آپ کا چینل فعال ہے۔';
+      await loadChannelStats(ui.channelStats);
+    } else document.getElementById('rogoChannelStatus').textContent = 'ویڈیو اپلوڈ کرنے سے پہلے اپنا RoGo چینل بنائیں۔';
+  } catch (error) {
+    console.error('RoGo channel load failed:', error);
+    document.getElementById('rogoChannelStatus').textContent = 'چینل لوڈ نہیں ہو سکا۔';
+  }
+}
 const ui = buildStudio();
-onAuthStateChanged(auth, user => { currentUser = user; if (ui) void loadNativeFeed(ui.feed, ui.mine); });
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  void loadOwnChannel();
+  if (ui) void loadNativeFeed(ui.feed, ui.mine);
+});
