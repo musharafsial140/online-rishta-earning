@@ -16,12 +16,13 @@ async function load(){
  for(const d of q.docs){
   const v=d.data(),c=el($('queue'),'article','');c.className='queue-card';
   el(c,'h3',v.title||'بغیر عنوان');if(v.caption)el(c,'p',v.caption);
+  let playable=v.videoType!=='upload';
   if(v.videoType==='upload'&&v.storagePath){
-   try{const player=el(c,'video');player.controls=true;player.preload='metadata';player.playsInline=true;player.src=await getDownloadURL(ref(storage,v.storagePath))}
+   try{const player=el(c,'video');player.controls=true;player.preload='metadata';player.playsInline=true;player.src=await getDownloadURL(ref(storage,v.storagePath));playable=true}
    catch{el(c,'p','اپلوڈ فائل ابھی دستیاب نہیں؛ اس درخواست کو منظور نہ کریں۔')}
    el(c,'p','اپلوڈ حالت: '+(v.uploadState||'نامعلوم')+' · '+Math.round((v.sizeBytes||0)/1048576)+' MB');
   }else if(v.videoUrl){const a=el(c,'a','پرانا بیرونی لنک کھولیں ↗');a.href=v.videoUrl;a.target='_blank';a.rel='noopener noreferrer'}
-  const ready=v.videoType!=='upload'||v.uploadState==='ready';
+  const ready=v.videoType!=='upload'||(v.uploadState==='ready'&&playable);
   for(const [label,status] of [['منظور کریں','approved'],['مسترد کریں','rejected']]){
    const b=el(c,'button',label);b.disabled=status==='approved'&&!ready;
    b.title=b.disabled?'ویڈیو فائل اپلوڈ مکمل نہیں ہوئی۔':'';
