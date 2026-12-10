@@ -56,6 +56,7 @@ function validateAccountFields() {
 }
 
 $('signup').onclick = async () => {
+  $('password').setAttribute('autocomplete', 'new-password');
   if (!validateAccountFields()) return;
   const button = $('signup');
   button.disabled = true;
@@ -88,6 +89,7 @@ $('signup').onclick = async () => {
 };
 
 $('login').onclick = async () => {
+  $('password').setAttribute('autocomplete', 'current-password');
   if (!validateAccountFields()) return;
   const button = $('login');
   button.disabled = true;
