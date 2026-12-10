@@ -218,6 +218,33 @@ $('resetPassword')?.addEventListener('click', async () => {
   } finally { button.disabled = false; }
 });
 
+
+// Cascading Pakistan location selectors; unlisted towns remain typeable in the city field.
+const districtsByProvince={
+'پنجاب':['اٹک','بہاولنگر','بہاولپور','بھکر','چکوال','چنیوٹ','ڈی جی خان','فیصل آباد','گوجرانوالہ','گجرات','حافظ آباد','جھنگ','جہلم','قصور','خانیوال','خوشاب','لاہور','لیہ','لودھراں','منڈی بہاؤالدین','میانوالی','ملتان','مظفرگڑھ','مری','ننکانہ صاحب','ناروال','اوکاڑہ','پاکپتن','رحیم یار خان','راجن پور','راولپنڈی','ساہیوال','سرگودھا','شیخوپورہ','سیالکوٹ','ٹوبہ ٹیک سنگھ','وہاڑی'],
+'سندھ':['بدین','دادو','گھوٹکی','حیدرآباد','جیکب آباد','جامشورو','کراچی','کشمور','خیرپور','کورنگی','لاڑکانہ','ملیر','میرپورخاص','نوشہرو فیروز','سانگھڑ','شکارپور','سکھر','تھرپارکر','ٹھٹھہ','عمرکوٹ','ٹنڈو الہ یار','ٹنڈو محمد خان','شہید بینظیر آباد','سجاول'],
+'خیبر پختونخوا':['ایبٹ آباد','باجوڑ','بنوں','بٹگرام','بونیر','چارسدہ','ڈی آئی خان','ہنگو','ہری پور','کرک','کوہاٹ','کولئی پالس','لکی مروت','لوئر دیر','مالاکنڈ','مانسہرہ','مردان','مہمند','نوشہرہ','اورکزئی','پشاور','شانگلہ','صوابی','سوات','ٹانک','تورغر','اپر دیر','اپر کوہستان','لوئر کوہستان'],
+'بلوچستان':['آواران','بارکھان','چاغی','چمن','ڈیرہ بگٹی','گوادر','ہرنائی','حب','جعفرآباد','جھل مگسی','کچھی','قلات','کیچ','خاران','خضدار','کوہلو','لسبیلہ','لورالائی','مستونگ','موسیٰ خیل','نصیرآباد','نوشکی','پنجگور','قلعہ عبداللہ','قلعہ سیف اللہ','کوئٹہ','شیرانی','سبی','صحبت پور','سوراب','واشک','زیارت'],
+'اسلام آباد':['اسلام آباد'],
+'گلگت بلتستان':['گلگت','اسکردو','ہنزہ','نگر','غذر','گھانچے','شگر','کھرمنگ','دیامر','استور'],
+'آزاد کشمیر':['مظفرآباد','میرپور','کوٹلی','باغ','بھمبر','نیلم','حویلی','پونچھ','سدھنوتی']};
+const citiesByDistrict={'وہاڑی':['وہاڑی','میلسی','بورےوالا'],'لاہور':['لاہور','رائیونڈ','کاہنہ','شاہدرہ'],'ملتان':['ملتان','شجاع آباد','جلالپور پیر والا'],'ساہیوال':['ساہیوال','چیچہ وطنی'],'پاکپتن':['پاکپتن','عارف والا'],'خانیوال':['خانیوال','میاں چنوں','کبیر والا','جہانیاں'],'فیصل آباد':['فیصل آباد','جڑانوالہ','سمندری','تاندلیانوالہ'],'گوجرانوالہ':['گوجرانوالہ','وزیرآباد','نوشہرہ ورکاں'],'سیالکوٹ':['سیالکوٹ','ڈسکہ','پسرور'],'بہاولپور':['بہاولپور','احمدپور شرقیہ','حاصل پور'],'رحیم یار خان':['رحیم یار خان','صادق آباد','خانپور','لیاقت پور'],'کراچی':['کراچی'],'حیدرآباد':['حیدرآباد','قاسم آباد'],'پشاور':['پشاور'],'مردان':['مردان'],'کوئٹہ':['کوئٹہ'],'راولپنڈی':['راولپنڈی','ٹیکسلا','گوجر خان'],'سرگودھا':['سرگودھا','بھلوال','شاہ پور'],'اوکاڑہ':['اوکاڑہ','دیپالپور','رینالہ خورد'],'قصور':['قصور','پتوکی','چونیاں']};
+function refreshProfileDistricts(selected='') {
+  const province=$('province')?.value||''; const district=$('district'); if(!district)return;
+  const options=districtsByProvince[province]||[];
+  district.replaceChildren(new Option('ضلع منتخب کریں',''),...options.map(x=>new Option(x,x)));
+  district.disabled=!province; if(selected&&options.includes(selected))district.value=selected;
+  refreshProfileCities();
+}
+function refreshProfileCities(selected='') {
+  const district=$('district')?.value||'', list=$('cityOptions'), city=$('city'); if(!list||!city)return;
+  const options=citiesByDistrict[district]||[];
+  list.replaceChildren(...options.map(x=>new Option(x,x)));
+  if(selected)city.value=selected;
+}
+$('province')?.addEventListener('change',()=>{refreshProfileDistricts();$('city').value='';});
+$('district')?.addEventListener('change',()=>{refreshProfileCities();$('city').value='';});
+
 function ensureMyProfilePanel() {
   if (myProfilePanelReady) return;
   const profileSection = $('profile');
@@ -264,7 +291,7 @@ async function loadMyProfile() {
     editingPendingProfile = p.status === 'pending';
     const editableFields = ['name','gender','age','province','district','tehsil','city','chak','education','profession','about','photoUrl'];
     if (editingPendingProfile) {
-      editableFields.forEach(id => { if ($(id)) $(id).value = p[id] ?? ''; });
+      if($('province'))$('province').value=p.province||'';refreshProfileDistricts(p.district||'');if($('tehsil'))$('tehsil').value=p.tehsil||'';if($('city'))$('city').value=p.city||'';if($('chak'))$('chak').value=p.chak||'';['name','gender','age','education','profession','about','photoUrl'].forEach(id => { if ($(id)) $(id).value = p[id] ?? ''; });
       $('submitProfile').textContent = 'تبدیلی محفوظ کریں';
       const preview = $('photoPreview');
       if (p.photoUrl && p.photoUrl.startsWith('https://')) { preview.src = p.photoUrl; preview.hidden = false; }
@@ -305,6 +332,8 @@ onAuthStateChanged(auth, currentUser => {
   ['name','gender','age','province','district','tehsil','city','chak','education','profession','about','photoUrl'].forEach(id => {
     if ($(id)) $(id).value = '';
   });
+  if($('district'))$('district').disabled=true;
+  if($('cityOptions'))$('cityOptions').replaceChildren();
   const preview = $('photoPreview');
   if (preview) {
     preview.hidden = true;
