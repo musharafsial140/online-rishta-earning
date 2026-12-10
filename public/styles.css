@@ -472,3 +472,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .rogo-earning-page main>section.card{padding:17px;border-radius:18px}
  .rogo-earning-page .earn-card{padding:17px}
 }
+
+.password-input-wrap{display:flex;align-items:stretch;gap:6px}.password-input-wrap input{flex:1;min-width:0}.password-eye{width:48px;flex:0 0 48px;padding:8px;background:#fff;color:#171b28;border:1px solid #d9d7d1;font-size:21px}.password-eye:hover{background:#f7f2f8}.password-field{margin:8px 0 12px}
