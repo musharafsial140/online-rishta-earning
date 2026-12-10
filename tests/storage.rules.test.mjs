@@ -49,13 +49,17 @@ try {
   ));
 
   await assertFails(uploadBytes(ownFile, image('owner overwrite')));
+  console.log('PASS checkpoint: owner overwrite denied');
   await assertFails(deleteObject(ownFile));
+  console.log('PASS checkpoint: owner delete denied');
 
   await assertSucceeds(uploadBytes(
     ref(admin, 'promotionUploads/media-owner/banner.png'),
     image('admin replacement')
   ));
+  console.log('PASS checkpoint: admin replacement');
   await assertSucceeds(deleteObject(ref(admin, 'promotionUploads/media-owner/banner.png')));
+  console.log('PASS checkpoint: admin delete');
 
   console.log('PASS: Storage owner paths, private reads, admin access, content-type and size limits, and admin-only update/delete rules.');
 } finally {
