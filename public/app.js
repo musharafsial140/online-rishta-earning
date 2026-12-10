@@ -184,7 +184,7 @@ async function loadMyProfile() {
     }
     const p = snap.data();
     editingPendingProfile = p.status === 'pending';
-    const editableFields = ['name','gender','age','province','district','tehsil','city','education','profession','about','photoUrl'];
+    const editableFields = ['name','gender','age','province','district','tehsil','city','chak','education','profession','about','photoUrl'];
     if (editingPendingProfile) {
       editableFields.forEach(id => { if ($(id)) $(id).value = p[id] ?? ''; });
       $('submitProfile').textContent = 'تبدیلی محفوظ کریں';
@@ -198,7 +198,7 @@ async function loadMyProfile() {
     const statusLabels = {pending:'منظوری کا انتظار ہے — فی الحال صرف آپ کو نظر آتا ہے۔', approved:'آپ کا پروفائل منظور ہو گیا ہے۔', rejected:'آپ کا پروفائل منظور نہیں ہوا۔ ایڈمن سے رابطہ کریں۔'};
     $('myProfileStatus').textContent = statusLabels[p.status] || 'پروفائل کی حالت: ' + (p.status || 'نامعلوم');
     $('myProfileName').textContent = p.name || 'RoGo صارف';
-    $('myProfileMeta').textContent = [p.age ? p.age + ' سال' : '', p.city, p.education, p.profession].filter(Boolean).join(' • ');
+    $('myProfileMeta').textContent = [p.age ? p.age + ' سال' : '', [p.city,p.chak].filter(Boolean).join('، '), p.education, p.profession].filter(Boolean).join(' • ');
     $('myProfileAbout').textContent = p.about || 'ابھی تعارف شامل نہیں کیا گیا۔';
     const avatar = $('myProfilePhoto');
     if (typeof p.photoUrl === 'string' && p.photoUrl.startsWith('https://')) {
@@ -224,7 +224,7 @@ onAuthStateChanged(auth, currentUser => {
   user = currentUser;
   // Clear any previous account's private profile data before loading the next account.
   editingPendingProfile = false;
-  ['name','gender','age','province','district','tehsil','city','education','profession','about','photoUrl'].forEach(id => {
+  ['name','gender','age','province','district','tehsil','city','chak','education','profession','about','photoUrl'].forEach(id => {
     if ($(id)) $(id).value = '';
   });
   const preview = $('photoPreview');
@@ -276,6 +276,7 @@ $('submitProfile').onclick = async () => {
   const district = $('district').value.trim();
   const tehsil = $('tehsil').value.trim();
   const city = $('city').value.trim();
+  const chak = $('chak').value.trim();
   const education = $('education').value.trim();
   const profession = $('profession').value.trim();
   const about = $('about').value.trim();
@@ -293,7 +294,7 @@ $('submitProfile').onclick = async () => {
     return say('profileMsg', 'رشتہ پروفائل کے لیے عمر 18 سے 100 سال ہونی چاہیے۔');
   }
 
-  if (name.length > 80 || province.length > 80 || district.length > 80 || tehsil.length > 80 || city.length > 80 ||
+  if (name.length > 80 || province.length > 80 || district.length > 80 || tehsil.length > 80 || city.length > 80 || chak.length > 80 ||
       education.length > 100 || profession.length > 100 ||
       about.length > 500) {
     return say('profileMsg', 'کسی خانے کی معلومات بہت لمبی ہیں۔ مختصر کریں۔');
@@ -317,6 +318,7 @@ $('submitProfile').onclick = async () => {
     district,
     tehsil,
     city,
+    chak,
     education,
     profession,
     about,
@@ -424,8 +426,10 @@ $('submitReport').onclick = async () => {
   if (!user) return say('reportMsg', 'شکایت جمع کرنے سے پہلے لاگ اِن کریں۔');
   const module = $('reportModule').value;
   const subject = $('reportSubject').value.trim();
-  const message = $('reportMessage').value.trim();
+  const message = $('reportMessage').value.trim().split(/\s+/).filter(Boolean).join(' ');
+  const reportWordCount = message ? message.split(' ').length : 0;
   if (!subject || !message) return say('reportMsg', 'موضوع اور شکایت کی تفصیل دونوں درج کریں۔');
+  if (reportWordCount < 100) return say('reportMsg', 'رپورٹ کم از کم 100 الفاظ میں لکھیں۔ ابھی ' + reportWordCount + ' الفاظ ہیں۔');
   if (subject.length > 100 || message.length > 1500) return say('reportMsg', 'متن مقررہ حد سے زیادہ ہے۔');
   const button = $('submitReport');
   reporting = true;
