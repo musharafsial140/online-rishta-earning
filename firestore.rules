@@ -41,9 +41,9 @@ service cloud.firestore {
         && request.resource.data.phoneCountryCode.size() <= 4
         && request.resource.data.phoneCountryCode.matches('^\\+[1-9][0-9]{0,2}')
         && request.resource.data.phoneNetwork is string
-        && request.resource.data.phoneNetwork in ['Jazz','Zong','Telenor','Ufone','Other']
+        && request.resource.data.phoneNetwork in ['Jazz','Zong','Telenor','Ufone','SCOM','Onic','Other']
         && (request.resource.data.phoneCountryCode == '+92'
-          ? request.resource.data.phoneNetwork in ['Jazz','Zong','Telenor','Ufone']
+          ? request.resource.data.phoneNetwork in ['Jazz','Zong','Telenor','Ufone','SCOM','Onic']
           : request.resource.data.phoneNetwork == 'Other')
         && request.resource.data.updatedAt is timestamp;
       allow delete: if signedIn() && request.auth.uid == uid;
@@ -133,8 +133,8 @@ service cloud.firestore {
         && (request.resource.data.module != 'callchat' || (request.resource.data.reportedUid is string && request.resource.data.reportedUid.size() > 0 && request.resource.data.reportedUid.size() <= 128 && request.resource.data.reportedUid != request.auth.uid))
         && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 100
         && request.resource.data.message is string && request.resource.data.message.size() <= 1500 && request.resource.data.message.split(' ').size() >= 10
-        && request.resource.data.stage is string && request.resource.data.stage.size() <= 80
-        && request.resource.data.category is string && request.resource.data.category.size() <= 100
+        && (!request.resource.data.keys().hasAny(['stage']) || (request.resource.data.stage is string && request.resource.data.stage.size() <= 80))
+        && (!request.resource.data.keys().hasAny(['category']) || (request.resource.data.category is string && request.resource.data.category.size() <= 100))
         && (!request.resource.data.keys().hasAny(['contactWhatsApp']) || (request.resource.data.contactWhatsApp is string && request.resource.data.contactWhatsApp.size() <= 20))
         && request.resource.data.status == 'open' && request.resource.data.adminReply == '' && request.resource.data.createdAt is timestamp;
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
