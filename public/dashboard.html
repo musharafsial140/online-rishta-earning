@@ -46,6 +46,7 @@
         <p id="notifyMsg" role="status" aria-live="polite"></p>
       </div>
     </section>
+    <section class="card"><h3>RoGo Live Support چیٹس</h3><p>صارفین کے براہِ راست پیغامات اور سپورٹ جوابات۔</p><button id="refreshSupportChats" type="button" hidden>Live Chats دوبارہ لوڈ کریں</button><div id="supportChatQueue" class="grid"></div></section>
     <section>
       <h3>منظوری کے منتظر پروفائلز</h3>
       <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
@@ -154,6 +155,31 @@
       } finally {
         $('refreshApproved').disabled = false;
       }
+    }
+
+
+    async function loadSupportChats() {
+      const target = $('supportChatQueue');
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) { target.replaceChildren(); return; }
+      $('refreshSupportChats').disabled = true;
+      target.replaceChildren();
+      try {
+        const chats = await getDocs(collection(db,'supportChats'));
+        if (chats.empty) { addText(target,'p','ابھی کوئی Live Chat موصول نہیں ہوئی۔'); return; }
+        for (const chatDoc of chats.docs) {
+          const chat = chatDoc.data(), card = document.createElement('article');
+          card.className = 'profile card';
+          addText(card,'h3','RoGo Live Chat — '+(chat.module || 'general'));
+          addText(card,'p','صارف UID: '+chat.uid+' | حالت: '+chat.status);
+          const messages = await getDocs(collection(db,'supportChats',chatDoc.id,'messages'));
+          messages.docs.map(x=>x.data()).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)).forEach(m=>addText(card,'p',(m.uid===chat.uid?'صارف: ':'سپورٹ: ')+m.text));
+          const field=document.createElement('textarea');field.maxLength=1500;field.rows=2;field.placeholder='صارف کو جواب لکھیں';card.append(field);
+          const send=document.createElement('button');send.type='button';send.textContent='جواب بھیجیں';
+          send.addEventListener('click',async()=>{const value=field.value.trim();if(!value)return;send.disabled=true;try{await addDoc(collection(db,'supportChats',chatDoc.id,'messages'),{uid:auth.currentUser.uid,text:value,createdAt:serverTimestamp()});await updateDoc(doc(db,'supportChats',chatDoc.id),{lastMessage:value.slice(0,300),updatedAt:serverTimestamp()});field.value='';message('Live Chat جواب بھیج دیا گیا۔');}catch(e){message('جواب نہیں بھیجا جا سکا: '+e.message);}finally{send.disabled=false;}});
+          card.append(send);target.append(card);
+        }
+      } catch(error) { addText(target,'p','Live Chats لوڈ نہیں ہو سکیں: '+error.message); }
+      finally { $('refreshSupportChats').disabled=false; }
     }
 
     async function loadReports() {
@@ -350,6 +376,7 @@
     });
     $('refresh').addEventListener('click', loadPending);
     $('refreshReports').addEventListener('click', loadReports);
+    $('refreshSupportChats')?.addEventListener('click', loadSupportChats);
     $('refreshApproved').addEventListener('click', loadApproved);
 
     onAuthStateChanged(auth, user => {
@@ -357,9 +384,10 @@
       $('logout').hidden = !isAdmin;
       $('refresh').hidden = !isAdmin;
       $('refreshReports').hidden = !isAdmin;
+      $('refreshSupportChats').hidden = !isAdmin;
       $('refreshApproved').hidden = !isAdmin;
       $('login').disabled = isAdmin;
-      if (isAdmin) { loadPending(); loadReports(); loadApproved(); }
+      if (isAdmin) { loadPending(); loadReports(); loadApproved(); loadSupportChats(); }
       else {
         clearItems();
         message(user ? 'یہ اکاؤنٹ ایڈمن نہیں ہے۔' : 'ایڈمن ای میل اور پاس ورڈ سے لاگ اِن کریں۔');
