@@ -37,11 +37,11 @@ jobs:
           const rules = readFileSync('firestore.rules', 'utf8');
           const ruleTests = readFileSync('tests/firestore.rules.test.mjs', 'utf8');
           for (const network of ['Jazz', 'Zong', 'Telenor', 'Ufone']) {
-            if (!home.includes(`data-network="${network}"`)) {
+            if (!home.includes(`value="${network}"`)) {
               throw new Error(`Signup is missing the ${network} SIM network option`);
             }
           }
-          if (!app.includes('phoneNetworkButtons') || !app.includes('selectedPhoneNetwork')) {
+          if (!app.includes('phoneNetworkSelect') || !app.includes('selectedPhoneNetwork')) {
             throw new Error('Signup is missing clickable SIM selection handling');
           }
           if (
