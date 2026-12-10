@@ -66,6 +66,20 @@ jobs:
             throw new Error('Required approved-profile pagination index is missing');
           }
 
+          const hasVideoFeedIndex = indexes.indexes.some(index =>
+            index.collectionGroup === 'videoPosts' &&
+            ['status', 'videoType', 'uploadState'].every(field => index.fields.some(item => item.fieldPath === field && item.order === 'ASCENDING')) &&
+            index.fields.some(item => item.fieldPath === 'createdAt' && item.order === 'DESCENDING')
+          );
+          const hasMyUploadsIndex = indexes.indexes.some(index =>
+            index.collectionGroup === 'videoPosts' &&
+            ['uid', 'videoType'].every(field => index.fields.some(item => item.fieldPath === field && item.order === 'ASCENDING')) &&
+            index.fields.some(item => item.fieldPath === 'createdAt' && item.order === 'DESCENDING')
+          );
+          if (!hasVideoFeedIndex || !hasMyUploadsIndex) {
+            throw new Error('Required RoGo video feed indexes are missing');
+          }
+
           if (!pkg.scripts.deploy.includes('firestore:indexes')) {
             throw new Error('Full deploy script must publish Firestore indexes');
           }
