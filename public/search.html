@@ -48,7 +48,7 @@ async function load(reset=false){
  loading=true;$('results').setAttribute('aria-busy','true');const button=$('go'),more=$('loadMore');button.disabled=true;more.disabled=true;button.textContent='تلاش جاری ہے…';more.textContent='مزید لوڈ ہو رہے ہیں…';$('msg').textContent='منظور شدہ پروفائلز تلاش ہو رہے ہیں…';
  try{
   const f=filters();
-  const hasTextFilter=Boolean(f.province||f.district||f.tehsil||f.city||f.education||f.profession||f.gender);
+  const hasTextFilter=Boolean(f.province||f.district||f.tehsil||f.city||f.chak||f.education||f.profession||f.gender);
   const profiles=[];
   let pagesScanned=0;
   do{
@@ -68,8 +68,8 @@ async function load(reset=false){
  }catch(error){$('msg').textContent='پروفائل لوڈ نہیں ہو سکے۔ براہِ کرم انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔';console.error('RoGo profile search failed:',error)}
  finally{loading=false;$('results').setAttribute('aria-busy','false');button.disabled=false;more.disabled=false;button.textContent='پروفائل تلاش کریں';more.textContent='مزید پروفائلز دیکھیں'}
 }
-$('go').onclick=()=>load(true);$('loadMore').onclick=()=>load(false);$('clearFilters').onclick=()=>{['province','district','tehsil','city','education','profession','gender'].forEach(id=>$(id).value='');load(true)};
-['province','district','tehsil','city','education','profession','gender'].forEach(id=>$(id).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();load(true)}}));
+$('go').onclick=()=>load(true);$('loadMore').onclick=()=>load(false);$('clearFilters').onclick=()=>{['province','district','tehsil','city','chak','education','profession','gender'].forEach(id=>$(id).value='');load(true)};
+['province','district','tehsil','city','chak','education','profession','gender'].forEach(id=>$(id).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();load(true)}}));
 load(true);
 </script>
 </body></html>
