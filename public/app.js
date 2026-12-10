@@ -69,6 +69,11 @@ $('signup').onclick = async () => {
     $('phoneNumber').focus();
     return;
   }
+  if (phoneDigits && signupDialCode === '+92' && !selectedPhoneNetwork) {
+    say('authMsg', 'پاکستانی موبائل نمبر کے لیے اپنی SIM کمپنی منتخب کریں۔');
+    phoneNetworkPicker?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   const button = $('signup');
   button.disabled = true;
   try {
@@ -84,6 +89,7 @@ $('signup').onclick = async () => {
       await setDoc(doc(db, 'userPrivate', credential.user.uid), {
         phoneE164: fullE164,
         phoneCountryCode: dialCode,
+        phoneNetwork: dialCode === '+92' ? selectedPhoneNetwork : 'Other',
         updatedAt: serverTimestamp()
       }, { merge: true });
     }
@@ -164,6 +170,28 @@ function populateRoGoCountryCodes() {
   }
 }
 populateRoGoCountryCodes();
+
+let selectedPhoneNetwork = '';
+const phoneNetworkPicker = $('phoneNetworkPicker');
+const phoneNetworkButtons = [...document.querySelectorAll('.phone-network-option')];
+function selectPhoneNetwork(network) {
+  selectedPhoneNetwork = network;
+  phoneNetworkButtons.forEach(button => {
+    const selected = button.dataset.network === network;
+    button.classList.toggle('is-selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+}
+phoneNetworkButtons.forEach(button => button.addEventListener('click', () => selectPhoneNetwork(button.dataset.network)));
+$('phoneCountryCode')?.addEventListener('change', () => {
+  const isPakistan = $('phoneCountryCode').value === '+92';
+  if (phoneNetworkPicker) phoneNetworkPicker.hidden = !isPakistan;
+  if (!isPakistan) selectPhoneNetwork('');
+});
+$('phoneNumber')?.addEventListener('input', () => {
+  if (!$('phoneNumber').value.trim()) selectPhoneNetwork('');
+});
+if (phoneNetworkPicker) phoneNetworkPicker.hidden = $('phoneCountryCode')?.value !== '+92';
 
 const passwordToggle = $('togglePassword');
 passwordToggle?.addEventListener('click', () => {
