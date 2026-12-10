@@ -122,3 +122,79 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline-color:#e3b84e}
 
 /* Clear hints for searchable, free-typing profile fields */
 .field-help{font-size:12px;color:#697386;margin:4px 0 12px;line-height:1.7}.field-suggestions{margin:0 0 8px}.search-filters .field-help{margin-top:0}
+
+
+/* RoGo visual refresh — polished dashboard, profile flow and service identities */
+:root{--rogo-ink:#172033;--rogo-muted:#66748a;--rogo-border:#e5eaf1;--rogo-shadow:0 18px 48px rgba(25,42,70,.08)}
+body{background:#f5f7fb;color:var(--rogo-ink)}
+.site-header{background:linear-gradient(110deg,#101a2b 0%,#173c54 58%,#12665e 100%);border:0;box-shadow:0 8px 26px #10243b18}
+.brand-mark,.account-brand-mark{box-shadow:0 8px 20px #0c172b35}
+.hero{padding-top:clamp(42px,7vw,78px);padding-bottom:clamp(30px,5vw,56px)}
+.hero h1{letter-spacing:-.7px}
+.service-grid{gap:20px}
+.service-card{min-height:220px;border:1px solid #e7ebf2;border-radius:24px;padding:clamp(20px,3vw,28px);box-shadow:var(--rogo-shadow);background:linear-gradient(145deg,#fff,#fbfcff)}
+.service-card:after{width:190px;height:190px;inset-inline-end:-55px;bottom:-95px;opacity:.09}
+.service-card h3{font-size:21px;letter-spacing:-.2px}
+.service-card p{line-height:1.85}
+.service-card .service-link{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,white);border:1px solid color-mix(in srgb,var(--accent) 22%,white)}
+.service-icon{width:58px;height:58px;border-radius:19px;font-size:30px;box-shadow:inset 0 1px 0 #ffffffb0}
+.rishta-card{--accent:#c43d86}.earning-card{--accent:#b8891e}.video-card{--accent:#df2525}.chat-card{--accent:#1674d2}
+.card{border:1px solid var(--rogo-border);border-radius:22px;box-shadow:var(--rogo-shadow)}
+.account-screen{max-width:1060px;border:1px solid #e2e9f2;background:radial-gradient(circle at 8% 5%,#e7f7f3 0,transparent 34%),linear-gradient(145deg,#f7fbff,#fff 54%,#f8f5ff);box-shadow:0 28px 80px #14243a16}
+.account-layout{border-radius:26px;border-color:#e5ebf3;box-shadow:0 18px 48px #162d4614}
+.account-welcome{background:radial-gradient(circle at 95% 8%,#278e87 0,transparent 32%),linear-gradient(145deg,#10243b,#15536a 62%,#117a70);position:relative;overflow:hidden}
+.account-welcome:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff22;border-radius:50%;inset-inline-end:-105px;bottom:-100px;box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff06}
+.account-form-panel{padding:clamp(22px,4vw,46px)}
+.account-form-panel h2{color:#16243a;line-height:1.4}
+.account-field input{min-height:50px;border-radius:14px;background:#f8fafd}
+.account-actions button{min-height:52px;border-radius:14px}
+#profile{max-width:1000px;margin:24px auto;padding:clamp(18px,3vw,32px);border:1px solid #f0d4e3;background:linear-gradient(145deg,#fff,#fff8fc);box-shadow:0 20px 55px #c43d8610}
+#profile .section-heading{padding:0 0 16px;border-bottom:1px solid #f2dce8}
+#profile .section-heading h2{color:#a72f70}
+#profile .form-grid{gap:12px 18px}
+#profile .form-grid>div{padding:11px 13px 5px;border:1px solid #f0e5eb;border-radius:15px;background:#fff}
+#profile label{color:#4a3441}
+#profile input,#profile select,#profile textarea{border-color:#e8dce4;border-radius:12px;background:#fff}
+#profile input:focus,#profile select:focus,#profile textarea:focus{border-color:#d45a9a;box-shadow:0 0 0 4px #d45a9a18}
+#profile #submitProfile{width:100%;min-height:50px;margin-top:14px;background:linear-gradient(100deg,#b82f78,#db6097);border:0;border-radius:14px}
+#profile .notice{background:#fff0f7;border-color:#f2cde0;color:#783c5b}
+#profile .photo-preview-wrap{padding:10px 0}
+#profile .profile-photo-preview{width:124px;height:124px;border:4px solid #fff;outline:2px solid #edb7d2;box-shadow:0 10px 24px #a72f7020}
+#report{max-width:900px}
+#report textarea{min-height:140px}
+.help-center,.install-center{border-radius:24px}
+.help-guide-card{border-radius:18px;box-shadow:0 8px 24px #17203308}
+.app-toolbar{padding:22px 8px 12px}
+.app-workspace{border-radius:22px;box-shadow:0 18px 45px #17203312}
+body.embedded-earning{background:#fff9e9}
+body.embedded-earning .earn-hero{position:relative;overflow:hidden;background:radial-gradient(circle at 90% 0,#8e6b25 0,transparent 35%),linear-gradient(120deg,#17140e,#453514 70%,#6b5018);border-radius:24px;padding:clamp(24px,4vw,38px);box-shadow:0 18px 38px #80601924}
+body.embedded-earning .earn-hero:after{content:"";position:absolute;inset-inline-end:-42px;bottom:-105px;width:230px;height:230px;border:1px solid #e4bd5a55;border-radius:50%;box-shadow:0 0 0 24px #e4bd5a12,0 0 0 48px #e4bd5a0a}
+body.embedded-earning .earn-card,body.embedded-earning .task{border-radius:18px;box-shadow:0 10px 26px #8c691412}
+body.embedded-earning .card{border-color:#efe2c4}
+body.embedded-earning .earn-card .balance,body.embedded-earning .balance{color:#9b7014}
+body.embedded-earning button,body.embedded-earning .button{border-radius:12px;background:linear-gradient(100deg,#987018,#c69a36);border-color:#987018}
+body.embedded-video{background:#f6f7f9}
+body.embedded-video .vh{position:relative;overflow:hidden;background:radial-gradient(circle at 90% 0,#6b2020 0,transparent 34%),linear-gradient(125deg,#171717,#292929);border-radius:22px;padding:clamp(24px,4vw,38px);box-shadow:0 18px 38px #1112}
+body.embedded-video .vh:after{content:"▶";position:absolute;inset-inline-end:28px;bottom:8px;font-size:110px;color:#ffffff0d}
+body.embedded-video .vcard{border-radius:18px;padding:20px;box-shadow:0 10px 25px #1111}
+body.embedded-video .vcard a{display:inline-flex;margin-top:8px;padding:9px 15px;border-radius:99px;background:#e62117;color:#fff;text-decoration:none;font-weight:800}
+body.embedded-video button{border-radius:12px;background:#e62117;border-color:#e62117}
+body.embedded-callchat{background:#f1f7ff}
+body.embedded-callchat .card{border-radius:20px;box-shadow:0 12px 32px #1765ad12}
+body.embedded-callchat .chatbox{border-radius:18px;background:linear-gradient(180deg,#eaf3ff,#f7fbff)}
+body.embedded-callchat .bubble{border-radius:18px 18px 5px 18px;box-shadow:0 3px 9px #1765ad0b}
+body.embedded-callchat .bubble.mine{border-radius:18px 18px 18px 5px}
+body.embedded-callchat button{border-radius:12px;background:linear-gradient(100deg,#1268bd,#238fe0);border-color:#1268bd}
+body:has(#profilePanel) .hero{padding-bottom:30px}
+body:has(#profilePanel) #account,body:has(#profilePanel) #profilePanel{border-radius:24px;box-shadow:0 16px 42px #a52c6c10}
+body:has(#profilePanel) #profilePanel{border-color:#efc9dd;background:linear-gradient(145deg,#fff,#fff8fc)}
+body:has(#profilePanel) #profilePanel button{background:linear-gradient(100deg,#b82f78,#db6097);border-color:#b82f78}
+@media(max-width:720px){
+ .service-card{min-height:0;padding:21px;border-radius:20px}
+ .service-icon{width:52px;height:52px}
+ .account-screen{margin:16px auto 24px}
+ .account-layout{border-radius:20px}
+ #profile .form-grid{grid-template-columns:1fr;gap:8px}
+ #profile .form-grid>div{padding:8px 12px 3px}
+ .app-workspace{min-height:540px;height:76vh;border-radius:16px}
+}
