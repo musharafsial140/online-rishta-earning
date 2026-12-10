@@ -19,9 +19,12 @@ From this folder, with Firebase CLI installed and logged in:
 
 ## Not implemented
 RoGo Video now supports direct MP4/WebM uploads (up to 250 MB) to Firebase Storage,
-with private pending uploads and public playback only after admin approval. The
-creator channel system, subscriptions, Shorts/Long-form discovery feeds, transcoding,
-adaptive streaming, and creator monetization are not complete yet. Real-time chat,
+source-file uploads up to Full HD 1080p (including portrait 1080 × 1920), upload
+progress, private pending moderation, approved in-app playback, and a download action.
+Creator channels, subscriptions, Shorts/Long Video selection, likes, comments, and a
+20-video paginated feed with local title/caption and format filters are implemented.
+Server-side transcoding, adaptive streaming/HLS, CDN processing, 4K, creator analytics,
+and creator monetization are not complete yet. Real-time chat,
 audio/video calling, payments, payouts, and production-grade admin authorization
 also remain incomplete. Admin email checking in the browser/rules is a demo only;
 use trusted backend custom claims before launch. Do not collect CNIC documents or
