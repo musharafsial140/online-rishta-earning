@@ -47,8 +47,8 @@ function validateAccountFields() {
     emailField.focus();
     return false;
   }
-  if (!passwordField.value || passwordField.value.length < 6 || passwordField.value.length > 8) {
-    say('authMsg', 'پاس ورڈ 6 سے 8 حروف کے درمیان ہونا چاہیے۔');
+  if (!passwordField.value || passwordField.value.length < 6 || passwordField.value.length > 15) {
+    say('authMsg', 'پاس ورڈ 6 سے 15 حروف کے درمیان ہونا چاہیے۔');
     passwordField.focus();
     return false;
   }
