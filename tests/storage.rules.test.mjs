@@ -25,10 +25,15 @@ try {
 
   const ownFile = ref(owner, 'promotionUploads/media-owner/banner.png');
   await assertSucceeds(uploadBytes(ownFile, image()));
+  console.log('PASS checkpoint: owner upload');
   await assertSucceeds(getBytes(ownFile));
+  console.log('PASS checkpoint: owner read');
   await assertFails(getBytes(ref(stranger, 'promotionUploads/media-owner/banner.png')));
+  console.log('PASS checkpoint: stranger read denied');
   await assertSucceeds(getBytes(ref(admin, 'promotionUploads/media-owner/banner.png')));
+  console.log('PASS checkpoint: admin read');
   await assertFails(getBytes(ref(anonymous, 'promotionUploads/media-owner/banner.png')));
+  console.log('PASS checkpoint: anonymous read denied');
 
   await assertFails(uploadBytes(
     ref(stranger, 'promotionUploads/media-owner/stranger.png'),
