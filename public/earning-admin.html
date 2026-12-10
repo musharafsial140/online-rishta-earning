@@ -13,4 +13,5 @@ const videos=await getDocs(query(collection(db,'videoPosts'),where('status','=='
 }catch(e){say('لوڈ نہیں ہوا: '+e.message)}}
 $('exportReferrals').onclick=exportReferrals;$('login').onclick=()=>location.href='dashboard.html';$('reload').onclick=refresh;$('create').onclick=async()=>{if(auth.currentUser?.email!==ADMIN)return say('ایڈمن لاگ اِن کریں۔');const title=$('title').value.trim(),description=$('description').value.trim(),reward=Number($('reward').value),country=$('country').value.trim();if(!title||!description||!Number.isInteger(reward)||reward<1)return say('تمام ضروری خانے درست بھریں۔');$('create').disabled=true;try{await addDoc(collection(db,'earningTasks'),{title,description,reward,country,active:true,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});$('title').value='';$('description').value='';$('reward').value='';$('country').value='';say('نیا کام شائع ہوگیا۔');refresh()}catch(e){say('کام شائع نہیں ہوا: '+e.message)}finally{$('create').disabled=false}};
 onAuthStateChanged(auth,u=>{if(u?.email===ADMIN)refresh();else say('پہلے ایڈمن ڈیش بورڈ سے لاگ اِن کریں۔')});
-</script></body></html>
+</script>  <script src="language.js" defer></script>
+</body></html>
