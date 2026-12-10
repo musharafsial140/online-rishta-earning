@@ -77,6 +77,8 @@ assert "$('resetPassword')?.addEventListener" in account_js, 'Password reset but
 assert 'passwordToggle?.addEventListener' in account_js, 'Password visibility button has no handler'
 assert '.account-layout' in account_css and '@media(max-width:720px)' in account_css, 'Responsive account layout styles are missing'
 assert 'createUserWithEmailAndPassword' in account_js and 'signInWithEmailAndPassword' in account_js, 'Existing Firebase sign-up/login flow missing'
+assert "$('password').setAttribute('autocomplete', 'new-password')" in account_js, 'Signup should suggest a new password to password managers'
+assert "$('password').setAttribute('autocomplete', 'current-password')" in account_js, 'Login should suggest the saved password to password managers'
 assert 'function validateAccountFields()' in account_js, 'Account form validation helper is missing'
 assert 'emailField.checkValidity()' in account_js and 'emailField.reportValidity()' in account_js, 'Email format validation is missing'
 assert 'passwordField.value.length < 6' in account_js, 'Password minimum length validation is missing'
