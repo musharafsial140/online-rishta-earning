@@ -33,6 +33,25 @@ jobs:
           const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
           const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
           const home = readFileSync('public/index.html', 'utf8');
+          const app = readFileSync('public/app.js', 'utf8');
+          const rules = readFileSync('firestore.rules', 'utf8');
+          const ruleTests = readFileSync('tests/firestore.rules.test.mjs', 'utf8');
+          for (const network of ['Jazz', 'Zong', 'Telenor', 'Ufone']) {
+            if (!home.includes(`data-network="${network}"`) || !app.includes(`'${network}'`)) {
+              throw new Error(`Signup is missing the ${network} SIM network option or selection handling`);
+            }
+          }
+          if (
+            !app.includes("phoneNetwork: dialCode === '+92' ? selectedPhoneNetwork : 'Other'") ||
+            !rules.includes("'phoneNetwork'") ||
+            !ruleTests.includes('Private phone details are owner-only')
+          ) {
+            throw new Error('Private phone/SIM selection save, security rule, or emulator test is missing');
+          }
+          if (!home.includes('id="phoneCountryCode"') || !home.includes('id="phoneNetworkPicker"')) {
+            throw new Error('Signup must keep country calling code and SIM network selection controls');
+          }
+
 
           if (manifest.name !== 'RoGo App' || manifest.start_url !== '/' || manifest.display !== 'standalone') {
             throw new Error('RoGo install manifest is invalid');
