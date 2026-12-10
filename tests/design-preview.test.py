@@ -100,12 +100,14 @@ for page_name, page_source in [('rishta', rishta), ('search', search)]:
     for options in ['districtOptions', 'tehsilOptions', 'cityOptions', 'educationOptions', 'professionOptions']:
         assert f'id="{options}"' in page_source, f'{page_name} is missing {options}'
 assert 'matches(p.education,f.education)' in search and 'matches(p.profession,f.profession)' in search
+assert 'f.chak||' in search.split('const hasTextFilter=Boolean(', 1)[1].split(');', 1)[0], 'Chak-only searches must continue through bounded pages'
+assert "'chak'" in search.split("$('clearFilters').onclick", 1)[1].split('};', 1)[0], 'Clear-filters handler must reset chak'
 print('RoGo easy-entry audit passed: searchable suggestions plus custom text for location, education and profession.')
 
 
 assert 'id="clearFilters"' in search, 'Search page must provide a one-tap clear-filters control'
 assert "$('clearFilters').onclick" in search, 'Clear-filters control must reset all profile filters and reload results'
-for field in ['province', 'district', 'tehsil', 'city', 'education', 'profession', 'gender']:
+for field in ['province', 'district', 'tehsil', 'city', 'chak', 'education', 'profession', 'gender']:
     assert field in search.split("$('clearFilters').onclick", 1)[1].split("};", 1)[0], f'Clear-filters handler must include {field}'
 print('RoGo search usability audit passed: one-tap filter reset is wired.')
 
