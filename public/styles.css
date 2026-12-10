@@ -487,3 +487,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .rogo-eye-button:hover{transform:translateY(-50%);background:#f3f4f6}
 .rogo-eye-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:390px){.rogo-phone-wrap{grid-template-columns:minmax(120px,44%) minmax(0,1fr);gap:5px}.rogo-phone-wrap select{font-size:12px;padding-inline:5px}}
+
+
+/* Selectable Pakistani SIM network brands */
+.phone-network-picker{margin:5px 0 10px}
+.phone-network-picker[hidden]{display:none}
+.phone-network-label{display:block;font-size:13px;font-weight:700;margin:4px 0 8px;color:#343b4a}
+.phone-network-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;direction:ltr}
+.phone-network-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px 4px;border:1px solid #d9dfe8;border-radius:12px;background:#fff;color:#273044;font-size:12px;font-weight:700;cursor:pointer}
+.phone-network-option:hover{border-color:#8b9ab2;background:#f8fafc}
+.phone-network-option.is-selected{border:2px solid #246bce;background:#eff6ff;box-shadow:0 0 0 2px #246bce1c}
+.network-logo{display:flex;align-items:center;justify-content:center;min-height:27px;font-size:17px;font-weight:900;letter-spacing:-.7px;line-height:1}
+.network-jazz{color:#e52329;font-style:italic}
+.network-zong{color:#087d43}
+.network-telenor{color:#1684c7;font-weight:800}
+.network-ufone{color:#7a4b9b}
+@media(max-width:390px){.phone-network-options{gap:5px}.phone-network-option{font-size:11px;padding:7px 2px}.network-logo{font-size:15px}}
