@@ -207,7 +207,10 @@ onAuthStateChanged(auth, currentUser => {
   $('submitProfile').disabled = !!currentUser && submittingProfileUids.has(currentUser.uid);
   $('submitProfile').textContent = 'منظوری کے لیے جمع کریں';
   resolveAuthReady(currentUser);
-  say('authMsg', user ? 'Logged in: ' + user.email : 'Please login');
+  say('authMsg', user ? 'آپ لاگ اِن ہیں: ' + user.email : 'اپنی ای میل اور پاس ورڈ سے لاگ اِن کریں۔');
+  $('signup').hidden = !!user;
+  $('login').hidden = !!user;
+  $('logout').hidden = !user;
   loadMyProfile();
   if (stopNotifications) { stopNotifications(); stopNotifications = null; }
   renderNotificationState([]);
