@@ -284,7 +284,9 @@ async function loadMyProfile() {
     editingPendingProfile = p.status === 'pending';
     const editableFields = ['name','gender','age','province','district','tehsil','city','chak','education','educationDetail','caste','profession','about','photoUrl'];
     if (editingPendingProfile) {
-      if($('province'))$('province').value=p.province||'';refreshProfileDistricts(p.district||'');if($('tehsil'))$('tehsil').value=p.tehsil||'';if($('city'))$('city').value=p.city||'';if($('chak'))$('chak').value=p.chak||'';['name','gender','age','education','educationDetail','caste','profession','about','photoUrl'].forEach(id => { if ($(id)) $(id).value = p[id] ?? ''; });
+      if($('province'))$('province').value=p.province||'';refreshProfileDistricts(p.district||'');if($('tehsil'))$('tehsil').value=p.tehsil||'';if($('city'))$('city').value=p.city||'';if($('chak'))$('chak').value=p.chak||'';['name','gender','age','education','educationDetail','profession','about','photoUrl'].forEach(id => { if ($(id)) $(id).value = p[id] ?? ''; });
+      const casteOptions = [...($('caste')?.options || [])].map(option => option.value);
+      if ($('caste')) { if (casteOptions.includes(p.caste || '')) $('caste').value = p.caste || ''; else { $('caste').value = 'دیگر'; if ($('casteCustom')) $('casteCustom').value = p.caste || ''; } }
       $('submitProfile').textContent = 'تبدیلی محفوظ کریں';
       const preview = $('photoPreview');
       if (p.photoUrl && p.photoUrl.startsWith('https://')) { preview.src = p.photoUrl; preview.hidden = false; }
