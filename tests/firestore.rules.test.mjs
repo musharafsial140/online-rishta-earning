@@ -45,7 +45,7 @@ try {
   // Native RoGo video uploads remain private until upload completion and admin approval.
   const nativeVideo = {
     uid: 'pending-owner', title: 'Test RoGo upload', caption: 'Short test clip',
-    status: 'pending', createdAt: new Date(), videoType: 'upload',
+    status: 'pending', createdAt: new Date(), videoType: 'upload', format: 'short',
     uploadState: 'pending', storagePath: 'videoUploads/native-test/clip.mp4',
     contentType: 'video/mp4', sizeBytes: 1024
   };
@@ -58,6 +58,23 @@ try {
     status: 'approved', reviewedAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(doc(stranger, 'videoPosts/native-test')));
+  // Creator channel and subscriber ownership checks.
+  await assertSucceeds(setDoc(doc(owner, 'videoChannels/pending-owner'), {
+    uid: 'pending-owner', channelName: 'My RoGo Channel', handle: 'rogo_creator',
+    description: 'Creator channel', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'videoChannels/other-user'), {
+    uid: 'pending-owner', channelName: 'Fake Channel', handle: 'fake_channel',
+    description: '', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(stranger, 'videoChannels/pending-owner/subscribers/stranger'), {
+    uid: 'stranger', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'videoChannels/pending-owner/subscribers/stranger'), {
+    uid: 'pending-owner', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(stranger, 'videoChannels/pending-owner')));
+  await assertSucceeds(getDoc(doc(stranger, 'videoChannels/pending-owner/subscribers/stranger')));
   await assertFails(setDoc(doc(owner, 'videoPosts/external-link'), {
     uid: 'pending-owner', title: 'External link', videoUrl: 'https://youtu.be/abcdefg',
     caption: '', status: 'pending', createdAt: serverTimestamp()
