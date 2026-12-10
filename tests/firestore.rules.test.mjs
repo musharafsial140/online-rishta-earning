@@ -14,7 +14,7 @@ const testEnv = await initializeTestEnvironment({
 });
 
 const profile = (uid, overrides = {}) => ({
-  uid, name: 'Test User', gender: 'male', age: 25, city: 'Lahore',
+  uid, name: 'Test User', gender: 'male', age: 25, city: 'Lahore', chak: 'Chak 140 EB',
   education: 'Graduate', profession: 'Farmer', about: '',
   photoUrl: '', status: 'pending', createdAt: new Date(),
   province: 'Punjab', district: 'Lahore', tehsil: 'Model Town',
@@ -78,15 +78,16 @@ try {
   const reportRef = doc(owner, 'reports/owner-created-report');
   await assertSucceeds(setDoc(reportRef, {
     uid: 'pending-owner', module: 'rishta', subject: 'Profile issue',
-    message: 'Please review my profile.', status: 'open', adminReply: '',
+    message: 'detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail', status: 'open', adminReply: '',
     createdAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(doc(admin, 'reports/owner-created-report')));
+  await assertFails(setDoc(doc(owner, 'reports/too-short-report'), { uid: 'pending-owner', module: 'rishta', subject: 'Short report', message: 'Only five words are here today', status: 'open', adminReply: '', createdAt: serverTimestamp() }));
   await assertFails(getDoc(doc(stranger, 'reports/owner-created-report')));
   await assertFails(updateDoc(reportRef, { status: 'resolved' }));
   await assertFails(setDoc(doc(owner, 'reports/invalid-module-report'), {
     uid: 'pending-owner', module: 'registration', subject: 'Help',
-    message: 'Need help with registration.', status: 'open', adminReply: '',
+    message: 'detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail', status: 'open', adminReply: '',
     createdAt: serverTimestamp()
   }));
   await assertSucceeds(updateDoc(doc(admin, 'reports/owner-created-report'), {
@@ -102,7 +103,7 @@ try {
 
 
   await assertSucceeds(updateDoc(doc(owner, 'profiles/pending-owner'), {
-    name: 'Updated Name', province: 'Punjab'
+    name: 'Updated Name', province: 'Punjab', chak: 'Chak 140 EB North'
   }));
   await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { status: 'approved' }));
   await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { uid: 'stranger' }));
@@ -116,6 +117,7 @@ try {
   })));
   await assertFails(setDoc(doc(stranger, 'profiles/stranger'), profile('someone-else')));
   await assertFails(setDoc(doc(owner, 'profiles/invalid-age'), profile('invalid-age', { age: 17 })));
+  await assertSucceeds(setDoc(doc(owner, 'profiles/profile-with-chak'), profile('profile-with-chak', { city: 'Burewala', chak: 'Chak 140 EB' })));
   await assertFails(setDoc(doc(owner, 'profiles/invalid-photo'), profile('invalid-photo', { photoUrl: 'http://example.com/a.jpg' })));
 
   await assertSucceeds(getDoc(doc(admin, 'profiles/pending-owner')));
