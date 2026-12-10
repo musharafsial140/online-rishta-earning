@@ -180,3 +180,7 @@ assert 'Earning، Video اور Call & Chat کے بیجز ابھی مکمل نہ�
 
 app_js = (ROOT / 'app.js').read_text(encoding='utf-8')
 assert "p.creatorVerified === true" in app_js and "$('myProfileName').append(' ', badge)" in app_js, 'The profile owner must see their approved Blue Tick'
+
+assert 'مجوزہ پیکج ریٹس ہیں؛ ادائیگی کا نظام ابھی فعال نہیں' in blue_tick_apply, 'Blue Tick pricing must be clearly labeled as proposed and unpaid'
+assert 'آپ کے Rishta پروفائل پر Blue Tick فعال ہے' in blue_tick_apply, 'Approved Rishta applications must show the active badge status to the owner'
+assert 'اس ایپ کا Blue Tick ابھی دستیاب نہیں' in blue_tick_apply, 'Other app approvals must not imply an unavailable badge is active'
