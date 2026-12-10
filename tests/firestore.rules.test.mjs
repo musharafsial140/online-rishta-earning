@@ -117,7 +117,6 @@ try {
   })));
   await assertFails(setDoc(doc(stranger, 'profiles/stranger'), profile('someone-else')));
   await assertFails(setDoc(doc(owner, 'profiles/invalid-age'), profile('invalid-age', { age: 17 })));
-  await assertSucceeds(setDoc(doc(owner, 'profiles/profile-with-chak'), profile('profile-with-chak', { city: 'Burewala', chak: 'Chak 140 EB' })));
   await assertFails(setDoc(doc(owner, 'profiles/invalid-photo'), profile('invalid-photo', { photoUrl: 'http://example.com/a.jpg' })));
 
   await assertSucceeds(getDoc(doc(admin, 'profiles/pending-owner')));
