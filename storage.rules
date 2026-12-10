@@ -2,7 +2,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.keys().hasAny(['email']) && request.auth.token.email == 'creationsm786@gmail.com'; }
+    function isAdmin() { return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com'; }
     match /promotionUploads/{uid}/{fileName} {
       allow create: if signedIn() && resource == null && request.auth.uid == uid
         && request.resource.size <= 20 * 1024 * 1024
