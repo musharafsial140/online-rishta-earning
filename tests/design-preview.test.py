@@ -151,6 +151,8 @@ studio = (ROOT / 'video-studio.js').read_text(encoding='utf-8')
 for feature in ['uploadBytesResumable', 'getStorage', 'videoUploads/', 'video/mp4', 'video/webm', '250 * 1024 * 1024', "status: 'pending'", "uploadState: 'ready'"]:
     assert feature in studio, 'Native video upload feature missing: ' + feature
 assert 'getDownloadURL' in studio and "where('status', '==', 'approved')" in studio, 'Public video playback must be approval-gated'
+for feature in ['getBlob', 'videoChannels', 'subscribers', 'likes', 'comments', 'limit(20)', 'startAfter', 'applyVideoFilters', 'مزید ویڈیوز دیکھیں']:
+    assert feature in studio, 'RoGo creator feature missing: ' + feature
 video_admin = (ROOT / 'video-admin.html').read_text(encoding='utf-8')
 assert "v.videoType==='upload'" in video_admin and 'getDownloadURL' in video_admin, 'Admin must preview uploaded videos before approval'
 firestore_rules = (ROOT.parent / 'firestore.rules').read_text(encoding='utf-8')
