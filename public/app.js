@@ -1,5 +1,5 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc, updateDoc, onSnapshot, query, where, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig, firebaseVapidKey } from './firebase-config.js';
 import { getMessaging, getToken, isSupported, onMessage } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js';
@@ -87,6 +87,29 @@ $('logout').onclick = async () => {
     say('authMsg', 'لاگ آؤٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔');
   }
 };
+
+
+const passwordToggle = $('togglePassword');
+passwordToggle?.addEventListener('click', () => {
+  const field = $('password');
+  const showing = field.type === 'password';
+  field.type = showing ? 'text' : 'password';
+  passwordToggle.textContent = showing ? 'پاس ورڈ چھپائیں' : 'پاس ورڈ دکھائیں';
+  passwordToggle.setAttribute('aria-pressed', String(showing));
+});
+$('resetPassword')?.addEventListener('click', async () => {
+  const email = $('email').value.trim();
+  if (!email) { say('authMsg', 'پاس ورڈ ری سیٹ کرنے کے لیے پہلے اپنی ای میل درج کریں۔'); $('email').focus(); return; }
+  const button = $('resetPassword');
+  button.disabled = true;
+  try {
+    await sendPasswordResetEmail(auth, email);
+    say('authMsg', 'اگر یہ ای میل اکاؤنٹ کے ساتھ رجسٹرڈ ہے تو پاس ورڈ ری سیٹ کرنے کا لنک بھیج دیا گیا ہے۔ اپنا Inbox اور Spam فولڈر چیک کریں۔');
+  } catch (error) {
+    console.warn('RoGo password reset request failed:', error);
+    say('authMsg', friendlyAuthError(error));
+  } finally { button.disabled = false; }
+});
 
 function ensureMyProfilePanel() {
   if (myProfilePanelReady) return;
