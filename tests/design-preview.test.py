@@ -90,3 +90,14 @@ assert "button.disabled = !!user;" in account_js, 'Auth button state is not rest
 assert "$('signup').hidden = !!user;" in account_js and "$('logout').hidden = !user;" in account_js, 'Signed-in account actions are not toggled'
 
 print('RoGo registration screen audit passed.')
+# Profile entry and search should offer suggestions while preserving free text entry.
+rishta = (ROOT / 'rishta.html').read_text(encoding='utf-8')
+search = (ROOT / 'search.html').read_text(encoding='utf-8')
+for page_name, page_source in [('rishta', rishta), ('search', search)]:
+    for field in ['district', 'tehsil', 'city', 'education', 'profession']:
+        assert f'id="{field}"' in page_source, f'{page_name} is missing {field}'
+        assert f'list="{field}Options"' in page_source, f'{page_name} {field} must support suggestions and custom typing'
+    for options in ['districtOptions', 'tehsilOptions', 'cityOptions', 'educationOptions', 'professionOptions']:
+        assert f'id="{options}"' in page_source, f'{page_name} is missing {options}'
+assert 'matches(p.education,f.education)' in search and 'matches(p.profession,f.profession)' in search
+print('RoGo easy-entry audit passed: searchable suggestions plus custom text for location, education and profession.')
