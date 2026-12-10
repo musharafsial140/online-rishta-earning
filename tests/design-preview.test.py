@@ -39,6 +39,13 @@ assert "مرکزی ڈیش بورڈ پر واپس جائیں" in source
 assert not audit.buttons, "Preview must not show inert buttons as working controls"
 print("RoGo design preview audit passed: all four app links/pages, honest feature labels, and no fake active controls.")
 
+# The four service cards should all open within the one All-in-One dashboard.
+assert 'data-open-app="rishta"' in home, 'Rishta card must open in the central dashboard'
+assert 'data-open-app="earning"' in home, 'Earning card must open in the central dashboard'
+assert 'data-open-app="video"' in home, 'Video card must open in the central dashboard'
+assert 'data-open-app="callchat"' in home, 'Call & Chat card must open in the central dashboard'
+assert 'id="backToDashboard"' in home, 'Embedded apps must offer a return to the single dashboard'
+
 # Dashboard routing, install manifests, and offline shell assets.
 home = (ROOT / 'index.html').read_text(encoding='utf-8')
 for target in ['design-preview.html', 'rishta.html', 'earning.html', 'video.html', 'callchat.html']:
