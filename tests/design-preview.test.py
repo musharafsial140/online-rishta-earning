@@ -146,8 +146,18 @@ video = (ROOT / 'video.html').read_text(encoding='utf-8')
 callchat = (ROOT / 'callchat.html').read_text(encoding='utf-8')
 assert 'id="withdraw" disabled' in earning, 'Withdrawals must remain disabled until secure payout integration is ready'
 assert 'فی الحال رقم نکلوانے کی نئی درخواستیں بند ہیں' in earning, 'Earning page must disclose that withdrawals are not active'
-assert 'فی الحال YouTube، Vimeo، Dailymotion یا TikTok کا HTTPS لنک جمع کروائیں' in video, 'Video page must disclose supported external platforms'
-assert 'خودکار ویڈیو ہوسٹنگ نہیں کرتا' in video, 'Video page must not imply hosted uploads are active'
+assert 'video-studio.js' in video, 'RoGo Video must load its native upload studio'
+studio = (ROOT / 'video-studio.js').read_text(encoding='utf-8')
+for feature in ['uploadBytesResumable', 'getStorage', 'videoUploads/', 'video/mp4', 'video/webm', '250 * 1024 * 1024', "status: 'pending'", "uploadState: 'ready'"]:
+    assert feature in studio, 'Native video upload feature missing: ' + feature
+assert 'getDownloadURL' in studio and "where('status', '==', 'approved')" in studio, 'Public video playback must be approval-gated'
+video_admin = (ROOT / 'video-admin.html').read_text(encoding='utf-8')
+assert "v.videoType==='upload'" in video_admin and 'getDownloadURL' in video_admin, 'Admin must preview uploaded videos before approval'
+firestore_rules = (ROOT.parent / 'firestore.rules').read_text(encoding='utf-8')
+storage_rules = (ROOT.parent / 'storage.rules').read_text(encoding='utf-8')
+assert "request.resource.data.videoType == 'upload'" in firestore_rules, 'Firestore must accept native uploads only'
+assert "postData().status == 'approved'" in storage_rules, 'Storage reads must require admin approval'
+assert 'firestore.get(/databases/(default)/documents/videoPosts/$(postId))' in storage_rules, 'Storage rules must check Firestore moderation state'
 assert 'آڈیو/ویڈیو کال' in callchat or 'آڈیو کال' in callchat, 'Call & Chat page must clearly describe current calling limitation'
 print('RoGo honest-capability audit passed.')
 
