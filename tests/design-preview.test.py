@@ -118,19 +118,26 @@ assert "button.disabled = !!user;" in account_js, 'Auth button state is not rest
 assert "$('signup').hidden = !!user;" in account_js and "$('logout').hidden = !user;" in account_js, 'Signed-in account actions are not toggled'
 
 print('RoGo registration screen audit passed.')
-# Profile entry and search should offer suggestions while preserving free text entry.
+# Rishta uses dependent province/district selectors and a single editable chak field;
+# the search page keeps its suggestion lists and custom text entry.
 rishta = (ROOT / 'rishta.html').read_text(encoding='utf-8')
 search = (ROOT / 'search.html').read_text(encoding='utf-8')
-for page_name, page_source in [('rishta', rishta), ('search', search)]:
-    for field in ['district', 'tehsil', 'city', 'education', 'profession']:
-        assert f'id="{field}"' in page_source, f'{page_name} is missing {field}'
-        assert f'list="{field}Options"' in page_source, f'{page_name} {field} must support suggestions and custom typing'
-    for options in ['districtOptions', 'tehsilOptions', 'cityOptions', 'educationOptions', 'professionOptions']:
-        assert f'id="{options}"' in page_source, f'{page_name} is missing {options}'
+for field in ['province', 'district', 'city', 'chak', 'education', 'profession']:
+    assert f'id="{field}"' in rishta, f'rishta is missing {field}'
+assert '<select id="province" required>' in rishta and '<select id="district" required disabled>' in rishta, 'Rishta province and district must be required dependent lists'
+assert 'list="cityOptions"' in rishta and 'id="cityOptions"' in rishta, 'Rishta city must provide suggestions'
+assert 'list="chakOptions"' in rishta and 'id="chakOptions"' in rishta and 'چک نمبر منتخب کریں یا اسی خانے میں خود لکھیں' in rishta, 'Required chak field must allow suggestions and manual entry in the same box'
+assert 'required aria-describedby="profileMsg"' in rishta.split('id="age"', 1)[1].split('</select>', 1)[0], 'Age must be required and selected from its list'
+assert 'id="education"' in rishta and 'value="پی ایچ ڈی"' in rishta and 'value="پرائمری"' in rishta, 'Education list must include school through postgraduate choices'
+for field in ['district', 'tehsil', 'city', 'education', 'profession']:
+    assert f'id="{field}"' in search, f'search is missing {field}'
+    assert f'list="{field}Options"' in search, f'search {field} must support suggestions and custom typing'
+for options in ['districtOptions', 'tehsilOptions', 'cityOptions', 'educationOptions', 'professionOptions']:
+    assert f'id="{options}"' in search, f'search is missing {options}'
 assert 'matches(p.education,f.education)' in search and 'matches(p.profession,f.profession)' in search
 assert 'f.chak||' in search.split('const hasTextFilter=Boolean(', 1)[1].split(');', 1)[0], 'Chak-only searches must continue through bounded pages'
 assert "'chak'" in search.split("$('clearFilters').onclick", 1)[1].split('};', 1)[0], 'Clear-filters handler must reset chak'
-print('RoGo easy-entry audit passed: searchable suggestions plus custom text for location, education and profession.')
+print('RoGo easy-entry audit passed: dependent location selectors, required chak and full education list.')
 
 
 assert 'id="clearFilters"' in search, 'Search page must provide a one-tap clear-filters control'
