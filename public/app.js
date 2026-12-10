@@ -282,9 +282,9 @@ async function loadMyProfile() {
     }
     const p = snap.data();
     editingPendingProfile = p.status === 'pending';
-    const editableFields = ['name','gender','age','province','district','tehsil','city','chak','education','profession','about','photoUrl'];
+    const editableFields = ['name','gender','age','province','district','tehsil','city','chak','education','educationDetail','caste','profession','about','photoUrl'];
     if (editingPendingProfile) {
-      if($('province'))$('province').value=p.province||'';refreshProfileDistricts(p.district||'');if($('tehsil'))$('tehsil').value=p.tehsil||'';if($('city'))$('city').value=p.city||'';if($('chak'))$('chak').value=p.chak||'';['name','gender','age','education','profession','about','photoUrl'].forEach(id => { if ($(id)) $(id).value = p[id] ?? ''; });
+      if($('province'))$('province').value=p.province||'';refreshProfileDistricts(p.district||'');if($('tehsil'))$('tehsil').value=p.tehsil||'';if($('city'))$('city').value=p.city||'';if($('chak'))$('chak').value=p.chak||'';['name','gender','age','education','educationDetail','caste','profession','about','photoUrl'].forEach(id => { if ($(id)) $(id).value = p[id] ?? ''; });
       $('submitProfile').textContent = 'تبدیلی محفوظ کریں';
       const preview = $('photoPreview');
       if (p.photoUrl && p.photoUrl.startsWith('https://')) { preview.src = p.photoUrl; preview.hidden = false; }
@@ -378,6 +378,10 @@ $('submitProfile').onclick = async () => {
   const city = $('city').value.trim();
   const chak = $('chak').value.trim();
   const education = $('education').value.trim();
+  const educationDetail = $('educationDetail')?.value.trim() || '';
+  const caste = $('caste')?.value.trim() || '';
+  const casteCustom = $('casteCustom')?.value.trim() || '';
+  const selectedCaste = caste === 'دیگر' || casteCustom ? casteCustom : caste;
   const profession = $('profession').value.trim();
   const about = $('about').value.trim();
   const photoUrl = $('photoUrl').value.trim();
@@ -390,12 +394,12 @@ $('submitProfile').onclick = async () => {
     return say('profileMsg', 'درست جنس منتخب کریں۔');
   }
 
-  if (!Number.isInteger(age) || age < 18 || age > 100) {
-    return say('profileMsg', 'رشتہ پروفائل کے لیے عمر 18 سے 100 سال ہونی چاہیے۔');
+  if (!Number.isInteger(age) || age < 18 || age > 130) {
+    return say('profileMsg', 'رشتہ پروفائل کے لیے عمر 18 سے 130 سال منتخب کریں۔');
   }
 
   if (name.length > 80 || province.length > 80 || district.length > 80 || tehsil.length > 80 || city.length > 80 || chak.length > 80 ||
-      education.length > 100 || profession.length > 100 ||
+      education.length > 100 || educationDetail.length > 120 || selectedCaste.length > 80 || profession.length > 100 ||
       about.length > 500) {
     return say('profileMsg', 'کسی خانے کی معلومات بہت لمبی ہیں۔ مختصر کریں۔');
   }
@@ -420,6 +424,8 @@ $('submitProfile').onclick = async () => {
     city,
     chak,
     education,
+    educationDetail,
+    caste: selectedCaste,
     profession,
     about,
     photoUrl,
