@@ -68,7 +68,7 @@ $('signup').onclick = async () => {
       $('password').value
     );
     const phoneField = $('phoneNumber');
-    const phoneDigits = (phoneField?.value || '').replace(/\\D/g, '');
+    const phoneDigits = (phoneField?.value || '').replace(/\D/g, '');
     if (phoneDigits) {
       if (phoneDigits.length < 7 || phoneDigits.length > 15) throw new Error('PHONE_INVALID');
       const dialCode = phoneField.closest('.rogo-phone-wrap')?.querySelector('.rogo-country-code')?.value || '+92';
