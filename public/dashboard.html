@@ -352,7 +352,8 @@
       const isAdmin = !!user && user.email === ADMIN_EMAIL;
       $('logout').hidden = !isAdmin;
       $('refresh').hidden = !isAdmin;
-      $('refreshReports').hidden = !isAdmin;\n      $('refreshApproved').hidden = !isAdmin;
+      $('refreshReports').hidden = !isAdmin;
+      $('refreshApproved').hidden = !isAdmin;
       $('login').disabled = isAdmin;
       if (isAdmin) { loadPending(); loadReports(); loadApproved(); }
       else {
