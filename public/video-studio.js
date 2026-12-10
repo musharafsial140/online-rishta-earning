@@ -51,8 +51,8 @@ function buildStudio() {
   const progress = el('progress'); progress.max = 100; progress.value = 0; progress.hidden = true;
   const status = el('p', 'لاگ اِن کے بعد اپنی ویڈیو اپلوڈ کریں۔', 'status-message'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
   const feedTitle = el('h2', 'RoGo پر اپلوڈ کی گئی ویڈیوز');
-  const feedSearch = el('input'); feedSearch.type = 'search'; feedSearch.placeholder = 'ویڈیو یا چینل تلاش کریں';
-  const feedFilter = el('select');
+  const feedSearch = el('input'); feedSearch.id = 'rogoVideoFeedSearch'; feedSearch.type = 'search'; feedSearch.placeholder = 'ویڈیو یا چینل تلاش کریں';
+  const feedFilter = el('select'); feedFilter.id = 'rogoVideoFeedFilter';
   for (const [value,label] of [['all','تمام ویڈیوز'],['short','صرف Shorts'],['long','صرف Long Videos']]) { const option=el('option',label); option.value=value; feedFilter.append(option); }
   const feed = el('div'); feed.className = 'vgrid'; feed.id = 'rogoNativeVideoFeed';
   feedSearch.addEventListener('input', applyVideoFilters);
@@ -104,8 +104,8 @@ function buildStudio() {
 }
 
 function applyVideoFilters() {
-  const search = document.querySelector('#rogoNativeVideoStudio input[type="search"]')?.value.trim().toLowerCase() || '';
-  const format = document.querySelector('#rogoNativeVideoStudio select')?.value || 'all';
+  const search = document.getElementById('rogoVideoFeedSearch')?.value.trim().toLowerCase() || '';
+  const format = document.getElementById('rogoVideoFeedFilter')?.value || 'all';
   document.querySelectorAll('#rogoNativeVideoFeed .vcard').forEach(card => {
     const matchesFormat = format === 'all' || card.dataset.videoFormat === format;
     const matchesSearch = !search || (card.dataset.videoSearch || '').includes(search);
@@ -195,6 +195,7 @@ async function loadNativeFeed(feed, mine, append = false) {
       }
       feed.append(card);
     }
+    applyVideoFilters();
     if (feedHasMore) {
       const more = el('button', 'مزید ویڈیوز دیکھیں'); more.type = 'button'; more.className = 'rogo-load-more';
       more.onclick = () => void loadNativeFeed(feed, mine, true);
