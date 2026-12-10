@@ -13,6 +13,8 @@
   };
   const getLang = () => ['ur','en','ar'].includes(document.documentElement.lang) ? document.documentElement.lang : 'ur';
   function updateClock(){
+    const dateButton=$('dateToggle');
+    if(dateButton) dateButton.textContent=getLang()==='ur'?'تاریخ':getLang()==='en'?'Date':'التاريخ';
     language=getLang();
     const now=new Date(Date.now()+networkOffsetMs);
     const locale=language==='ur'?'ur-PK':language==='ar'?'ar-SA':'en-PK';
@@ -67,6 +69,13 @@
       if(data.datetime){const networkDate=new Date(data.datetime);if(!Number.isNaN(networkDate.getTime())){networkOffsetMs=networkDate.getTime()-Date.now();updateClock()}}
     }catch(error){console.info('RoGo network time check unavailable; using device clock.',error)}
   }
+  $('dateToggle').addEventListener('click',()=>{
+    const panel=$('rogoTimeCard');
+    const opening=panel.hidden;
+    panel.hidden=!opening;
+    $('dateToggle').setAttribute('aria-expanded',String(opening));
+    if(opening){updateClock();if(!prayerData)loadPrayer()}
+  });
   updateClock();loadPrayer();syncNetworkTime();
   setInterval(updateClock,1000);setInterval(syncNetworkTime,15*60*1000);
   const languageButton=$('languageToggle');
