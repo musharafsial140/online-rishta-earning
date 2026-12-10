@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isAdmin() {
-      return signedIn() && request.auth.token.email == 'creationsm786@gmail.com';
+      return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com';
     }
     function validProfileData() {
       return request.resource.data.keys().hasAll(['uid','name','gender','age','country','city','education','educationDetail','profession','about','photoUrl','status','createdAt'])
