@@ -2,6 +2,7 @@
 name: RoGo pull request checks
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
@@ -71,6 +72,9 @@ jobs:
 
           console.log('Firebase config, profile index, and deploy script are valid.');
           NODE
+
+      - name: Run RoGo design and registration audit
+        run: python3 tests/design-preview.test.py
 
       - name: Check application module syntax
         run: |
