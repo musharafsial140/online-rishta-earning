@@ -38,3 +38,31 @@ assert "کال فیچر ابھی فعال نہیں" in source
 assert "مرکزی ڈیش بورڈ پر واپس جائیں" in source
 assert not audit.buttons, "Preview must not show inert buttons as working controls"
 print("RoGo design preview audit passed: all four app links/pages, honest feature labels, and no fake active controls.")
+
+# Dashboard routing, install manifests, and offline shell assets.
+home = (ROOT / 'index.html').read_text(encoding='utf-8')
+for target in ['design-preview.html', 'rishta.html', 'earning.html', 'video.html', 'callchat.html']:
+    assert target in home, 'Dashboard is missing route: ' + target
+assert r'\n' not in home, 'Dashboard contains literal escaped newline text'
+
+import json
+for app_page, manifest_name in [
+    ('index.html', 'manifest.webmanifest'),
+    ('rishta.html', 'manifest-rishta.webmanifest'),
+    ('earning.html', 'manifest-earning.webmanifest'),
+    ('video.html', 'manifest-video.webmanifest'),
+    ('callchat.html', 'manifest-callchat.webmanifest'),
+]:
+    page_html = (ROOT / app_page).read_text(encoding='utf-8')
+    assert manifest_name in page_html, 'Missing install manifest link: ' + app_page
+    manifest = json.loads((ROOT / manifest_name).read_text(encoding='utf-8'))
+    assert manifest.get('start_url'), 'Missing start_url: ' + manifest_name
+    assert manifest.get('display') in ('standalone', 'minimal-ui'), 'Invalid display: ' + manifest_name
+    for icon in manifest.get('icons', []):
+        icon_path = ROOT / icon['src'].lstrip('/')
+        assert icon_path.is_file(), 'Missing icon: ' + str(icon_path)
+
+worker = (ROOT / 'sw.js').read_text(encoding='utf-8')
+for shell in ['/', '/index.html', '/rishta.html', '/earning.html', '/video.html', '/callchat.html', '/design-preview.html']:
+    assert "'" + shell + "'" in worker or '"' + shell + '"' in worker, 'Offline shell missing: ' + shell
+print('RoGo routing/install/offline shell audit passed.')
