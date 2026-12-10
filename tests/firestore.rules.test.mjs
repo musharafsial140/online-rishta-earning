@@ -184,8 +184,8 @@ try {
   }));
   await assertFails((await import('firebase/firestore')).deleteDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1')));
 
-  await assertFails(setDoc(doc(sender, 'chatRooms/pending-owner_chat-sender'), {
-    participants: ['chat-sender', 'pending-owner'], updatedAt: serverTimestamp()
+  await assertFails(setDoc(doc(sender, 'chatRooms/new-owner_chat-sender'), {
+    participants: ['chat-sender', 'new-owner'], updatedAt: serverTimestamp()
   }));
   await assertSucceeds(setDoc(doc(sender, 'userBlocks/chat-sender_chat-recipient'), {
     owner: 'chat-sender', blocked: 'chat-recipient', createdAt: serverTimestamp()
