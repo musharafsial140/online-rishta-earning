@@ -3,6 +3,29 @@ service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com'; }
+    match /videoUploads/{postId}/{fileName} {
+      function postExists() {
+        return firestore.exists(/databases/(default)/documents/videoPosts/$(postId));
+      }
+      function postData() {
+        return firestore.get(/databases/(default)/documents/videoPosts/$(postId)).data;
+      }
+      allow create: if signedIn() && postExists()
+        && postData().uid == request.auth.uid
+        && postData().status == 'pending'
+        && postData().uploadState == 'pending'
+        && postData().storagePath == 'videoUploads/' + postId + '/' + fileName
+        && request.resource.size > 0
+        && request.resource.size <= 250 * 1024 * 1024
+        && request.resource.contentType in ['video/mp4','video/webm']
+        && request.resource.contentType == postData().contentType;
+      allow read: if isAdmin()
+        || (signedIn() && postExists() && postData().uid == request.auth.uid)
+        || (postExists() && postData().status == 'approved' && postData().uploadState == 'ready' && postData().storagePath == 'videoUploads/' + postId + '/' + fileName);
+      allow delete: if isAdmin()
+        || (signedIn() && postExists() && postData().uid == request.auth.uid && postData().status == 'pending');
+      allow update: if false;
+    }
     match /promotionUploads/{uid}/{fileName} {
       allow create: if isAdmin() || (resource == null && signedIn() && request.auth.uid == uid
         && request.resource.size <= 20 * 1024 * 1024
