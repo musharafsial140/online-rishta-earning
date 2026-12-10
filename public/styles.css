@@ -89,3 +89,33 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline-color:#e3b84e}
 
 /* Compact date button beside language selector */
 .date-toggle{background:#c8a45d;color:#171b28;border:1px solid #c8a45d;border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;min-width:62px}.date-toggle:hover{background:#d7b875}.rogo-time-card[hidden]{display:none!important}.rogo-time-card{margin-top:12px}
+
+/* RoGo registration and login screen */
+.account-screen[hidden]{display:none!important}
+.account-screen{margin:26px auto 34px;max-width:980px;padding:clamp(16px,3vw,30px);border:1px solid #e6eaf1;border-radius:28px;background:linear-gradient(145deg,#f8fbff,#fff 48%,#f8f6ff);box-shadow:0 24px 70px #182b4a12}
+.account-brand-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.account-brand{display:flex;align-items:center;gap:10px;color:#172033;text-decoration:none}
+.account-brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#176cbd,#19a879);color:#fff;font-size:25px;font-weight:900}
+.account-brand strong,.account-brand small{display:block}.account-brand strong{font-size:21px}.account-brand small{font-size:11px;color:#788397}
+.account-secure{font-size:12px;color:#26744f;background:#e9f7ef;padding:8px 12px;border-radius:99px;font-weight:700}
+.account-layout{display:grid;grid-template-columns:.9fr 1.1fr;overflow:hidden;border-radius:22px;background:#fff;border:1px solid #e9edf4;box-shadow:0 12px 36px #182b4a0b}
+.account-welcome{padding:clamp(24px,4vw,42px);background:linear-gradient(150deg,#10253d,#164b66 65%,#176d70);color:white;display:flex;flex-direction:column;justify-content:center;min-height:440px}
+.account-kicker{font-size:11px;letter-spacing:1.7px;font-weight:800;color:#20a878}
+.account-welcome .account-kicker{color:#9ee6c7}
+.account-welcome h1{font-size:clamp(30px,4vw,42px);margin:12px 0}.account-welcome>p{color:#dcebf2;line-height:1.9;margin:0}
+.account-service-pills{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.account-service-pills span{padding:8px 12px;border:1px solid #ffffff42;border-radius:99px;background:#ffffff12;font-size:13px}
+.account-promo{margin-top:auto;padding:17px;border:1px solid #ffffff35;border-radius:17px;background:#ffffff12}
+.account-promo span,.account-promo strong{display:block}.account-promo span{font-size:10px;letter-spacing:1.2px;color:#a8e8d0}.account-promo strong{font-size:18px;margin-top:5px}.account-promo p{font-size:13px;color:#e2edf2;line-height:1.7}.account-promo a{color:#fff;font-weight:800;text-decoration:none}
+.account-form-panel{padding:clamp(24px,4vw,42px);min-width:0}.account-form-panel h2{font-size:clamp(23px,3vw,30px);margin:10px 0}.account-subtitle{font-size:13px;color:#718096;line-height:1.8;margin:0 0 24px}
+.account-fields{display:grid;gap:17px}.account-field label{display:block;font-weight:700;font-size:13px;margin-bottom:8px;color:#263449}
+.account-field input{width:100%;box-sizing:border-box;border:1px solid #dce3ec;border-radius:13px;background:#fbfcfe;padding:14px 15px;font:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+.account-field input:focus{border-color:#2387c8;box-shadow:0 0 0 4px #2387c81a;background:#fff}
+.account-password-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.account-text-button,.account-reset{border:0;background:none;color:#1976b9;font-size:12px;font-weight:700;padding:4px;cursor:pointer}
+.account-reset{display:block;margin:12px 0 18px}
+.account-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.account-actions button{min-height:48px;border-radius:13px;font-weight:800}.account-actions #signup{background:linear-gradient(110deg,#1677b8,#159b78);border:0;color:white}.account-actions .account-login-button{background:#fff;color:#176d9f;border:1px solid #b9d7e8}.account-actions #logout{grid-column:1/-1}
+.account-security-note{font-size:11px;line-height:1.7;color:#718096;margin:18px 0 6px}
+.account-screen .status-message{padding:10px 12px;border-radius:10px;background:#f3f7fb;font-size:13px;line-height:1.7}
+.account-screen .account-help-link{font-size:12px;text-align:center;margin:18px 0 0}.account-screen .account-help-link a{color:#1677b8;text-decoration:none;font-weight:700}
+@media(max-width:720px){.account-screen{padding:14px;border-radius:20px}.account-layout{grid-template-columns:1fr}.account-welcome{min-height:0;padding:24px}.account-welcome h1{font-size:30px}.account-service-pills{margin:16px 0}.account-promo{margin-top:4px}.account-form-panel{padding:24px 20px}}
+@media(max-width:380px){.account-brand-row{align-items:flex-start}.account-secure{font-size:10px}.account-actions{grid-template-columns:1fr}}
