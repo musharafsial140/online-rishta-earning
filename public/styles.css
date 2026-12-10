@@ -198,3 +198,32 @@ body:has(#profilePanel) #profilePanel button{background:linear-gradient(100deg,#
  #profile .form-grid>div{padding:8px 12px 3px}
  .app-workspace{min-height:540px;height:76vh;border-radius:16px}
 }
+
+
+/* Standalone RoGo service page identities */
+.rogo-rishta-page{background:#fff7fb}
+.rogo-rishta-page .hero{background:radial-gradient(circle at 12% 12%,#ffe0ef,transparent 34%);border-radius:0 0 30px 30px}
+.rogo-rishta-page .hero .eyebrow,.rogo-rishta-page .hero h1{color:#a72f70}
+.rogo-rishta-page #account,.rogo-rishta-page #profilePanel,.rogo-rishta-page #rishtaReport{border-color:#f0c9dd;box-shadow:0 16px 42px #a52c6c10}
+.rogo-rishta-page #account h2,.rogo-rishta-page #profilePanel h2,.rogo-rishta-page #rishtaReport h2{color:#a72f70}
+.rogo-rishta-page #account button,.rogo-rishta-page #profilePanel button,.rogo-rishta-page #rishtaReport button{background:linear-gradient(100deg,#b82f78,#db6097);border-color:#b82f78}
+.rogo-rishta-page #profilePanel{background:linear-gradient(145deg,#fff,#fff8fc)}
+.rogo-rishta-page #profilePanel input,.rogo-rishta-page #profilePanel select,.rogo-rishta-page #profilePanel textarea{border-color:#ecd9e3;border-radius:12px}
+.rogo-earning-page{background:#fff9e9}
+.rogo-earning-page .earn-hero{position:relative;overflow:hidden;background:radial-gradient(circle at 90% 0,#8e6b25 0,transparent 35%),linear-gradient(120deg,#17140e,#453514 70%,#6b5018);border:1px solid #c69a36;border-radius:24px;padding:clamp(24px,4vw,38px);box-shadow:0 18px 38px #80601924}
+.rogo-earning-page .earn-hero:after{content:"";position:absolute;inset-inline-end:-42px;bottom:-105px;width:230px;height:230px;border:1px solid #e4bd5a55;border-radius:50%;box-shadow:0 0 0 24px #e4bd5a12,0 0 0 48px #e4bd5a0a}
+.rogo-earning-page .card,.rogo-earning-page .earn-card,.rogo-earning-page .task{border-color:#efe2c4;border-radius:18px;box-shadow:0 10px 26px #8c691412}
+.rogo-earning-page .balance{color:#9b7014}
+.rogo-earning-page button,.rogo-earning-page .button{border-radius:12px;background:linear-gradient(100deg,#987018,#c69a36);border-color:#987018}
+.rogo-video-page{background:#f6f7f9}
+.rogo-video-page .vh{position:relative;overflow:hidden;background:radial-gradient(circle at 90% 0,#6b2020 0,transparent 34%),linear-gradient(125deg,#171717,#292929);border-radius:22px;padding:clamp(24px,4vw,38px);box-shadow:0 18px 38px #1112}
+.rogo-video-page .vh:after{content:"▶";position:absolute;inset-inline-end:28px;bottom:8px;font-size:110px;color:#ffffff0d}
+.rogo-video-page .vcard{border-radius:18px;padding:20px;box-shadow:0 10px 25px #1111}
+.rogo-video-page .vcard a{display:inline-flex;margin-top:8px;padding:9px 15px;border-radius:99px;background:#e62117;color:#fff;text-decoration:none;font-weight:800}
+.rogo-video-page button{border-radius:12px;background:#e62117;border-color:#e62117}
+.rogo-callchat-page{background:#f1f7ff}
+.rogo-callchat-page .card{border-color:#d5e5f8;border-radius:20px;box-shadow:0 12px 32px #1765ad12}
+.rogo-callchat-page .chatbox{border-radius:18px;background:linear-gradient(180deg,#eaf3ff,#f7fbff)}
+.rogo-callchat-page .bubble{border-radius:18px 18px 5px 18px;box-shadow:0 3px 9px #1765ad0b}
+.rogo-callchat-page .bubble.mine{border-radius:18px 18px 18px 5px}
+.rogo-callchat-page button{border-radius:12px;background:linear-gradient(100deg,#1268bd,#238fe0);border-color:#1268bd}
