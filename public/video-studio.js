@@ -51,10 +51,15 @@ function buildStudio() {
   const progress = el('progress'); progress.max = 100; progress.value = 0; progress.hidden = true;
   const status = el('p', 'لاگ اِن کے بعد اپنی ویڈیو اپلوڈ کریں۔', 'status-message'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
   const feedTitle = el('h2', 'RoGo پر اپلوڈ کی گئی ویڈیوز');
+  const feedSearch = el('input'); feedSearch.type = 'search'; feedSearch.placeholder = 'ویڈیو یا چینل تلاش کریں';
+  const feedFilter = el('select');
+  for (const [value,label] of [['all','تمام ویڈیوز'],['short','صرف Shorts'],['long','صرف Long Videos']]) { const option=el('option',label); option.value=value; feedFilter.append(option); }
   const feed = el('div'); feed.className = 'vgrid'; feed.id = 'rogoNativeVideoFeed';
+  feedSearch.addEventListener('input', applyVideoFilters);
+  feedFilter.addEventListener('change', applyVideoFilters);
   const mineTitle = el('h2', 'میری اپلوڈز');
   const mine = el('div'); mine.id = 'rogoNativeVideoMine';
-  panel.append(channelBox,titleLabel,title,formatLabel,format,captionLabel,caption,fileLabel,file,submit,progress,status,feedTitle,feed,mineTitle,mine);
+  panel.append(channelBox,titleLabel,title,formatLabel,format,captionLabel,caption,fileLabel,file,submit,progress,status,feedTitle,feedSearch,feedFilter,feed,mineTitle,mine);
   host.insertBefore(panel, document.getElementById('feed').closest('.card'));
   submit.addEventListener('click', async () => {
     if (!currentUser) { status.textContent = 'پہلے ہوم پیج سے لاگ اِن کریں۔'; return; }
@@ -98,6 +103,16 @@ function buildStudio() {
   return { feed, mine, channelName, handle, description, channelStats };
 }
 
+function applyVideoFilters() {
+  const search = document.querySelector('#rogoNativeVideoStudio input[type="search"]')?.value.trim().toLowerCase() || '';
+  const format = document.querySelector('#rogoNativeVideoStudio select')?.value || 'all';
+  document.querySelectorAll('#rogoNativeVideoFeed .vcard').forEach(card => {
+    const matchesFormat = format === 'all' || card.dataset.videoFormat === format;
+    const matchesSearch = !search || (card.dataset.videoSearch || '').includes(search);
+    card.hidden = !(matchesFormat && matchesSearch);
+  });
+}
+
 async function loadNativeFeed(feed, mine, append = false) {
   if (!feed || !mine || feedBusy) return;
   feedBusy = true;
@@ -113,7 +128,7 @@ async function loadNativeFeed(feed, mine, append = false) {
     feedHasMore = approved.size === 20;
     for (const item of approved.docs) {
       const v = item.data(), card = el('article', undefined, 'vcard');
-      card.append(el('h3', (v.format === 'short' ? 'Short · ' : 'Long Video · ') + (v.title || 'RoGo Video')));
+      card.dataset.videoFormat = v.format || 'long'; card.dataset.videoSearch = ((v.title || '') + ' ' + (v.caption || '')).toLowerCase();\n      card.append(el('h3', (v.format === 'short' ? 'Short · ' : 'Long Video · ') + (v.title || 'RoGo Video')));
       try {
         const channelSnap = await getDoc(doc(db, 'videoChannels', v.uid));
         if (channelSnap.exists()) {
