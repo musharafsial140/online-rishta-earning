@@ -14,7 +14,7 @@ const testEnv = await initializeTestEnvironment({
 });
 
 const profile = (uid, overrides = {}) => ({
-  uid, name: 'Test User', gender: 'male', age: 25, city: 'Lahore', chak: 'Chak 140 EB',
+  uid, name: 'Test User', gender: 'male', age: 25, country: 'Pakistan', city: 'Lahore', chak: 'Chak 140 EB',
   education: 'Graduate', profession: 'Farmer', about: '',
   photoUrl: '', status: 'pending', createdAt: new Date(),
   province: 'Punjab', district: 'Lahore', tehsil: 'Model Town',
