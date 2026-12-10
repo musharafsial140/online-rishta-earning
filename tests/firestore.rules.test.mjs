@@ -299,6 +299,19 @@ try {
   await assertFails(getDoc(doc(stranger, 'promotionRequests/ad-campaign-valid')));
   await assertSucceeds(getDoc(doc(admin, 'promotionRequests/ad-campaign-valid')));
 
+  // Published promotional cards are a sanitized public projection; private request records stay private.
+  await assertSucceeds(setDoc(doc(admin, 'publicPromotions/public-ad-test'), {
+    type: 'ad', details: 'Public approved ad', planName: 'Starter Ad', advertiserName: 'Test Shop',
+    media: [], placements: ['profileFeed','videoPreRoll'], targetApps: ['video','rishta'],
+    status: 'active', publishedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(anonymous, 'publicPromotions/public-ad-test')));
+  await assertSucceeds(getDoc(doc(stranger, 'publicPromotions/public-ad-test')));
+  await assertFails(setDoc(doc(owner, 'publicPromotions/user-fake-ad'), {
+    type: 'ad', details: 'Fake ad', planName: 'Free', advertiserName: 'Fake',
+    media: [], placements: ['profileFeed'], targetApps: ['video'],
+    status: 'active', publishedAt: serverTimestamp()
+  }));
   const tutorial = {
     scope: 'registration', category: 'Account setup', title: 'Create an account',
     description: 'Registration walkthrough', youtubeUrl: '', active: true,
