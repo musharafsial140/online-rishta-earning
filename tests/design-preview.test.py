@@ -66,6 +66,27 @@ worker = (ROOT / 'sw.js').read_text(encoding='utf-8')
 for shell in ['/', '/index.html', '/rishta.html', '/earning.html', '/video.html', '/callchat.html', '/design-preview.html']:
     assert "'" + shell + "'" in worker or '"' + shell + '"' in worker, 'Offline shell missing: ' + shell
 print('RoGo routing/install/offline shell audit passed.')
+
+# All-in-One is the single home dashboard; each service also has its own installable entry point.
+dashboard = home
+assert dashboard.count('id="services"') == 1, 'There must be one central services dashboard'
+assert 'id="installCenter"' in dashboard and 'id="installAllInOne"' in dashboard, 'All-in-One install entry is missing'
+assert 'id="backToDashboard"' in dashboard, 'Embedded app workspace must return to the central dashboard'
+for standalone_page, install_control, manifest_name, expected_start in [
+    ('rishta.html', 'installRishta', 'manifest-rishta.webmanifest', '/rishta.html'),
+    ('earning.html', 'installStandaloneApp', 'manifest-earning.webmanifest', '/earning.html'),
+    ('video.html', 'installStandaloneApp', 'manifest-video.webmanifest', '/video.html'),
+    ('callchat.html', 'installStandaloneApp', 'manifest-callchat.webmanifest', '/callchat.html'),
+]:
+    standalone_html = (ROOT / standalone_page).read_text(encoding='utf-8')
+    assert f'id="{install_control}"' in standalone_html, f'{standalone_page} must expose its own install control'
+    standalone_manifest = json.loads((ROOT / manifest_name).read_text(encoding='utf-8'))
+    assert standalone_manifest.get('start_url') == expected_start, f'{manifest_name} must launch its own app page'
+main_manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
+assert main_manifest.get('start_url') == '/' and main_manifest.get('scope') == '/', 'All-in-One must launch the central dashboard'
+assert all(item.get('url') in ['/rishta.html', '/earning.html', '/video.html', '/callchat.html'] for item in main_manifest.get('shortcuts', [])), 'All-in-One shortcuts must point to the four standalone services'
+assert len(main_manifest.get('shortcuts', [])) == 4, 'All-in-One must expose all four service shortcuts'
+print('RoGo All-in-One + standalone install audit passed.')
 # Registration screen structure and accessible account actions.
 account_html = (ROOT / 'index.html').read_text(encoding='utf-8')
 account_js = (ROOT / 'app.js').read_text(encoding='utf-8')
