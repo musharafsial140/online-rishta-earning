@@ -35,7 +35,6 @@ function friendlyAuthError(error) {
     'auth/network-request-failed': 'انٹرنیٹ کنکشن چیک کرکے دوبارہ کوشش کریں۔',
     'auth/unauthorized-domain': 'یہ ویب سائٹ Firebase Authentication میں منظور شدہ نہیں۔'
   };
-  if (error?.message === 'PHONE_INVALID') return 'موبائل نمبر درست درج کریں۔';
   return messages[error?.code] || 'عمل مکمل نہیں ہو سکا۔ ای میل، پاس ورڈ اور انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
 }
 
@@ -59,6 +58,12 @@ function validateAccountFields() {
 $('signup').onclick = async () => {
   $('password').setAttribute('autocomplete', 'new-password');
   if (!validateAccountFields()) return;
+  const phoneDigits = ($('phoneNumber')?.value || '').replace(/\D/g, '');
+  if (phoneDigits && (phoneDigits.length < 7 || phoneDigits.length > 15)) {
+    say('authMsg', 'موبائل نمبر درست درج کریں۔');
+    $('phoneNumber').focus();
+    return;
+  }
   const button = $('signup');
   button.disabled = true;
   try {
@@ -70,7 +75,6 @@ $('signup').onclick = async () => {
     const phoneField = $('phoneNumber');
     const phoneDigits = (phoneField?.value || '').replace(/\D/g, '');
     if (phoneDigits) {
-      if (phoneDigits.length < 7 || phoneDigits.length > 15) throw new Error('PHONE_INVALID');
       const dialCode = phoneField.closest('.rogo-phone-wrap')?.querySelector('.rogo-country-code')?.value || '+92';
       await setDoc(doc(db, 'userPrivate', credential.user.uid), {
         phoneE164: dialCode + phoneDigits.replace(/^0+/, ''),
