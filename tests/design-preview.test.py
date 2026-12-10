@@ -171,3 +171,9 @@ assert "batch.update(profileRef,{creatorVerified:true,creatorVerifiedAt:serverTi
 assert "if(p.creatorVerified===true)" in search_page, 'Approved verified profiles must render the badge'
 assert 'rogo-verified-badge' in search_page and 'RoGo Verified Creator' in search_page, 'Verified badge must have visible and accessible identity'
 print('RoGo Blue Tick approval audit passed: admin approval activates the Rishta profile badge atomically.')
+
+# Blue Tick admin workflow and duplicate-pending guard.
+blue_tick_apply = (ROOT / 'blue-tick-apply.html').read_text(encoding='utf-8')
+assert "where('status','==','pending')" in blue_tick_apply, 'Blue Tick requests must check pending submissions before creating another'
+assert "d.data().module===application.module" in blue_tick_apply, 'Duplicate pending requests must be blocked per service'
+assert 'Earning، Video اور Call & Chat کے بیجز ابھی مکمل نہیں' in blue_tick_admin, 'Admin must not imply unsupported module badges are live'
