@@ -4,7 +4,8 @@ RoGo is a multi-service web app/PWA with four connected areas: Rishta, Earning, 
 
 ## Current app areas
 
-- **RoGo Rishta:** email/password accounts, 18+ profile submission, pending admin review, approved-profile directory, location filters, profile privacy, and profile-photo URL preview. Only approved profiles are visible to other users.
+- **RoGo Rishta:** email/password accounts, 18+ profile submission, pending admin review, approved-profile directory, location filters, profile privacy, and profile-photo URL preview.
+  - Signup also supports an optional international phone number and a selectable Pakistan SIM brand (Jazz, Zong, Telenor, or Ufone); phone details are private to the account owner. Phone SMS verification and unique-phone enforcement are not implemented yet. Only approved profiles are visible to other users.
 - **RoGo Earning:** task listings and proof submissions, direct-invite attribution/team display, wallet history, and an admin review interface. Referral attribution is not a commission system. Withdrawal requests are disabled until a secure payout backend is available.
 - **RoGo Video:** direct MP4/WebM uploads (up to 250 MB), source metadata checks up to Full HD 1080p, upload progress, private pending moderation, approved playback/download, creator channels, subscriptions, Shorts/Long Video selection, likes, comments, and a paginated feed.
 - **RoGo Call & Chat:** browser-based messaging and safety/reporting controls. Native Android calling, real audio/video calls, and offline Mesh transport are not production-ready.
