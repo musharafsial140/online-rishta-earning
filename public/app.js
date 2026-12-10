@@ -59,8 +59,12 @@ $('signup').onclick = async () => {
   $('password').setAttribute('autocomplete', 'new-password');
   if (!validateAccountFields()) return;
   const phoneDigits = ($('phoneNumber')?.value || '').replace(/\D/g, '');
-  if (phoneDigits && (phoneDigits.length < 7 || phoneDigits.length > 15)) {
-    say('authMsg', 'موبائل نمبر درست درج کریں۔');
+  const signupPhoneField = $('phoneNumber');
+  const signupDialCode = signupPhoneField?.closest('.rogo-phone-wrap')?.querySelector('.rogo-country-code')?.value || '+92';
+  const normalizedPhone = phoneDigits.replace(/^0+/, '');
+  const fullE164 = phoneDigits ? signupDialCode + normalizedPhone : '';
+  if (phoneDigits && !/^\\+[1-9][0-9]{6,14}$/.test(fullE164)) {
+    say('authMsg', 'موبائل نمبر اور ملک کا کوڈ درست درج کریں۔');
     $('phoneNumber').focus();
     return;
   }
@@ -77,7 +81,7 @@ $('signup').onclick = async () => {
     if (phoneDigits) {
       const dialCode = phoneField.closest('.rogo-phone-wrap')?.querySelector('.rogo-country-code')?.value || '+92';
       await setDoc(doc(db, 'userPrivate', credential.user.uid), {
-        phoneE164: dialCode + phoneDigits.replace(/^0+/, ''),
+        phoneE164: fullE164,
         phoneCountryCode: dialCode,
         updatedAt: serverTimestamp()
       }, { merge: true });
