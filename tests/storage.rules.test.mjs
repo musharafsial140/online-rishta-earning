@@ -5,12 +5,14 @@ import {
   assertSucceeds
 } from '@firebase/rules-unit-testing';
 import { ref, uploadBytes, getBytes, deleteObject } from 'firebase/storage';
+import { doc, setDoc } from 'firebase/firestore';
 
 const projectId = 'demo-rogo-storage-rules';
 const rules = await readFile(new URL('../storage.rules', import.meta.url), 'utf8');
 const testEnv = await initializeTestEnvironment({
   projectId,
-  storage: { rules, host: '127.0.0.1', port: 9199 }
+  storage: { rules, host: '127.0.0.1', port: 9199 },
+  firestore: { host: '127.0.0.1', port: 8080 }
 });
 
 const image = (text = 'safe image') => new Blob([text], { type: 'image/png' });
@@ -23,6 +25,45 @@ try {
   }).storage();
   const unverifiedAdmin = testEnv.authenticatedContext('unverified-admin', { email: 'creationsm786@gmail.com', email_verified: false }).storage();
   const anonymous = testEnv.unauthenticatedContext().storage();
+
+  await testEnv.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    for (const uid of ['media-public-owner', 'media-selected-owner', 'media-private-owner']) {
+      await setDoc(doc(db, 'profiles/' + uid), { uid, status: 'approved' });
+    }
+    await setDoc(doc(db, 'rishtaMediaSettings/media-public-owner'), {
+      uid: 'media-public-owner', visibility: 'public', selectedViewerUids: [],
+      photoPath: 'rishtaMedia/media-public-owner/photo.png', videoPath: '', updatedAt: new Date()
+    });
+    await setDoc(doc(db, 'rishtaMediaSettings/media-selected-owner'), {
+      uid: 'media-selected-owner', visibility: 'selected', selectedViewerUids: ['stranger'],
+      photoPath: 'rishtaMedia/media-selected-owner/photo.png', videoPath: '', updatedAt: new Date()
+    });
+    await setDoc(doc(db, 'rishtaMediaSettings/media-private-owner'), {
+      uid: 'media-private-owner', visibility: 'private', selectedViewerUids: [],
+      photoPath: 'rishtaMedia/media-private-owner/photo.png', videoPath: '', updatedAt: new Date()
+    });
+  });
+
+
+
+  const publicMediaOwner = testEnv.authenticatedContext('media-public-owner').storage();
+  const selectedMediaOwner = testEnv.authenticatedContext('media-selected-owner').storage();
+  const privateMediaOwner = testEnv.authenticatedContext('media-private-owner').storage();
+  const publicPhoto = ref(publicMediaOwner, 'rishtaMedia/media-public-owner/photo.png');
+  const selectedPhoto = ref(selectedMediaOwner, 'rishtaMedia/media-selected-owner/photo.png');
+  const privatePhoto = ref(privateMediaOwner, 'rishtaMedia/media-private-owner/photo.png');
+  await assertSucceeds(uploadBytes(publicPhoto, image()));
+  await assertSucceeds(getBytes(ref(anonymous, 'rishtaMedia/media-public-owner/photo.png')));
+  await assertSucceeds(uploadBytes(selectedPhoto, image()));
+  await assertSucceeds(getBytes(ref(stranger, 'rishtaMedia/media-selected-owner/photo.png')));
+  await assertFails(getBytes(ref(anonymous, 'rishtaMedia/media-selected-owner/photo.png')));
+  await assertSucceeds(uploadBytes(privatePhoto, image()));
+  await assertFails(getBytes(ref(stranger, 'rishtaMedia/media-private-owner/photo.png')));
+  await assertSucceeds(getBytes(privatePhoto));
+  await assertFails(uploadBytes(ref(stranger, 'rishtaMedia/media-public-owner/stranger.png'), image()));
+  await assertFails(uploadBytes(ref(publicMediaOwner, 'rishtaMedia/media-public-owner/oversized.png'),
+    new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'image/png' })));
 
   const reportVideo = ref(owner, 'rishtaReportVideos/media-owner/report-123/evidence.mp4');
   const shortVideo = new Blob([new Uint8Array(1024)], { type: 'video/mp4' });
@@ -63,7 +104,7 @@ try {
   ));
   await assertSucceeds(deleteObject(ref(admin, 'promotionUploads/media-owner/banner.png')));
 
-  console.log('PASS: Storage owner paths, private reads, admin access, report-video type and size limits, content-type checks, and admin-only update/delete rules.');
+  console.log('PASS: Storage owner paths, Rishta private/public/selected media visibility, report-video type and size limits, content-type checks, and admin-only update/delete rules.');
 } finally {
   await testEnv.cleanup();
 }
