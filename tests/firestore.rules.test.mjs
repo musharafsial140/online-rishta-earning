@@ -50,7 +50,7 @@ try {
 
   // Rishta media privacy settings are owner-managed and remain hidden until profile approval.
   await assertSucceeds(setDoc(doc(owner, 'rishtaMediaSettings/pending-owner'), {
-    uid: 'pending-owner', visibility: 'public', selectedViewerUids: [],
+    uid: 'pending-owner', visibility: 'private', selectedViewerUids: [],
     photoPath: 'rishtaMedia/pending-owner/photo.png', videoPath: '', updatedAt: serverTimestamp()
   }));
   await assertFails(getDoc(doc(stranger, 'rishtaMediaSettings/pending-owner')));
@@ -60,6 +60,10 @@ try {
     photoPath: '', videoPath: '', updatedAt: serverTimestamp()
   }));
 
+  await assertSucceeds(setDoc(doc(owner, 'rishtaMediaSettings/pending-owner'), {
+    uid: 'pending-owner', visibility: 'public', selectedViewerUids: [],
+    photoPath: 'rishtaMedia/pending-owner/photo.png', videoPath: '', updatedAt: serverTimestamp()
+  }));
   await assertSucceeds(getDoc(doc(stranger, 'rishtaMediaSettings/pending-owner')));
   await assertSucceeds(setDoc(doc(owner, 'rishtaMediaSettings/pending-owner'), {
     uid: 'pending-owner', visibility: 'selected', selectedViewerUids: ['stranger'],
