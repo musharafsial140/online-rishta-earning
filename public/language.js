@@ -1002,6 +1002,15 @@
     "موبائل نمبر (اختیاری)": {en:"Mobile Number (Optional)",hi:"मोबाइल नंबर (वैकल्पिक)"},
     "ملک کا کوڈ منتخب کریں۔ نمبر نجی رہے گا اور عوامی پروفائل پر نہیں دکھے گا۔": {en:"Choose your country code. Your number stays private and is not shown on your public profile.",hi:"अपना देश कोड चुनें। आपका नंबर निजी रहेगा और सार्वजनिक प्रोफ़ाइल पर नहीं दिखेगा।"}
   });
+  Object.assign(translations, {
+    "RoGo": { ur: "روگو", en: "RoGo" },
+    "RoGo All-in-One": { ur: "روگو — سب ایک جگہ", en: "RoGo All-in-One" },
+    "RoGo Rishta": { ur: "روگو رشتہ", en: "RoGo Rishta" },
+    "RoGo Earning": { ur: "روگو ارننگ", en: "RoGo Earning" },
+    "RoGo Video": { ur: "روگو ویڈیو", en: "RoGo Video" },
+    "RoGo Call & Chat": { ur: "روگو کال اور چیٹ", en: "RoGo Call & Chat" },
+    "روگو — سب کچھ ایک ہی ایپ میں": { ur: "روگو — سب کچھ ایک ہی ایپ میں", en: "RoGo — All-in-One" }
+  });
   const getLang=()=>{const saved=localStorage.getItem('rogoLanguage');return saved==='en'?'en':'ur';};
   const localizedCountryName=(iso,fallback,lang=getLang())=>{
     try{return typeof Intl!=='undefined'&&Intl.DisplayNames?new Intl.DisplayNames([lang],{type:'region'}).of(iso)||fallback:fallback;}
@@ -1076,7 +1085,9 @@
     document.querySelectorAll('datalist option[value]').forEach(option=>{const original=option.dataset.rogoValue??option.value;option.dataset.rogoValue=original;option.value=translateText(original,getLang());});
     if(province)province.placeholder=country==='Pakistan'?'Select Province':country==='India'?'Select State':'Select Region / Province';
   }
+  const originalDocumentTitle=document.title;
   function applyLanguage(lang){
+    document.title=translateText(originalDocumentTitle,lang);
     if(!langs.includes(lang)) lang='ur';
     localStorage.setItem('rogoLanguage',lang);
     document.documentElement.lang=lang;
