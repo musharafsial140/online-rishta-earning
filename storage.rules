@@ -35,6 +35,33 @@ service firebase.storage {
       allow update: if false;
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
+    match /rishtaReportVideos/{uid}/{reportId}/{fileName} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && fileName.matches('^evidence\\.(mp4|webm|mov)
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType in ['application/pdf','image/jpeg','image/png'];
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow update: if false;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    match /promotionUploads/{uid}/{fileName} {
+      allow create: if isAdmin() || (resource == null && signedIn() && request.auth.uid == uid
+        && request.resource.size <= 20 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+          || request.resource.contentType.matches('audio/.*')
+          || request.resource.contentType in ['video/mp4','video/webm']));
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow update, delete: if isAdmin();
+    }
+  }
+})
+        && request.resource.size > 0 && request.resource.size <= 20 * 1024 * 1024
+        && request.resource.contentType in ['video/mp4','video/webm','video/quicktime'];
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow update: if false;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
     match /qualificationDocuments/{uid}/{fileName} {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
