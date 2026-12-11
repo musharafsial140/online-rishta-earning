@@ -50,6 +50,25 @@ jobs:
             throw new Error('RoGo install manifest is invalid');
           }
 
+          const appManifests = [
+            ['public/manifest-rishta.webmanifest', 'RoGo Rishta', '/rishta.html', '/icons/rishta.svg'],
+            ['public/manifest-earning.webmanifest', 'RoGo Earning', '/earning.html', '/icons/earning.svg'],
+            ['public/manifest-video.webmanifest', 'RoGo Video', '/video.html', '/icons/video.svg'],
+            ['public/manifest-callchat.webmanifest', 'RoGo Call & Chat', '/callchat.html', '/icons/callchat.svg']
+          ];
+          for (const [manifestPath, appName, startUrl, iconPath] of appManifests) {
+            const appManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+            if (appManifest.name !== appName || appManifest.start_url !== startUrl || appManifest.display !== 'standalone' || appManifest.scope !== '/') {
+              throw new Error(`${manifestPath} has an invalid app name, start URL, scope, or display mode`);
+            }
+            if (!appManifest.icons?.some(icon => icon.src === iconPath)) {
+              throw new Error(`${manifestPath} is missing its expected app icon`);
+            }
+            if (!readFileSync('public' + iconPath, 'utf8').includes('<svg')) {
+              throw new Error(`${iconPath} is missing or is not a valid SVG icon`);
+            }
+          }
+
           if (!home.includes('rel="manifest"') || !home.includes("register('./sw.js')")) {
             throw new Error('RoGo dashboard must link its manifest and register its service worker');
           }
