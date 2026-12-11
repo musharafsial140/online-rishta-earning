@@ -106,7 +106,7 @@ service cloud.firestore {
         return exists(/databases/$(database)/documents/profiles/$(uid))
           && get(/databases/$(database)/documents/profiles/$(uid)).data.status == 'approved';
       }
-      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid;
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid)
         || (profileApproved() && resource.data.visibility == 'public')
         || (signedIn() && profileApproved() && resource.data.visibility == 'selected'
