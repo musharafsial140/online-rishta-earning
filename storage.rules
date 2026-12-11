@@ -44,6 +44,36 @@ service firebase.storage {
       allow update: if false;
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
+    match /rishtaMedia/{uid}/{fileName} {
+      function profileExists() {
+        return firestore.exists(/databases/(default)/documents/profiles/$(uid));
+      }
+      function profileApproved() {
+        return profileExists()
+          && firestore.get(/databases/(default)/documents/profiles/$(uid)).data.status == 'approved';
+      }
+      function mediaSettingsExists() {
+        return firestore.exists(/databases/(default)/documents/rishtaMediaSettings/$(uid));
+      }
+      function mediaSettings() {
+        return firestore.get(/databases/(default)/documents/rishtaMediaSettings/$(uid)).data;
+      }
+      function canViewMedia() {
+        return isAdmin()
+          || (signedIn() && request.auth.uid == uid)
+          || (profileApproved() && mediaSettingsExists() && mediaSettings().visibility == 'public')
+          || (signedIn() && profileApproved() && mediaSettingsExists()
+            && mediaSettings().visibility == 'selected'
+            && request.auth.uid in mediaSettings().selectedViewerUids);
+      }
+      allow create: if signedIn() && request.auth.uid == uid && profileExists()
+        && request.resource.size > 0
+        && ((request.resource.contentType in ['image/jpeg','image/png','image/webp'] && request.resource.size <= 5 * 1024 * 1024)
+          || (request.resource.contentType in ['video/mp4','video/webm'] && request.resource.size <= 50 * 1024 * 1024));
+      allow read: if canViewMedia();
+      allow update: if false;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
     match /qualificationDocuments/{uid}/{fileName} {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
