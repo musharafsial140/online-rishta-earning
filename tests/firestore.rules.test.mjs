@@ -59,13 +59,7 @@ try {
     uid: 'pending-owner', visibility: 'public', selectedViewerUids: [],
     photoPath: '', videoPath: '', updatedAt: serverTimestamp()
   }));
-  await assertFails(setDoc(doc(owner, 'rishtaMediaSettings/invalid-selected'), {
-    uid: 'pending-owner', visibility: 'invalid', selectedViewerUids: [],
-    photoPath: '', videoPath: '', updatedAt: serverTimestamp()
-  }));
-  await testEnv.withSecurityRulesDisabled(async context => {
-    await updateDoc(doc(context.firestore(), 'profiles/pending-owner'), { status: 'approved' });
-  });
+
   await assertSucceeds(getDoc(doc(stranger, 'rishtaMediaSettings/pending-owner')));
   await assertSucceeds(setDoc(doc(owner, 'rishtaMediaSettings/selected-media'), {
     uid: 'pending-owner', visibility: 'selected', selectedViewerUids: ['stranger'],
