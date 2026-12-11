@@ -74,6 +74,10 @@ jobs:
             throw new Error('Offline navigation must fall back to the cached path, including embedded pages');
           }
 
+          for (const offlineAsset of ['/auth-gate.js', '/language.js', '/tutorials.js', '/invite-bonus.js', '/clock-widget.js', '/deposit.html', '/blue-tick-apply.html']) {
+            if (!worker.includes(`'${offlineAsset}'`)) throw new Error(`Offline app shell is missing ${offlineAsset}`);
+          }
+
           if (!indexes.indexes.some(index => index.collectionGroup === 'profiles' && index.fields.some(field => field.fieldPath === 'status' && field.order === 'ASCENDING') && index.fields.some(field => field.fieldPath === 'createdAt' && field.order === 'DESCENDING'))) {
             throw new Error('Required approved-profile pagination index is missing');
           }
