@@ -9,10 +9,11 @@ import { doc, setDoc } from 'firebase/firestore';
 
 const projectId = 'demo-rogo-storage-rules';
 const rules = await readFile(new URL('../storage.rules', import.meta.url), 'utf8');
+const firestoreRules = await readFile(new URL('../firestore.rules', import.meta.url), 'utf8');
 const testEnv = await initializeTestEnvironment({
   projectId,
   storage: { rules, host: '127.0.0.1', port: 9199 },
-  firestore: { host: '127.0.0.1', port: 8080 }
+  firestore: { rules: firestoreRules, host: '127.0.0.1', port: 8080 }
 });
 
 const image = (text = 'safe image') => new Blob([text], { type: 'image/png' });
