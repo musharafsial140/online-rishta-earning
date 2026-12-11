@@ -246,6 +246,7 @@ try {
     await setDoc(doc(context.firestore(), 'profiles/legacy-photo-owner'), profile('legacy-photo-owner', { photoUrl: 'https://example.test/old.jpg' }));
   });
   await assertSucceeds(updateDoc(doc(testEnv.authenticatedContext('legacy-photo-owner').firestore(), 'profiles/legacy-photo-owner'), { name: 'Legacy profile updated without photo field access' }));
+  await assertFails(updateDoc(doc(testEnv.authenticatedContext('legacy-photo-owner').firestore(), 'profiles/legacy-photo-owner'), { photoUrl: 'https://example.test/new.jpg' }));
   const noPhotoProfile = profile('no-photo-owner', { adda: 'Adda Example' });
   await assertSucceeds(setDoc(doc(testEnv.authenticatedContext('no-photo-owner').firestore(), 'profiles/no-photo-owner'), noPhotoProfile));
 
