@@ -1,0 +1,25 @@
+{
+  "id": "/app-video",
+  "name": "RoGo Video",
+  "short_name": "Video",
+  "description": "RoGo Video — RoGo service",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "/video.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fb",
+  "theme_color": "#101522",
+  "icons": [
+    {
+      "src": "/icons/video.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}

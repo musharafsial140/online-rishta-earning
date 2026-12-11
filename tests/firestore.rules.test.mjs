@@ -1,0 +1,407 @@
+import { readFile } from 'node:fs/promises';
+import {
+  initializeTestEnvironment,
+  assertFails,
+  assertSucceeds
+} from '@firebase/rules-unit-testing';
+import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, orderBy, limit, startAfter, serverTimestamp, writeBatch } from 'firebase/firestore';
+
+const projectId = 'demo-rogo-rules';
+const rules = await readFile(new URL('../firestore.rules', import.meta.url), 'utf8');
+const testEnv = await initializeTestEnvironment({
+  projectId,
+  firestore: { rules, host: '127.0.0.1', port: 8080 }
+});
+
+const profile = (uid, overrides = {}) => ({
+  uid, name: 'Test User', gender: 'male', age: 25, country: 'Pakistan', city: 'Lahore', chak: 'Chak 140 EB',
+  education: 'University', educationDetail: 'Graduate', profession: 'Farmer', about: '',
+  status: 'pending', createdAt: new Date(),
+  province: 'Punjab', district: 'Lahore', tehsil: 'Model Town',
+  ...overrides
+});
+
+try {
+  await testEnv.clearFirestore();
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'profiles/pending-owner'), profile('pending-owner'));
+    await setDoc(doc(context.firestore(), 'profiles/approved-user'), profile('approved-user', { status: 'approved', createdAt: new Date(Date.UTC(2025, 0, 1)) }));
+    await setDoc(doc(context.firestore(), 'blueTickApplications/private-blue-tick'), { uid: 'pending-owner', email: 'private@example.test', status: 'published' });
+    await setDoc(doc(context.firestore(), 'reports/private-report'), { uid: 'pending-owner', status: 'published', message: 'Private complaint' });
+    for (let i = 0; i < 24; i++) {
+      const uid = 'approved-page-' + i;
+      await setDoc(doc(context.firestore(), 'profiles/' + uid), profile(uid, {
+        status: 'approved',
+        createdAt: new Date(Date.UTC(2026, 0, i + 1))
+      }));
+    }
+  });
+
+  const owner = testEnv.authenticatedContext('pending-owner').firestore();
+  const stranger = testEnv.authenticatedContext('stranger').firestore();
+  const admin = testEnv.authenticatedContext('admin', { email: 'creationsm786@gmail.com', email_verified: true }).firestore();
+  const unverifiedAdmin = testEnv.authenticatedContext('unverified-admin', { email: 'creationsm786@gmail.com', email_verified: false }).firestore();
+  const anonymous = testEnv.unauthenticatedContext().firestore();
+  // An unverified account using the admin email must not receive admin privileges.
+  await assertFails(getDoc(doc(unverifiedAdmin, 'reports/private-report')));
+
+  // Private phone details are owner-only and accept only the supported Pakistan SIM brands.
+  const privatePhone = doc(owner, 'userPrivate/pending-owner');
+  await assertSucceeds(setDoc(privatePhone, {
+    phoneE164: '+923001234567', phoneCountryCode: '+92',
+    phoneNetwork: 'Jazz', updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(privatePhone));
+  await assertFails(getDoc(doc(stranger, 'userPrivate/pending-owner')));
+  await assertFails(updateDoc(privatePhone, { phoneNetwork: 'Unknown' }));
+  await assertFails(updateDoc(privatePhone, { phoneE164: 'not-a-phone' }));
+  await assertSucceeds(updateDoc(privatePhone, {
+    phoneE164: '+14155552671', phoneCountryCode: '+1',
+    phoneNetwork: 'Other', updatedAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(privatePhone, {
+    phoneCountryCode: '+1', phoneNetwork: 'Jazz', updatedAt: serverTimestamp()
+  }));
+
+
+  // Native RoGo video uploads remain private until upload completion and admin approval.
+  const nativeVideo = {
+    uid: 'pending-owner', title: 'Test RoGo upload', caption: 'Short test clip',
+    status: 'pending', createdAt: new Date(), videoType: 'upload', format: 'short',
+    category: 'education', aiGenerated: false, aiVoice: false, aiEdited: false, aiThumbnail: false,
+    uploadState: 'pending', storagePath: 'videoUploads/native-test/clip.mp4',
+    contentType: 'video/mp4', sizeBytes: 1024
+  };
+  await assertSucceeds(setDoc(doc(owner, 'videoPosts/native-test'), nativeVideo));
+  await assertFails(setDoc(doc(owner, 'videoPosts/bad-category'), { ...nativeVideo, category: 'fake-category' }));
+  await assertFails(setDoc(doc(owner, 'videoPosts/bad-ai-flag'), { ...nativeVideo, aiGenerated: 'yes' }));
+  await assertSucceeds(getDoc(doc(owner, 'videoPosts/native-test')));
+  await assertFails(getDoc(doc(stranger, 'videoPosts/native-test')));
+  await assertFails(updateDoc(doc(owner, 'videoPosts/native-test'), { status: 'approved' }));
+  await assertSucceeds(updateDoc(doc(owner, 'videoPosts/native-test'), { uploadState: 'ready' }));
+  await assertSucceeds(updateDoc(doc(admin, 'videoPosts/native-test'), {
+    status: 'approved', reviewedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(stranger, 'videoPosts/native-test')));
+  // Creator channel and subscriber ownership checks.
+  await assertSucceeds(setDoc(doc(owner, 'videoChannels/pending-owner'), {
+    uid: 'pending-owner', channelName: 'My RoGo Channel', handle: 'rogo_creator',
+    description: 'Creator channel', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'videoChannels/other-user'), {
+    uid: 'pending-owner', channelName: 'Fake Channel', handle: 'fake_channel',
+    description: '', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(stranger, 'videoChannels/pending-owner/subscribers/stranger'), {
+    uid: 'stranger', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'videoChannels/pending-owner/subscribers/stranger'), {
+    uid: 'pending-owner', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(stranger, 'videoChannels/pending-owner')));
+  await assertSucceeds(getDoc(doc(stranger, 'videoChannels/pending-owner/subscribers/stranger')));
+  await assertFails(setDoc(doc(owner, 'videoPosts/external-link'), {
+    uid: 'pending-owner', title: 'External link', videoUrl: 'https://youtu.be/abcdefg',
+    caption: '', status: 'pending', createdAt: serverTimestamp()
+  }));
+
+
+  await assertSucceeds(getDoc(doc(owner, 'profiles/pending-owner')));
+  await assertFails(getDoc(doc(stranger, 'profiles/pending-owner')));
+  await assertFails(getDoc(doc(anonymous, 'profiles/pending-owner')));
+  await assertSucceeds(getDoc(doc(stranger, 'profiles/approved-user')));
+  await assertSucceeds(getDoc(doc(anonymous, 'profiles/approved-user')));
+  await assertSucceeds(getDocs(query(collection(stranger, 'profiles'), where('status', '==', 'approved'), orderBy('createdAt', 'desc'))));
+  let cursor = null;
+  const pagedIds = [];
+  while (true) {
+    const pageConstraints = [
+      where('status', '==', 'approved'),
+      orderBy('createdAt', 'desc')
+    ];
+    if (cursor) pageConstraints.push(startAfter(cursor));
+    pageConstraints.push(limit(7));
+    const page = await getDocs(query(collection(stranger, 'profiles'), ...pageConstraints));
+    pagedIds.push(...page.docs.map(item => item.id));
+    if (page.size < 7) break;
+    cursor = page.docs[page.docs.length - 1];
+  }
+  if (pagedIds.length !== 25 || new Set(pagedIds).size !== 25) {
+    throw new Error('Approved profile pagination returned missing or duplicate documents.');
+  }
+  if (pagedIds[0] !== 'approved-page-23' || pagedIds[pagedIds.length - 1] !== 'approved-user') {
+    throw new Error('Approved profile pagination order is not stable by createdAt descending.');
+  }
+  await assertFails(getDocs(collection(stranger, 'profiles')));
+  await assertSucceeds(getDoc(doc(owner, 'blueTickApplications/private-blue-tick')));
+  await assertFails(getDoc(doc(stranger, 'blueTickApplications/private-blue-tick')));
+  await assertFails(getDoc(doc(anonymous, 'blueTickApplications/private-blue-tick')));
+  await assertSucceeds(getDoc(doc(owner, 'reports/private-report')));
+  await assertFails(getDoc(doc(stranger, 'reports/private-report')));
+  await assertFails(getDoc(doc(anonymous, 'reports/private-report')));
+  const reportRef = doc(owner, 'reports/owner-created-report');
+  await assertSucceeds(setDoc(reportRef, {
+    uid: 'pending-owner', module: 'general', subject: 'Profile issue',
+    message: 'detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail', status: 'open', adminReply: '',
+    createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(admin, 'reports/owner-created-report')));
+  await assertFails(setDoc(doc(owner, 'reports/too-short-report'), { uid: 'pending-owner', module: 'general', subject: 'Short report', message: 'Only five words are here today', status: 'open', adminReply: '', createdAt: serverTimestamp() }));
+  await assertFails(getDoc(doc(stranger, 'reports/owner-created-report')));
+  await assertFails(updateDoc(reportRef, { status: 'resolved' }));
+  await assertFails(setDoc(doc(owner, 'reports/invalid-module-report'), {
+    uid: 'pending-owner', module: 'registration', subject: 'Help',
+    message: 'detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail', status: 'open', adminReply: '',
+    createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(updateDoc(doc(admin, 'reports/owner-created-report'), {
+    status: 'in_progress', adminReply: 'We are reviewing your report.'
+  }));
+  await assertFails(updateDoc(doc(stranger, 'reports/owner-created-report'), {
+    status: 'resolved', adminReply: 'Unauthorized'
+  }));
+  await assertFails(updateDoc(doc(owner, 'reports/owner-created-report'), {
+    adminReply: 'Self-approved'
+  }));
+  await assertFails((await import('firebase/firestore')).deleteDoc(doc(owner, 'reports/owner-created-report')));
+
+  // Rishta registration reports use a one-tap category and allow up to 150 words.
+  await assertSucceeds(setDoc(doc(owner, 'reports/rishta-registration-report'), {
+    uid: 'pending-owner', module: 'rishta', stage: 'registration', category: 'رجسٹریشن مسئلہ',
+    subject: 'رجسٹریشن مسئلہ', message: '', status: 'open', adminReply: '', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'reports/rishta-registration-no-category'), {
+    uid: 'pending-owner', module: 'rishta', stage: 'registration',
+    subject: 'رجسٹریشن مسئلہ', message: '', status: 'open', adminReply: '', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'reports/rishta-registration-too-long'), {
+    uid: 'pending-owner', module: 'rishta', stage: 'registration', category: 'رجسٹریشن مسئلہ',
+    subject: 'رجسٹریشن مسئلہ', message: Array(151).fill('لفظ').join(' '), status: 'open', adminReply: '', createdAt: serverTimestamp()
+  }));
+
+  // New caste/adda/village suggestions are private until admin review.
+  const casteSuggestion = doc(owner, 'lookupSuggestions/caste-suggestion');
+  await assertSucceeds(setDoc(casteSuggestion, {
+    kind: 'castes', value: 'نئی برادری', normalized: 'نئی برادری', uid: 'pending-owner',
+    status: 'pending', createdAt: serverTimestamp()
+  }));
+  await assertFails(getDoc(doc(stranger, 'lookupSuggestions/caste-suggestion')));
+  await assertSucceeds(getDoc(doc(admin, 'lookupSuggestions/caste-suggestion')));
+  await assertSucceeds(updateDoc(doc(admin, 'lookupSuggestions/caste-suggestion'), {
+    status: 'approved', reviewedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(admin, 'lookupOptions/castes/items/new-caste'), {
+    value: 'نئی برادری', normalized: 'نئی برادری', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(stranger, 'lookupOptions/castes/items/new-caste')));
+
+  const addaSuggestion = doc(owner, 'lookupSuggestions/adda-suggestion');
+  await assertSucceeds(setDoc(addaSuggestion, {
+    kind: 'addas', value: 'نیا اڈا', normalized: 'نیا اڈا', uid: 'pending-owner',
+    district: 'وہاڑی', city: 'بورےوالا', status: 'pending', createdAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(addaSuggestion, { status: 'approved', reviewedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(admin, 'lookupSuggestions/adda-suggestion'), {
+    status: 'approved', reviewedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(admin, 'lookupOptions/addas/items/new-adda'), {
+    value: 'نیا اڈا', normalized: 'نیا اڈا', district: 'وہاڑی', city: 'بورےوالا', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(stranger, 'lookupOptions/addas/items/new-adda')));
+
+  const villageSuggestion = doc(owner, 'lookupSuggestions/village-suggestion');
+  await assertSucceeds(setDoc(villageSuggestion, {
+    kind: 'villages', value: 'نیا چک', normalized: 'نیا چک', uid: 'pending-owner',
+    district: 'وہاڑی', city: 'بورےوالا', adda: 'نیا اڈا', status: 'pending', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(updateDoc(doc(admin, 'lookupSuggestions/village-suggestion'), {
+    status: 'rejected', reviewedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'lookupOptions/villages/items/owner-forged-village'), {
+    value: 'خود سے شامل کیا ہوا چک', normalized: 'خود سے شامل کیا ہوا چک', createdAt: serverTimestamp()
+  }));
+
+  await assertSucceeds(setDoc(doc(owner, 'lookupOptions/professions/items/new-profession'), {
+    value: 'نیا پیشہ', normalized: 'نیا پیشہ', createdAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(doc(owner, 'lookupOptions/professions/items/new-profession'), {
+    value: 'بدلا ہوا پیشہ'
+  }));
+
+
+  await assertSucceeds(updateDoc(doc(owner, 'profiles/pending-owner'), {
+    name: 'Updated Name', province: 'Punjab', adda: 'Adda Example', chak: 'Chak 140 EB North'
+  }));
+  await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { status: 'approved' }));
+  await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { creatorVerified: true, creatorVerifiedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { uid: 'stranger' }));
+  await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { createdAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(stranger, 'profiles/pending-owner'), { name: 'Hijack' }));
+  await assertFails(updateDoc(doc(owner, 'profiles/approved-user'), { name: 'Edit approved' }));
+
+  const newOwner = testEnv.authenticatedContext('new-owner').firestore();
+  await assertSucceeds(setDoc(doc(newOwner, 'profiles/new-owner'), profile('new-owner', {
+    name: 'New Pending Profile'
+  })));
+  await assertFails(setDoc(doc(stranger, 'profiles/stranger'), profile('someone-else')));
+  await assertFails(setDoc(doc(owner, 'profiles/invalid-age'), profile('invalid-age', { age: 17 })));
+  await assertFails(setDoc(doc(owner, 'profiles/legacy-photo-url'), profile('legacy-photo-url', { photoUrl: 'https://example.test/profile.jpg' })));
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'profiles/legacy-photo-owner'), profile('legacy-photo-owner', { photoUrl: 'https://example.test/old.jpg' }));
+  });
+  await assertSucceeds(updateDoc(doc(testEnv.authenticatedContext('legacy-photo-owner').firestore(), 'profiles/legacy-photo-owner'), { name: 'Legacy profile updated without photo field access' }));
+  await assertFails(updateDoc(doc(testEnv.authenticatedContext('legacy-photo-owner').firestore(), 'profiles/legacy-photo-owner'), { photoUrl: 'https://example.test/new.jpg' }));
+  const noPhotoProfile = profile('no-photo-owner', { adda: 'Adda Example' });
+  await assertSucceeds(setDoc(doc(testEnv.authenticatedContext('no-photo-owner').firestore(), 'profiles/no-photo-owner'), noPhotoProfile));
+
+  await assertSucceeds(getDoc(doc(admin, 'profiles/pending-owner')));
+  await assertSucceeds(updateDoc(doc(admin, 'profiles/pending-owner'), { status: 'approved' }));
+  await assertSucceeds(updateDoc(doc(admin, 'profiles/approved-user'), { creatorVerified: true, creatorVerifiedAt: serverTimestamp() }));
+  const verifiedPublicProfile = await getDoc(doc(stranger, 'profiles/approved-user'));
+  if (verifiedPublicProfile.data()?.creatorVerified !== true) throw new Error('Admin-approved verified badge was not visible on the public profile.');
+  await assertSucceeds(getDoc(doc(stranger, 'profiles/pending-owner')));
+
+  await assertFails(setDoc(doc(owner, 'earningWithdrawals/unsafe-request'), {
+    uid: 'pending-owner', amount: 100, method: 'Bank Transfer',
+    account: 'PK00TEST', status: 'pending', createdAt: serverTimestamp()
+  }));
+
+  const depositBatch = writeBatch(owner);
+  depositBatch.set(doc(owner, 'depositTransactionClaims/testtxn1234'), {
+    uid: 'pending-owner', depositId: 'deposit-valid', createdAt: serverTimestamp()
+  });
+  depositBatch.set(doc(owner, 'depositRequests/deposit-valid'), {
+    uid: 'pending-owner', trackingId: 'RGO-TEST-123456', name: 'Test User',
+    phone: '03001234567', amount: 500, method: 'JazzCash', transactionId: 'TEST-TXN-1234',
+    txnKey: 'testtxn1234', screenshotData: '', status: 'pending', createdAt: serverTimestamp()
+  });
+  await assertSucceeds(depositBatch.commit());
+  await assertSucceeds(getDoc(doc(owner, 'depositRequests/deposit-valid')));
+  await assertFails(getDoc(doc(stranger, 'depositRequests/deposit-valid')));
+
+  const duplicateDeposit = writeBatch(owner);
+  duplicateDeposit.set(doc(owner, 'depositTransactionClaims/testtxn1234'), {
+    uid: 'pending-owner', depositId: 'deposit-duplicate', createdAt: serverTimestamp()
+  });
+  duplicateDeposit.set(doc(owner, 'depositRequests/deposit-duplicate'), {
+    uid: 'pending-owner', trackingId: 'RGO-TEST-654321', name: 'Test User',
+    phone: '03001234567', amount: 500, method: 'JazzCash', transactionId: 'TEST-TXN-1234',
+    txnKey: 'testtxn1234', screenshotData: '', status: 'pending', createdAt: serverTimestamp()
+  });
+  await assertFails(duplicateDeposit.commit());
+
+
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'profiles/chat-sender'), profile('chat-sender', { status: 'approved' }));
+    await setDoc(doc(context.firestore(), 'profiles/chat-recipient'), profile('chat-recipient', { status: 'approved' }));
+  });
+
+  const sender = testEnv.authenticatedContext('chat-sender').firestore();
+  const recipient = testEnv.authenticatedContext('chat-recipient').firestore();
+  const chatRoomId = 'chat-recipient_chat-sender';
+  await assertSucceeds(setDoc(doc(sender, 'chatRooms/' + chatRoomId), {
+    participants: ['chat-recipient', 'chat-sender'], updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(recipient, 'chatRooms/' + chatRoomId)));
+  await assertFails(getDoc(doc(stranger, 'chatRooms/' + chatRoomId)));
+  await assertSucceeds(setDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1'), {
+    uid: 'chat-sender', text: 'Hello RoGo', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(stranger, 'chatRooms/' + chatRoomId + '/messages/forbidden'), {
+    uid: 'stranger', text: 'Unauthorized', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+  await assertSucceeds(getDoc(doc(recipient, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+  await assertFails(getDoc(doc(stranger, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+  await assertFails(getDoc(doc(admin, 'chatRooms/' + chatRoomId)));
+  await assertFails(getDoc(doc(admin, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+  await assertFails(updateDoc(doc(sender, 'chatRooms/' + chatRoomId), {
+    participants: ['chat-sender', 'stranger']
+  }));
+  await assertFails(updateDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1'), {
+    text: 'Edited after sending'
+  }));
+  await assertFails((await import('firebase/firestore')).deleteDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+
+  await assertFails(setDoc(doc(sender, 'chatRooms/new-owner_chat-sender'), {
+    participants: ['chat-sender', 'new-owner'], updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(sender, 'userBlocks/chat-sender_chat-recipient'), {
+    owner: 'chat-sender', blocked: 'chat-recipient', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(sender, 'userBlocks/chat-sender_chat-recipient')));
+  await assertFails(getDoc(doc(recipient, 'userBlocks/chat-sender_chat-recipient')));
+  await assertFails(getDoc(doc(stranger, 'userBlocks/chat-sender_chat-recipient')));
+  await assertFails(getDoc(doc(recipient, 'chatRooms/' + chatRoomId)));
+  await assertFails(getDoc(doc(recipient, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+  await assertFails(setDoc(doc(recipient, 'chatRooms/' + chatRoomId + '/messages/blocked-message'), {
+    uid: 'chat-recipient', text: 'Blocked message', createdAt: serverTimestamp()
+  }));
+
+  const inviter = testEnv.authenticatedContext('inviter-user').firestore();
+  const referred = testEnv.authenticatedContext('referred-user').firestore();
+  await assertSucceeds(setDoc(doc(referred, 'referrals/referred-user'), {
+    uid: 'referred-user', inviterUid: 'inviter-user', status: 'joined', joinedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(inviter, 'referrals/referred-user')));
+  await assertFails(getDoc(doc(stranger, 'referrals/referred-user')));
+  await assertFails(setDoc(doc(referred, 'referrals/referred-user-2'), {
+    uid: 'referred-user', inviterUid: 'referred-user', status: 'joined', joinedAt: serverTimestamp()
+  }));
+
+  // Ad campaign requests capture advertiser identity and selected placements, but stay private and pending until admin review.
+  const adRequest = {
+    uid: 'pending-owner', type: 'ad', planId: 'test-ad-plan', planName: 'Starter Ad',
+    days: 7, price: 500, reach: 500, follow: false, details: 'A genuine local business advertisement',
+    media: [], advertiserName: 'Test Shop', advertiserCountry: 'Pakistan', websiteUrl: 'https://example.test',
+    placements: ['profileFeed','videoPreRoll'], targetApps: ['video','rishta'],
+    status: 'pending', createdAt: serverTimestamp()
+  };
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'promotionPlans/test-ad-plan'), {
+      name: 'Starter Ad', kind: 'ad', days: 7, price: 500, reach: 500,
+      follow: false, active: true, createdAt: new Date()
+    });
+  });
+  await assertSucceeds(setDoc(doc(owner, 'promotionRequests/ad-campaign-valid'), adRequest));
+  await assertFails(setDoc(doc(owner, 'promotionRequests/ad-campaign-bad-placement'), {
+    ...adRequest, placements: ['fake-placement']
+  }));
+  await assertFails(setDoc(doc(owner, 'promotionRequests/ad-campaign-no-brand'), {
+    ...adRequest, advertiserName: ''
+  }));
+  await assertFails(getDoc(doc(stranger, 'promotionRequests/ad-campaign-valid')));
+  await assertSucceeds(getDoc(doc(admin, 'promotionRequests/ad-campaign-valid')));
+
+  // Published promotional cards are a sanitized public projection; private request records stay private.
+  await assertSucceeds(setDoc(doc(admin, 'publicPromotions/public-ad-test'), {
+    type: 'ad', details: 'Public approved ad', planName: 'Starter Ad', advertiserName: 'Test Shop',
+    media: [], placements: ['profileFeed','videoPreRoll'], targetApps: ['video','rishta'],
+    status: 'active', publishedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(anonymous, 'publicPromotions/public-ad-test')));
+  await assertSucceeds(getDoc(doc(stranger, 'publicPromotions/public-ad-test')));
+  await assertFails(setDoc(doc(owner, 'publicPromotions/user-fake-ad'), {
+    type: 'ad', details: 'Fake ad', planName: 'Free', advertiserName: 'Fake',
+    media: [], placements: ['profileFeed'], targetApps: ['video'],
+    status: 'active', publishedAt: serverTimestamp()
+  }));
+  const tutorial = {
+    scope: 'registration', category: 'Account setup', title: 'Create an account',
+    description: 'Registration walkthrough', youtubeUrl: '', active: true,
+    sortOrder: 1, createdAt: new Date(), updatedAt: new Date()
+  };
+  await assertSucceeds(setDoc(doc(admin, 'tutorialVideos/registration-guide'), tutorial));
+  await assertSucceeds(getDoc(doc(anonymous, 'tutorialVideos/registration-guide')));
+  await assertSucceeds(getDoc(doc(stranger, 'tutorialVideos/registration-guide')));
+  await assertFails(setDoc(doc(stranger, 'tutorialVideos/unauthorized-guide'), tutorial));
+  await assertFails(updateDoc(doc(stranger, 'tutorialVideos/registration-guide'), { title: 'Changed' }));
+  await assertFails(setDoc(doc(admin, 'tutorialVideos/invalid-scope'), { ...tutorial, scope: 'unknown' }));
+  await assertFails(setDoc(doc(admin, 'tutorialVideos/unsafe-link'), { ...tutorial, youtubeUrl: 'javascript:alert(1)' }));
+  await assertSucceeds(setDoc(doc(admin, 'tutorialVideos/hidden-guide'), { ...tutorial, active: false }));
+  await assertFails(getDoc(doc(anonymous, 'tutorialVideos/hidden-guide')));
+
+  console.log('PASS: profile privacy and pagination, owner edits and validation, admin review, private report creation and replies, deposit claim uniqueness, chat participant privacy and blocking, approved-profile chat access, referral attribution, and tutorial visibility rules.');
+} finally {
+  await testEnv.cleanup();
+}

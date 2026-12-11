@@ -1,24 +1,47 @@
-# Online Rishta & Earning — Firebase-configured starter
+# RoGo — All-in-One App
 
-This is a starter web app, not a complete production matrimonial or financial platform.
+RoGo is a multi-service web app/PWA with four connected areas: Rishta, Earning, Video, and Call & Chat. The central dashboard is the main entry point; each service also has its own installable page where supported by the browser.
 
-## Included
-- Urdu/English landing page with Rishta and Earning sections
-- Firebase email/password sign-up and login
-- 18+ Rishta profile submission to Firestore with pending status
-- Approved profile search and demo admin review page
+## Current app areas and verified limits
 
-## Firebase
-The web config is prefilled for project `online-rishta-earning` in `public/firebase-config.js`.
-Enable Email/Password Authentication and create Firestore if not already done.
-Publish `firestore.rules` in Firebase Console.
+- **RoGo Rishta:** email/password accounts, 18+ profile submission, pending admin review, approved-profile directory with cursor pagination, location filters, profile privacy, optional private qualification-document upload, and owner profile editing while pending.
+  - The registration page does **not** ask for a profile-photo URL. Qualification details and certificate upload are optional. Phone number and network details are optional and stored in the owner's private account record; SMS verification and unique-phone enforcement are not implemented.
+  - New caste, adda, and village/chak suggestions require admin review. The included district/tehsil data is not a verified complete gazetteer of every local settlement.
+- **RoGo Earning:** task listings and proof submissions, direct-invite attribution/team display, wallet history, deposit-request UI, and admin review interfaces.
+  - Referral attribution is not a commission system. Team bonuses and commission rates are not implemented or promised. Deposit receipt handling and wallet crediting are not production-ready. Withdrawal requests remain disabled.
+- **RoGo Video:** direct MP4/WebM uploads (up to 250 MB), browser-readable source metadata checks up to Full HD 1080p, upload progress, private pending moderation, approved playback/download, creator channels, subscriptions, Shorts/Long Video selection, likes, comments, and a paginated feed.
+  - Server-side transcoding, adaptive bitrate/HLS, CDN processing, 4K, creator monetization, and advanced analytics are not implemented. Codec/device compatibility still requires real-device testing.
+- **RoGo Call & Chat:** browser-based messaging and safety/reporting controls, plus an onboarding guide and online/experimental-offline mode selector.
+  - Native Android calling, real audio/video calls, and offline Mesh transport are not implemented for production. Selecting a mode does not change the phone's Wi-Fi/mobile-data setting.
+- **All-in-One/PWA:** central dashboard, separate service entry pages, install manifests, and an offline app shell. Offline shell support does not mean all app services work without internet.
 
-## Deploy
-From this folder, with Firebase CLI installed and logged in:
-`firebase deploy --only hosting,firestore:rules`
+## Development and preview
 
-## Not implemented
-No file upload, private video storage, real-time chat, payments, payouts, wallet,
-KYC workflow, or production-grade admin authorization. Admin email checking in
-the browser/rules is a demo only; use trusted backend custom claims before launch.
-Do not collect CNIC documents or process real-money transactions with this starter.
+The active development work is in the Draft pull request [#38](https://github.com/musharafsial140/online-rishta-earning/pull/38), branch `feature/rishta-photo-preview`. Keep this pull request Draft until the owner explicitly authorizes a merge. Do not merge or deploy production without that explicit authorization.
+
+Temporary Firebase Hosting preview:
+https://online-rishta-earning--pr-38-5jsd0d3d.web.app
+
+Firebase Authentication may require the preview domain to be added to the project's Authorized domains before sign-in works there. The preview is temporary and is not the production release.
+
+## Security and real-money restrictions
+
+This project is not yet approved for production handling of money or sensitive identity documents.
+
+- Admin access now additionally requires the designated email to be verified in Firebase Auth, in both browser admin pages and Firestore/Storage rules. This is only a temporary defense-in-depth gate; it still relies on a fixed email address and is not a substitute for Firebase Authentication custom claims and trusted backend authorization.
+- Wallet crediting and task approval still need trusted backend enforcement, an append-only ledger, idempotency, audit logs, and reconciliation.
+- Deposit receipt storage and verification need a production-grade private upload and payment-verification workflow. Do not treat a screenshot alone as proof of payment.
+- **Withdrawals remain disabled.** Do not enable JazzCash, Easypaisa, or bank payouts until server-side balance reservation, payout review, verified recipient ownership, fees/limits, and paid/rejected status transitions are implemented and tested.
+- Referral records currently capture direct inviter attribution only. No team-level commission rate, multi-level payout, qualifying event, or reward schedule is implemented or promised.
+- Do not collect CNIC documents or process real-money deposits, wallet credits, commissions, or withdrawals until the security launch checklist is completed.
+
+See [docs/SECURITY-LAUNCH-CHECKLIST.md](docs/SECURITY-LAUNCH-CHECKLIST.md) for required release gates and [docs/ROGO-CALLCHAT-TRUST-AND-SAFETY.md](docs/ROGO-CALLCHAT-TRUST-AND-SAFETY.md) for Call & Chat requirements.
+
+## Verification
+
+The latest recorded GitHub Actions run for the current PR head passed:
+- JavaScript syntax and app/design/configuration audits
+- Firestore and Firebase Storage Emulator security tests
+- Temporary Firebase Hosting preview deployment
+
+Passing automated tests does not replace real-device/browser testing, production security review, or the remaining backend work listed above.
