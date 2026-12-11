@@ -279,7 +279,7 @@ $('phoneCountryCode')?.addEventListener('change', () => {
   if (phoneNetworkPicker) phoneNetworkPicker.hidden = !isPakistan;
   if (!isPakistan) selectPhoneNetwork('');
 });
-if (phoneNetworkPicker) phoneNetworkPicker.hidden = $('phoneCountryCode')?.value !== '+92';
+if (phoneNetworkPicker) phoneNetworkPicker.hidden = $('phoneCountryCode')?.selectedOptions[0]?.dataset.dialCode !== '+92';
 
 const passwordToggle = $('togglePassword');
 passwordToggle?.addEventListener('click', () => {
