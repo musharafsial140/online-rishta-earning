@@ -165,6 +165,7 @@ service cloud.firestore {
         && (request.resource.data.module == 'video' || !request.resource.data.keys().hasAny(['videoPostId']))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.module in ['rishta','earning','video','callchat','ads','general']
+        && (request.resource.data.module != 'rishta' || (request.resource.data.stage == 'registration' && request.resource.data.category is string && request.resource.data.category.size() > 0 && request.resource.data.category.size() <= 100))
         && (request.resource.data.module != 'callchat' || (request.resource.data.reportedUid is string && request.resource.data.reportedUid.size() > 0 && request.resource.data.reportedUid.size() <= 128 && request.resource.data.reportedUid != request.auth.uid))
         && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 100
         && request.resource.data.message is string && request.resource.data.message.size() <= 1500
