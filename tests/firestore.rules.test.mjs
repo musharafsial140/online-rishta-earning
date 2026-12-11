@@ -39,8 +39,13 @@ try {
 
   const owner = testEnv.authenticatedContext('pending-owner').firestore();
   const stranger = testEnv.authenticatedContext('stranger').firestore();
-  const admin = testEnv.authenticatedContext('admin', { email: 'creationsm786@gmail.com' }).firestore();
+  const admin = testEnv.authenticatedContext('admin', { email: 'creationsm786@gmail.com', email_verified: true }).firestore();
+  const unverifiedAdmin = testEnv.authenticatedContext('unverified-admin', { email: 'creationsm786@gmail.com', email_verified: false }).firestore();
   const anonymous = testEnv.unauthenticatedContext().firestore();
+  // An unverified account using the admin email must not receive admin privileges.
+  await assertFails(getDoc(doc(unverifiedAdmin, 'reports/private-report')));
+  await assertFails(getDoc(doc(unverifiedAdmin, 'profiles/approved-user')));
+
   // Private phone details are owner-only and accept only the supported Pakistan SIM brands.
   const privatePhone = doc(owner, 'userPrivate/pending-owner');
   await assertSucceeds(setDoc(privatePhone, {
