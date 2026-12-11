@@ -190,6 +190,33 @@ try {
     value: 'نئی برادری', normalized: 'نئی برادری', createdAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(doc(stranger, 'lookupOptions/castes/items/new-caste')));
+
+  const addaSuggestion = doc(owner, 'lookupSuggestions/adda-suggestion');
+  await assertSucceeds(setDoc(addaSuggestion, {
+    kind: 'addas', value: 'نیا اڈا', normalized: 'نیا اڈا', uid: 'pending-owner',
+    district: 'وہاڑی', city: 'بورےوالا', status: 'pending', createdAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(addaSuggestion, { status: 'approved', reviewedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(admin, 'lookupSuggestions/adda-suggestion'), {
+    status: 'approved', reviewedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(admin, 'lookupOptions/addas/items/new-adda'), {
+    value: 'نیا اڈا', normalized: 'نیا اڈا', district: 'وہاڑی', city: 'بورےوالا', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(stranger, 'lookupOptions/addas/items/new-adda')));
+
+  const villageSuggestion = doc(owner, 'lookupSuggestions/village-suggestion');
+  await assertSucceeds(setDoc(villageSuggestion, {
+    kind: 'villages', value: 'نیا چک', normalized: 'نیا چک', uid: 'pending-owner',
+    district: 'وہاڑی', city: 'بورےوالا', adda: 'نیا اڈا', status: 'pending', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(updateDoc(doc(admin, 'lookupSuggestions/village-suggestion'), {
+    status: 'rejected', reviewedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'lookupOptions/villages/items/owner-forged-village'), {
+    value: 'خود سے شامل کیا ہوا چک', normalized: 'خود سے شامل کیا ہوا چک', createdAt: serverTimestamp()
+  }));
+
   await assertSucceeds(setDoc(doc(owner, 'lookupOptions/professions/items/new-profession'), {
     value: 'نیا پیشہ', normalized: 'نیا پیشہ', createdAt: serverTimestamp()
   }));
