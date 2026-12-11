@@ -193,7 +193,7 @@ function initializeRoGoCountryPicker(select) {
     if (!option) return;
     flag.textContent = option.dataset.flag || '🌐';
     dial.textContent = option.dataset.dialCode || '+92';
-    trigger.setAttribute('aria-label', (option.dataset.name || option.textContent) + ' ' + option.value);
+    trigger.setAttribute('aria-label', (option.dataset.name || option.textContent) + ' ' + (option.dataset.dialCode || '+92'));
     list.querySelectorAll('[data-country]').forEach(button => {
       button.setAttribute('aria-selected', String(button.dataset.country === option.dataset.country));
     });
