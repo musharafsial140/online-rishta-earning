@@ -270,21 +270,6 @@ function initializeRoGoCountryPicker(select) {
 }
 populateRoGoCountryCodes();
 
-let selectedPhoneNetwork = '';
-const phoneNetworkPicker = $('phoneNetworkPicker');
-const phoneNetworkSelect = $('phoneNetworkSelect');
-function selectPhoneNetwork(network) {
-  selectedPhoneNetwork = network || '';
-  if (phoneNetworkSelect) phoneNetworkSelect.value = selectedPhoneNetwork;
-}
-phoneNetworkSelect?.addEventListener('change', () => selectPhoneNetwork(phoneNetworkSelect.value));
-$('phoneCountryCode')?.addEventListener('change', () => {
-  const isPakistan = $('phoneCountryCode').selectedOptions[0]?.dataset.dialCode === '+92';
-  if (phoneNetworkPicker) phoneNetworkPicker.hidden = !isPakistan;
-  if (!isPakistan) selectPhoneNetwork('');
-});
-if (phoneNetworkPicker) phoneNetworkPicker.hidden = $('phoneCountryCode')?.selectedOptions[0]?.dataset.dialCode !== '+92';
-
 const passwordToggle = $('togglePassword');
 passwordToggle?.addEventListener('click', () => {
   const field = $('password');
