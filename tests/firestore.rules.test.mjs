@@ -16,7 +16,7 @@ const testEnv = await initializeTestEnvironment({
 const profile = (uid, overrides = {}) => ({
   uid, name: 'Test User', gender: 'male', age: 25, country: 'Pakistan', city: 'Lahore', chak: 'Chak 140 EB',
   education: 'University', educationDetail: 'Graduate', profession: 'Farmer', about: '',
-  photoUrl: '', status: 'pending', createdAt: new Date(),
+  status: 'pending', createdAt: new Date(),
   province: 'Punjab', district: 'Lahore', tehsil: 'Model Town',
   ...overrides
 });
@@ -214,8 +214,8 @@ try {
   })));
   await assertFails(setDoc(doc(stranger, 'profiles/stranger'), profile('someone-else')));
   await assertFails(setDoc(doc(owner, 'profiles/invalid-age'), profile('invalid-age', { age: 17 })));
-  await assertFails(setDoc(doc(owner, 'profiles/invalid-photo'), profile('invalid-photo', { photoUrl: 'http://example.com/a.jpg' })));
-  const noPhotoProfile = profile('no-photo-owner', { adda: 'Adda Example' }); delete noPhotoProfile.photoUrl;
+  await assertFails(setDoc(doc(owner, 'profiles/legacy-photo-url'), profile('legacy-photo-url', { photoUrl: 'https://example.test/profile.jpg' })));
+  const noPhotoProfile = profile('no-photo-owner', { adda: 'Adda Example' });
   await assertSucceeds(setDoc(doc(testEnv.authenticatedContext('no-photo-owner').firestore(), 'profiles/no-photo-owner'), noPhotoProfile));
 
   await assertSucceeds(getDoc(doc(admin, 'profiles/pending-owner')));
