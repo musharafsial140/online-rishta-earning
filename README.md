@@ -2,20 +2,24 @@
 
 RoGo is a multi-service web app/PWA with four connected areas: Rishta, Earning, Video, and Call & Chat. The central dashboard is the main entry point; each service also has its own installable page where supported by the browser.
 
-## Current app areas
+## Current app areas and verified limits
 
-- **RoGo Rishta:** email/password accounts, 18+ profile submission, pending admin review, approved-profile directory, location filters, profile privacy, and profile-photo URL preview.
-  - Signup also supports an optional international phone number and a selectable Pakistan SIM brand (Jazz, Zong, Telenor, or Ufone); phone details are private to the account owner. Phone SMS verification and unique-phone enforcement are not implemented yet. Only approved profiles are visible to other users.
-- **RoGo Earning:** task listings and proof submissions, direct-invite attribution/team display, wallet history, and an admin review interface. Referral attribution is not a commission system. Withdrawal requests are disabled until a secure payout backend is available.
-- **RoGo Video:** direct MP4/WebM uploads (up to 250 MB), source metadata checks up to Full HD 1080p, upload progress, private pending moderation, approved playback/download, creator channels, subscriptions, Shorts/Long Video selection, likes, comments, and a paginated feed.
-- **RoGo Call & Chat:** browser-based messaging and safety/reporting controls. Native Android calling, real audio/video calls, and offline Mesh transport are not production-ready.
-- **All-in-One/PWA:** central dashboard, separate service entry pages, install manifests, and an offline app shell.
+- **RoGo Rishta:** email/password accounts, 18+ profile submission, pending admin review, approved-profile directory with cursor pagination, location filters, profile privacy, optional private qualification-document upload, and owner profile editing while pending.
+  - The registration page does **not** ask for a profile-photo URL. Qualification details and certificate upload are optional. Phone number and network details are optional and stored in the owner's private account record; SMS verification and unique-phone enforcement are not implemented.
+  - New caste, adda, and village/chak suggestions require admin review. The included district/tehsil data is not a verified complete gazetteer of every local settlement.
+- **RoGo Earning:** task listings and proof submissions, direct-invite attribution/team display, wallet history, deposit-request UI, and admin review interfaces.
+  - Referral attribution is not a commission system. Team bonuses and commission rates are not implemented or promised. Deposit receipt handling and wallet crediting are not production-ready. Withdrawal requests remain disabled.
+- **RoGo Video:** direct MP4/WebM uploads (up to 250 MB), browser-readable source metadata checks up to Full HD 1080p, upload progress, private pending moderation, approved playback/download, creator channels, subscriptions, Shorts/Long Video selection, likes, comments, and a paginated feed.
+  - Server-side transcoding, adaptive bitrate/HLS, CDN processing, 4K, creator monetization, and advanced analytics are not implemented. Codec/device compatibility still requires real-device testing.
+- **RoGo Call & Chat:** browser-based messaging and safety/reporting controls, plus an onboarding guide and online/experimental-offline mode selector.
+  - Native Android calling, real audio/video calls, and offline Mesh transport are not implemented for production. Selecting a mode does not change the phone's Wi-Fi/mobile-data setting.
+- **All-in-One/PWA:** central dashboard, separate service entry pages, install manifests, and an offline app shell. Offline shell support does not mean all app services work without internet.
 
 ## Development and preview
 
 The active development work is in the Draft pull request [#38](https://github.com/musharafsial140/online-rishta-earning/pull/38), branch `feature/rishta-photo-preview`. Keep this pull request Draft until the owner explicitly authorizes a merge. Do not merge or deploy production without that explicit authorization.
 
-The temporary Firebase Hosting preview is:
+Temporary Firebase Hosting preview:
 https://online-rishta-earning--pr-38-5jsd0d3d.web.app
 
 Firebase Authentication may require the preview domain to be added to the project's Authorized domains before sign-in works there. The preview is temporary and is not the production release.
@@ -31,7 +35,7 @@ This project is not yet approved for production handling of money or sensitive i
 - Referral records currently capture direct inviter attribution only. No team-level commission rate, multi-level payout, qualifying event, or reward schedule is implemented or promised.
 - Do not collect CNIC documents or process real-money deposits, wallet credits, commissions, or withdrawals until the security launch checklist is completed.
 
-See [docs/SECURITY-LAUNCH-CHECKLIST.md](docs/SECURITY-LAUNCH-CHECKLIST.md) for the required release gates and [docs/ROGO-CALLCHAT-TRUST-AND-SAFETY.md](docs/ROGO-CALLCHAT-TRUST-AND-SAFETY.md) for Call & Chat requirements.
+See [docs/SECURITY-LAUNCH-CHECKLIST.md](docs/SECURITY-LAUNCH-CHECKLIST.md) for required release gates and [docs/ROGO-CALLCHAT-TRUST-AND-SAFETY.md](docs/ROGO-CALLCHAT-TRUST-AND-SAFETY.md) for Call & Chat requirements.
 
 ## Verification
 
