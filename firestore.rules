@@ -114,12 +114,12 @@ service cloud.firestore {
           && request.resource.data.visibility in ['private','public','selected']
           && request.resource.data.selectedViewerUids is list
           && request.resource.data.selectedViewerUids.size() <= 100
-          && request.resource.data.photoPath is string
+          && request.resource.data.photoPath is string && request.resource.data.photoPath.size() <= 220
           && (request.resource.data.photoPath == '' || request.resource.data.photoPath.matches('^rishtaMedia/.*'))
-          && request.resource.data.videoPath is string
+          && request.resource.data.videoPath is string && request.resource.data.videoPath.size() <= 220
           && (request.resource.data.videoPath == '' || request.resource.data.videoPath.matches('^rishtaMedia/.*'))
           && request.resource.data.updatedAt is timestamp
-          && (request.resource.data.visibility == 'selected' || request.resource.data.selectedViewerUids.size() == 0);
+          && (request.resource.data.visibility == 'selected' && request.resource.data.selectedViewerUids.size() > 0 || request.resource.data.visibility in ['private','public'] && request.resource.data.selectedViewerUids.size() == 0);
       }
       allow create, update: if owner() && validMediaSettings();
       allow read: if isAdmin() || owner()
