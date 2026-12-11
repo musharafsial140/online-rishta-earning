@@ -113,7 +113,7 @@ $('signup').onclick=async()=>{try{
  const email=$('email').value.trim(),password=$('password').value,phoneDigits=($('phoneNumber').value||'').replace(/\D/g,''),dialCode=$('phoneCountryCode').selectedOptions[0]?.dataset.dialCode||'+92',normalized=phoneDigits.replace(/^0+/,''),fullE164=phoneDigits?dialCode+normalized:'';
  if(!email||!$('email').checkValidity()){message('authMsg','درست ای میل درج کریں۔');$('email').focus();return}
  if(password.length<6||password.length>15){message('authMsg','پاس ورڈ 6 سے 15 حروف کے درمیان ہونا چاہیے۔');$('password').focus();return}
- if(phoneDigits&&!/^\\+[1-9][0-9]{6,14}$/.test(fullE164)){message('authMsg','موبائل نمبر اور کنٹری کوڈ درست درج کریں۔');return}
+ if(phoneDigits&&!/^\+[1-9][0-9]{6,14}$/.test(fullE164)){message('authMsg','موبائل نمبر اور کنٹری کوڈ درست درج کریں۔');return}
  if(phoneDigits&&dialCode==='+92'&&!selectedPhoneNetwork){message('authMsg','پاکستانی SIM کمپنی منتخب کریں۔');$('phoneNetworkSelect').focus();return}
  const credential=await createUserWithEmailAndPassword(auth,email,password);
  if(phoneDigits)await setDoc(doc(db,'userPrivate',credential.user.uid),{phoneE164:fullE164,phoneCountryCode:dialCode,phoneNetwork:dialCode==='+92'?selectedPhoneNetwork:'Other',updatedAt:serverTimestamp()},{merge:true});
