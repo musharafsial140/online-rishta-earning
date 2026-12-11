@@ -60,7 +60,7 @@ try {
     photoPath: '', videoPath: '', updatedAt: serverTimestamp()
   }));
   await assertFails(setDoc(doc(owner, 'rishtaMediaSettings/invalid-selected'), {
-    uid: 'pending-owner', visibility: 'selected', selectedViewerUids: [],
+    uid: 'pending-owner', visibility: 'invalid', selectedViewerUids: [],
     photoPath: '', videoPath: '', updatedAt: serverTimestamp()
   }));
   await testEnv.withSecurityRulesDisabled(async context => {
