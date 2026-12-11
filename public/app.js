@@ -61,7 +61,7 @@ $('signup').onclick = async () => {
   if (!validateAccountFields()) return;
   const phoneDigits = ($('phoneNumber')?.value || '').replace(/\D/g, '');
   const signupPhoneField = $('phoneNumber');
-  const signupDialCode = $('phoneCountryCode')?.value || '+92';
+  const signupDialCode = $('phoneCountryCode')?.selectedOptions[0]?.dataset.dialCode || '+92';
   const normalizedPhone = phoneDigits.replace(/^0+/, '');
   const fullE164 = phoneDigits ? signupDialCode + normalizedPhone : '';
   if (phoneDigits && !/^\+[1-9][0-9]{6,14}$/.test(fullE164)) {
@@ -85,7 +85,7 @@ $('signup').onclick = async () => {
     const phoneField = $('phoneNumber');
     const phoneDigits = (phoneField?.value || '').replace(/\D/g, '');
     if (phoneDigits) {
-      const dialCode = $('phoneCountryCode')?.value || '+92';
+      const dialCode = $('phoneCountryCode')?.selectedOptions[0]?.dataset.dialCode || '+92';
       await setDoc(doc(db, 'userPrivate', credential.user.uid), {
         phoneE164: fullE164,
         phoneCountryCode: dialCode,
@@ -162,8 +162,9 @@ function populateRoGoCountryCodes() {
     const fragment = document.createDocumentFragment();
     for (const item of options) {
       const option = document.createElement('option');
-      option.value = '+' + item.dial;
+      option.value = item.country;
       option.textContent = item.name + ' (+' + item.dial + ')';
+      option.dataset.dialCode = '+' + item.dial;
       option.dataset.country = item.country;
       option.dataset.name = item.name;
       option.dataset.flag = countryFlagEmoji(item.country);
@@ -191,7 +192,7 @@ function initializeRoGoCountryPicker(select) {
     const option = currentOption();
     if (!option) return;
     flag.textContent = option.dataset.flag || '🌐';
-    dial.textContent = option.value;
+    dial.textContent = option.dataset.dialCode || '+92';
     trigger.setAttribute('aria-label', (option.dataset.name || option.textContent) + ' ' + option.value);
     list.querySelectorAll('[data-country]').forEach(button => {
       button.setAttribute('aria-selected', String(button.dataset.country === option.dataset.country));
@@ -208,7 +209,7 @@ function initializeRoGoCountryPicker(select) {
       const countryName = option.dataset.name || option.textContent;
       const countryCode = option.dataset.country || '';
       const flagEmoji = option.dataset.flag || '🌐';
-      if (needle && !countryName.toLocaleLowerCase().includes(needle) && !option.value.includes(needle) && !countryCode.toLowerCase().includes(needle)) return;
+      if (needle && !countryName.toLocaleLowerCase().includes(needle) && !(option.dataset.dialCode || '').includes(needle) && !countryCode.toLowerCase().includes(needle)) return;
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'rogo-country-option';
@@ -226,7 +227,7 @@ function initializeRoGoCountryPicker(select) {
       flagWrap.append(flagNode, nameNode);
       const codeNode = document.createElement('strong');
       codeNode.className = 'rogo-country-option-code';
-      codeNode.textContent = option.value;
+      codeNode.textContent = option.dataset.dialCode || '+92';
       item.append(flagWrap, codeNode);
       item.addEventListener('click', () => {
         select.value = option.value;
@@ -239,7 +240,7 @@ function initializeRoGoCountryPicker(select) {
       fragment.append(item);
     });
     list.replaceChildren(fragment);
-    if (!fragment.childNodes.length) {
+    if (!list.childNodes.length) {
       const empty = document.createElement('p');
       empty.className = 'rogo-country-empty';
       empty.textContent = 'ملک نہیں ملا';
@@ -274,7 +275,7 @@ function selectPhoneNetwork(network) {
 }
 phoneNetworkSelect?.addEventListener('change', () => selectPhoneNetwork(phoneNetworkSelect.value));
 $('phoneCountryCode')?.addEventListener('change', () => {
-  const isPakistan = $('phoneCountryCode').value === '+92';
+  const isPakistan = $('phoneCountryCode').selectedOptions[0]?.dataset.dialCode === '+92';
   if (phoneNetworkPicker) phoneNetworkPicker.hidden = !isPakistan;
   if (!isPakistan) selectPhoneNetwork('');
 });
