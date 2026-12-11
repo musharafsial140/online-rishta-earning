@@ -2,7 +2,7 @@
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101522"><meta name="description" content="RoGo Rishta — منظور شدہ رشتہ پروفائلز اور محفوظ اکاؤنٹ">
+<meta name="theme-color" content="#fce7f3"><meta name="description" content="RoGo Rishta — منظور شدہ رشتہ پروفائلز اور محفوظ اکاؤنٹ">
 <title>RoGo Rishta</title><link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest-rishta.webmanifest"><link rel="apple-touch-icon" href="/icons/rishta.svg">
 </head>
@@ -20,10 +20,8 @@
     <div id="phoneCountryMenu" class="rogo-country-menu" hidden><input id="phoneCountrySearch" type="search" class="rogo-country-search" placeholder="ملک تلاش کریں / Search country" autocomplete="off" aria-label="ملک تلاش کریں"><div id="phoneCountryOptions" class="rogo-country-options" role="listbox" aria-label="تمام ممالک"></div></div>
   </div>
   <div class="rogo-number-wrap"><input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" placeholder="موبائل نمبر" aria-label="موبائل نمبر">
-    <div id="phoneNetworkPicker" class="rogo-network-select-wrap"><select id="phoneNetworkSelect" aria-label="پاکستانی SIM کمپنی منتخب کریں"><option value="">SIM کمپنی</option><option value="Jazz">🔴 Jazz</option><option value="Zong">🟢 Zong</option><option value="Telenor">🔵 Telenor</option><option value="Ufone">🟣 Ufone</option><option value="SCOM">🟠 SCOM</option><option value="Onic">🟡 Onic</option></select><span aria-hidden="true">⌄</span></div>
   </div>
 </div>
-<label for="rishtaInviteLink">Invite Link (اختیاری)</label><input id="rishtaInviteLink" type="url" inputmode="url" autocomplete="off" dir="ltr" style="direction:ltr;text-align:left" placeholder="یہاں دعوت دینے والے کا لنک پیسٹ کریں"><p class="photo-help">لنک نہ ہو تو خالی چھوڑ دیں؛ اکاؤنٹ پھر بھی بن جائے گا، لیکن دعوتی بونس نہیں ملے گا۔</p>
  <label for="email">ای میل ایڈریس *</label><input id="email" type="email" autocomplete="email" required maxlength="254">
 <div class="password-field"><label for="password">پاس ورڈ *</label><div class="password-input-wrap"><input id="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128"><button id="togglePassword" type="button" class="password-eye" aria-label="پاس ورڈ دکھائیں" aria-controls="password" aria-pressed="false">👁️</button></div></div>
 <button id="resetPassword" type="button" class="account-reset">پاس ورڈ بھول گئے؟</button>
@@ -63,7 +61,6 @@ import{getFirestore,doc,getDoc,setDoc,addDoc,collection,getDocs,query,where,orde
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL,deleteObject}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
 import{firebaseConfig}from'./firebase-config.js';
 import{getCountries,getCountryCallingCode}from'https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/+esm';
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),$=id=>document.getElementById(id);let currentUser=null,profileStatus='',installPrompt=null,selectedPhoneNetwork='';
 function flagEmoji(code){return [...code].map(char=>String.fromCodePoint(127397+char.charCodeAt(0))).join('')}
 function setupCountryPicker(){
  const select=$('phoneCountryCode'),trigger=$('phoneCountryTrigger'),menu=$('phoneCountryMenu'),search=$('phoneCountrySearch'),list=$('phoneCountryOptions');
@@ -76,7 +73,6 @@ function setupCountryPicker(){
  const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};
  const render=(query='')=>{const q=query.trim().toLocaleLowerCase(),frag=document.createDocumentFragment();[...select.options].forEach(o=>{if(q&&!o.dataset.name.toLocaleLowerCase().includes(q)&&!(o.dataset.dialCode||'').includes(q)&&!o.dataset.country.toLowerCase().includes(q))return;const b=document.createElement('button');b.type='button';b.className='rogo-country-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(o===current()));b.innerHTML='<span class="rogo-country-option-identity"><span class="rogo-country-option-flag"></span><small class="rogo-country-option-name"></small></span><strong class="rogo-country-option-code"></strong>';b.querySelector('.rogo-country-option-flag').textContent=o.dataset.flag;b.querySelector('.rogo-country-option-name').textContent=o.dataset.name;b.querySelector('.rogo-country-option-code').textContent=o.dataset.dialCode;b.onclick=()=>{select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));update();close();search.value='';trigger.focus()};frag.append(b)});list.replaceChildren(frag);if(!list.childNodes.length)list.textContent='ملک نہیں ملا'};
  render();update();trigger.onclick=()=>{const opening=menu.hidden;menu.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));if(opening){search.value='';render();search.focus()}};search.oninput=()=>render(search.value);search.onkeydown=e=>{if(e.key==='Escape'){close();trigger.focus()}};document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.rogo-country-picker'))close()});
- const network=$('phoneNetworkPicker'),networkSelect=$('phoneNetworkSelect');const syncNetwork=()=>{const pk=select.selectedOptions[0]?.dataset.dialCode==='+92';network.hidden=!pk;if(!pk){selectedPhoneNetwork='';networkSelect.value=''}};select.addEventListener('change',()=>{update();syncNetwork()});networkSelect.addEventListener('change',()=>selectedPhoneNetwork=networkSelect.value);syncNetwork();
 }
 setupCountryPicker();
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('installRishta').hidden=false});
@@ -114,18 +110,15 @@ $('signup').onclick=async()=>{try{
  if(!email||!$('email').checkValidity()){message('authMsg','درست ای میل درج کریں۔');$('email').focus();return}
  if(password.length<6||password.length>15){message('authMsg','پاس ورڈ 6 سے 15 حروف کے درمیان ہونا چاہیے۔');$('password').focus();return}
  if(phoneDigits&&!/^\+[1-9][0-9]{6,14}$/.test(fullE164)){message('authMsg','موبائل نمبر اور کنٹری کوڈ درست درج کریں۔');return}
- if(phoneDigits&&dialCode==='+92'&&!selectedPhoneNetwork){message('authMsg','پاکستانی SIM کمپنی منتخب کریں۔');$('phoneNetworkSelect').focus();return}
  const credential=await createUserWithEmailAndPassword(auth,email,password);
  const signupNotices=[];
  if(phoneDigits){
   try{
-   await setDoc(doc(db,'userPrivate',credential.user.uid),{phoneE164:fullE164,phoneCountryCode:dialCode,phoneNetwork:dialCode==='+92'?selectedPhoneNetwork:'Other',updatedAt:serverTimestamp()},{merge:true});
   }catch(phoneSaveError){
    console.warn('Rishta private phone details were not saved:',phoneSaveError);
    signupNotices.push('موبائل نمبر محفوظ نہیں ہو سکا؛ آپ بعد میں دوبارہ کوشش کر سکتے ہیں۔');
   }
  }
- const pastedInviteLink=$('rishtaInviteLink').value.trim();
  let inviterUid='';
  if(pastedInviteLink){
   try{
@@ -144,7 +137,6 @@ $('signup').onclick=async()=>{try{
  }else if(pastedInviteLink){
   signupNotices.push('دعوتی لنک درست نہیں تھا، اس لیے بونس شامل نہیں ہوا۔');
  }
- $('rishtaInviteLink').value='';
  message('authMsg',signupNotices.length?'اکاؤنٹ بن گیا۔ '+signupNotices.join(' '):'اکاؤنٹ بن گیا۔')
  }catch(e){console.error('RoGo signup failed:',e);message('authMsg','اکاؤنٹ نہیں بن سکا۔ ای میل اور پاس ورڈ چیک کرکے دوبارہ کوشش کریں۔')}};
 $('resetPassword').onclick=async()=>{const email=$('email').value.trim();if(!email||!$('email').checkValidity()){message('authMsg','پاس ورڈ ری سیٹ کرنے کے لیے پہلے درست ای میل درج کریں۔');$('email').focus();return}try{await sendPasswordResetEmail(auth,email);message('authMsg','اگر یہ ای میل رجسٹرڈ ہے تو پاس ورڈ ری سیٹ لنک بھیج دیا گیا ہے۔ Inbox اور Spam چیک کریں۔')}catch(e){console.error('Rishta password reset failed:',e);message('authMsg','ری سیٹ لنک نہیں بھیجا جا سکا؛ ای میل اور انٹرنیٹ چیک کریں۔')}};
@@ -270,5 +262,5 @@ $('loadMoreProfiles').onclick=()=>loadApprovedProfiles(false);
 ['filterCountry','filterProvince','filterGender'].forEach(id=>$(id).addEventListener('change',()=>{if(approvedProfilesStarted)loadApprovedProfiles(true)}));
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script><script type="module" src="tutorials.js"></script>  <script src="language.js" defer></script>
-<script type="module" src="invite-bonus.js"></script>
+
 </body></html>
