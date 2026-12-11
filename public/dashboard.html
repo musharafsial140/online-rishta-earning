@@ -203,7 +203,7 @@
                 if(decision==='approved'){
                   const normalized=String(data.normalized||data.value).toLocaleLowerCase();
                   const itemId=encodeURIComponent(normalized).replace(/%/g,'_').slice(0,140);
-                  await setDoc(doc(db,'lookupOptions',data.kind,'items',itemId),{value:data.value,normalized,createdAt:serverTimestamp()},{merge:true});
+                  await setDoc(doc(db,'lookupOptions',data.kind,'items',itemId),{value:data.value,normalized,...(data.district?{district:data.district}:{}),...(data.city?{city:data.city}:{}),...(data.adda?{adda:data.adda}:{}),createdAt:serverTimestamp()},{merge:true});
                 }
                 await updateDoc(doc(db,'lookupSuggestions',item.id),{status:decision,reviewedAt:serverTimestamp()});
                 card.remove();message(decision==='approved'?'تجویز منظور کرکے مستقل فہرست میں شامل کر دی گئی۔':'تجویز مسترد کر دی گئی۔');
