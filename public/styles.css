@@ -576,3 +576,29 @@ html[dir="rtl"] #referralLink{
 .report-screenshot-preview{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 14px}
 .report-screenshot-preview img{width:96px;height:96px;object-fit:cover;border:1px solid #d7dfe9;border-radius:10px;background:#f7f9fc}
 #reportScreenshots{direction:ltr;text-align:left;max-width:100%}
+
+
+/* RoGo Rishta: consistent pink identity on its standalone app and embedded workspace */
+body.rogo-rishta-page{--gold:#c43d86;--line:#f1d5e4;--paper:#fff7fb;--surface:#fff;--ink:#382333;background:linear-gradient(180deg,#fff5fa 0%,#fffafd 42%,#fff 100%)}
+body.rogo-rishta-page .site-header{background:linear-gradient(110deg,#7d174c,#c43d86);border-bottom:1px solid #e9a9ca}
+body.rogo-rishta-page .brand-mark{border-color:#ffd7e9;color:#fff;background:#ffffff18}
+body.rogo-rishta-page .brand small{color:#ffe0ef}
+body.rogo-rishta-page .hero .eyebrow,body.rogo-rishta-page .eyebrow{color:#b52e75}
+body.rogo-rishta-page .hero h1{color:#70204a}
+body.rogo-rishta-page .card,body.rogo-rishta-page .search-profile-card{border-color:#f0cadd;box-shadow:0 10px 30px #b52e7510}
+body.rogo-rishta-page button,body.rogo-rishta-page .btn{background:linear-gradient(110deg,#b72d78,#df6ba6);border-color:#b72d78;color:#fff}
+body.rogo-rishta-page .button-outline,body.rogo-rishta-page .button-quiet{background:#fff;color:#a42c6b;border-color:#e8b5cf}
+body.rogo-rishta-page input:focus,body.rogo-rishta-page select:focus,body.rogo-rishta-page textarea:focus{border-color:#d44b91;box-shadow:0 0 0 3px #d44b9120}
+body.rogo-rishta-page .notice{background:#fff0f7;border-color:#f1c8dc;color:#783354}
+body.rogo-rishta-page .search-profile-photo{border-color:#f3c5dc}
+body.rogo-rishta-page .search-profile-card .profile-tick-link{background:#b72d78;border-color:#b72d78;color:#fff}
+body.rogo-rishta-page footer{background:#681b43}
+body.rishta-active{--gold:#c43d86;--line:#f1d5e4}
+body.rishta-active #profile,body.rishta-active #report,body.rishta-active #account,body.rishta-active #rishtaLinks{background:#fffafd;border-color:#f0c9df}
+body.rishta-active #profile button,body.rishta-active #report button{background:linear-gradient(110deg,#b72d78,#df6ba6);border-color:#b72d78}
+
+/* All-in-One account identity card */
+.rogo-account-profile{display:flex;align-items:center;gap:16px;padding:18px 20px;margin:16px 0 22px;border:1px solid #dce9f4;border-radius:20px;background:linear-gradient(120deg,#f4faff,#fff 60%,#f4fbf8);box-shadow:0 12px 32px #18334b0b}
+.rogo-account-avatar{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,#176cbd,#19a879);color:#fff;font-size:28px;font-weight:900;box-shadow:0 7px 18px #176cbd25}
+.rogo-account-copy{min-width:0;flex:1}.rogo-account-copy strong{display:block;font-size:18px;color:#172b42}.rogo-account-copy span{display:block;font-size:13px;color:#64748b;overflow-wrap:anywhere}.rogo-account-state{display:inline-flex!important;width:max-content;max-width:100%;margin-top:7px;padding:4px 10px;border-radius:99px;background:#e8f7ef;color:#20764d!important;font-size:11px!important;font-weight:800}
+@media(max-width:520px){.rogo-account-profile{padding:14px;gap:12px}.rogo-account-avatar{width:56px;height:56px;flex-basis:56px;border-radius:18px}}
