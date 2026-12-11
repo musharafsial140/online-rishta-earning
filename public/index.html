@@ -31,6 +31,14 @@
   <section id="notificationPanel" class="notification-panel card" hidden aria-label="RoGo نوٹیفیکیشن" aria-live="polite"><div class="section-heading"><h2>RoGo نوٹیفیکیشن</h2><button id="closeNotifications" type="button" class="button-outline" aria-label="نوٹیفیکیشن پینل بند کریں">بند کریں</button></div><div id="notificationList" role="list" aria-label="اطلاعات کی فہرست">لاگ اِن ہونے کے بعد نوٹیفیکیشن یہاں آئیں گے۔</div></section>
 
   <main class="wrap" id="mainContent" tabindex="-1">
+    <section class="rogo-welcome-screen" id="welcomeScreen">
+      <div class="rogo-welcome-mark">R</div>
+      <span class="eyebrow">ONE APP · FOUR SERVICES</span>
+      <h1>RoGo میں خوش آمدید</h1>
+      <p>رشتہ، کمائی، ویڈیو اور چیٹ — ایک اکاؤنٹ سے اپنی پسند کی سروس استعمال کریں۔</p>
+      <button type="button" id="getStarted" class="rogo-get-started">Get Started <span aria-hidden="true">←</span></button>
+      <div class="rogo-welcome-pills"><span>♡ رشتہ</span><span>✧ ارننگ</span><span>▶ ویڈیو</span><span>⌁ چیٹ</span></div>
+    </section>
     <section class="hero">
       <div class="eyebrow" data-ur="دنیا بھر کے لیے ایک پلیٹ فارم" data-en="ONE PLATFORM FOR THE WORLD">دنیا بھر کے لیے ایک پلیٹ فارم</div>
       <h1 data-ur="رشتہ بھی، اعتماد بھی، کمائی بھی" data-en="Relationships, Trust, and Earnings">رشتہ بھی، اعتماد بھی، کمائی بھی</h1>
@@ -144,7 +152,7 @@
             <div class="account-field"><label for="password">پاس ورڈ</label><div class="rogo-password-wrap"><input id="password" type="password" autocomplete="current-password" minlength="6" maxlength="15" required aria-describedby="authMsg" placeholder="6 سے 15 حروف کا پاس ورڈ" title="پاس ورڈ 6 سے 15 حروف کا ہونا چاہیے"><button type="button" id="togglePassword" class="rogo-eye-button" aria-label="پاس ورڈ دکھانے کے لیے کلک کریں" aria-controls="password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a15 15 0 01-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 004-.8"/></svg></button></div></div>
           </div>
           <button type="button" id="resetPassword" class="account-reset">پاس ورڈ بھول گئے؟</button>
-          <div class="account-actions"><button id="signup" type="button">نیا اکاؤنٹ بنائیں</button><button id="login" type="button" class="account-login-button">لاگ اِن کریں</button><button id="logout" type="button" class="button-quiet">لاگ آؤٹ</button></div>
+          <div class="account-actions"><button id="signup" type="button">نیا اکاؤنٹ بنائیں</button><button id="login" type="button" class="account-login-button">لاگ اِن کریں</button><button id="logout" type="button" class="button-quiet">لاگ آؤٹ</button><button id="continueToApps" type="button" class="rogo-continue-button" hidden>چاروں ایپس کھولیں</button></div>
           <p class="account-security-note">🔒 آپ کا پاس ورڈ محفوظ طریقے سے Firebase Authentication کے ذریعے استعمال ہوتا ہے۔</p>
           <p id="authMsg" class="status-message" role="status" aria-live="polite">شروع کرنے کے لیے اپنی ای میل اور پاس ورڈ درج کریں۔</p>
           <p class="account-help-link"><a href="#helpCenter">اکاؤنٹ بنانے کا طریقہ سیکھیں ↓</a></p>
