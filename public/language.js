@@ -1017,6 +1017,19 @@
     "موبائل کی نقل حذف کریں": { ur: "موبائل کی نقل حذف کریں", en: "Delete Device Copy" },
     "مقامی نقل صرف اسی اکاؤنٹ کے موبائل میں رہتی ہے۔ بیک اَپ فائل الگ محفوظ کریں۔ بحالی کے بعد معلومات چیک کرکے خود جمع کروائیں۔": { ur: "مقامی نقل صرف اسی اکاؤنٹ کے موبائل میں رہتی ہے۔ بیک اَپ فائل الگ محفوظ کریں۔ بحالی کے بعد معلومات چیک کرکے خود جمع کروائیں۔", en: "The local copy stays on this account's device. Keep the backup file separately. After restoring, review the details and submit them yourself." }
   });
+  Object.assign(translations, {
+    "تصویر اور ویڈیو کی پرائیویسی": { ur: "تصویر اور ویڈیو کی پرائیویسی", en: "Photo and Video Privacy" },
+    "تصویر یا ویڈیو اختیاری ہے۔ نجی، عوامی یا منتخب صارفین کی رسائی خود طے کریں۔ عوامی/منتخب میڈیا صرف منظور شدہ پروفائل کے بعد دوسروں کو دکھایا جائے گا۔": { ur: "تصویر یا ویڈیو اختیاری ہے۔ نجی، عوامی یا منتخب صارفین کی رسائی خود طے کریں۔ عوامی/منتخب میڈیا صرف منظور شدہ پروفائل کے بعد دوسروں کو دکھایا جائے گا۔", en: "Photos and videos are optional. Choose private, public, or selected viewers. Public/selected media is visible to others only after profile approval." },
+    "کون دیکھ سکتا ہے؟": { ur: "کون دیکھ سکتا ہے؟", en: "Who can view?" },
+    "صرف میں (نجی)": { ur: "صرف میں (نجی)", en: "Only me (Private)" },
+    "سب منظور شدہ صارفین (عوامی)": { ur: "سب منظور شدہ صارفین (عوامی)", en: "All approved users (Public)" },
+    "صرف منتخب صارفین": { ur: "صرف منتخب صارفین", en: "Selected users only" },
+    "منتخب صارفین کے اکاؤنٹ UID (کاما سے الگ کریں)": { ur: "منتخب صارفین کے اکاؤنٹ UID (کاما سے الگ کریں)", en: "Selected users' account UIDs (comma-separated)" },
+    "منتخب صارفین کے UID ان کے اکاؤنٹ کی معلومات سے حاصل کریں۔ زیادہ سے زیادہ 100 صارفین۔": { ur: "منتخب صارفین کے UID ان کے اکاؤنٹ کی معلومات سے حاصل کریں۔ زیادہ سے زیادہ 100 صارفین۔", en: "Get user UIDs from their account information. Up to 100 users." },
+    "پروفائل تصویر (JPG، PNG یا WebP، زیادہ سے زیادہ 5 MB)": { ur: "پروفائل تصویر (JPG، PNG یا WebP، زیادہ سے زیادہ 5 MB)", en: "Profile photo (JPG, PNG or WebP, up to 5 MB)" },
+    "پروفائل ویڈیو (MP4 یا WebM، زیادہ سے زیادہ 50 MB)": { ur: "پروفائل ویڈیو (MP4 یا WebM، زیادہ سے زیادہ 50 MB)", en: "Profile video (MP4 or WebM, up to 50 MB)" },
+    "میڈیا اور پرائیویسی محفوظ کریں": { ur: "میڈیا اور پرائیویسی محفوظ کریں", en: "Save Media and Privacy" }
+  });
   const getLang=()=>{const saved=localStorage.getItem('rogoLanguage');return saved==='en'?'en':'ur';};
   const localizedCountryName=(iso,fallback,lang=getLang())=>{
     try{return typeof Intl!=='undefined'&&Intl.DisplayNames?new Intl.DisplayNames([lang],{type:'region'}).of(iso)||fallback:fallback;}
