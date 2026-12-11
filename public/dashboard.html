@@ -82,7 +82,7 @@
       const title = $('notifyTitle').value.trim();
       const body = $('notifyBody').value.trim();
       const kind = $('notifyKind').value;
-      if (!admin || admin.email !== ADMIN_EMAIL) return $('notifyMsg').textContent = 'صرف مجاز ایڈمن یہ کام کر سکتا ہے۔';
+      if (!admin || admin.email !== ADMIN_EMAIL || !admin.emailVerified) return $('notifyMsg').textContent = 'صرف مجاز ایڈمن یہ کام کر سکتا ہے۔';
       if (!uid || uid.length > 128 || !title || title.length > 100 || body.length > 500) return $('notifyMsg').textContent = 'صارف UID اور درست عنوان درج کریں؛ تفصیل 500 حروف تک ہو سکتی ہے۔';
       const button = $('sendNotification');
       button.disabled = true;
@@ -110,7 +110,7 @@
     }
 
     async function loadApproved() {
-      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL || !auth.currentUser.emailVerified) {
         $('approvedItems').replaceChildren();
         return;
       }
@@ -163,7 +163,7 @@
 
     async function loadSupportChats() {
       const target = $('supportChatQueue');
-      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) { target.replaceChildren(); return; }
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL || !auth.currentUser.emailVerified) { target.replaceChildren(); return; }
       $('refreshSupportChats').disabled = true;
       target.replaceChildren();
       try {
@@ -187,7 +187,7 @@
 
     async function loadLookupSuggestions() {
       const target=$('lookupSuggestionQueue');
-      if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){target.replaceChildren();return;}
+      if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL || !auth.currentUser.emailVerified){target.replaceChildren();return;}
       $('refreshLookupSuggestions').disabled=true;target.replaceChildren();
       try {
         const snap=await getDocs(query(collection(db,'lookupSuggestions'),where('status','==','pending')));
@@ -223,7 +223,7 @@
     }
 
     async function loadReports() {
-      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL || !auth.currentUser.emailVerified) {
         clearReports();
         return;
       }
@@ -338,7 +338,7 @@
 
     async function loadPending() {
       if (loading) return;
-      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL || !auth.currentUser.emailVerified) {
         clearItems();
         message('ایڈمن اکاؤنٹ سے لاگ اِن کریں۔');
         return;
@@ -433,7 +433,7 @@
     $('refreshApproved').addEventListener('click', loadApproved);
 
     onAuthStateChanged(auth, user => {
-      const isAdmin = !!user && user.email === ADMIN_EMAIL;
+      const isAdmin = !!user && user.email === ADMIN_EMAIL && user.emailVerified;
       $('logout').hidden = !isAdmin;
       $('refresh').hidden = !isAdmin;
       $('refreshReports').hidden = !isAdmin;
