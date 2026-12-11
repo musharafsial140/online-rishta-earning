@@ -227,7 +227,7 @@ try{const s=await getDocs(query(collection(db,'publicPromotions'),where('status'
       const welcome = document.getElementById('welcomeScreen');
       const getStarted = document.getElementById('getStarted');
       getStarted?.addEventListener('click', () => {
-        welcome?.hidden = true;
+        if (welcome) welcome.hidden = true;
         document.getElementById('services')?.scrollIntoView({behavior:'smooth',block:'start'});
       });
     })();
