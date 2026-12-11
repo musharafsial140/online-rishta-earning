@@ -213,7 +213,7 @@ $('rishtaReportSend').onclick=async()=>{
  }finally{submittingRishtaReport=false;button.disabled=false;}
 };
 
-const mediaStatus=text=>{const el=$('rishtaMediaStatus');if(el)el.textContent=text;};
+const mediaStatus=(ur,en=ur)=>{const el=$('rishtaMediaStatus');if(el)el.textContent=document.documentElement.lang==='en'?en:ur;};
 $('rishtaMediaVisibility')?.addEventListener('change',()=>{$('selectedMediaViewersWrap').hidden=$('rishtaMediaVisibility').value!=='selected';});
 async function loadRishtaMediaSettings(user){
  if(!user)return;
@@ -224,20 +224,20 @@ async function loadRishtaMediaSettings(user){
   $('rishtaMediaVisibility').value=data.visibility||'private';
   $('selectedMediaViewers').value=(data.selectedViewerUids||[]).join(', ');
   $('selectedMediaViewersWrap').hidden=data.visibility!=='selected';
-  mediaStatus('آپ کی میڈیا پرائیویسی سیٹنگ لوڈ ہوگئی۔');
- }catch(error){console.warn('RoGo media settings unavailable:',error);mediaStatus('میڈیا سیٹنگ لوڈ نہیں ہوسکی۔');}
+  mediaStatus('آپ کی میڈیا پرائیویسی سیٹنگ لوڈ ہوگئی۔','Your media privacy settings have loaded.');
+ }catch(error){console.warn('RoGo media settings unavailable:',error);mediaStatus('میڈیا سیٹنگ لوڈ نہیں ہوسکی۔','Media settings could not be loaded.');}
 }
 $('saveRishtaMedia')?.addEventListener('click',async()=>{
- if(!currentUser)return mediaStatus('پہلے لاگ اِن کریں۔');
+ if(!currentUser)return mediaStatus('پہلے لاگ اِن کریں۔','Please log in first.');
  const profileSnap=await getDoc(doc(db,'profiles',currentUser.uid));
- if(!profileSnap.exists())return mediaStatus('پہلے اپنا رشتہ پروفائل جمع کروائیں۔');
+ if(!profileSnap.exists())return mediaStatus('پہلے اپنا رشتہ پروفائل جمع کروائیں۔','Submit your Rishta profile first.');
  const visibility=$('rishtaMediaVisibility').value;
  const viewers=[...new Set($('selectedMediaViewers').value.split(',').map(x=>x.trim()).filter(Boolean))];
- if(viewers.length>100||viewers.some(x=>!/^[A-Za-z0-9_-]{10,128}$/.test(x)||x===currentUser.uid))return mediaStatus('منتخب صارفین کے درست UID درج کریں؛ زیادہ سے زیادہ 100۔');
- if(visibility==='selected'&&!viewers.length)return mediaStatus('منتخب صارفین کی فہرست خالی ہے۔');
+ if(viewers.length>100||viewers.some(x=>!/^[A-Za-z0-9_-]{10,128}$/.test(x)||x===currentUser.uid))return mediaStatus('منتخب صارفین کے درست UID درج کریں؛ زیادہ سے زیادہ 100۔','Enter valid selected-user UIDs; maximum 100.');
+ if(visibility==='selected'&&!viewers.length)return mediaStatus('منتخب صارفین کی فہرست خالی ہے۔','The selected-users list is empty.');
  const photo=$('rishtaProfilePhoto').files[0],video=$('rishtaProfileVideo').files[0];
- if(photo&&(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size<=0||photo.size>5*1024*1024))return mediaStatus('تصویر JPG، PNG یا WebP ہو اور 5 MB سے زیادہ نہ ہو۔');
- if(video&&(!['video/mp4','video/webm'].includes(video.type)||video.size<=0||video.size>50*1024*1024))return mediaStatus('ویڈیو MP4 یا WebM ہو اور 50 MB سے زیادہ نہ ہو۔');
+ if(photo&&(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size<=0||photo.size>5*1024*1024))return mediaStatus('تصویر JPG، PNG یا WebP ہو اور 5 MB سے زیادہ نہ ہو۔','Photo must be JPG, PNG or WebP and no larger than 5 MB.');
+ if(video&&(!['video/mp4','video/webm'].includes(video.type)||video.size<=0||video.size>50*1024*1024))return mediaStatus('ویڈیو MP4 یا WebM ہو اور 50 MB سے زیادہ نہ ہو۔','Video must be MP4 or WebM and no larger than 50 MB.');
  const button=$('saveRishtaMedia');button.disabled=true;const uploaded=[];
  try{
   const oldSnap=await getDoc(doc(db,'rishtaMediaSettings',currentUser.uid));
@@ -257,11 +257,11 @@ $('saveRishtaMedia')?.addEventListener('click',async()=>{
   await setDoc(doc(db,'rishtaMediaSettings',currentUser.uid),{uid:currentUser.uid,visibility,selectedViewerUids:visibility==='selected'?viewers:[],photoPath,videoPath,updatedAt:serverTimestamp()});
   for(const path of [photo&&old.photoPath,video&&old.videoPath].filter(Boolean)){try{await deleteObject(storageRef(storage,path));}catch(cleanup){console.warn('Old media cleanup failed:',cleanup);}}
   $('rishtaProfilePhoto').value='';$('rishtaProfileVideo').value='';
-  mediaStatus('میڈیا اور پرائیویسی محفوظ ہوگئی۔ عوامی/منتخب میڈیا منظوری کے بعد نظر آئے گا۔');
+  mediaStatus('میڈیا اور پرائیویسی محفوظ ہوگئی۔ عوامی/منتخب میڈیا منظوری کے بعد نظر آئے گا۔','Media and privacy saved. Public/selected media appears after profile approval.');
  }catch(error){
   console.error('RoGo media save failed:',error);
   for(const path of uploaded){try{await deleteObject(storageRef(storage,path));}catch(cleanup){console.warn('Media upload cleanup failed:',cleanup);}}
-  mediaStatus('میڈیا محفوظ نہیں ہوسکا۔ دوبارہ کوشش کریں۔');
+  mediaStatus('میڈیا محفوظ نہیں ہوسکا۔ دوبارہ کوشش کریں۔','Media could not be saved. Please try again.');
  }finally{button.disabled=false;}
 });
 
