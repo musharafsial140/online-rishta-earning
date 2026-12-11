@@ -47,6 +47,33 @@ try {
   await assertSucceeds(getDoc(doc(globalUser, 'profiles/global-user')));
   const admin = testEnv.authenticatedContext('admin', { email: 'creationsm786@gmail.com', email_verified: true }).firestore();
   const unverifiedAdmin = testEnv.authenticatedContext('unverified-admin', { email: 'creationsm786@gmail.com', email_verified: false }).firestore();
+
+  // Rishta media privacy settings are owner-managed and remain hidden until profile approval.
+  await assertSucceeds(setDoc(doc(owner, 'rishtaMediaSettings/pending-owner'), {
+    uid: 'pending-owner', visibility: 'public', selectedViewerUids: [],
+    photoPath: 'rishtaMedia/pending-owner/photo.png', videoPath: '', updatedAt: serverTimestamp()
+  }));
+  await assertFails(getDoc(doc(stranger, 'rishtaMediaSettings/pending-owner')));
+  await assertSucceeds(getDoc(doc(owner, 'rishtaMediaSettings/pending-owner')));
+  await assertFails(setDoc(doc(stranger, 'rishtaMediaSettings/stranger'), {
+    uid: 'pending-owner', visibility: 'public', selectedViewerUids: [],
+    photoPath: '', videoPath: '', updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'rishtaMediaSettings/invalid-selected'), {
+    uid: 'pending-owner', visibility: 'selected', selectedViewerUids: [],
+    photoPath: '', videoPath: '', updatedAt: serverTimestamp()
+  }));
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await updateDoc(doc(context.firestore(), 'profiles/pending-owner'), { status: 'approved' });
+  });
+  await assertSucceeds(getDoc(doc(stranger, 'rishtaMediaSettings/pending-owner')));
+  await assertSucceeds(setDoc(doc(owner, 'rishtaMediaSettings/selected-media'), {
+    uid: 'pending-owner', visibility: 'selected', selectedViewerUids: ['stranger'],
+    photoPath: '', videoPath: '', updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(stranger, 'rishtaMediaSettings/selected-media')));
+  await assertFails(getDoc(doc(globalUser, 'rishtaMediaSettings/selected-media')));
+
   const anonymous = testEnv.unauthenticatedContext().firestore();
   // An unverified account using the admin email must not receive admin privileges.
   await assertFails(getDoc(doc(unverifiedAdmin, 'reports/private-report')));
