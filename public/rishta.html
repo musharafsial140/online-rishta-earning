@@ -23,7 +23,8 @@
     <div id="phoneNetworkPicker" class="rogo-network-select-wrap"><select id="phoneNetworkSelect" aria-label="پاکستانی SIM کمپنی منتخب کریں"><option value="">SIM کمپنی</option><option value="Jazz">🔴 Jazz</option><option value="Zong">🟢 Zong</option><option value="Telenor">🔵 Telenor</option><option value="Ufone">🟣 Ufone</option><option value="SCOM">🟠 SCOM</option><option value="Onic">🟡 Onic</option></select><span aria-hidden="true">⌄</span></div>
   </div>
 </div>
-<label for="email">ای میل ایڈریس</label><input id="email" type="email" autocomplete="email" required maxlength="254">
+<label for="rishtaInviteLink">Invite Link (اختیاری)</label><input id="rishtaInviteLink" type="url" inputmode="url" autocomplete="off" dir="ltr" style="direction:ltr;text-align:left" placeholder="یہاں دعوت دینے والے کا لنک پیسٹ کریں"><p class="photo-help">لنک نہ ہو تو خالی چھوڑ دیں؛ اکاؤنٹ پھر بھی بن جائے گا، لیکن دعوتی بونس نہیں ملے گا۔</p>
+ <label for="email">ای میل ایڈریس</label><input id="email" type="email" autocomplete="email" required maxlength="254">
 <div class="password-field"><label for="password">پاس ورڈ</label><div class="password-input-wrap"><input id="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128"><button id="togglePassword" type="button" class="password-eye" aria-label="پاس ورڈ دکھائیں" aria-controls="password" aria-pressed="false">👁️</button></div></div>
 <button id="resetPassword" type="button" class="account-reset">پاس ورڈ بھول گئے؟</button>
 <div class="actions"><button id="signup">اکاؤنٹ بنائیں</button><button id="login" class="button-outline">لاگ اِن</button><button id="logout" class="button-quiet" hidden>لاگ آؤٹ</button></div><p id="authMsg" class="status-message" role="status">پروفائل بنانے اور محفوظ سہولیات کے لیے لاگ اِن کریں۔</p><p id="installMsg" class="status-message" role="status">RoGo Rishta کو موبائل پر الگ ایپ کے طور پر انسٹال کیا جا سکتا ہے۔</p></section>
@@ -117,8 +118,26 @@ $('signup').onclick=async()=>{try{
  if(phoneDigits&&dialCode==='+92'&&!selectedPhoneNetwork){message('authMsg','پاکستانی SIM کمپنی منتخب کریں۔');$('phoneNetworkSelect').focus();return}
  const credential=await createUserWithEmailAndPassword(auth,email,password);
  if(phoneDigits)await setDoc(doc(db,'userPrivate',credential.user.uid),{phoneE164:fullE164,phoneCountryCode:dialCode,phoneNetwork:dialCode==='+92'?selectedPhoneNetwork:'Other',updatedAt:serverTimestamp()},{merge:true});
- const inviterUid=new URLSearchParams(location.search).get('ref')||'';
- if(inviterUid&&inviterUid!==credential.user.uid&&inviterUid.length<=128){try{await setDoc(doc(db,'referrals',credential.user.uid),{uid:credential.user.uid,inviterUid,status:'joined',joinedAt:serverTimestamp()})}catch(referralError){console.warn('Rishta referral attribution was not saved:',referralError)}}
+ const pastedInviteLink=$('rishtaInviteLink').value.trim();
+ let inviterUid='';
+ if(pastedInviteLink){
+  try{
+   const inviteUrl=new URL(pastedInviteLink);
+   const trustedHost=inviteUrl.hostname===location.hostname||inviteUrl.hostname==='online-rishta-earning.web.app'||/^online-rishta-earning--pr-[a-z0-9-]+\.web\.app$/i.test(inviteUrl.hostname);
+   const candidate=inviteUrl.searchParams.get('ref')||'';
+   if(trustedHost&&inviteUrl.pathname.endsWith('/rishta.html')&&(!inviteUrl.searchParams.get('inviteApp')||inviteUrl.searchParams.get('inviteApp')==='rishta')&&candidate&&candidate!==credential.user.uid&&candidate.length<=128) inviterUid=candidate;
+  }catch{}
+ }
+ if(inviterUid){
+  try{
+   const inviterProfile=await getDoc(doc(db,'profiles',inviterUid));
+   if(inviterProfile.exists()) await setDoc(doc(db,'referrals',credential.user.uid),{uid:credential.user.uid,inviterUid,inviteApp:'rishta',status:'joined',joinedAt:serverTimestamp()});
+   else message('authMsg','اکاؤنٹ بن گیا؛ دعوتی لنک درست نہیں تھا، اس لیے بونس شامل نہیں ہوا۔');
+  }catch(referralError){console.warn('Rishta referral attribution was not saved:',referralError);message('authMsg','اکاؤنٹ بن گیا؛ دعوت محفوظ نہیں ہو سکی، بونس شامل نہیں ہوا۔')}
+ }else if(pastedInviteLink){
+  message('authMsg','اکاؤنٹ بن گیا؛ دعوتی لنک درست نہیں تھا، اس لیے بونس شامل نہیں ہوا۔');
+ }
+ $('rishtaInviteLink').value='';
  message('authMsg','اکاؤنٹ بن گیا۔')
  }catch(e){console.error('RoGo signup failed:',e);message('authMsg','اکاؤنٹ نہیں بن سکا۔ ای میل اور پاس ورڈ چیک کرکے دوبارہ کوشش کریں۔')}};
 $('resetPassword').onclick=async()=>{const email=$('email').value.trim();if(!email||!$('email').checkValidity()){message('authMsg','پاس ورڈ ری سیٹ کرنے کے لیے پہلے درست ای میل درج کریں۔');$('email').focus();return}try{await sendPasswordResetEmail(auth,email);message('authMsg','اگر یہ ای میل رجسٹرڈ ہے تو پاس ورڈ ری سیٹ لنک بھیج دیا گیا ہے۔ Inbox اور Spam چیک کریں۔')}catch(e){console.error('Rishta password reset failed:',e);message('authMsg','ری سیٹ لنک نہیں بھیجا جا سکا؛ ای میل اور انٹرنیٹ چیک کریں۔')}};
