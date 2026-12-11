@@ -361,14 +361,6 @@
           addText(card, 'p', 'تعلیم: ' + (profile.education ?? '—'));
           addText(card, 'p', 'پیشہ: ' + (profile.profession ?? '—'));
           addText(card, 'p', 'تعارف: ' + (profile.about ?? '—'));
-          if (typeof profile.photoUrl === 'string' && profile.photoUrl.startsWith('https://')) {
-            const photo = document.createElement('img');
-            photo.src = profile.photoUrl;
-            photo.alt = 'پروفائل تصویر';
-            photo.loading = 'lazy';
-            photo.referrerPolicy = 'no-referrer';
-            card.append(photo);
-          }
           const actions = document.createElement('div');
           actions.className = 'actions';
           for (const status of ['approved', 'rejected']) {
