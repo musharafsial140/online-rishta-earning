@@ -49,7 +49,7 @@
     <section class="card"><h3>RoGo Live Support چیٹس</h3><p>صارفین کے براہِ راست پیغامات اور سپورٹ جوابات۔</p><button id="refreshSupportChats" type="button" hidden>Live Chats دوبارہ لوڈ کریں</button><div id="supportChatQueue" class="grid"></div></section>
     <section>
       <h3>منظوری کے منتظر پروفائلز</h3>
-      <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
+      <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>رجسٹریشن فہرستوں کی منظوری</h3><p>نئی ذات، اڈا اور چک/گاؤں کی تجاویز یہاں سے منظور یا مسترد کریں۔ منظور ہونے پر وہ مستقل فہرست میں شامل ہوں گی۔</p><button id="refreshLookupSuggestions" type="button" hidden>تجاویز دوبارہ لوڈ کریں</button><div id="lookupSuggestionQueue" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
         <section class="card"><h3>RoGo Rishta <span id="count-rishta">(0)</span></h3><div id="queue-rishta" class="grid"></div></section>
         <section class="card"><h3>RoGo Earning <span id="count-earning">(0)</span></h3><div id="queue-earning" class="grid"></div></section>
         <section class="card"><h3>RoGo Video <span id="count-video">(0)</span></h3><div id="queue-video" class="grid"></div></section>
@@ -62,7 +62,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-    import { getFirestore, collection, getDocs, query, where, doc, updateDoc, deleteDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+    import { getFirestore, collection, getDocs, query, where, doc, updateDoc, deleteDoc, addDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
     import { firebaseConfig } from './firebase-config.js';
 
     const app = initializeApp(firebaseConfig);
@@ -182,6 +182,40 @@
       finally { $('refreshSupportChats').disabled=false; }
     }
 
+    async function loadLookupSuggestions() {
+      const target=$('lookupSuggestionQueue');
+      if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){target.replaceChildren();return;}
+      $('refreshLookupSuggestions').disabled=true;target.replaceChildren();
+      try {
+        const snap=await getDocs(query(collection(db,'lookupSuggestions'),where('status','==','pending')));
+        if(snap.empty){addText(target,'p','کوئی نئی تجویز منظوری کے انتظار میں نہیں۔');return;}
+        for(const item of snap.docs){
+          const data=item.data(),card=document.createElement('article');card.className='profile card';
+          const labels={castes:'ذات / برادری',addas:'اڈا',villages:'چک / گاؤں'};
+          addText(card,'h3',(labels[data.kind]||data.kind)+' — '+data.value);
+          addText(card,'p','تجویز دینے والا UID: '+data.uid);
+          const actions=document.createElement('div');actions.className='actions';
+          for(const decision of ['approved','rejected']){
+            const button=document.createElement('button');button.type='button';button.textContent=decision==='approved'?'منظور کریں':'مسترد کریں';
+            button.addEventListener('click',async()=>{
+              button.disabled=true;
+              try{
+                if(decision==='approved'){
+                  const normalized=String(data.normalized||data.value).toLocaleLowerCase();
+                  const itemId=encodeURIComponent(normalized).replace(/%/g,'_').slice(0,140);
+                  await setDoc(doc(db,'lookupOptions',data.kind,'items',itemId),{value:data.value,normalized,createdAt:serverTimestamp()},{merge:true});
+                }
+                await updateDoc(doc(db,'lookupSuggestions',item.id),{status:decision,reviewedAt:serverTimestamp()});
+                card.remove();message(decision==='approved'?'تجویز منظور کرکے مستقل فہرست میں شامل کر دی گئی۔':'تجویز مسترد کر دی گئی۔');
+              }catch(error){button.disabled=false;message('تجویز اپ ڈیٹ نہیں ہو سکی: '+error.message);}
+            });actions.append(button);
+          }
+          card.append(actions);target.append(card);
+        }
+      }catch(error){addText(target,'p','تجاویز لوڈ نہیں ہو سکیں: '+error.message);}
+      finally{$('refreshLookupSuggestions').disabled=false;}
+    }
+
     async function loadReports() {
       if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
         clearReports();
@@ -210,7 +244,7 @@
           addText(card, 'p', 'قسم: ' + (report.category || '—'));
           addText(card, 'p', 'موضوع: ' + report.subject);
           addText(card, 'p', 'تفصیل: ' + report.message);
-          if (Array.isArray(report.attachments) && report.attachments.length) {
+          if (report.videoAttachment && typeof report.videoAttachment.url === 'string' && report.videoAttachment.url.startsWith('https://')) { const video=document.createElement('video'); video.controls=true; video.preload='metadata'; video.src=report.videoAttachment.url; video.style.maxWidth='100%'; video.style.maxHeight='320px'; card.append(video); } if (Array.isArray(report.attachments) && report.attachments.length) {
             addText(card, 'h4', 'صارف کے بھیجے ہوئے اسکرین شاٹس (' + Math.min(report.attachments.length, 3) + ')');
             report.attachments.slice(0, 3).forEach((attachment, index) => {
               let safeUrl = '';
@@ -396,6 +430,7 @@
     });
     $('refresh').addEventListener('click', loadPending);
     $('refreshReports').addEventListener('click', loadReports);
+    $('refreshLookupSuggestions').addEventListener('click', loadLookupSuggestions);
     $('refreshSupportChats')?.addEventListener('click', loadSupportChats);
     $('refreshApproved').addEventListener('click', loadApproved);
 
@@ -406,8 +441,9 @@
       $('refreshReports').hidden = !isAdmin;
       $('refreshSupportChats').hidden = !isAdmin;
       $('refreshApproved').hidden = !isAdmin;
+      $('refreshLookupSuggestions').hidden = !isAdmin;
       $('login').disabled = isAdmin;
-      if (isAdmin) { loadPending(); loadReports(); loadApproved(); loadSupportChats(); }
+      if (isAdmin) { loadPending(); loadReports(); loadApproved(); loadSupportChats(); loadLookupSuggestions(); }
       else {
         clearItems();
         message(user ? 'یہ اکاؤنٹ ایڈمن نہیں ہے۔' : 'ایڈمن ای میل اور پاس ورڈ سے لاگ اِن کریں۔');
