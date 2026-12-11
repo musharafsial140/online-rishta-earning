@@ -127,7 +127,8 @@
           addText(card, 'h3', profile.name);
           addText(card, 'p', 'UID: ' + profileDoc.id);
           addText(card, 'p', 'عمر: ' + (profile.age ?? '—') + ' | جنس: ' + (profile.gender ?? '—'));
-          addText(card, 'p', 'شہر: ' + (profile.city ?? '—'));
+          addText(card, 'p', 'شہر / تحصیل: ' + (profile.city ?? '—'));
+          addText(card, 'p', 'اڈا: ' + (profile.adda ?? '—') + ' | چک / گاؤں: ' + (profile.chak ?? '—'));
           addText(card, 'p', 'تعلیم: ' + (profile.education ?? '—'));
           addText(card, 'p', 'پیشہ: ' + (profile.profession ?? '—'));
           const remove = document.createElement('button');
