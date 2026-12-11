@@ -11,7 +11,7 @@
 
   function status(message) {
     const node = $('localBackupStatus');
-    if (node) node.textContent = message;
+    if (node) { const parts = String(message).split(' / '); node.textContent = document.documentElement.lang === 'en' ? parts[0] : (parts[1] || parts[0]); }
   }
 
   function openDb() {
@@ -132,7 +132,8 @@
 
   async function clearLocal() {
     if (!uid) return;
-    if (!window.confirm('Delete only the copy saved on this device? Your server profile will not be deleted. / صرف اس موبائل کی نقل حذف ہوگی، سرور والا پروفائل نہیں۔')) return;
+    const prompt = document.documentElement.lang === 'en' ? 'Delete only the copy saved on this device? Your server profile will not be deleted.' : 'صرف اس موبائل کی نقل حذف ہوگی، سرور والا پروفائل نہیں۔';
+    if (!window.confirm(prompt)) return;
     const db = await openDb();
     await new Promise((resolve, reject) => {
       const transaction = db.transaction(STORE, 'readwrite');
