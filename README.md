@@ -28,7 +28,7 @@ Firebase Authentication may require the preview domain to be added to the projec
 
 This project is not yet approved for production handling of money or sensitive identity documents.
 
-- Admin authorization still relies on a demo email-based check. Production requires Firebase Authentication custom claims and trusted backend authorization.
+- Admin access now additionally requires the designated email to be verified in Firebase Auth, in both browser admin pages and Firestore/Storage rules. This is only a temporary defense-in-depth gate; it still relies on a fixed email address and is not a substitute for Firebase Authentication custom claims and trusted backend authorization.
 - Wallet crediting and task approval still need trusted backend enforcement, an append-only ledger, idempotency, audit logs, and reconciliation.
 - Deposit receipt storage and verification need a production-grade private upload and payment-verification workflow. Do not treat a screenshot alone as proof of payment.
 - **Withdrawals remain disabled.** Do not enable JazzCash, Easypaisa, or bank payouts until server-side balance reservation, payout review, verified recipient ownership, fees/limits, and paid/rejected status transitions are implemented and tested.
