@@ -30,6 +30,6 @@ async function load(){
   }
  }
 }
-onAuthStateChanged(auth,u=>{if(!u||u.email!==ADMIN){$('status').textContent='صرف مجاز ایڈمن رسائی حاصل کر سکتا ہے۔';return}$('status').textContent='ایڈمن لاگ اِن ہے۔';load().catch(e=>$('status').textContent='قطار لوڈ نہیں ہوئی: '+e.message)});
+onAuthStateChanged(auth,u=>{if(!u||u.email!==ADMIN || !u.emailVerified){$('status').textContent='صرف مجاز ایڈمن رسائی حاصل کر سکتا ہے۔';return}$('status').textContent='ایڈمن لاگ اِن ہے۔';load().catch(e=>$('status').textContent='قطار لوڈ نہیں ہوئی: '+e.message)});
 </script>  <script src="language.js" defer></script>
 </body></html>
