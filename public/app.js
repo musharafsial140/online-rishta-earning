@@ -62,7 +62,6 @@ $('signup').onclick = async () => {
   $('password').setAttribute('autocomplete', 'new-password');
   if (!validateAccountFields()) return;
   const phoneDigits = ($('phoneNumber')?.value || '').replace(/\D/g, '');
-  const signupPhoneField = $('phoneNumber');
   const signupDialCode = $('phoneCountryCode')?.selectedOptions[0]?.dataset.dialCode || '+92';
   const dialDigits = signupDialCode.slice(1);
   const nationalDigits = phoneDigits.startsWith(dialDigits) && phoneDigits.length > dialDigits.length
@@ -88,8 +87,6 @@ $('signup').onclick = async () => {
       $('email').value,
       $('password').value
     );
-    const phoneField = $('phoneNumber');
-    const phoneDigits = (phoneField?.value || '').replace(/\D/g, '');
     let signupNotice = 'اکاؤنٹ بن گیا ہے۔ RoGo میں خوش آمدید!';
     if (phoneDigits) {
       const dialCode = $('phoneCountryCode')?.selectedOptions[0]?.dataset.dialCode || '+92';
