@@ -144,8 +144,16 @@ search = (ROOT / 'search.html').read_text(encoding='utf-8')
 for field in ['province', 'district', 'city', 'chak', 'education', 'profession']:
     assert f'id="{field}"' in rishta, f'rishta is missing {field}'
 assert '<select id="province" required>' in rishta and '<select id="district" required disabled>' in rishta, 'Rishta province and district must be required dependent lists'
-assert 'list="cityOptions"' in rishta and 'id="cityOptions"' in rishta, 'Rishta city must provide suggestions'
-assert 'list="chakOptions"' in rishta and 'id="chakOptions"' in rishta and 'چک نمبر منتخب کریں یا اسی خانے میں خود لکھیں' in rishta, 'Required chak field must allow suggestions and manual entry in the same box'
+assert '<select id="city" required disabled>' in rishta and 'pakistan-admin-divisions.json' in rishta, 'Rishta city/tehsil must be a dependent district-only dropdown'
+locations = json.loads((ROOT / 'data' / 'pakistan-admin-divisions.json').read_text(encoding='utf-8'))
+assert len(locations['provinces']) == 7 and sum(len(p['districts']) for p in locations['provinces']) == 160 and sum(len(d['tehsils']) for p in locations['provinces'] for d in p['districts']) == 577, 'Pakistan master location list must contain all provinces, districts, and tehsils'
+assert 'list="addaOptions"' in rishta and 'id="addaOptions"' in rishta and 'list="chakOptions"' in rishta and 'id="chakOptions"' in rishta, 'Adda and village fields must support suggestions and custom entry'
+assert 'اڈا (لازمی)' in rishta and 'چک / گاؤں (لازمی)' in rishta, 'Adda and village must be required';
+assert 'id="photoUrl"' not in rishta and 'blueTickProfileArea' not in rishta and 'openBlueTickRequest' not in rishta, 'Rishta registration must not show HTTPS photo URL or Blue Tick controls'
+assert 'id="qualificationFile"' in rishta and 'ڈگری / سرٹیفکیٹ اپلوڈ کریں (اختیاری' in rishta, 'Qualification upload must remain optional'
+assert 'id="rishtaReportCategory"' in rishta and 'words>150' in rishta and 'id="rishtaReportScreenshots"' in rishta and 'id="rishtaReportVideo"' in rishta, 'Registration report must include one-tap category, 150-word text, screenshots and short video'
+assert "saveProfessionOption(d.profession)" in rishta and "suggestLookup('castes'" in rishta and "suggestLookup('addas'" in rishta and "suggestLookup('villages'" in rishta, 'New profession, caste, adda and village values must enter their intended lists or approval queue'
+assert 'lookupSuggestionQueue' in (ROOT / 'dashboard.html').read_text(encoding='utf-8'), 'Owner dashboard must expose the lookup approval queue'
 assert 'required aria-describedby="profileMsg"' in rishta.split('id="age"', 1)[1].split('</select>', 1)[0], 'Age must be required and selected from its list'
 assert 'id="education"' in rishta and 'value="پی ایچ ڈی"' in rishta and 'value="پرائمری"' in rishta, 'Education list must include school through postgraduate choices'
 for field in ['district', 'tehsil', 'city', 'education', 'profession']:
