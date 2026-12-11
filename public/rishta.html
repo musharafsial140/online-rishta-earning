@@ -117,6 +117,8 @@ $('signup').onclick=async()=>{try{
  if(phoneDigits&&dialCode==='+92'&&!selectedPhoneNetwork){message('authMsg','پاکستانی SIM کمپنی منتخب کریں۔');$('phoneNetworkSelect').focus();return}
  const credential=await createUserWithEmailAndPassword(auth,email,password);
  if(phoneDigits)await setDoc(doc(db,'userPrivate',credential.user.uid),{phoneE164:fullE164,phoneCountryCode:dialCode,phoneNetwork:dialCode==='+92'?selectedPhoneNetwork:'Other',updatedAt:serverTimestamp()},{merge:true});
+ const inviterUid=new URLSearchParams(location.search).get('ref')||'';
+ if(inviterUid&&inviterUid!==credential.user.uid&&inviterUid.length<=128){try{await setDoc(doc(db,'referrals',credential.user.uid),{uid:credential.user.uid,inviterUid,status:'joined',joinedAt:serverTimestamp()})}catch(referralError){console.warn('Rishta referral attribution was not saved:',referralError)}}
  message('authMsg','اکاؤنٹ بن گیا۔')
  }catch(e){console.error('RoGo signup failed:',e);message('authMsg','اکاؤنٹ نہیں بن سکا۔ ای میل اور پاس ورڈ چیک کرکے دوبارہ کوشش کریں۔')}};
 $('resetPassword').onclick=async()=>{const email=$('email').value.trim();if(!email||!$('email').checkValidity()){message('authMsg','پاس ورڈ ری سیٹ کرنے کے لیے پہلے درست ای میل درج کریں۔');$('email').focus();return}try{await sendPasswordResetEmail(auth,email);message('authMsg','اگر یہ ای میل رجسٹرڈ ہے تو پاس ورڈ ری سیٹ لنک بھیج دیا گیا ہے۔ Inbox اور Spam چیک کریں۔')}catch(e){console.error('Rishta password reset failed:',e);message('authMsg','ری سیٹ لنک نہیں بھیجا جا سکا؛ ای میل اور انٹرنیٹ چیک کریں۔')}};
