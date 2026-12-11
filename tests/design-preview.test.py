@@ -134,6 +134,7 @@ assert '.rogo-country-option-name' in account_css and '.rogo-country-trigger' in
 assert 'getCountries()' in rishta_phone_source and 'getCountryCallingCode(country)' in rishta_phone_source, 'Standalone Rishta must use the global country list'
 assert 'phoneE164:fullE164' in rishta_phone_source and 'phoneNetwork:' in rishta_phone_source, 'Standalone Rishta must save the optional phone and Pakistani SIM selection privately'
 assert 'sendPasswordResetEmail' in rishta_phone_source and 'id="resetPassword"' in rishta_phone_source, 'Standalone Rishta must provide password reset'
+assert 'id="phoneCountryMenu"' in rishta_phone_source, 'Standalone Rishta country picker menu is missing'
 print('RoGo international phone registration audit passed.')
 # Rishta uses dependent province/district selectors and a single editable chak field;
 # the search page keeps its suggestion lists and custom text entry.
