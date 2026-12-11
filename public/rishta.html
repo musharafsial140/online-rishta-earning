@@ -57,7 +57,7 @@
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import{getFirestore,doc,getDoc,setDoc,addDoc,collection,getDocs,query,where,orderBy,limit,serverTimestamp,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{getFirestore,doc,getDoc,setDoc,addDoc,collection,getDocs,query,where,orderBy,limit,startAfter,serverTimestamp,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL,deleteObject}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
 import{firebaseConfig}from'./firebase-config.js';
 import{getCountries,getCountryCallingCode}from'https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/+esm';
@@ -118,24 +118,6 @@ $('signup').onclick=async()=>{try{
    console.warn('Rishta private phone details were not saved:',phoneSaveError);
    signupNotices.push('موبائل نمبر محفوظ نہیں ہو سکا؛ آپ بعد میں دوبارہ کوشش کر سکتے ہیں۔');
   }
- }
- let inviterUid='';
- if(pastedInviteLink){
-  try{
-   const inviteUrl=new URL(pastedInviteLink);
-   const trustedHost=inviteUrl.hostname===location.hostname||inviteUrl.hostname==='online-rishta-earning.web.app'||/^online-rishta-earning--pr-[a-z0-9-]+\.web\.app$/i.test(inviteUrl.hostname);
-   const candidate=inviteUrl.searchParams.get('ref')||'';
-   if(trustedHost&&inviteUrl.pathname.endsWith('/rishta.html')&&(!inviteUrl.searchParams.get('inviteApp')||inviteUrl.searchParams.get('inviteApp')==='rishta')&&candidate&&candidate!==credential.user.uid&&candidate.length<=128) inviterUid=candidate;
-  }catch{}
- }
- if(inviterUid){
-  try{
-   const inviterProfile=await getDoc(doc(db,'profiles',inviterUid));
-   if(inviterProfile.exists()) await setDoc(doc(db,'referrals',credential.user.uid),{uid:credential.user.uid,inviterUid,inviteApp:'rishta',status:'joined',joinedAt:serverTimestamp()});
-   else signupNotices.push('دعوتی لنک درست نہیں تھا، اس لیے بونس شامل نہیں ہوا۔');
-  }catch(referralError){console.warn('Rishta referral attribution was not saved:',referralError);signupNotices.push('دعوت محفوظ نہیں ہو سکی، اس لیے بونس شامل نہیں ہوا۔')}
- }else if(pastedInviteLink){
-  signupNotices.push('دعوتی لنک درست نہیں تھا، اس لیے بونس شامل نہیں ہوا۔');
  }
  message('authMsg',signupNotices.length?'اکاؤنٹ بن گیا۔ '+signupNotices.join(' '):'اکاؤنٹ بن گیا۔')
  }catch(e){console.error('RoGo signup failed:',e);message('authMsg','اکاؤنٹ نہیں بن سکا۔ ای میل اور پاس ورڈ چیک کرکے دوبارہ کوشش کریں۔')}};
