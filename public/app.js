@@ -461,6 +461,7 @@ onAuthStateChanged(auth, currentUser => {
   say('authMsg', user ? 'آپ لاگ اِن ہیں: ' + user.email : 'اپنی ای میل اور پاس ورڈ سے لاگ اِن کریں۔');
   $('signup').hidden = !!user;
   $('login').hidden = !!user;
+  if ($('continueToApps')) $('continueToApps').hidden = !user;
   $('logout').hidden = !user;
   loadMyProfile();
   if (stopNotifications) { stopNotifications(); stopNotifications = null; }
