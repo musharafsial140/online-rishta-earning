@@ -55,7 +55,7 @@
 <div id="selectedMediaViewersWrap" hidden><label for="selectedMediaViewers">منتخب صارفین کے اکاؤنٹ UID (کاما سے الگ کریں)</label><textarea id="selectedMediaViewers" rows="2" maxlength="4000" placeholder="مثال: صارف کا اکاؤنٹ UID"></textarea><p class="field-help">منتخب صارفین کے UID ان کے اکاؤنٹ کی معلومات سے حاصل کریں۔ زیادہ سے زیادہ 100 صارفین۔</p></div>
 <label for="rishtaProfilePhoto">پروفائل تصویر (JPG، PNG یا WebP، زیادہ سے زیادہ 5 MB)</label><input id="rishtaProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp">
 <label for="rishtaProfileVideo">پروفائل ویڈیو (MP4 یا WebM، زیادہ سے زیادہ 50 MB)</label><input id="rishtaProfileVideo" type="file" accept="video/mp4,video/webm">
-<button id="saveRishtaMedia" type="button" class="button-outline">میڈیا اور پرائیویسی محفوظ کریں</button>
+<button id="saveRishtaMedia" type="button" class="button-outline">میڈیا اور پرائیویسی محفوظ کریں</button><button id="deleteRishtaMedia" type="button" class="button-quiet">اپنی تصویر اور ویڈیو سرور سے حذف کریں</button>
 <p id="rishtaMediaStatus" class="status-message" role="status" aria-live="polite"></p>
 </section>
 <label for="about">اپنے بارے میں</label><textarea id="about" rows="4" maxlength="500"></textarea>
@@ -227,6 +227,21 @@ async function loadRishtaMediaSettings(user){
   mediaStatus('آپ کی میڈیا پرائیویسی سیٹنگ لوڈ ہوگئی۔','Your media privacy settings have loaded.');
  }catch(error){console.warn('RoGo media settings unavailable:',error);mediaStatus('میڈیا سیٹنگ لوڈ نہیں ہوسکی۔','Media settings could not be loaded.');}
 }
+$('deleteRishtaMedia')?.addEventListener('click',async()=>{
+ if(!currentUser)return mediaStatus('پہلے لاگ اِن کریں۔','Please log in first.');
+ const prompt=document.documentElement.lang==='en'?'Delete your uploaded photo and video from the server? This does not delete your profile.':'کیا آپ سرور سے اپنی اپلوڈ کی ہوئی تصویر اور ویڈیو حذف کرنا چاہتے ہیں؟ اس سے پروفائل حذف نہیں ہوگا۔';
+ if(!window.confirm(prompt))return;
+ const button=$('deleteRishtaMedia');button.disabled=true;
+ try{
+  const settingsRef=doc(db,'rishtaMediaSettings',currentUser.uid),snap=await getDoc(settingsRef);
+  if(!snap.exists()){mediaStatus('حذف کرنے کے لیے کوئی میڈیا موجود نہیں۔','There is no uploaded media to delete.');return;}
+  const data=snap.data();
+  for(const path of [data.photoPath,data.videoPath].filter(Boolean)){try{await deleteObject(storageRef(storage,path));}catch(error){if(error?.code!=='storage/object-not-found')throw error;}}
+  await setDoc(settingsRef,{uid:currentUser.uid,visibility:'private',selectedViewerUids:[],photoPath:'',videoPath:'',updatedAt:serverTimestamp()});
+  mediaStatus('آپ کی تصویر اور ویڈیو سرور سے حذف ہوگئی ہیں۔ پروفائل برقرار ہے۔','Your photo and video have been deleted from the server. Your profile remains.');
+ }catch(error){console.error('Rishta media delete failed:',error);mediaStatus('میڈیا حذف نہیں ہوسکا۔ دوبارہ کوشش کریں۔','Media could not be deleted. Please try again.');}
+ finally{button.disabled=false;}
+});
 $('saveRishtaMedia')?.addEventListener('click',async()=>{
  if(!currentUser)return mediaStatus('پہلے لاگ اِن کریں۔','Please log in first.');
  const profileSnap=await getDoc(doc(db,'profiles',currentUser.uid));
