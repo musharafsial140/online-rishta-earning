@@ -262,3 +262,19 @@ for optional_field in ['phoneNumber', 'rishtaInviteLink', 'name', 'gender', 'edu
     label = rishta_labels.get(optional_field, '')
     assert label and not label.rstrip().endswith('*'), f'Optional field {optional_field} must not show an asterisk'
 print('RoGo Rishta required/optional field marker audit passed.')
+
+
+# Registration report regression checks: whitespace must normalize before counting words,
+# and client validation must enforce all attachment limits before any upload.
+assert r"replace(/\s+/g,' ')" in rishta, 'Report text must normalize all whitespace before counting words'
+assert "const words=messageText?messageText.split(' ').length:0;" in rishta, 'Report word count must use normalized text'
+assert "if(words>150)" in rishta, 'Registration report must reject more than 150 words'
+assert "screens.length>3" in rishta and "file.size>5*1024*1024" in rishta, 'Report must cap screenshots at three and 5 MB each'
+assert "video.size>20*1024*1024" in rishta and "duration>30" in rishta, 'Report video must be capped at 20 MB and 30 seconds'
+assert "await uploadBytes(object,file,{contentType:file.type})" in rishta, 'Validated screenshots must upload with declared content type'
+assert "await uploadBytes(object,video,{contentType:video.type})" in rishta, 'Validated report video must upload with declared content type'
+storage_rules = (ROOT.parent / 'storage.rules').read_text(encoding='utf-8')
+assert "match /reportAttachments/{uid}/{reportId}/{fileName}" in storage_rules, 'Report screenshots need a dedicated private Storage path'
+assert "match /rishtaReportVideos/{uid}/{reportId}/{fileName}" in storage_rules, 'Report videos need a dedicated private Storage path'
+assert "allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);" in storage_rules, 'Report evidence must remain owner/admin-only'
+print('RoGo Rishta registration report validation and private evidence audit passed.')
