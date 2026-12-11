@@ -1,5 +1,6 @@
 from html.parser import HTMLParser
 from pathlib import Path
+import json
 
 ROOT = Path("public")
 PAGES = {
