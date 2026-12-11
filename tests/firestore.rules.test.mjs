@@ -38,7 +38,13 @@ try {
   });
 
   const owner = testEnv.authenticatedContext('pending-owner').firestore();
+  const globalUser = testEnv.authenticatedContext('global-user').firestore();
   const stranger = testEnv.authenticatedContext('stranger').firestore();
+  // Members outside Pakistan can submit country/region/city profiles without local Adda/Chak fields.
+  await assertSucceeds(setDoc(doc(globalUser, 'profiles/global-user'), profile('global-user', {
+    country: 'United States', province: 'California', district: 'Los Angeles County', city: 'Los Angeles', chak: ''
+  })));
+  await assertSucceeds(getDoc(doc(globalUser, 'profiles/global-user')));
   const admin = testEnv.authenticatedContext('admin', { email: 'creationsm786@gmail.com', email_verified: true }).firestore();
   const unverifiedAdmin = testEnv.authenticatedContext('unverified-admin', { email: 'creationsm786@gmail.com', email_verified: false }).firestore();
   const anonymous = testEnv.unauthenticatedContext().firestore();
