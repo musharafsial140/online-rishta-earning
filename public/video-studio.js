@@ -146,7 +146,8 @@ async function loadNativeFeed(feed, mine, append = false) {
     feedHasMore = approved.size === 20;
     for (const item of approved.docs) {
       const v = item.data(), card = el('article', undefined, 'vcard');
-      card.dataset.videoFormat = v.format || 'long'; card.dataset.videoCategory=v.category||'other'; card.dataset.aiGenerated=String(v.aiGenerated===true); card.dataset.videoSearch = ((v.title || '') + ' ' + (v.caption || '')).toLowerCase();\n      card.append(el('h3', (v.format === 'short' ? 'Short · ' : 'Long Video · ') + (v.title || 'RoGo Video')));
+      card.dataset.videoFormat = v.format || 'long'; card.dataset.videoCategory=v.category||'other'; card.dataset.aiGenerated=String(v.aiGenerated===true); card.dataset.videoSearch = ((v.title || '') + ' ' + (v.caption || '')).toLowerCase();
+      card.append(el('h3', (v.format === 'short' ? 'Short · ' : 'Long Video · ') + (v.title || 'RoGo Video')));
       const categoryNames={entertainment:'Entertainment',education:'Education',islamic:'Islamic',sports:'Sports',gaming:'Gaming',news:'News',comedy:'Comedy',music:'Music',technology:'Technology',cooking:'Cooking',travel:'Travel',beauty:'Beauty & Fashion',kids:'Kids',other:'Other'};
       card.append(el('p','Category: '+(categoryNames[v.category]||'Other')+(v.aiGenerated?' · AI Generated':' · عام ویڈیو')+(v.aiVoice?' · AI Voice':'')+(v.aiEdited?' · AI Edited':'')+(v.aiThumbnail?' · AI Thumbnail':'')));
       try {
