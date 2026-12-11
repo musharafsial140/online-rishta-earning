@@ -5,7 +5,8 @@
   const fallback = {lat:30.163, lon:72.684, label:'Burewala, Pakistan'};
   let place = {...fallback};
   let language = document.documentElement.lang || 'ur';
-  let prayerData = null;\n  let networkOffsetMs = 0;
+  let prayerData = null;
+  let networkOffsetMs = 0;
   const labels = {
     ur:{mode:'مقامی وقت — پاکستان',prayer:'آج کے نماز کے اوقات',note:'اوقات منتخب مقام کے حساب سے ہیں؛ مقامی مسجد کے اعلان سے چند منٹ فرق ہو سکتا ہے۔',location:'مقام تبدیل کریں',loading:'نماز کے اوقات لوڈ ہو رہے ہیں…',error:'نماز کے اوقات دستیاب نہیں؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔',names:{Fajr:'فجر',Sunrise:'طلوعِ آفتاب',Dhuhr:'ظہر',Asr:'عصر',Maghrib:'مغرب',Isha:'عشاء'}},
     en:{mode:'LOCAL TIME — PAKISTAN',prayer:"Today's prayer times",note:'Times are calculated for the selected location and may differ slightly from your local mosque.',location:'Change location',loading:'Loading prayer times…',error:'Prayer times are unavailable. Check your internet and try again.',names:{Fajr:'Fajr',Sunrise:'Sunrise',Dhuhr:'Dhuhr',Asr:'Asr',Maghrib:'Maghrib',Isha:'Isha'}},
