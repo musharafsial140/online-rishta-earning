@@ -250,3 +250,15 @@ rishta_invite_source = (ROOT / 'rishta.html').read_text(encoding='utf-8')
 assert 'id="rishtaInviteLink"' in rishta_invite_source and "const pastedInviteLink=$('rishtaInviteLink').value.trim()" in rishta_invite_source and "doc(db,'referrals',credential.user.uid)" in rishta_invite_source, 'Standalone Rishta registration must use the optional pasted inviter link'
 assert '.rogo-invite-bonus' in account_css and '.rogo-invite-row' in account_css, 'Invite links must use compact responsive styling'
 print('RoGo cross-app Invite & Earn audit passed.')
+
+
+# Required registration controls must visibly carry an asterisk; optional controls must not.
+import re
+rishta_labels = dict(re.findall(r'<label for="([^"]+)">([^<]*)</label>', rishta))
+for required_field in ['email', 'password', 'age', 'country', 'province', 'district', 'city', 'adda', 'chak', 'education', 'rishtaReportCategory']:
+    label = rishta_labels.get(required_field, '')
+    assert label.rstrip().endswith('*'), f'Required field {required_field} must show an asterisk'
+for optional_field in ['phoneNumber', 'rishtaInviteLink', 'name', 'gender', 'educationDetail', 'caste', 'profession', 'qualificationFile', 'about', 'rishtaReportMessage', 'rishtaReportScreenshots', 'rishtaReportVideo']:
+    label = rishta_labels.get(optional_field, '')
+    assert label and not label.rstrip().endswith('*'), f'Optional field {optional_field} must not show an asterisk'
+print('RoGo Rishta required/optional field marker audit passed.')
