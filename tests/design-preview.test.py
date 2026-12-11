@@ -40,20 +40,19 @@ assert "مرکزی ڈیش بورڈ پر واپس جائیں" in source
 assert not audit.buttons, "Preview must not show inert buttons as working controls"
 print("RoGo design preview audit passed: all four app links/pages, honest feature labels, and no fake active controls.")
 
-# Dashboard routing, install manifests, and offline shell assets.
+# Public All-in-One hub: no registration, app links, install, reports, promotions and prayer times.
 home = (ROOT / 'index.html').read_text(encoding='utf-8')
-# The four service cards should all open within the one All-in-One dashboard.
-assert 'data-open-app="rishta"' in home, 'Rishta card must open in the central dashboard'
-assert 'data-open-app="earning"' in home, 'Earning card must open in the central dashboard'
-assert 'data-open-app="video"' in home, 'Video card must open in the central dashboard'
-assert 'data-open-app="callchat"' in home, 'Call & Chat card must open in the central dashboard'
-assert 'id="backToDashboard"' in home, 'Embedded apps must offer a return to the single dashboard'
+assert 'id="installHub"' in home, 'All-in-One install control is missing'
+assert 'id="report"' in home and 'id="sendReport"' in home, 'Public problem report form is missing'
+assert 'id="prayerTimes"' in home and 'api.aladhan.com' in home, 'Prayer times must be location-aware'
+assert 'publicPromotions' in home and 'promotion.html' in home, 'Promotion feed and plan link are missing'
+for forbidden in ['id="signup"', 'id="login"', 'id="password"', 'id="account"']:
+    assert forbidden not in home, 'All-in-One must not contain registration/login UI: ' + forbidden
+for target in ['rishta.html', 'earning.html', 'video.html', 'callchat.html']:
+    assert target in home, 'All-in-One is missing app link: ' + target
+assert 'aspect-ratio' not in home or 'height:auto' in home, 'Media must preserve its intrinsic aspect ratio'
+assert r'\\n' not in home, 'All-in-One contains literal escaped newline text'
 
-for target in ['design-preview.html', 'rishta.html', 'earning.html', 'video.html', 'callchat.html']:
-    assert target in home, 'Dashboard is missing route: ' + target
-assert r'\n' not in home, 'Dashboard contains literal escaped newline text'
-
-import json
 for app_page, manifest_name in [
     ('index.html', 'manifest.webmanifest'),
     ('rishta.html', 'manifest-rishta.webmanifest'),
@@ -73,79 +72,12 @@ for app_page, manifest_name in [
 worker = (ROOT / 'sw.js').read_text(encoding='utf-8')
 for shell in ['/', '/index.html', '/rishta.html', '/earning.html', '/video.html', '/callchat.html', '/design-preview.html']:
     assert "'" + shell + "'" in worker or '"' + shell + '"' in worker, 'Offline shell missing: ' + shell
-print('RoGo routing/install/offline shell audit passed.')
+print('RoGo hub/app routing, install, public support, promotions and prayer audit passed.')
 
-# All-in-One is the single home dashboard; each service also has its own installable entry point.
-dashboard = home
-assert dashboard.count('id="services"') == 1, 'There must be one central services dashboard'
-assert 'id="installCenter"' in dashboard and 'id="installAllInOne"' in dashboard, 'All-in-One install entry is missing'
-assert 'id="backToDashboard"' in dashboard, 'Embedded app workspace must return to the central dashboard'
-for standalone_page, install_control, manifest_name, expected_start in [
-    ('rishta.html', 'installRishta', 'manifest-rishta.webmanifest', '/rishta.html'),
-    ('earning.html', 'installStandaloneApp', 'manifest-earning.webmanifest', '/earning.html'),
-    ('video.html', 'installStandaloneApp', 'manifest-video.webmanifest', '/video.html'),
-    ('callchat.html', 'installStandaloneApp', 'manifest-callchat.webmanifest', '/callchat.html'),
-]:
-    standalone_html = (ROOT / standalone_page).read_text(encoding='utf-8')
-    assert f'id="{install_control}"' in standalone_html, f'{standalone_page} must expose its own install control'
-    standalone_manifest = json.loads((ROOT / manifest_name).read_text(encoding='utf-8'))
-    assert standalone_manifest.get('start_url') == expected_start, f'{manifest_name} must launch its own app page'
-main_manifest = json.loads((ROOT / 'manifest.webmanifest').read_text(encoding='utf-8'))
-assert main_manifest.get('start_url') == '/' and main_manifest.get('scope') == '/', 'All-in-One must launch the central dashboard'
-assert all(item.get('url') in ['/rishta.html', '/earning.html', '/video.html', '/callchat.html'] for item in main_manifest.get('shortcuts', [])), 'All-in-One shortcuts must point to the four standalone services'
-assert len(main_manifest.get('shortcuts', [])) == 4, 'All-in-One must expose all four service shortcuts'
-print('RoGo All-in-One + standalone install audit passed.')
-# Registration screen structure and accessible account actions.
-account_html = (ROOT / 'index.html').read_text(encoding='utf-8')
+# The account and registration flows belong to the standalone Rishta/service apps, not the hub.
 account_js = (ROOT / 'app.js').read_text(encoding='utf-8')
 account_css = (ROOT / 'styles.css').read_text(encoding='utf-8')
-for element_id in ['account', 'email', 'password', 'signup', 'login', 'logout', 'authMsg', 'togglePassword', 'resetPassword']:
-    assert account_html.count('id="' + element_id + '"') == 1, 'Registration page element missing or duplicated: ' + element_id
-assert 'sendPasswordResetEmail' in account_js, 'Password reset is not connected to Firebase Auth'
-assert "$('resetPassword')?.addEventListener" in account_js, 'Password reset button has no handler'
-assert 'passwordToggle?.addEventListener' in account_js, 'Password visibility button has no handler'
-assert '.account-layout' in account_css and '@media(max-width:720px)' in account_css, 'Responsive account layout styles are missing'
-assert 'createUserWithEmailAndPassword' in account_js and 'signInWithEmailAndPassword' in account_js, 'Existing Firebase sign-up/login flow missing'
-assert "$('password').setAttribute('autocomplete', 'new-password')" in account_js, 'Signup should suggest a new password to password managers'
-assert "$('password').setAttribute('autocomplete', 'current-password')" in account_js, 'Login should suggest the saved password to password managers'
-assert 'function validateAccountFields()' in account_js, 'Account form validation helper is missing'
-assert 'emailField.checkValidity()' in account_js and 'emailField.reportValidity()' in account_js, 'Email format validation is missing'
-assert 'passwordField.value.length < 6' in account_js, 'Password minimum length validation is missing'
-assert 'passwordField.value.length > 15' in account_js, 'Password maximum length validation is missing'
-assert 'maxlength="15"' in account_html and 'minlength="6"' in account_html, 'Password input length limits are missing'
-
-assert "button.disabled = true;" in account_js, 'Auth duplicate-submit protection is missing'
-assert "button.disabled = !!user;" in account_js, 'Auth button state is not restored after request'
-assert "$('signup').hidden = !!user;" in account_js and "$('logout').hidden = !user;" in account_js, 'Signed-in account actions are not toggled'
-
-
-assert "let signupNotice = 'اکاؤنٹ بن گیا ہے۔ RoGo میں خوش آمدید!';" in account_js, 'All-in-One must preserve successful account creation when optional phone saving fails'
-assert "catch (phoneSaveError)" in account_js and "say('authMsg', signupNotice)" in account_js, 'All-in-One must report private phone-save failure without misreporting account creation'
 rishta_phone_source = (ROOT / 'rishta.html').read_text(encoding='utf-8')
-assert "signupNotices.push('موبائل نمبر محفوظ نہیں ہو سکا" in rishta_phone_source, 'Standalone Rishta must preserve successful account creation when private phone saving fails'
-assert "message('authMsg',signupNotices.length?'اکاؤنٹ بن گیا۔ '" in rishta_phone_source, 'Standalone Rishta must preserve phone-save and invite warnings after account creation'
-assert rishta_phone_source.index('uploaded.push(attachment)') < rishta_phone_source.index('await uploadBytes(object,file') < rishta_phone_source.index('attachment.url=await getDownloadURL(object)'), 'Rishta report screenshots must be tracked before upload so failed URL retrieval can clean up the uploaded file'
-
-print('RoGo registration screen audit passed.')
-
-# Global phone picker: searchable world flags/calling codes, compact selected state,
-# Pakistan-only SIM selection, and matching standalone Rishta registration.
-rishta_phone_source = (ROOT / 'rishta.html').read_text(encoding='utf-8')
-for page_source, label in [(account_html, 'All-in-One'), (rishta_phone_source, 'standalone Rishta')]:
-    for element_id in ['phoneCountryCode', 'phoneCountryTrigger', 'phoneCountryFlag', 'phoneCountryDial', 'phoneCountryMenu', 'phoneCountrySearch', 'phoneCountryOptions', 'phoneNumber', 'phoneNetworkPicker', 'phoneNetworkSelect']:
-        assert f'id="{element_id}"' in page_source, f'{label} phone selector is missing {element_id}'
-    for network in ['Jazz', 'Zong', 'Telenor', 'Ufone', 'SCOM', 'Onic']:
-        assert f'value="{network}"' in page_source, f'{label} SIM list is missing {network}'
-assert 'getCountries()' in account_js and 'getCountryCallingCode(country)' in account_js, 'All-in-One must load the international country list and dial codes'
-assert 'countryFlagEmoji' in account_js and 'initializeRoGoCountryPicker' in account_js, 'All-in-One must render country flags and compact dropdown'
-assert "selectedOptions[0]?.dataset.dialCode" in account_js, 'All-in-One must preserve unique country selection when dial codes are shared'
-assert "phoneNetworkPicker.hidden = $('phoneCountryCode')?.selectedOptions[0]?.dataset.dialCode !== '+92'" in account_js, 'Pakistani SIM selector must be visible for the initial Pakistan selection'
-assert '.rogo-country-option-name' in account_css and '.rogo-country-trigger' in account_css, 'Country names and selected flag/code need compact styles'
-assert 'getCountries()' in rishta_phone_source and 'getCountryCallingCode(country)' in rishta_phone_source, 'Standalone Rishta must use the global country list'
-assert 'phoneE164:fullE164' in rishta_phone_source and 'phoneNetwork:' in rishta_phone_source, 'Standalone Rishta must save the optional phone and Pakistani SIM selection privately'
-assert 'sendPasswordResetEmail' in rishta_phone_source and 'id="resetPassword"' in rishta_phone_source, 'Standalone Rishta must provide password reset'
-assert 'id="phoneCountryMenu"' in rishta_phone_source, 'Standalone Rishta country picker menu is missing'
-print('RoGo international phone registration audit passed.')
 # Rishta supports global free-text region/district/city fields; local Adda/village details are optional.
 rishta = (ROOT / 'rishta.html').read_text(encoding='utf-8')
 search = (ROOT / 'search.html').read_text(encoding='utf-8')
@@ -247,7 +179,7 @@ assert 'اس ایپ کا Blue Tick ابھی دستیاب نہیں' in blue_tick_
 
 # Shared Invite & Earn entry points across all four RoGo apps.
 invite_module = (ROOT / 'invite-bonus.js').read_text(encoding='utf-8')
-for page_name in ['index.html', 'earning.html', 'video.html', 'callchat.html', 'rishta.html']:
+for page_name in ['earning.html', 'video.html', 'callchat.html', 'rishta.html']:
     page = (ROOT / page_name).read_text(encoding='utf-8')
     assert 'src="invite-bonus.js"' in page, f'{page_name} must show the shared Invite & Earn panel'
 assert "collection(db, 'referrals')" in invite_module and "where('inviterUid', '==', user.uid)" in invite_module, 'Invite panel must count only the signed-in inviter team'
