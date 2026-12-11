@@ -64,7 +64,11 @@ $('signup').onclick = async () => {
   const phoneDigits = ($('phoneNumber')?.value || '').replace(/\D/g, '');
   const signupPhoneField = $('phoneNumber');
   const signupDialCode = $('phoneCountryCode')?.selectedOptions[0]?.dataset.dialCode || '+92';
-  const normalizedPhone = phoneDigits.replace(/^0+/, '');
+  const dialDigits = signupDialCode.slice(1);
+  const nationalDigits = phoneDigits.startsWith(dialDigits) && phoneDigits.length > dialDigits.length
+    ? phoneDigits.slice(dialDigits.length)
+    : phoneDigits;
+  const normalizedPhone = nationalDigits.replace(/^0+/, '');
   const fullE164 = phoneDigits ? signupDialCode + normalizedPhone : '';
   if (phoneDigits && !/^\+[1-9][0-9]{6,14}$/.test(fullE164)) {
     say('authMsg', 'موبائل نمبر اور ملک کا کوڈ درست درج کریں۔');
