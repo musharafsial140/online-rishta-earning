@@ -137,12 +137,12 @@ try {
   await assertFails(getDoc(doc(anonymous, 'reports/private-report')));
   const reportRef = doc(owner, 'reports/owner-created-report');
   await assertSucceeds(setDoc(reportRef, {
-    uid: 'pending-owner', module: 'rishta', subject: 'Profile issue',
+    uid: 'pending-owner', module: 'general', subject: 'Profile issue',
     message: 'detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail', status: 'open', adminReply: '',
     createdAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(doc(admin, 'reports/owner-created-report')));
-  await assertFails(setDoc(doc(owner, 'reports/too-short-report'), { uid: 'pending-owner', module: 'rishta', subject: 'Short report', message: 'Only five words are here today', status: 'open', adminReply: '', createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(owner, 'reports/too-short-report'), { uid: 'pending-owner', module: 'general', subject: 'Short report', message: 'Only five words are here today', status: 'open', adminReply: '', createdAt: serverTimestamp() }));
   await assertFails(getDoc(doc(stranger, 'reports/owner-created-report')));
   await assertFails(updateDoc(reportRef, { status: 'resolved' }));
   await assertFails(setDoc(doc(owner, 'reports/invalid-module-report'), {
