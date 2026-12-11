@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const timeZone = 'Asia/Karachi';
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Karachi';
   const fallback = {lat:30.163, lon:72.684, label:'Burewala, Pakistan'};
   let place = {...fallback};
   let language = document.documentElement.lang || 'ur';
@@ -63,7 +63,7 @@
   // Network time is checked periodically; the device clock remains the fallback.
   async function syncNetworkTime(){
     try{
-      const response=await fetch('https://worldtimeapi.org/api/timezone/Asia/Karachi',{cache:'no-store'});
+      const response=await fetch('https://worldtimeapi.org/api/timezone/'+encodeURIComponent(timeZone)+'',{cache:'no-store'});
       if(!response.ok) return;
       const data=await response.json();
       if(data.datetime){const networkDate=new Date(data.datetime);if(!Number.isNaN(networkDate.getTime())){networkOffsetMs=networkDate.getTime()-Date.now();updateClock()}}
