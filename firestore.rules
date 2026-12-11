@@ -7,7 +7,7 @@ service cloud.firestore {
     }
     function validProfileData() {
       return request.resource.data.keys().hasAll(['uid','name','gender','age','country','province','district','city','chak','education','profession','about','status','createdAt'])
-        && request.resource.data.keys().hasOnly(['uid','name','gender','age','country','province','district','tehsil','city','adda','chak','education','educationDetail','caste','profession','about','photoUrl','qualificationStoragePath','qualificationFileName','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','name','gender','age','country','province','district','tehsil','city','adda','chak','education','educationDetail','caste','profession','about','qualificationStoragePath','qualificationFileName','status','createdAt'])
         && request.resource.data.uid is string
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
         && request.resource.data.gender in ['male','female','khawaja_sira']
@@ -25,7 +25,6 @@ service cloud.firestore {
         && (!request.resource.data.keys().hasAny(['qualificationStoragePath']) || (request.resource.data.qualificationStoragePath is string && request.resource.data.qualificationStoragePath.size() <= 220 && request.resource.data.qualificationStoragePath.matches('^qualificationDocuments/' + request.auth.uid + '/.*')))
         && request.resource.data.profession is string && request.resource.data.profession.size() > 0 && request.resource.data.profession.size() <= 100
         && request.resource.data.about is string && request.resource.data.about.size() <= 500
-        && (!request.resource.data.keys().hasAny(['photoUrl']) || (request.resource.data.photoUrl is string && (request.resource.data.photoUrl == '' || request.resource.data.photoUrl.matches('https://.*'))))
         && (!request.resource.data.keys().hasAny(['qualificationFileName']) || (request.resource.data.qualificationFileName is string && request.resource.data.qualificationFileName.size() <= 150))
         && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
     }
@@ -92,7 +91,7 @@ service cloud.firestore {
     match /profiles/{profileId} {
       allow create: if signedIn() && request.auth.uid == profileId && request.resource.data.uid == request.auth.uid && validProfileData();
       allow read: if isAdmin() || (signedIn() && request.auth.uid == profileId) || resource.data.status == 'approved';
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == profileId && resource.data.uid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.uid == resource.data.uid && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','age','country','province','district','tehsil','city','adda','chak','education','educationDetail','caste','profession','about','photoUrl','qualificationStoragePath','qualificationFileName']) && validProfileData());
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == profileId && resource.data.uid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.uid == resource.data.uid && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','age','country','province','district','tehsil','city','adda','chak','education','educationDetail','caste','profession','about','qualificationStoragePath','qualificationFileName']) && validProfileData());
       allow delete: if isAdmin();
       match /followers/{followerUid} {
         allow read: if isAdmin() || (signedIn() && (request.auth.uid == profileId || request.auth.uid == followerUid));
