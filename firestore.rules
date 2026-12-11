@@ -102,31 +102,26 @@ service cloud.firestore {
       }
     }
     match /rishtaMediaSettings/{uid} {
-      function owner() { return signedIn() && request.auth.uid == uid; }
       function profileApproved() {
         return exists(/databases/$(database)/documents/profiles/$(uid))
           && get(/databases/$(database)/documents/profiles/$(uid)).data.status == 'approved';
       }
-      function validMediaSettings() {
-        return request.resource.data.keys().hasAll(['uid','visibility','selectedViewerUids','photoPath','videoPath','updatedAt'])
-          && request.resource.data.keys().hasOnly(['uid','visibility','selectedViewerUids','photoPath','videoPath','updatedAt'])
-          && request.resource.data.uid == uid
-          && request.resource.data.visibility in ['private','public','selected']
-          && request.resource.data.selectedViewerUids is list
-          && request.resource.data.selectedViewerUids.size() <= 100
-          && request.resource.data.photoPath is string && request.resource.data.photoPath.size() <= 220
-          && (request.resource.data.photoPath == '' || request.resource.data.photoPath.matches('^rishtaMedia/.*'))
-          && request.resource.data.videoPath is string && request.resource.data.videoPath.size() <= 220
-          && (request.resource.data.videoPath == '' || request.resource.data.videoPath.matches('^rishtaMedia/.*'))
-          && request.resource.data.updatedAt is timestamp
-          && (request.resource.data.visibility == 'selected' && request.resource.data.selectedViewerUids.size() > 0 || request.resource.data.visibility in ['private','public'] && request.resource.data.selectedViewerUids.size() == 0);
-      }
-      allow create, update: if owner() && validMediaSettings();
-      allow read: if isAdmin() || owner()
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasAll(['uid','visibility','selectedViewerUids','photoPath','videoPath','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','visibility','selectedViewerUids','photoPath','videoPath','updatedAt'])
+        && request.resource.data.visibility in ['private','public','selected']
+        && request.resource.data.selectedViewerUids is list
+        && request.resource.data.selectedViewerUids.size() <= 100
+        && request.resource.data.photoPath is string
+        && request.resource.data.videoPath is string
+        && request.resource.data.updatedAt is timestamp
+        && (request.resource.data.visibility == 'selected' && request.resource.data.selectedViewerUids.size() > 0 || request.resource.data.visibility in ['private','public'] && request.resource.data.selectedViewerUids.size() == 0);
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid)
         || (profileApproved() && resource.data.visibility == 'public')
         || (signedIn() && profileApproved() && resource.data.visibility == 'selected'
           && request.auth.uid in resource.data.selectedViewerUids);
-      allow delete: if owner() || isAdmin();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
     match /creatorApplications/{uid} {
       allow create: if signedIn() && request.auth.uid == uid
