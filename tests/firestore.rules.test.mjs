@@ -161,6 +161,42 @@ try {
   }));
   await assertFails((await import('firebase/firestore')).deleteDoc(doc(owner, 'reports/owner-created-report')));
 
+  // Rishta registration reports use a one-tap category and allow up to 150 words.
+  await assertSucceeds(setDoc(doc(owner, 'reports/rishta-registration-report'), {
+    uid: 'pending-owner', module: 'rishta', stage: 'registration', category: 'رجسٹریشن مسئلہ',
+    subject: 'رجسٹریشن مسئلہ', message: '', status: 'open', adminReply: '', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'reports/rishta-registration-no-category'), {
+    uid: 'pending-owner', module: 'rishta', stage: 'registration',
+    subject: 'رجسٹریشن مسئلہ', message: '', status: 'open', adminReply: '', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'reports/rishta-registration-too-long'), {
+    uid: 'pending-owner', module: 'rishta', stage: 'registration', category: 'رجسٹریشن مسئلہ',
+    subject: 'رجسٹریشن مسئلہ', message: Array(151).fill('لفظ').join(' '), status: 'open', adminReply: '', createdAt: serverTimestamp()
+  }));
+
+  // New caste/adda/village suggestions are private until admin review.
+  const casteSuggestion = doc(owner, 'lookupSuggestions/caste-suggestion');
+  await assertSucceeds(setDoc(casteSuggestion, {
+    kind: 'castes', value: 'نئی برادری', normalized: 'نئی برادری', uid: 'pending-owner',
+    status: 'pending', createdAt: serverTimestamp()
+  }));
+  await assertFails(getDoc(doc(stranger, 'lookupSuggestions/caste-suggestion')));
+  await assertSucceeds(getDoc(doc(admin, 'lookupSuggestions/caste-suggestion')));
+  await assertSucceeds(updateDoc(doc(admin, 'lookupSuggestions/caste-suggestion'), {
+    status: 'approved', reviewedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(admin, 'lookupOptions/castes/items/new-caste'), {
+    value: 'نئی برادری', normalized: 'نئی برادری', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(stranger, 'lookupOptions/castes/items/new-caste')));
+  await assertSucceeds(setDoc(doc(owner, 'lookupOptions/professions/items/new-profession'), {
+    value: 'نیا پیشہ', normalized: 'نیا پیشہ', createdAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(doc(owner, 'lookupOptions/professions/items/new-profession'), {
+    value: 'بدلا ہوا پیشہ'
+  }));
+
 
   await assertSucceeds(updateDoc(doc(owner, 'profiles/pending-owner'), {
     name: 'Updated Name', province: 'Punjab', chak: 'Chak 140 EB North'
