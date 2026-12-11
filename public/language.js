@@ -1028,7 +1028,8 @@
     "منتخب صارفین کے UID ان کے اکاؤنٹ کی معلومات سے حاصل کریں۔ زیادہ سے زیادہ 100 صارفین۔": { ur: "منتخب صارفین کے UID ان کے اکاؤنٹ کی معلومات سے حاصل کریں۔ زیادہ سے زیادہ 100 صارفین۔", en: "Get user UIDs from their account information. Up to 100 users." },
     "پروفائل تصویر (JPG، PNG یا WebP، زیادہ سے زیادہ 5 MB)": { ur: "پروفائل تصویر (JPG، PNG یا WebP، زیادہ سے زیادہ 5 MB)", en: "Profile photo (JPG, PNG or WebP, up to 5 MB)" },
     "پروفائل ویڈیو (MP4 یا WebM، زیادہ سے زیادہ 50 MB)": { ur: "پروفائل ویڈیو (MP4 یا WebM، زیادہ سے زیادہ 50 MB)", en: "Profile video (MP4 or WebM, up to 50 MB)" },
-    "میڈیا اور پرائیویسی محفوظ کریں": { ur: "میڈیا اور پرائیویسی محفوظ کریں", en: "Save Media and Privacy" }
+    "میڈیا اور پرائیویسی محفوظ کریں": { ur: "میڈیا اور پرائیویسی محفوظ کریں", en: "Save Media and Privacy" },
+    "اپنی تصویر اور ویڈیو سرور سے حذف کریں": { ur: "اپنی تصویر اور ویڈیو سرور سے حذف کریں", en: "Delete My Photo and Video from Server" }
   });
   const getLang=()=>{const saved=localStorage.getItem('rogoLanguage');return saved==='en'?'en':'ur';};
   const localizedCountryName=(iso,fallback,lang=getLang())=>{
