@@ -74,11 +74,6 @@ $('signup').onclick = async () => {
     $('phoneNumber').focus();
     return;
   }
-  if (phoneDigits && signupDialCode === '+92' && !selectedPhoneNetwork) {
-    say('authMsg', 'پاکستانی موبائل نمبر کے لیے اپنی SIM کمپنی منتخب کریں۔');
-    phoneNetworkPicker?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
   const button = $('signup');
   button.disabled = true;
   try {
@@ -94,7 +89,6 @@ $('signup').onclick = async () => {
         await setDoc(doc(db, 'userPrivate', credential.user.uid), {
           phoneE164: fullE164,
           phoneCountryCode: dialCode,
-          phoneNetwork: dialCode === '+92' ? selectedPhoneNetwork : 'Other',
           updatedAt: serverTimestamp()
         }, { merge: true });
       } catch (phoneSaveError) {
