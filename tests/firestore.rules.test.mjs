@@ -51,22 +51,19 @@ try {
   // An unverified account using the admin email must not receive admin privileges.
   await assertFails(getDoc(doc(unverifiedAdmin, 'reports/private-report')));
 
-  // Private phone details are owner-only and accept only the supported Pakistan SIM brands.
+  // Optional private phone details are owner-only and no SIM/network choice is collected.
   const privatePhone = doc(owner, 'userPrivate/pending-owner');
   await assertSucceeds(setDoc(privatePhone, {
-    phoneE164: '+923001234567', phoneCountryCode: '+92',
-    phoneNetwork: 'Jazz', updatedAt: serverTimestamp()
+    phoneE164: '+923001234567', phoneCountryCode: '+92', updatedAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(privatePhone));
   await assertFails(getDoc(doc(stranger, 'userPrivate/pending-owner')));
-  await assertFails(updateDoc(privatePhone, { phoneNetwork: 'Unknown' }));
   await assertFails(updateDoc(privatePhone, { phoneE164: 'not-a-phone' }));
   await assertSucceeds(updateDoc(privatePhone, {
-    phoneE164: '+14155552671', phoneCountryCode: '+1',
-    phoneNetwork: 'Other', updatedAt: serverTimestamp()
+    phoneE164: '+14155552671', phoneCountryCode: '+1', updatedAt: serverTimestamp()
   }));
   await assertFails(updateDoc(privatePhone, {
-    phoneCountryCode: '+1', phoneNetwork: 'Jazz', updatedAt: serverTimestamp()
+    phoneE164: '+14155552671', phoneCountryCode: '+1', phoneNetwork: 'Other', updatedAt: serverTimestamp()
   }));
 
 
