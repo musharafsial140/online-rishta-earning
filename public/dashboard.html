@@ -210,6 +210,26 @@
           addText(card, 'p', 'قسم: ' + (report.category || '—'));
           addText(card, 'p', 'موضوع: ' + report.subject);
           addText(card, 'p', 'تفصیل: ' + report.message);
+          if (Array.isArray(report.attachments) && report.attachments.length) {
+            addText(card, 'h4', 'صارف کے بھیجے ہوئے اسکرین شاٹس (' + Math.min(report.attachments.length, 3) + ')');
+            report.attachments.slice(0, 3).forEach((attachment, index) => {
+              let safeUrl = '';
+              try { const parsed = new URL(attachment.url); if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) safeUrl = parsed.href; } catch {}
+              if (!safeUrl) return;
+              const link = document.createElement('a');
+              link.href = safeUrl;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.textContent = 'اسکرین شاٹ ' + (index + 1) + ' کھولیں';
+              card.append(link);
+              const image = document.createElement('img');
+              image.src = safeUrl;
+              image.alt = 'صارف کی رپورٹ کا اسکرین شاٹ ' + (index + 1);
+              image.loading = 'lazy';
+              image.referrerPolicy = 'no-referrer';
+              card.append(image);
+            });
+          }
           if (report.contactWhatsApp) addText(card, 'p', 'نجی رابطہ WhatsApp: ' + report.contactWhatsApp);
           addText(card, 'p', 'صارف UID: ' + report.uid);
           addText(card, 'p', 'حالت: ' + report.status);
