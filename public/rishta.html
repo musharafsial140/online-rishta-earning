@@ -61,6 +61,8 @@ import{getFirestore,doc,getDoc,setDoc,addDoc,collection,getDocs,query,where,orde
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL,deleteObject}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
 import{firebaseConfig}from'./firebase-config.js';
 import{getCountries,getCountryCallingCode}from'https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/+esm';
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),$=id=>document.getElementById(id);
+let currentUser=null,profileStatus='',installPrompt=null;
 function flagEmoji(code){return [...code].map(char=>String.fromCodePoint(127397+char.charCodeAt(0))).join('')}
 function setupCountryPicker(){
  const select=$('phoneCountryCode'),trigger=$('phoneCountryTrigger'),menu=$('phoneCountryMenu'),search=$('phoneCountrySearch'),list=$('phoneCountryOptions');
