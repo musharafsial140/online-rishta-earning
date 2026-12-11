@@ -160,7 +160,7 @@ $('rishtaReportSend').onclick=async()=>{
  const uploaded=[];let uploadedVideoPath='';
  try{
   const category=$('rishtaReportCategory').value;
-  const messageText=$('rishtaReportMessage').value.trim().replace(/\\s+/g,' ');
+  const messageText=$('rishtaReportMessage').value.trim().replace(/\s+/g,' ');
   const words=messageText?messageText.split(' ').length:0;
   const screens=[...($('rishtaReportScreenshots').files||[])];
   const video=$('rishtaReportVideo').files?.[0];
