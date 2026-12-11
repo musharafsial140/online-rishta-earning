@@ -613,3 +613,25 @@ body.rogo-first-run #mainContent>:not(#welcomeScreen),body.rogo-register-stage #
 .rogo-welcome-pills{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:28px}.rogo-welcome-pills span{padding:8px 13px;border:1px solid #d9e6e8;border-radius:99px;background:#ffffffc9;color:#526273;font-size:13px;font-weight:700}
 .rogo-continue-button{grid-column:1/-1!important;background:linear-gradient(110deg,#176cbd,#19a879)!important;border:0!important;color:#fff!important}
 @media(max-width:600px){.rogo-welcome-screen{min-height:70vh;padding:35px 18px;border-radius:22px}.rogo-welcome-mark{width:72px;height:72px;font-size:42px}.rogo-welcome-screen>p{font-size:14px}}
+
+
+/* 2026-12 app identity refinements */
+.rogo-rishta-page{--paper:#fff6fb;background:radial-gradient(circle at 10% 0,#ffe4f1 0,transparent 34%),#fff7fb}
+.rogo-rishta-page .site-header{background:linear-gradient(100deg,#9d245f,#d94f91);border:0}
+.rogo-rishta-page .hero{border:1px solid #f2c5dc;border-radius:26px;background:linear-gradient(135deg,#fff,#fff0f7);padding:clamp(24px,5vw,44px);box-shadow:0 14px 38px #a52c6c12}
+.rogo-rishta-page .hero h1{color:#9d245f}
+.rogo-rishta-page #account,.rogo-rishta-page #profilePanel,.rogo-rishta-page #rishtaReport{border:1px solid #f0c9dd;border-radius:22px;background:#fff;box-shadow:0 12px 34px #a52c6c0c}
+.rogo-rishta-page #account button,.rogo-rishta-page #profilePanel button,.rogo-rishta-page #rishtaReport button{background:linear-gradient(100deg,#a92c70,#df6ba6);border-color:#a92c70}
+.rogo-video-page{background:#f8fafc}
+.rogo-video-page .site-header{background:#fff;color:#111827;border-bottom:1px solid #e5e7eb}
+.rogo-video-page .site-header a{color:#111827}
+.rogo-video-page .vh{background:linear-gradient(130deg,#111827,#374151);border-radius:0 0 24px 24px;padding:34px 28px}
+.rogo-video-page .vcard{border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 5px 18px #1118270a}
+.rogo-callchat-page{background:#eaf3ee}
+.rogo-callchat-page .site-header{background:#075e54;border:0}
+.rogo-callchat-page .chat-contact-card{background:#fff;border:1px solid #d5e7dc;border-radius:20px}
+.rogo-callchat-page .chatbox{background:#e5f1e9;border:1px solid #d2e5d8}
+.rogo-callchat-page .bubble{background:#fff;border:1px solid #e0e8e2;border-radius:16px 16px 5px 16px}
+.rogo-callchat-page .bubble.mine{background:#d9fdd3;border-color:#c4edbd;border-radius:16px 16px 16px 5px}
+.rogo-earning-page .rogo-invite-bonus,.rogo-earning-page #referralLink{border-color:#e8d9a9}
+.rogo-earning-page #referralLink{font-size:13px;font-weight:900;letter-spacing:1.5px;max-width:180px;text-align:center;direction:ltr}
