@@ -6,7 +6,7 @@ service cloud.firestore {
       return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com' && request.auth.token.get('email_verified', false) == true;
     }
     function validProfileData() {
-      return request.resource.data.keys().hasAll(['uid','name','gender','age','country','province','district','city','chak','education','profession','about','status','createdAt'])
+      return request.resource.data.keys().hasAll(['uid','name','gender','age','country','province','district','city','education','profession','about','status','createdAt'])
         && request.resource.data.keys().hasOnly(['uid','name','gender','age','country','province','district','tehsil','city','adda','chak','education','educationDetail','caste','profession','about','photoUrl','qualificationStoragePath','qualificationFileName','status','createdAt'])
         && request.resource.data.uid is string
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
@@ -16,8 +16,8 @@ service cloud.firestore {
         && request.resource.data.province is string && request.resource.data.province.size() > 0 && request.resource.data.province.size() <= 80
         && request.resource.data.district is string && request.resource.data.district.size() > 0 && request.resource.data.district.size() <= 80
         && (!request.resource.data.keys().hasAny(['tehsil']) || (request.resource.data.tehsil is string && request.resource.data.tehsil.size() <= 80))
-        && (!request.resource.data.keys().hasAny(['adda']) || (request.resource.data.adda is string && request.resource.data.adda.size() > 0 && request.resource.data.adda.size() <= 80))
-        && request.resource.data.chak is string && request.resource.data.chak.size() > 0 && request.resource.data.chak.size() <= 80
+        && (!request.resource.data.keys().hasAny(['adda']) || (request.resource.data.adda is string && request.resource.data.adda.size() <= 80))
+        && (!request.resource.data.keys().hasAny(['chak']) || (request.resource.data.chak is string && request.resource.data.chak.size() <= 80))
         && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
         && request.resource.data.education is string && request.resource.data.education.size() > 0 && request.resource.data.education.size() <= 30
         && (!request.resource.data.keys().hasAny(['educationDetail']) || (request.resource.data.educationDetail is string && request.resource.data.educationDetail.size() <= 120))
