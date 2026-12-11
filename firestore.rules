@@ -58,18 +58,24 @@ service cloud.firestore {
         && request.resource.data.value is string && request.resource.data.value.size() > 0 && request.resource.data.value.size() <= 100
         && request.resource.data.normalized is string && request.resource.data.normalized.size() > 0 && request.resource.data.normalized.size() <= 100;
       allow create, update: if isAdmin() && kind in ['castes','addas','villages']
-        && request.resource.data.keys().hasOnly(['value','normalized','createdAt'])
+        && request.resource.data.keys().hasOnly(['value','normalized','createdAt','district','city','adda'])
         && request.resource.data.value is string && request.resource.data.value.size() > 0 && request.resource.data.value.size() <= 100
-        && request.resource.data.normalized is string && request.resource.data.normalized.size() > 0 && request.resource.data.normalized.size() <= 100;
+        && request.resource.data.normalized is string && request.resource.data.normalized.size() > 0 && request.resource.data.normalized.size() <= 100
+        && (!request.resource.data.keys().hasAny(['district']) || (request.resource.data.district is string && request.resource.data.district.size() <= 80))
+        && (!request.resource.data.keys().hasAny(['city']) || (request.resource.data.city is string && request.resource.data.city.size() <= 80))
+        && (!request.resource.data.keys().hasAny(['adda']) || (request.resource.data.adda is string && request.resource.data.adda.size() <= 80));
       allow delete: if isAdmin();
     }
     match /lookupSuggestions/{suggestionId} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['kind','value','normalized','uid','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['kind','value','normalized','uid','status','createdAt','district','city','adda'])
         && request.resource.data.kind in ['castes','addas','villages']
         && request.resource.data.value is string && request.resource.data.value.size() > 0 && request.resource.data.value.size() <= 100
         && request.resource.data.normalized is string && request.resource.data.normalized.size() > 0 && request.resource.data.normalized.size() <= 100
         && request.resource.data.uid == request.auth.uid
+        && (!request.resource.data.keys().hasAny(['district']) || (request.resource.data.district is string && request.resource.data.district.size() <= 80))
+        && (!request.resource.data.keys().hasAny(['city']) || (request.resource.data.city is string && request.resource.data.city.size() <= 80))
+        && (!request.resource.data.keys().hasAny(['adda']) || (request.resource.data.adda is string && request.resource.data.adda.size() <= 80))
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt is timestamp;
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
