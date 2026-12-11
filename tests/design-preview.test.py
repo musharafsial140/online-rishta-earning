@@ -146,8 +146,7 @@ assert 'phoneE164:fullE164' in rishta_phone_source and 'phoneNetwork:' in rishta
 assert 'sendPasswordResetEmail' in rishta_phone_source and 'id="resetPassword"' in rishta_phone_source, 'Standalone Rishta must provide password reset'
 assert 'id="phoneCountryMenu"' in rishta_phone_source, 'Standalone Rishta country picker menu is missing'
 print('RoGo international phone registration audit passed.')
-# Rishta uses dependent province/district selectors and a single editable chak field;
-# the search page keeps its suggestion lists and custom text entry.
+# Rishta supports global free-text region/district/city fields; local Adda/village details are optional.
 rishta = (ROOT / 'rishta.html').read_text(encoding='utf-8')
 search = (ROOT / 'search.html').read_text(encoding='utf-8')
 for field in ['province', 'district', 'city', 'chak', 'education', 'profession']:
