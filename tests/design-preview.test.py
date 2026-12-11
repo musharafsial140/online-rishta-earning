@@ -153,6 +153,7 @@ for field in ['province', 'district', 'city', 'chak', 'education', 'profession']
     assert f'id="{field}"' in rishta, f'rishta is missing {field}'
 assert '<input id="province" maxlength="80" required' in rishta and '<input id="district" maxlength="80" required' in rishta, 'Rishta region and district must support worldwide free-text locations'
 assert '<input id="city" maxlength="80" required' in rishta and 'populateProfileCountries()' in rishta and 'getCountries()' in rishta, 'Rishta must support global countries and free-text city locations'
+assert 'id="filterCountry"' in rishta and "profile.country||''" in rishta, 'Approved Rishta directory must filter global profiles by country'
 locations = json.loads((ROOT / 'data' / 'pakistan-admin-divisions.json').read_text(encoding='utf-8'))
 assert len(locations['provinces']) == 7 and sum(len(p['districts']) for p in locations['provinces']) == 160 and sum(len(d['tehsils']) for p in locations['provinces'] for d in p['districts']) == 577, 'Pakistan master location list must contain all provinces, districts, and tehsils'
 assert 'list="addaOptions"' in rishta and 'id="addaOptions"' in rishta and 'list="chakOptions"' in rishta and 'id="chakOptions"' in rishta, 'Adda and village fields must support suggestions and custom entry'
