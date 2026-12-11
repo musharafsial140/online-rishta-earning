@@ -49,7 +49,7 @@
     <section class="card"><h3>RoGo Live Support چیٹس</h3><p>صارفین کے براہِ راست پیغامات اور سپورٹ جوابات۔</p><button id="refreshSupportChats" type="button" hidden>Live Chats دوبارہ لوڈ کریں</button><div id="supportChatQueue" class="grid"></div></section>
     <section>
       <h3>منظوری کے منتظر پروفائلز</h3>
-      <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>رجسٹریشن فہرستوں کی منظوری</h3><p>نئی ذات، اڈا اور چک/گاؤں کی تجاویز یہاں سے منظور یا مسترد کریں۔ منظور ہونے پر وہ مستقل فہرست میں شامل ہوں گی۔</p><button id="refreshLookupSuggestions" type="button" hidden>تجاویز دوبارہ لوڈ کریں</button><div id="lookupSuggestionQueue" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
+      <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>رجسٹریشن فہرستوں کی منظوری <span id="lookupSuggestionCount">(0)</span></h3><p>نئی ذات، اڈا اور چک/گاؤں کی تجاویز یہاں سے منظور یا مسترد کریں۔ منظور ہونے پر وہ مستقل فہرست میں شامل ہوں گی۔</p><button id="refreshLookupSuggestions" type="button" hidden>تجاویز دوبارہ لوڈ کریں</button><div id="lookupSuggestionQueue" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
         <section class="card"><h3>RoGo Rishta <span id="count-rishta">(0)</span></h3><div id="queue-rishta" class="grid"></div></section>
         <section class="card"><h3>RoGo Earning <span id="count-earning">(0)</span></h3><div id="queue-earning" class="grid"></div></section>
         <section class="card"><h3>RoGo Video <span id="count-video">(0)</span></h3><div id="queue-video" class="grid"></div></section>
@@ -189,6 +189,7 @@
       $('refreshLookupSuggestions').disabled=true;target.replaceChildren();
       try {
         const snap=await getDocs(query(collection(db,'lookupSuggestions'),where('status','==','pending')));
+        $('lookupSuggestionCount').textContent='('+snap.size+')';
         if(snap.empty){addText(target,'p','کوئی نئی تجویز منظوری کے انتظار میں نہیں۔');return;}
         for(const item of snap.docs){
           const data=item.data(),card=document.createElement('article');card.className='profile card';
@@ -207,7 +208,7 @@
                   await setDoc(doc(db,'lookupOptions',data.kind,'items',itemId),{value:data.value,normalized,...(data.district?{district:data.district}:{}),...(data.city?{city:data.city}:{}),...(data.adda?{adda:data.adda}:{}),createdAt:serverTimestamp()},{merge:true});
                 }
                 await updateDoc(doc(db,'lookupSuggestions',item.id),{status:decision,reviewedAt:serverTimestamp()});
-                card.remove();message(decision==='approved'?'تجویز منظور کرکے مستقل فہرست میں شامل کر دی گئی۔':'تجویز مسترد کر دی گئی۔');
+                card.remove();const remaining=Math.max(0,Number(($('lookupSuggestionCount').textContent.match(/\\d+/)||['0'])[0])-1);$('lookupSuggestionCount').textContent='('+remaining+')';message(decision==='approved'?'تجویز منظور کرکے مستقل فہرست میں شامل کر دی گئی۔':'تجویز مسترد کر دی گئی۔');
               }catch(error){button.disabled=false;message('تجویز اپ ڈیٹ نہیں ہو سکی: '+error.message);}
             });actions.append(button);
           }
