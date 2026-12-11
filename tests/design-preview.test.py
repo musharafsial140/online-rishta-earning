@@ -224,3 +224,20 @@ assert "p.creatorVerified === true" in app_js and "$('myProfileName').append(' '
 assert 'مجوزہ پیکج ریٹس ہیں؛ ادائیگی کا نظام ابھی فعال نہیں' in blue_tick_apply, 'Blue Tick pricing must be clearly labeled as proposed and unpaid'
 assert 'آپ کے Rishta پروفائل پر Blue Tick فعال ہے' in blue_tick_apply, 'Approved Rishta applications must show the active badge status to the owner'
 assert 'اس ایپ کا Blue Tick ابھی دستیاب نہیں' in blue_tick_apply, 'Other app approvals must not imply an unavailable badge is active'
+
+
+# Shared Invite & Earn entry points across all four RoGo apps.
+invite_module = (ROOT / 'invite-bonus.js').read_text(encoding='utf-8')
+for page_name in ['index.html', 'earning.html', 'video.html', 'callchat.html', 'rishta.html']:
+    page = (ROOT / page_name).read_text(encoding='utf-8')
+    assert 'src="invite-bonus.js"' in page, f'{page_name} must show the shared Invite & Earn panel'
+assert "collection(db, 'referrals')" in invite_module and "where('inviterUid', '==', user.uid)" in invite_module, 'Invite panel must count only the signed-in inviter team'
+assert "index.html" in invite_module and "rishta.html" in invite_module, 'Invite links must route new members to an app registration entry'
+assert "appends" not in invite_module.lower()
+assert 'اہل اور تصدیق شدہ حقیقی آمدنی' in invite_module, 'Bonus must depend on verified legitimate activity'
+assert 'صرف نئے ممبر کی فیس یا ڈپازٹ پر بونس نہیں ملے گا' in invite_module, 'Referral rewards must not be funded by joining fees or deposits'
+assert "new URLSearchParams(location.search).get('ref')" in app_js, 'Main registration must attribute invite links'
+rishta_invite_source = (ROOT / 'rishta.html').read_text(encoding='utf-8')
+assert "new URLSearchParams(location.search).get('ref')" in rishta_invite_source and "collection(db,'referrals')" in rishta_invite_source, 'Standalone Rishta registration must attribute invite links'
+assert '.rogo-invite-bonus' in account_css and '.rogo-invite-row' in account_css, 'Invite links must use compact responsive styling'
+print('RoGo cross-app Invite & Earn audit passed.')
