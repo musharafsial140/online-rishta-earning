@@ -288,7 +288,7 @@ assert "allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);" in
 assert 'id="loadMoreProfiles"' in rishta and 'async function loadApprovedProfiles(reset=false)' in rishta, 'Rishta approved profiles need a real paginated Load More flow'
 assert 'startAfter(approvedProfileCursor)' in rishta and 'limit(approvedProfilesPageSize)' in rishta, 'Approved profile pages must use a Firestore cursor and bounded page size'
 assert 'approvedProfilesReloadRequested=true' in rishta and 'void loadApprovedProfiles(true)' in rishta, 'Changing filters during a page load must queue a clean first-page reload'
-assert "['filterProvince','filterGender'].forEach" in rishta and "loadApprovedProfiles(true)" in rishta, 'Changing profile filters must restart pagination from the first page'
+assert "['filterCountry','filterProvince','filterGender'].forEach" in rishta and "loadApprovedProfiles(true)" in rishta, 'Changing global profile filters must restart pagination from the first page'
 assert 'newlyUploadedQualificationPath=path' in rishta and 'deleteObject(storageRef(storage,newlyUploadedQualificationPath))' in rishta, 'Failed profile saves must clean up newly uploaded qualification files'
 assert 'where(\'uid\',\'==\',currentUser.uid)' in rishta and 'const alreadyPending=ownSuggestions.docs.some' in rishta, 'A user must not submit duplicate pending caste, adda, or village suggestions'
 assert 'phoneDigits.startsWith(dialDigits)' in rishta and 'phoneDigits.startsWith(dialDigits)' in account_js, 'Both signup forms must accept national numbers and numbers already prefixed with the selected country calling code'
