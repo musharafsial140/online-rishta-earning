@@ -568,6 +568,13 @@ service cloud.firestore {
     allow delete: if isAdmin() && settingId == 'home';
   }
 
+  // KYC is deliberately disabled for this release; no identity documents are collected.
+  // Enable writes only after consent, provider verification, retention and admin audit controls are ready.
+  match /kycRequests/{uid} {
+    allow read: if isAdmin();
+    allow create, update, delete: if false;
+  }
+
   match /{document=**}{allow read,write:if false;}
  }
 }
