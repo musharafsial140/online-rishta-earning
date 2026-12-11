@@ -62,7 +62,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-    import { getFirestore, collection, getDocs, query, where, doc, updateDoc, deleteDoc, addDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+    import { getFirestore, collection, getDocs, query, where, doc, updateDoc, deleteDoc, addDoc, setDoc, serverTimestamp, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
     import { firebaseConfig } from './firebase-config.js';
 
     const app = initializeApp(firebaseConfig);
@@ -71,6 +71,7 @@
     const $ = id => document.getElementById(id);
     const ADMIN_EMAIL = 'creationsm786@gmail.com';
     let loading = false;
+    let stopLookupSuggestions = null;
 
     function message(text) { $('msg').textContent = text; }
 
@@ -445,7 +446,15 @@
       $('refreshApproved').hidden = !isAdmin;
       $('refreshLookupSuggestions').hidden = !isAdmin;
       $('login').disabled = isAdmin;
-      if (isAdmin) { loadPending(); loadReports(); loadApproved(); loadSupportChats(); loadLookupSuggestions(); }
+      if (stopLookupSuggestions) { stopLookupSuggestions(); stopLookupSuggestions = null; }
+      if (isAdmin) {
+        loadPending(); loadReports(); loadApproved(); loadSupportChats();
+        stopLookupSuggestions = onSnapshot(
+          query(collection(db,'lookupSuggestions'),where('status','==','pending')),
+          () => { void loadLookupSuggestions(); },
+          error => { console.warn('Lookup suggestion notifications unavailable:', error); message('نئی فہرستوں کی تجاویز کا نوٹیفیکیشن لوڈ نہیں ہو سکا۔'); }
+        );
+      }
       else {
         clearItems();
         message(user ? 'یہ اکاؤنٹ ایڈمن نہیں ہے۔' : 'ایڈمن ای میل اور پاس ورڈ سے لاگ اِن کریں۔');
