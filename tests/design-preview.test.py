@@ -238,6 +238,6 @@ assert 'اہل اور تصدیق شدہ حقیقی آمدنی' in invite_module,
 assert 'صرف نئے ممبر کی فیس یا ڈپازٹ پر بونس نہیں ملے گا' in invite_module, 'Referral rewards must not be funded by joining fees or deposits'
 assert "new URLSearchParams(location.search).get('ref')" in app_js, 'Main registration must attribute invite links'
 rishta_invite_source = (ROOT / 'rishta.html').read_text(encoding='utf-8')
-assert "new URLSearchParams(location.search).get('ref')" in rishta_invite_source and "collection(db,'referrals')" in rishta_invite_source, 'Standalone Rishta registration must attribute invite links'
+assert "new URLSearchParams(location.search).get('ref')" in rishta_invite_source and "doc(db,'referrals',credential.user.uid)" in rishta_invite_source, 'Standalone Rishta registration must attribute invite links'
 assert '.rogo-invite-bonus' in account_css and '.rogo-invite-row' in account_css, 'Invite links must use compact responsive styling'
 print('RoGo cross-app Invite & Earn audit passed.')
