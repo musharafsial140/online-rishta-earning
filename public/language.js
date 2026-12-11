@@ -44,6 +44,7 @@
     "ویڈیو دیکھیں اور شیئر کریں ↗": { en: "Watch and Share Videos ↗", hi: "वीडियो देखें और साझा करें ↗" },
     "پیغام رسانی کھولیں ↗": { en: "Open Messaging ↗", hi: "मैसेजिंग खोलें ↗" },
     "صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔": { en: "For adults aged 18 and above.", hi: "केवल 18 वर्ष या उससे अधिक उम्र के लोगों के लिए।" }
+  };
   Object.assign(translations, {
     "لاگ آؤٹ": { en: "Log Out", hi: "लॉग आउट" },
     "لاگ آؤٹ کریں": { en: "Log Out", hi: "लॉग आउट करें" },
@@ -988,8 +989,8 @@
     "مختصر ویڈیو": { ar: "فيديو قصير" },
     "لمبی ویڈیو": { ar: "فيديو طويل" }
   });
-  const langs = ['ur','en','hi','ar'];
-  const labels = {ur:'اردو',en:'English',hi:'हिन्दी',ar:'العربية (تجريبي)'};
+  const langs = ['ur','en'];
+  const labels = {ur:'اردو',en:'English'};
   const countries = [
     ['PK','Pakistan','پاکستان','पाकिस्तान','+92'],['IN','India','بھارت','भारत','+91'],['SA','Saudi Arabia','سعودی عرب','सऊदी अरब','+966'],['AE','United Arab Emirates','متحدہ عرب امارات','संयुक्त अरब अमीरात','+971'],['QA','Qatar','قطر','क़तर','+974'],['KW','Kuwait','کویت','कुवैत','+965'],['OM','Oman','عمان','ओमान','+968'],['BH','Bahrain','بحرین','बहरीन','+973'],['US','United States','امریکہ','अमेरिका','+1'],['GB','United Kingdom','برطانیہ','यूनाइटेड किंगडम','+44'],['CA','Canada','کینیڈا','कनाडा','+1'],['AU','Australia','آسٹریلیا','ऑस्ट्रेलिया','+61'],['TR','Türkiye','ترکیہ','तुर्किये','+90'],['BD','Bangladesh','بنگلہ دیش','बांग्लादेश','+880'],['AF','Afghanistan','افغانستان','अफ़ग़ानिस्तान','+93'],['MY','Malaysia','ملائیشیا','मलेशिया','+60'],['ID','Indonesia','انڈونیشیا','इंडोनेशिया','+62'],['ZA','South Africa','جنوبی افریقہ','दक्षिण अफ्रीका','+27'],['DE','Germany','جرمنی','जर्मनी','+49'],['FR','France','فرانس','फ़्रांस','+33'],
     ['CN','China','چین','चीन','+86'],['JP','Japan','جاپان','जापान','+81'],['KR','South Korea','جنوبی کوریا','दक्षिण कोरिया','+82'],['RU','Russia','روس','रूस','+7'],['ES','Spain','اسپین','स्पेन','+34'],['IT','Italy','اٹلی','इटली','+39'],['NL','Netherlands','نیدرلینڈز','नीदरलैंड','+31'],['BE','Belgium','بیلجیم','बेल्जियम','+32'],['CH','Switzerland','سوئٹزرلینڈ','स्विट्ज़रलैंड','+41'],['AT','Austria','آسٹریا','ऑस्ट्रिया','+43'],['SE','Sweden','سویڈن','स्वीडन','+46'],['NO','Norway','ناروے','नॉर्वे','+47'],['DK','Denmark','ڈنمارک','डेनमार्क','+45'],['FI','Finland','فن لینڈ','फ़िनलैंड','+358'],['IE','Ireland','آئرلینڈ','आयरलैंड','+353'],['PT','Portugal','پرتگال','पुर्तगाल','+351'],['GR','Greece','یونان','ग्रीस','+30'],['PL','Poland','پولینڈ','पोलैंड','+48'],['UA','Ukraine','یوکرین','यूक्रेन','+380'],['IL','Israel','اسرائیل','इज़राइल','+972'],['JO','Jordan','اردن','जॉर्डन','+962'],['LB','Lebanon','لبنان','लेबनान','+961'],['IQ','Iraq','عراق','इराक','+964'],['IR','Iran','ایران','ईरान','+98'],['YE','Yemen','یمن','यमन','+967'],['EG','Egypt','مصر','मिस्र','+20'],['NG','Nigeria','نائیجیریا','नाइजीरिया','+234'],['KE','Kenya','کینیا','केन्या','+254'],['GH','Ghana','گھانا','घाना','+233'],['ET','Ethiopia','ایتھوپیا','इथियोपिया','+251'],['TZ','Tanzania','تنزانیہ','तंज़ानिया','+255'],['UG','Uganda','یوگنڈا','युगांडा','+256'],['LK','Sri Lanka','سری لنکا','श्रीलंका','+94'],['NP','Nepal','نیپال','नेपाल','+977'],['BT','Bhutan','بھوٹان','भूटान','+975'],['MV','Maldives','مالدیپ','मालदीव','+960'],['TH','Thailand','تھائی لینڈ','थाईलैंड','+66'],['VN','Vietnam','ویتنام','वियतनाम','+84'],['PH','Philippines','فلپائن','फ़िलिपींस','+63'],['SG','Singapore','سنگاپور','सिंगापुर','+65'],['HK','Hong Kong','ہانگ کانگ','हांगकांग','+852'],['TW','Taiwan','تائیوان','ताइवान','+886'],['NZ','New Zealand','نیوزی لینڈ','न्यूज़ीलैंड','+64'],['BR','Brazil','برازیل','ब्राज़ील','+55'],['MX','Mexico','میکسیکو','मेक्सिको','+52'],['AR','Argentina','ارجنٹائن','अर्जेंटीना','+54'],['CL','Chile','چلی','चिली','+56'],['CO','Colombia','کولمبیا','कोलंबिया','+57'],['PE','Peru','پیرو','पेरू','+51'],['CU','Cuba','کیوبا','क्यूबा','+53'],['JM','Jamaica','جمیکا','जमैका','+1'],['DO','Dominican Republic','ڈومینیکن ریپبلک','डोमिनिकन गणराज्य','+1'],['FJ','Fiji','فجی','फ़िजी','+679'],['MU','Mauritius','ماریشس','मॉरीशस','+230'],['SN','Senegal','سینیگال','सेनेगल','+221'],['MA','Morocco','مراکش','मोरक्को','+212'],['DZ','Algeria','الجیریا','अल्जीरिया','+213'],['TN','Tunisia','تیونس','ट्यूनीशिया','+216'],['SD','Sudan','سوڈان','सूडान','+249'],['LY','Libya','لیبیا','लीबिया','+218'],['PS','Palestine','فلسطین','फ़िलिस्तीन','+970']
@@ -1002,7 +1003,16 @@
     "موبائل نمبر (اختیاری)": {en:"Mobile Number (Optional)",hi:"मोबाइल नंबर (वैकल्पिक)"},
     "ملک کا کوڈ منتخب کریں۔ نمبر نجی رہے گا اور عوامی پروفائل پر نہیں دکھے گا۔": {en:"Choose your country code. Your number stays private and is not shown on your public profile.",hi:"अपना देश कोड चुनें। आपका नंबर निजी रहेगा और सार्वजनिक प्रोफ़ाइल पर नहीं दिखेगा।"}
   });
-  const getLang=()=>localStorage.getItem('rogoLanguage')||'ur';
+  Object.assign(translations, {
+    "RoGo": { ur: "روگو", en: "RoGo" },
+    "RoGo All-in-One": { ur: "روگو — سب ایک جگہ", en: "RoGo All-in-One" },
+    "RoGo Rishta": { ur: "روگو رشتہ", en: "RoGo Rishta" },
+    "RoGo Earning": { ur: "روگو ارننگ", en: "RoGo Earning" },
+    "RoGo Video": { ur: "روگو ویڈیو", en: "RoGo Video" },
+    "RoGo Call & Chat": { ur: "روگو کال اور چیٹ", en: "RoGo Call & Chat" },
+    "روگو — سب کچھ ایک ہی ایپ میں": { ur: "روگو — سب کچھ ایک ہی ایپ میں", en: "RoGo — All-in-One" }
+  });
+  const getLang=()=>{const saved=localStorage.getItem('rogoLanguage');return saved==='en'?'en':'ur';};
   const localizedCountryName=(iso,fallback,lang=getLang())=>{
     try{return typeof Intl!=='undefined'&&Intl.DisplayNames?new Intl.DisplayNames([lang],{type:'region'}).of(iso)||fallback:fallback;}
     catch(_){return fallback;}
@@ -1076,24 +1086,26 @@
     document.querySelectorAll('datalist option[value]').forEach(option=>{const original=option.dataset.rogoValue??option.value;option.dataset.rogoValue=original;option.value=translateText(original,getLang());});
     if(province)province.placeholder=country==='Pakistan'?'Select Province':country==='India'?'Select State':'Select Region / Province';
   }
+  const originalDocumentTitle=document.title;
   function applyLanguage(lang){
+    document.title=translateText(originalDocumentTitle,lang);
     if(!langs.includes(lang)) lang='ur';
     localStorage.setItem('rogoLanguage',lang);
     document.documentElement.lang=lang;
-    document.documentElement.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
-    document.body.classList.toggle('rogo-rtl',lang==='ur'||lang==='ar');
+    document.documentElement.dir=lang==='ur'?'rtl':'ltr';
+    document.body.classList.toggle('rogo-rtl',lang==='ur');
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     let node;while((node=walker.nextNode())){if(node.parentElement?.closest('script,style,textarea,[data-no-translate]'))continue;const original=node.__rogoOriginal??node.nodeValue;node.__rogoOriginal=original;node.nodeValue=translateText(original,lang);}
     document.querySelectorAll('[placeholder]').forEach(el=>{const original=el.dataset.rogoPlaceholder??el.getAttribute('placeholder');el.dataset.rogoPlaceholder=original;el.setAttribute('placeholder',translateText(original,lang));});
     document.querySelectorAll('[aria-label]').forEach(el=>{const original=el.dataset.rogoAria??el.getAttribute('aria-label');el.dataset.rogoAria=original;el.setAttribute('aria-label',translateText(original,lang));});
     for(const attr of ['title','alt']) document.querySelectorAll('['+attr+']').forEach(el=>{const key='rogo'+attr[0].toUpperCase()+attr.slice(1);const original=el.dataset[key]??el.getAttribute(attr);el.dataset[key]=original;el.setAttribute(attr,translateText(original,lang));});
     document.querySelectorAll('input[type="button"],input[type="submit"]').forEach(el=>{const original=el.dataset.rogoValue??el.value;el.dataset.rogoValue=original;el.value=translateText(original,lang);});
-    document.querySelectorAll('[data-ur][data-en]').forEach(el=>{el.textContent=lang==='ur'?el.dataset.ur:lang==='en'?el.dataset.en:lang==='hi'?(el.dataset.hi||translateText(el.dataset.ur,lang)):(el.dataset.ar||translateText(el.dataset.ur,lang));});
+    document.querySelectorAll('[data-ur][data-en]').forEach(el=>{el.textContent=lang==='ur'?el.dataset.ur:el.dataset.en;});
     document.querySelectorAll('datalist option[value]').forEach(option=>{const original=option.dataset.rogoValue??option.value;option.dataset.rogoValue=original;option.value=translateText(original,lang);});
     document.querySelectorAll('#country option[data-en]').forEach(option=>{option.textContent=localizedCountryName(option.dataset.iso,option.dataset.en,lang);});
     document.querySelectorAll('.rogo-country-code option[data-en]').forEach(o=>{o.textContent=o.value+' '+localizedCountryName(o.dataset.iso,o.dataset.en,lang);});
     const select=document.getElementById('rogoLanguageSelect');if(select)select.value=lang;
-    const legacy=document.getElementById('languageToggle');if(legacy)legacy.textContent=lang==='ur'?'English':lang==='en'?'हिन्दी':lang==='hi'?'العربية':'اردو';
+    const legacy=document.getElementById('languageToggle');if(legacy)legacy.textContent=lang==='ur'?'English':'اردو';
   }
   function addSelector(){
     if(document.getElementById('rogoLanguageSelect'))return;
