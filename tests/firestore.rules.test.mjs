@@ -199,7 +199,7 @@ try {
 
 
   await assertSucceeds(updateDoc(doc(owner, 'profiles/pending-owner'), {
-    name: 'Updated Name', province: 'Punjab', chak: 'Chak 140 EB North'
+    name: 'Updated Name', province: 'Punjab', adda: 'Adda Example', chak: 'Chak 140 EB North'
   }));
   await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { status: 'approved' }));
   await assertFails(updateDoc(doc(owner, 'profiles/pending-owner'), { creatorVerified: true, creatorVerifiedAt: serverTimestamp() }));
@@ -215,6 +215,8 @@ try {
   await assertFails(setDoc(doc(stranger, 'profiles/stranger'), profile('someone-else')));
   await assertFails(setDoc(doc(owner, 'profiles/invalid-age'), profile('invalid-age', { age: 17 })));
   await assertFails(setDoc(doc(owner, 'profiles/invalid-photo'), profile('invalid-photo', { photoUrl: 'http://example.com/a.jpg' })));
+  const noPhotoProfile = profile('no-photo-owner', { adda: 'Adda Example' }); delete noPhotoProfile.photoUrl;
+  await assertSucceeds(setDoc(doc(testEnv.authenticatedContext('no-photo-owner').firestore(), 'profiles/no-photo-owner'), noPhotoProfile));
 
   await assertSucceeds(getDoc(doc(admin, 'profiles/pending-owner')));
   await assertSucceeds(updateDoc(doc(admin, 'profiles/pending-owner'), { status: 'approved' }));
