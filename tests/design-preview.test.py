@@ -149,6 +149,8 @@ print('RoGo international phone registration audit passed.')
 # Rishta supports global free-text region/district/city fields; local Adda/village details are optional.
 rishta = (ROOT / 'rishta.html').read_text(encoding='utf-8')
 search = (ROOT / 'search.html').read_text(encoding='utf-8')
+assert '<input id="country"' in search and '<input id="province"' in search, 'Detailed Rishta search must use global country and region text filters'
+assert "matches(window.rogoCountryName?.(p.country)||p.country,f.country)" in search and 'f.country||f.province' in search, 'Detailed Rishta search must filter profiles by country and region'
 for field in ['province', 'district', 'city', 'chak', 'education', 'profession']:
     assert f'id="{field}"' in rishta, f'rishta is missing {field}'
 assert '<input id="province" maxlength="80" required' in rishta and '<input id="district" maxlength="80" required' in rishta, 'Rishta region and district must support worldwide free-text locations'
