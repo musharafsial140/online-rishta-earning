@@ -121,7 +121,8 @@ print('RoGo registration screen audit passed.')
 
 # Global phone picker: searchable world flags/calling codes, compact selected state,
 # Pakistan-only SIM selection, and matching standalone Rishta registration.
-for page_source, label in [(account_html, 'All-in-One'), (rishta, 'standalone Rishta')]:
+rishta_phone_source = (ROOT / 'rishta.html').read_text(encoding='utf-8')
+for page_source, label in [(account_html, 'All-in-One'), (rishta_phone_source, 'standalone Rishta')]:
     for element_id in ['phoneCountryCode', 'phoneCountryTrigger', 'phoneCountryFlag', 'phoneCountryDial', 'phoneCountryMenu', 'phoneCountrySearch', 'phoneCountryOptions', 'phoneNumber', 'phoneNetworkPicker', 'phoneNetworkSelect']:
         assert f'id="{element_id}"' in page_source, f'{label} phone selector is missing {element_id}'
     for network in ['Jazz', 'Zong', 'Telenor', 'Ufone', 'SCOM', 'Onic']:
@@ -130,9 +131,9 @@ assert 'getCountries()' in account_js and 'getCountryCallingCode(country)' in ac
 assert 'countryFlagEmoji' in account_js and 'initializeRoGoCountryPicker' in account_js, 'All-in-One must render country flags and compact dropdown'
 assert "selectedOptions[0]?.dataset.dialCode" in account_js, 'All-in-One must preserve unique country selection when dial codes are shared'
 assert '.rogo-country-option-name' in account_css and '.rogo-country-trigger' in account_css, 'Country names and selected flag/code need compact styles'
-assert 'getCountries()' in rishta and 'getCountryCallingCode(country)' in rishta, 'Standalone Rishta must use the global country list'
+assert 'getCountries()' in rishta_phone_source and 'getCountryCallingCode(country)' in rishta_phone_source, 'Standalone Rishta must use the global country list'
 assert 'phoneE164:fullE164' in rishta and 'phoneNetwork:' in rishta, 'Standalone Rishta must save the optional phone and Pakistani SIM selection privately'
-assert 'sendPasswordResetEmail' in rishta and "id="resetPassword"" in rishta, 'Standalone Rishta must provide password reset'
+assert 'sendPasswordResetEmail' in rishta and 'id="resetPassword"' in rishta, 'Standalone Rishta must provide password reset'
 print('RoGo international phone registration audit passed.')
 # Rishta uses dependent province/district selectors and a single editable chak field;
 # the search page keeps its suggestion lists and custom text entry.
