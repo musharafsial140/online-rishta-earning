@@ -49,7 +49,7 @@
     <section class="card"><h3>RoGo Live Support چیٹس</h3><p>صارفین کے براہِ راست پیغامات اور سپورٹ جوابات۔</p><button id="refreshSupportChats" type="button" hidden>Live Chats دوبارہ لوڈ کریں</button><div id="supportChatQueue" class="grid"></div></section>
     <section>
       <h3>منظوری کے منتظر پروفائلز</h3>
-      <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>رجسٹریشن فہرستوں کی منظوری <span id="lookupSuggestionCount">(0)</span></h3><p>نئی ذات، اڈا اور چک/گاؤں کی تجاویز یہاں سے منظور یا مسترد کریں۔ منظور ہونے پر وہ مستقل فہرست میں شامل ہوں گی۔</p><button id="refreshLookupSuggestions" type="button" hidden>تجاویز دوبارہ لوڈ کریں</button><div id="lookupSuggestionQueue" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
+      <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>رجسٹریشن فہرستوں کی منظوری <span id="lookupSuggestionCount">(0)</span></h3><p>نئی ذات، اڈا اور چک/گاؤں کی تجاویز یہاں سے منظور یا مسترد کریں۔ منظور ہونے پر وہ مستقل فہرست میں شامل ہوں گی۔</p><p id="lookupSuggestionNotice" class="status-message" role="status" aria-live="polite"></p><button id="refreshLookupSuggestions" type="button" hidden>تجاویز دوبارہ لوڈ کریں</button><div id="lookupSuggestionQueue" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
         <section class="card"><h3>RoGo Rishta <span id="count-rishta">(0)</span></h3><div id="queue-rishta" class="grid"></div></section>
         <section class="card"><h3>RoGo Earning <span id="count-earning">(0)</span></h3><div id="queue-earning" class="grid"></div></section>
         <section class="card"><h3>RoGo Video <span id="count-video">(0)</span></h3><div id="queue-video" class="grid"></div></section>
@@ -72,6 +72,7 @@
     const ADMIN_EMAIL = 'creationsm786@gmail.com';
     let loading = false;
     let stopLookupSuggestions = null;
+    let lookupSuggestionsInitialized = false;
 
     function message(text) { $('msg').textContent = text; }
 
@@ -197,6 +198,8 @@
           const labels={castes:'ذات / برادری',addas:'اڈا',villages:'چک / گاؤں'};
           addText(card,'h3',(labels[data.kind]||data.kind)+' — '+data.value);
           addText(card,'p','تجویز دینے والا UID: '+data.uid);
+          const scope=[data.district,data.city,data.adda].filter(Boolean).join('، ');
+          if(scope)addText(card,'p','متعلقہ علاقہ: '+scope);
           const actions=document.createElement('div');actions.className='actions';
           for(const decision of ['approved','rejected']){
             const button=document.createElement('button');button.type='button';button.textContent=decision==='approved'?'منظور کریں':'مسترد کریں';
@@ -439,11 +442,18 @@
       $('refreshLookupSuggestions').hidden = !isAdmin;
       $('login').disabled = isAdmin;
       if (stopLookupSuggestions) { stopLookupSuggestions(); stopLookupSuggestions = null; }
+      lookupSuggestionsInitialized = false;
+      $('lookupSuggestionNotice').textContent = '';
       if (isAdmin) {
         loadPending(); loadReports(); loadApproved(); loadSupportChats();
         stopLookupSuggestions = onSnapshot(
           query(collection(db,'lookupSuggestions'),where('status','==','pending')),
-          () => { void loadLookupSuggestions(); },
+          snapshot => {
+            const added = lookupSuggestionsInitialized ? snapshot.docChanges().filter(change => change.type === 'added').length : 0;
+            lookupSuggestionsInitialized = true;
+            if (added > 0) $('lookupSuggestionNotice').textContent = '🔔 نئی تجاویز موصول ہوئیں: ' + added + '۔ نیچے فہرست سے منظور یا مسترد کریں۔';
+            void loadLookupSuggestions();
+          },
           error => { console.warn('Lookup suggestion notifications unavailable:', error); message('نئی فہرستوں کی تجاویز کا نوٹیفیکیشن لوڈ نہیں ہو سکا۔'); }
         );
       }
