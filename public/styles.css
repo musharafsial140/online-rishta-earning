@@ -541,3 +541,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .rogo-country-option-code{font-size:11px;direction:ltr}
 .rogo-country-empty{grid-column:1/-1;text-align:center;color:#687386;font-size:12px}
 @media(max-width:390px){.rogo-phone-wrap{grid-template-columns:72px minmax(0,1fr);gap:5px}.rogo-number-wrap{grid-template-columns:minmax(0,1fr) minmax(94px,37%)}.rogo-network-select-wrap select{font-size:10px;padding-inline:3px 20px}}
+
+
+/* Shared compact Invite & Earn panel */
+.rogo-invite-bonus{margin:12px 0;padding:14px;border:1px solid #d9e6f3}
+.rogo-invite-bonus h2{margin:0 0 8px;font-size:1.15rem}
+.rogo-invite-bonus>p{font-size:.88rem;line-height:1.65}
+.rogo-invite-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin:8px 0}
+.rogo-invite-row input{min-width:0;width:100%;font-size:11px;direction:ltr;text-align:left;padding:8px}
+.rogo-invite-row button{font-size:11px;padding:8px 10px;white-space:nowrap}
+.rogo-invite-row small{grid-column:1/-1;min-height:1em}
+@media(max-width:420px){.rogo-invite-bonus{padding:10px}.rogo-invite-row{grid-template-columns:minmax(0,1fr) auto}.rogo-invite-row button{padding:7px;font-size:10px}}
