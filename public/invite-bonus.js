@@ -24,7 +24,8 @@ function inviteUrl(path, uid, appName) {
 
 function renderInvitePanel(user) {
   document.getElementById('rogoInviteBonusPanel')?.remove();
-  if (!user) return;
+  // Rishta signup accepts an optional inviter link only; invite dashboard lives inside the other RoGo apps.
+  if (document.body.classList.contains('rogo-rishta-page') || !user) return;
   const panel = make('section', undefined, 'card rogo-invite-bonus');
   panel.id = 'rogoInviteBonusPanel';
   panel.append(make('h2', 'Invite & Earn — دوستوں کو بلائیں'));
