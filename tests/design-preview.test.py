@@ -292,6 +292,7 @@ assert "['filterProvince','filterGender'].forEach" in rishta and "loadApprovedPr
 assert 'newlyUploadedQualificationPath=path' in rishta and 'deleteObject(storageRef(storage,newlyUploadedQualificationPath))' in rishta, 'Failed profile saves must clean up newly uploaded qualification files'
 assert 'where(\'uid\',\'==\',currentUser.uid)' in rishta and 'const alreadyPending=ownSuggestions.docs.some' in rishta, 'A user must not submit duplicate pending caste, adda, or village suggestions'
 assert 'phoneDigits.startsWith(dialDigits)' in rishta and 'phoneDigits.startsWith(dialDigits)' in account_js, 'Both signup forms must accept national numbers and numbers already prefixed with the selected country calling code'
+assert account_js.count("const phoneDigits = (") == 1, 'All-in-One signup must use the validated phone input snapshot rather than rereading it after account creation'
 assert 'selectedFile.size<=0' in rishta, 'Empty qualification documents must be rejected before upload'
 assert "$('qualificationFile').value='';" in rishta, 'Successful qualification uploads must clear the file input to prevent accidental duplicate uploads'
 print('RoGo Rishta registration report validation and private evidence audit passed.')
