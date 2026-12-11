@@ -61,12 +61,12 @@ try {
   }));
 
   await assertSucceeds(getDoc(doc(stranger, 'rishtaMediaSettings/pending-owner')));
-  await assertSucceeds(setDoc(doc(owner, 'rishtaMediaSettings/selected-media'), {
+  await assertSucceeds(setDoc(doc(owner, 'rishtaMediaSettings/pending-owner'), {
     uid: 'pending-owner', visibility: 'selected', selectedViewerUids: ['stranger'],
     photoPath: '', videoPath: '', updatedAt: serverTimestamp()
   }));
-  await assertSucceeds(getDoc(doc(stranger, 'rishtaMediaSettings/selected-media')));
-  await assertFails(getDoc(doc(globalUser, 'rishtaMediaSettings/selected-media')));
+  await assertSucceeds(getDoc(doc(stranger, 'rishtaMediaSettings/pending-owner')));
+  await assertFails(getDoc(doc(globalUser, 'rishtaMediaSettings/pending-owner')));
 
   const anonymous = testEnv.unauthenticatedContext().firestore();
   // An unverified account using the admin email must not receive admin privileges.
