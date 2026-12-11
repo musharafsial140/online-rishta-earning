@@ -23,6 +23,14 @@ try {
   }).storage();
   const anonymous = testEnv.unauthenticatedContext().storage();
 
+  const reportVideo = ref(owner, 'rishtaReportVideos/media-owner/report-123/evidence.mp4');
+  const shortVideo = new Blob([new Uint8Array(1024)], { type: 'video/mp4' });
+  await assertSucceeds(uploadBytes(reportVideo, shortVideo));
+  await assertSucceeds(getBytes(reportVideo));
+  await assertSucceeds(getBytes(ref(admin, 'rishtaReportVideos/media-owner/report-123/evidence.mp4')));
+  await assertFails(getBytes(ref(stranger, 'rishtaReportVideos/media-owner/report-123/evidence.mp4')));
+  await assertFails(uploadBytes(ref(owner, 'rishtaReportVideos/media-owner/report-124/evidence.txt'), new Blob(['bad'], { type: 'text/plain' })));
+  await assertFails(uploadBytes(ref(owner, 'rishtaReportVideos/media-owner/report-125/evidence.mp4'), new Blob([new Uint8Array(20 * 1024 * 1024 + 1)], { type: 'video/mp4' })));
   const ownFile = ref(owner, 'promotionUploads/media-owner/banner.png');
   await assertSucceeds(uploadBytes(ownFile, image()));
   await assertSucceeds(getBytes(ownFile));
@@ -52,7 +60,7 @@ try {
   ));
   await assertSucceeds(deleteObject(ref(admin, 'promotionUploads/media-owner/banner.png')));
 
-  console.log('PASS: Storage owner paths, private reads, admin access, content-type and size limits, and admin-only update/delete rules.');
+  console.log('PASS: Storage owner paths, private reads, admin access, report-video type and size limits, content-type checks, and admin-only update/delete rules.');
 } finally {
   await testEnv.cleanup();
 }
