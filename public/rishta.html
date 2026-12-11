@@ -107,7 +107,8 @@ const casteSelect=$('caste');
 $('togglePassword').onclick=()=>{const field=$('password'),show=field.type==='password';field.type=show?'text':'password';$('togglePassword').setAttribute('aria-pressed',String(show));$('togglePassword').setAttribute('aria-label',show?'پاس ورڈ چھپائیں':'پاس ورڈ دکھائیں');$('togglePassword').textContent=show?'🙈':'👁️'};
 function message(id,text){$(id).textContent=text}
 $('signup').onclick=async()=>{try{
- const email=$('email').value.trim(),password=$('password').value,phoneDigits=($('phoneNumber').value||'').replace(/\D/g,''),dialCode=$('phoneCountryCode').selectedOptions[0]?.dataset.dialCode||'+92',normalized=phoneDigits.replace(/^0+/,''),fullE164=phoneDigits?dialCode+normalized:'';
+ const email=$('email').value.trim(),password=$('password').value,phoneDigits=($('phoneNumber').value||'').replace(/\D/g,''),dialCode=$('phoneCountryCode').selectedOptions[0]?.dataset.dialCode||'+92';
+ const dialDigits=dialCode.slice(1),nationalDigits=phoneDigits.startsWith(dialDigits)&&phoneDigits.length>dialDigits.length?phoneDigits.slice(dialDigits.length):phoneDigits,normalized=nationalDigits.replace(/^0+/,''),fullE164=phoneDigits?dialCode+normalized:'';
  if(!email||!$('email').checkValidity()){message('authMsg','درست ای میل درج کریں۔');$('email').focus();return}
  if(password.length<6||password.length>15){message('authMsg','پاس ورڈ 6 سے 15 حروف کے درمیان ہونا چاہیے۔');$('password').focus();return}
  if(phoneDigits&&!/^\+[1-9][0-9]{6,14}$/.test(fullE164)){message('authMsg','موبائل نمبر اور کنٹری کوڈ درست درج کریں۔');return}
