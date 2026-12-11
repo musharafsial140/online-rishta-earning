@@ -47,6 +47,17 @@
 <datalist id="professionOptions"><option value="سرکاری ملازم"><option value="نجی ملازم"><option value="کاروبار"><option value="زمیندار / کسان"><option value="استاد"><option value="ڈاکٹر"><option value="انجینئر"><option value="وکیل"><option value="بینک ملازم"><option value="فوجی ملازم"><option value="پولیس"><option value="دکاندار"><option value="مزدور"><option value="ڈرائیور"><option value="الیکٹریشن"><option value="پلمبر"><option value="کمپیوٹر آپریٹر"><option value="فری لانسر"><option value="گھریلو خاتون"><option value="طالب علم"><option value="ریٹائرڈ"><option value="بے روزگار"></datalist>
 <label for="qualificationFile">ڈگری / سرٹیفکیٹ اپلوڈ کریں (اختیاری، PDF یا تصویر، زیادہ سے زیادہ 10 MB)</label><input id="qualificationFile" type="file" accept="application/pdf,image/jpeg,image/png"><p class="field-help">یہ دستاویز صرف آپ اور مجاز ایڈمن دیکھ سکیں گے؛ عوامی پروفائل میں نہیں دکھائی جائے گی۔</p><p id="qualificationStatus" class="status-message" role="status"></p>
 
+<section class="media-privacy-panel" aria-labelledby="mediaPrivacyTitle">
+<h3 id="mediaPrivacyTitle">تصویر اور ویڈیو کی پرائیویسی</h3>
+<p class="field-help">تصویر یا ویڈیو اختیاری ہے۔ نجی، عوامی یا منتخب صارفین کی رسائی خود طے کریں۔ عوامی/منتخب میڈیا صرف منظور شدہ پروفائل کے بعد دوسروں کو دکھایا جائے گا۔</p>
+<label for="rishtaMediaVisibility">کون دیکھ سکتا ہے؟</label>
+<select id="rishtaMediaVisibility"><option value="private">صرف میں (نجی)</option><option value="public">سب منظور شدہ صارفین (عوامی)</option><option value="selected">صرف منتخب صارفین</option></select>
+<div id="selectedMediaViewersWrap" hidden><label for="selectedMediaViewers">منتخب صارفین کے اکاؤنٹ UID (کاما سے الگ کریں)</label><textarea id="selectedMediaViewers" rows="2" maxlength="4000" placeholder="مثال: صارف کا اکاؤنٹ UID"></textarea><p class="field-help">منتخب صارفین کے UID ان کے اکاؤنٹ کی معلومات سے حاصل کریں۔ زیادہ سے زیادہ 100 صارفین۔</p></div>
+<label for="rishtaProfilePhoto">پروفائل تصویر (JPG، PNG یا WebP، زیادہ سے زیادہ 5 MB)</label><input id="rishtaProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp">
+<label for="rishtaProfileVideo">پروفائل ویڈیو (MP4 یا WebM، زیادہ سے زیادہ 50 MB)</label><input id="rishtaProfileVideo" type="file" accept="video/mp4,video/webm">
+<button id="saveRishtaMedia" type="button" class="button-outline">میڈیا اور پرائیویسی محفوظ کریں</button>
+<p id="rishtaMediaStatus" class="status-message" role="status" aria-live="polite"></p>
+</section>
 <label for="about">اپنے بارے میں</label><textarea id="about" rows="4" maxlength="500"></textarea>
 <button id="submitProfile">منظوری کے لیے جمع کریں</button><div class="actions" id="localProfileTools"><button id="saveLocalProfile" type="button" class="button-outline">موبائل پر محفوظ کریں</button><button id="downloadProfileBackup" type="button" class="button-outline">بیک اَپ فائل بنائیں</button><button id="restoreProfileBackup" type="button" class="button-outline">بیک اَپ بحال کریں</button><button id="clearLocalProfile" type="button" class="button-quiet">موبائل کی نقل حذف کریں</button><input id="profileBackupFile" type="file" accept="application/json,.json" hidden></div><p class="field-help">مقامی نقل صرف اسی اکاؤنٹ کے موبائل میں رہتی ہے۔ بیک اَپ فائل الگ محفوظ کریں۔ بحالی کے بعد معلومات چیک کرکے خود جمع کروائیں۔</p><p id="localBackupStatus" class="status-message" role="status" aria-live="polite"></p><p id="profileMsg" class="status-message" role="status"></p></section>
 <section class="card"><div class="section-heading"><div><h2>منظور شدہ رشتے</h2><p>صرف ایڈمن کی منظور کردہ پروفائلز دکھائی جاتی ہیں۔</p></div><a class="btn button-outline" href="search.html">تفصیلی تلاش</a></div>
@@ -201,7 +212,60 @@ $('rishtaReportSend').onclick=async()=>{
   $('rishtaReportStatus').textContent='رپورٹ جمع نہیں ہو سکی؛ دوبارہ کوشش کریں۔';
  }finally{submittingRishtaReport=false;button.disabled=false;}
 };
-onAuthStateChanged(auth,async user=>{currentUser=user;window.dispatchEvent(new CustomEvent('rogo:auth-changed',{detail:{uid:user?.uid||null}}));$('profilePanel').hidden=!user;$('logout').hidden=!user;$('login').hidden=!!user;$('signup').hidden=!!user;if(!user){fields.forEach(k=>{if($(k))$(k).value=''});profileStatus='';$('submitProfile').disabled=false;$('submitProfile').textContent='منظوری کے لیے جمع کریں';message('authMsg','پروفائل کے لیے لاگ اِن کریں۔');return}message('authMsg','لاگ اِن: '+(user.email||'RoGo صارف'));await loadOwnProfile(user)});
+
+const mediaStatus=text=>{const el=$('rishtaMediaStatus');if(el)el.textContent=text;};
+$('rishtaMediaVisibility')?.addEventListener('change',()=>{$('selectedMediaViewersWrap').hidden=$('rishtaMediaVisibility').value!=='selected';});
+async function loadRishtaMediaSettings(user){
+ if(!user)return;
+ try{
+  const snap=await getDoc(doc(db,'rishtaMediaSettings',user.uid));
+  if(!snap.exists())return;
+  const data=snap.data();
+  $('rishtaMediaVisibility').value=data.visibility||'private';
+  $('selectedMediaViewers').value=(data.selectedViewerUids||[]).join(', ');
+  $('selectedMediaViewersWrap').hidden=data.visibility!=='selected';
+  mediaStatus('آپ کی میڈیا پرائیویسی سیٹنگ لوڈ ہوگئی۔');
+ }catch(error){console.warn('RoGo media settings unavailable:',error);mediaStatus('میڈیا سیٹنگ لوڈ نہیں ہوسکی۔');}
+}
+$('saveRishtaMedia')?.addEventListener('click',async()=>{
+ if(!currentUser)return mediaStatus('پہلے لاگ اِن کریں۔');
+ const profileSnap=await getDoc(doc(db,'profiles',currentUser.uid));
+ if(!profileSnap.exists())return mediaStatus('پہلے اپنا رشتہ پروفائل جمع کروائیں۔');
+ const visibility=$('rishtaMediaVisibility').value;
+ const viewers=[...new Set($('selectedMediaViewers').value.split(',').map(x=>x.trim()).filter(Boolean))];
+ if(viewers.length>100||viewers.some(x=>!/^[A-Za-z0-9_-]{10,128}$/.test(x)||x===currentUser.uid))return mediaStatus('منتخب صارفین کے درست UID درج کریں؛ زیادہ سے زیادہ 100۔');
+ if(visibility==='selected'&&!viewers.length)return mediaStatus('منتخب صارفین کی فہرست خالی ہے۔');
+ const photo=$('rishtaProfilePhoto').files[0],video=$('rishtaProfileVideo').files[0];
+ if(photo&&(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size<=0||photo.size>5*1024*1024))return mediaStatus('تصویر JPG، PNG یا WebP ہو اور 5 MB سے زیادہ نہ ہو۔');
+ if(video&&(!['video/mp4','video/webm'].includes(video.type)||video.size<=0||video.size>50*1024*1024))return mediaStatus('ویڈیو MP4 یا WebM ہو اور 50 MB سے زیادہ نہ ہو۔');
+ const button=$('saveRishtaMedia');button.disabled=true;const uploaded=[];
+ try{
+  const oldSnap=await getDoc(doc(db,'rishtaMediaSettings',currentUser.uid));
+  const old=oldSnap.exists()?oldSnap.data():{};
+  let photoPath=old.photoPath||'',videoPath=old.videoPath||'';
+  const stamp=Date.now();
+  if(photo){
+   const ext=photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg';
+   photoPath='rishtaMedia/'+currentUser.uid+'/'+stamp+'_photo.'+ext;
+   await uploadBytes(storageRef(storage,photoPath),photo,{contentType:photo.type});uploaded.push(photoPath);
+  }
+  if(video){
+   const ext=video.type==='video/webm'?'webm':'mp4';
+   videoPath='rishtaMedia/'+currentUser.uid+'/'+stamp+'_video.'+ext;
+   await uploadBytes(storageRef(storage,videoPath),video,{contentType:video.type});uploaded.push(videoPath);
+  }
+  await setDoc(doc(db,'rishtaMediaSettings',currentUser.uid),{uid:currentUser.uid,visibility,selectedViewerUids:visibility==='selected'?viewers:[],photoPath,videoPath,updatedAt:serverTimestamp()});
+  for(const path of [photo&&old.photoPath,video&&old.videoPath].filter(Boolean)){try{await deleteObject(storageRef(storage,path));}catch(cleanup){console.warn('Old media cleanup failed:',cleanup);}}
+  $('rishtaProfilePhoto').value='';$('rishtaProfileVideo').value='';
+  mediaStatus('میڈیا اور پرائیویسی محفوظ ہوگئی۔ عوامی/منتخب میڈیا منظوری کے بعد نظر آئے گا۔');
+ }catch(error){
+  console.error('RoGo media save failed:',error);
+  for(const path of uploaded){try{await deleteObject(storageRef(storage,path));}catch(cleanup){console.warn('Media upload cleanup failed:',cleanup);}}
+  mediaStatus('میڈیا محفوظ نہیں ہوسکا۔ دوبارہ کوشش کریں۔');
+ }finally{button.disabled=false;}
+});
+
+onAuthStateChanged(auth,async user=>{currentUser=user;window.dispatchEvent(new CustomEvent('rogo:auth-changed',{detail:{uid:user?.uid||null}}));$('profilePanel').hidden=!user;$('logout').hidden=!user;$('login').hidden=!!user;$('signup').hidden=!!user;if(!user){fields.forEach(k=>{if($(k))$(k).value=''});profileStatus='';$('submitProfile').disabled=false;$('submitProfile').textContent='منظوری کے لیے جمع کریں';message('authMsg','پروفائل کے لیے لاگ اِن کریں۔');return}message('authMsg','لاگ اِن: '+(user.email||'RoGo صارف'));await loadOwnProfile(user);await loadRishtaMediaSettings(user)});
 async function loadOwnProfile(user){if(!user||currentUser?.uid!==user.uid)return;try{const snap=await getDoc(doc(db,'profiles',user.uid));if(currentUser?.uid!==user.uid)return;if(!snap.exists()){profileStatus='';message('profileState','اپنی معلومات درج کریں۔ پروفائل منظوری تک دوسروں سے پوشیدہ رہے گا۔');$('submitProfile').disabled=false;$('submitProfile').textContent='منظوری کے لیے جمع کریں';return}const p=snap.data();profileStatus=p.status||'';fields.forEach(k=>{if($(k))$(k).value=p[k]??''});if(p.caste&&!baseCasteOptions.includes(p.caste)&&![...casteSelect.options].some(o=>o.value===p.caste)){$('caste').value='';$('casteCustom').value=p.caste;}window.dispatchEvent(new CustomEvent('rogo:profile-loaded',{detail:{uid:user.uid,profile:Object.fromEntries(fields.map(k=>[k,$(k)?.value??'']))}}));message('qualificationStatus',p.qualificationFileName?'دستاویز پہلے سے محفوظ ہے: '+p.qualificationFileName:'کوئی دستاویز اپلوڈ نہیں کی گئی۔');const labels={pending:'پروفائل منظوری کے انتظار میں ہے۔ صرف آپ اسے دیکھ سکتے ہیں۔',approved:'آپ کا پروفائل منظور ہو چکا ہے۔ معلومات تبدیل کرنے کے لیے سپورٹ سے رابطہ کریں۔',rejected:'پروفائل منظور نہیں ہوا۔ سپورٹ سے رابطہ کریں۔'};message('profileState',labels[profileStatus]||'پروفائل کی حالت: '+profileStatus);$('submitProfile').disabled=profileStatus!=='pending'&&profileStatus!=='';$('submitProfile').textContent=profileStatus==='pending'?'زیرِ التوا پروفائل میں تبدیلی محفوظ کریں':'منظوری کے لیے جمع کریں';void 0}catch(e){if(currentUser?.uid!==user.uid)return;console.error('RoGo own profile load failed:',e);message('profileState','پروفائل لوڈ نہیں ہو سکا؛ براہِ کرم دوبارہ کوشش کریں۔')}}
 $('submitProfile').onclick=async()=>{if(!currentUser)return message('profileMsg','پہلے لاگ اِن کریں۔');const d={};fields.forEach(k=>d[k]=$(k).value.trim());d.age=Number(d.age);const customCaste=d.casteCustom.trim();if(d.caste==='دیگر'&&!customCaste)return message('profileMsg','ذات کی فہرست میں نہ ہو تو اپنی ذات لکھیں۔');d.caste=customCaste||d.caste;delete d.casteCustom;if(!d.name||!d.country||!['male','female','khawaja_sira'].includes(d.gender)||!Number.isInteger(d.age)||d.age<18||d.age>130||!d.province||!d.district||!d.city||!d.education||!d.caste||!d.profession||(d.caste==='دیگر'&&!customCaste))return message('profileMsg','ستارہ (*) والے تمام لازمی خانے پُر کریں۔');const maxLengths={name:80,country:80,province:80,district:80,city:80,adda:80,chak:80,education:30,educationDetail:120,caste:80,profession:100,about:500};if(fields.some(k=>typeof d[k]==='string'&&d[k].length>(maxLengths[k]??80)))return message('profileMsg','کسی خانے کی معلومات مقررہ حد سے زیادہ ہیں۔');if(profileStatus&&profileStatus!=='pending')return message('profileMsg','منظور شدہ یا مسترد پروفائل کی تبدیلی کے لیے سپورٹ سے رابطہ کریں۔');const selectedFile=$('qualificationFile').files[0];if(selectedFile&&(!['application/pdf','image/jpeg','image/png'].includes(selectedFile.type)||selectedFile.size<=0||selectedFile.size>10*1024*1024))return message('profileMsg','صرف خالی نہ ہونے والی PDF، JPG یا PNG فائل اپلوڈ کریں، زیادہ سے زیادہ 10 MB۔');$('submitProfile').disabled=true;let newlyUploadedQualificationPath='';try{let qualification={};if(selectedFile){const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'document';const path='qualificationDocuments/'+currentUser.uid+'/'+Date.now()+'_'+safeName;newlyUploadedQualificationPath=path;message('qualificationStatus','دستاویز اپلوڈ ہو رہی ہے…');await uploadBytes(storageRef(storage,path),selectedFile,{contentType:selectedFile.type});qualification={qualificationStoragePath:path,qualificationFileName:selectedFile.name};}if(profileStatus==='pending'){await updateDoc(doc(db,'profiles',currentUser.uid),{...d,...qualification,status:'pending'});}else{await setDoc(doc(db,'profiles',currentUser.uid),{uid:currentUser.uid,...d,...qualification,status:'pending',createdAt:serverTimestamp()});}if(selectedFile){message('qualificationStatus','ڈگری / سرٹیفکیٹ محفوظ ہو گیا ہے؛ یہ صرف آپ اور ایڈمن دیکھ سکتے ہیں۔');$('qualificationFile').value='';}const listTasks=[saveProfessionOption(d.profession)];if(customCaste&&!await isListedLookup('castes',customCaste))listTasks.push(suggestLookup('castes',customCaste));if(!await isListedLookup('addas',d.adda,{district:d.district,city:d.city}))listTasks.push(suggestLookup('addas',d.adda,{district:d.district,city:d.city}));if(!await isListedLookup('villages',d.chak,{district:d.district,city:d.city,adda:d.adda}))listTasks.push(suggestLookup('villages',d.chak,{district:d.district,city:d.city,adda:d.adda}));const listResults=await Promise.allSettled(listTasks);const listWarning=listResults.some(x=>x.status==='rejected');profileStatus='pending';message('profileMsg',listWarning?'پروفائل جمع ہو گیا ہے، مگر نئی فہرست کی تجویز بھیجنے میں مسئلہ ہوا۔':'پروفائل جمع ہو گیا ہے۔ نئی ذات، اڈا یا چک/گاؤں کی تجاویز ایڈمن کی منظوری کے لیے بھیج دی گئی ہیں۔');message('profileState','پروفائل منظوری کے انتظار میں ہے۔ صرف آپ اسے دیکھ سکتے ہیں۔');newlyUploadedQualificationPath=''}catch(e){console.error('RoGo profile save failed:',e);if(newlyUploadedQualificationPath){try{await deleteObject(storageRef(storage,newlyUploadedQualificationPath))}catch(cleanupError){console.warn('Orphan qualification cleanup failed:',cleanupError)}}message('profileMsg','پروفائل محفوظ نہیں ہو سکا؛ براہِ کرم دوبارہ کوشش کریں۔')}finally{$('submitProfile').disabled=false}};
 async function isListedLookup(kind,value,scope={}){const clean=value.trim().toLocaleLowerCase(),listId=kind==='addas'?'addaOptions':kind==='villages'?'chakOptions':kind==='castes'?'caste':null,list=listId?$(listId):null;if(list&&[...list.options].some(o=>o.value.trim().toLocaleLowerCase()===clean))return true;const snap=await getDocs(collection(db,'lookupOptions',kind,'items'));return snap.docs.some(d=>{const item=d.data();return item.normalized===clean&&Object.entries(scope).every(([key,val])=>item[key]===val)})}
@@ -229,7 +293,16 @@ async function loadApprovedProfiles(reset=false){
    const heading=document.createElement('h3');heading.textContent=profile.name||'RoGo صارف';
    const meta=document.createElement('p');
    meta.textContent=[profile.age+' سال',profile.gender==='male'?'مرد':profile.gender==='female'?'عورت':'خواجہ سرا',[profile.country,profile.province,profile.district,profile.city,profile.adda,profile.chak].filter(Boolean).join('، '),profile.educationDetail||profile.education,profile.profession,profile.about].filter(Boolean).join(' • ');
-   card.append(heading,meta);area.append(card);approvedProfilesCount++;
+   card.append(heading,meta);
+   try{
+    const mediaSnap=await getDoc(doc(db,'rishtaMediaSettings',profile.uid||profile.id));
+    if(mediaSnap.exists()){
+     const mediaData=mediaSnap.data(),allowed=mediaData.visibility==='public'||(mediaData.visibility==='selected'&&currentUser&&Array.isArray(mediaData.selectedViewerUids)&&mediaData.selectedViewerUids.includes(currentUser.uid));
+     if(allowed&&mediaData.photoPath){const img=document.createElement('img');img.alt='Profile photo';img.loading='lazy';img.className='rishta-public-media';img.src=await getDownloadURL(storageRef(storage,mediaData.photoPath));card.append(img);}
+     if(allowed&&mediaData.videoPath){const video=document.createElement('video');video.controls=true;video.preload='none';video.className='rishta-public-media';video.src=await getDownloadURL(storageRef(storage,mediaData.videoPath));card.append(video);}
+    }
+   }catch(mediaError){if(mediaError?.code!=='permission-denied')console.warn('Profile media unavailable:',mediaError);}
+   area.append(card);approvedProfilesCount++;
   }
   more.hidden=approvedProfilesExhausted;
   if(approvedProfilesCount)message('listMsg',approvedProfilesCount+' منظور شدہ پروفائلز دکھائی جا رہی ہیں۔'+(approvedProfilesExhausted?' مزید نتائج موجود نہیں۔':' مزید دیکھنے کے لیے بٹن دبائیں۔'));
