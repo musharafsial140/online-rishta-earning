@@ -12,8 +12,20 @@
 <section class="hero"><div class="eyebrow">ROGO RISHTA APP</div><h1>رشتہ بھی، اعتماد بھی</h1><p>اپنا پروفائل بنائیں، منظوری کے بعد رشتے تلاش کریں۔ صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔</p></section>
 <section class="card" id="account"><h2>اکاؤنٹ بنائیں یا لاگ اِن کریں</h2>
 <div class="notice rogo-promo-ad" aria-label="RoGo کی تشہیری ویڈیو"><strong>RoGo ایپ کی تشہیری ویڈیو</strong><p>RoGo کی چاروں سروسز اور All-in-One ایپ کا تعارف دیکھیں۔</p><a class="button" href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">RoGo کی ویڈیو دیکھیں ↗</a></div>
-<label for="email">ای میل</label><input id="email" type="email" autocomplete="email" required maxlength="254">
+<label for="phoneNumber">موبائل نمبر (اختیاری)</label>
+<div class="rogo-phone-wrap">
+  <div class="rogo-select-arrow rogo-country-picker">
+    <select id="phoneCountryCode" class="rogo-country-code" aria-label="ملک اور کنٹری کوڈ" hidden><option value="+92" selected>پاکستان (+92)</option></select>
+    <button type="button" id="phoneCountryTrigger" class="rogo-country-trigger" aria-label="ملک اور کنٹری کوڈ منتخب کریں" aria-expanded="false" aria-controls="phoneCountryMenu"><span id="phoneCountryFlag" class="rogo-country-current-flag">🇵🇰</span><strong id="phoneCountryDial">+92</strong><span aria-hidden="true">⌄</span></button>
+    <div id="phoneCountryMenu" class="rogo-country-menu" hidden><input id="phoneCountrySearch" type="search" class="rogo-country-search" placeholder="ملک تلاش کریں / Search country" autocomplete="off" aria-label="ملک تلاش کریں"><div id="phoneCountryOptions" class="rogo-country-options" role="listbox" aria-label="تمام ممالک"></div></div>
+  </div>
+  <div class="rogo-number-wrap"><input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" placeholder="موبائل نمبر" aria-label="موبائل نمبر">
+    <div id="phoneNetworkPicker" class="rogo-network-select-wrap"><select id="phoneNetworkSelect" aria-label="پاکستانی SIM کمپنی منتخب کریں"><option value="">SIM کمپنی</option><option value="Jazz">🔴 Jazz</option><option value="Zong">🟢 Zong</option><option value="Telenor">🔵 Telenor</option><option value="Ufone">🟣 Ufone</option><option value="SCOM">🟠 SCOM</option><option value="Onic">🟡 Onic</option></select><span aria-hidden="true">⌄</span></div>
+  </div>
+</div>
+<label for="email">ای میل ایڈریس</label><input id="email" type="email" autocomplete="email" required maxlength="254">
 <div class="password-field"><label for="password">پاس ورڈ</label><div class="password-input-wrap"><input id="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128"><button id="togglePassword" type="button" class="password-eye" aria-label="پاس ورڈ دکھائیں" aria-controls="password" aria-pressed="false">👁️</button></div></div>
+<button id="resetPassword" type="button" class="account-reset">پاس ورڈ بھول گئے؟</button>
 <div class="actions"><button id="signup">اکاؤنٹ بنائیں</button><button id="login" class="button-outline">لاگ اِن</button><button id="logout" class="button-quiet" hidden>لاگ آؤٹ</button></div><p id="authMsg" class="status-message" role="status">پروفائل بنانے اور محفوظ سہولیات کے لیے لاگ اِن کریں۔</p><p id="installMsg" class="status-message" role="status">RoGo Rishta کو موبائل پر الگ ایپ کے طور پر انسٹال کیا جا سکتا ہے۔</p></section>
 <section class="card" id="profilePanel" hidden><h2>اپنا رشتہ پروفائل</h2><p id="profileState" class="status-message">اپنی معلومات درج کریں۔ پروفائل منظوری تک دوسروں سے پوشیدہ رہے گا۔</p>
 <div class="form-grid">
@@ -55,11 +67,27 @@
 <section class="card" aria-labelledby="rishtaTutorialTitle"><h2 id="rishtaTutorialTitle">RoGo Rishta کی ویڈیوز</h2><p>اس ایپ کے استعمال، رپورٹ کرنے اور مدد حاصل کرنے کی ویڈیوز یہاں نظر آئیں گی۔</p><div class="help-guide-grid tutorial-video-grid" data-tutorial-scope="rishta"><p>ویڈیوز لوڈ ہو رہی ہیں…</p></div></section><section class="card" id="rishtaReport"><h2>RoGo Rishta — رپورٹ اور مدد</h2><p>غلط پروفائل، نامناسب پیغام یا ایپ کے مسئلے کی رپورٹ کریں۔</p><label for="rishtaReportSubject">موضوع</label><input id="rishtaReportSubject" maxlength="100" placeholder="مثلاً پروفائل کے متعلق شکایت"><label for="rishtaReportMessage">تفصیل (کم از کم 100 الفاظ)</label><textarea id="rishtaReportMessage" rows="5" maxlength="1500" placeholder="اپنی شکایت کم از کم 100 الفاظ میں واضح لکھیں"></textarea><p class="photo-help">کم از کم 100 الفاظ، زیادہ سے زیادہ 1500 حروف۔</p><button id="rishtaReportSend" type="button">رپورٹ جمع کریں</button><p id="rishtaReportStatus" role="status" aria-live="polite"></p><a href="index.html#helpCenter">رہنمائی اور رپورٹ ٹریکنگ</a></section></main><footer><div class="wrap"><strong>RoGo Rishta</strong><p>رشتہ بھی، اعتماد بھی</p></div></footer>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import{getFirestore,doc,getDoc,setDoc,collection,getDocs,query,where,orderBy,limit,serverTimestamp,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
 import{firebaseConfig}from'./firebase-config.js';
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),$=id=>document.getElementById(id);let currentUser=null,profileStatus='',installPrompt=null;
+import{getCountries,getCountryCallingCode}from'https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/+esm';
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),$=id=>document.getElementById(id);let currentUser=null,profileStatus='',installPrompt=null,selectedPhoneNetwork='';
+function flagEmoji(code){return [...code].map(char=>String.fromCodePoint(127397+char.charCodeAt(0))).join('')}
+function setupCountryPicker(){
+ const select=$('phoneCountryCode'),trigger=$('phoneCountryTrigger'),menu=$('phoneCountryMenu'),search=$('phoneCountrySearch'),list=$('phoneCountryOptions');
+ if(!select||!trigger||!menu||!search||!list)return;
+ const names=new Intl.DisplayNames(['ur'],{type:'region'});
+ const countries=getCountries().map(country=>({country,dial:getCountryCallingCode(country),name:names.of(country)||country})).sort((a,b)=>a.name.localeCompare(b.name,'ur'));
+ select.replaceChildren(...countries.map(item=>{const option=new Option(item.name+' (+'+item.dial+')','+'+item.dial);option.dataset.country=item.country;option.dataset.name=item.name;option.dataset.flag=flagEmoji(item.country);if(item.country==='PK')option.selected=true;return option;}));
+ const current=()=>select.selectedOptions[0];
+ const update=()=>{const o=current();$('phoneCountryFlag').textContent=o?.dataset.flag||'🌐';$('phoneCountryDial').textContent=o?.value||'+92';};
+ const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};
+ const render=(query='')=>{const q=query.trim().toLocaleLowerCase(),frag=document.createDocumentFragment();[...select.options].forEach(o=>{if(q&&!o.dataset.name.toLocaleLowerCase().includes(q)&&!o.value.includes(q)&&!o.dataset.country.toLowerCase().includes(q))return;const b=document.createElement('button');b.type='button';b.className='rogo-country-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(o===current()));b.innerHTML='<span class="rogo-country-option-identity"><span class="rogo-country-option-flag"></span><small class="rogo-country-option-name"></small></span><strong class="rogo-country-option-code"></strong>';b.querySelector('.rogo-country-option-flag').textContent=o.dataset.flag;b.querySelector('.rogo-country-option-name').textContent=o.dataset.name;b.querySelector('.rogo-country-option-code').textContent=o.value;b.onclick=()=>{select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));update();close();search.value='';trigger.focus()};frag.append(b)});list.replaceChildren(frag);if(!frag.childNodes.length)list.textContent='ملک نہیں ملا'};
+ render();update();trigger.onclick=()=>{const opening=menu.hidden;menu.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));if(opening){search.value='';render();search.focus()}};search.oninput=()=>render(search.value);search.onkeydown=e=>{if(e.key==='Escape'){close();trigger.focus()}};document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.rogo-country-picker'))close()});
+ const network=$('phoneNetworkPicker'),networkSelect=$('phoneNetworkSelect');const syncNetwork=()=>{const pk=select.value==='+92';network.hidden=!pk;if(!pk){selectedPhoneNetwork='';networkSelect.value=''}};select.addEventListener('change',()=>{update();syncNetwork()});networkSelect.addEventListener('change',()=>selectedPhoneNetwork=networkSelect.value);syncNetwork();
+}
+setupCountryPicker();
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('installRishta').hidden=false});
 $('installRishta').onclick=async()=>{if(!installPrompt){message('installMsg','Chrome مینو سے Install app یا Add to Home Screen منتخب کریں۔');return}installPrompt.prompt();const choice=await installPrompt.userChoice;message('installMsg',choice.outcome==='accepted'?'RoGo Rishta کی انسٹالیشن شروع ہو گئی۔':'انسٹالیشن منسوخ ہوگئی۔');installPrompt=null;$('installRishta').hidden=true};
 window.addEventListener('appinstalled',()=>{message('installMsg','RoGo Rishta اس ڈیوائس پر انسٹال ہو گئی۔');$('installRishta').hidden=true});
@@ -81,7 +109,17 @@ $('chak').addEventListener('input',()=>{$('chak').setCustomValidity('');});
 
 $('togglePassword').onclick=()=>{const field=$('password'),show=field.type==='password';field.type=show?'text':'password';$('togglePassword').setAttribute('aria-pressed',String(show));$('togglePassword').setAttribute('aria-label',show?'پاس ورڈ چھپائیں':'پاس ورڈ دکھائیں');$('togglePassword').textContent=show?'🙈':'👁️'};
 function message(id,text){$(id).textContent=text}
-$('signup').onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);message('authMsg','اکاؤنٹ بن گیا۔')}catch(e){console.error('RoGo signup failed:',e);message('authMsg','اکاؤنٹ نہیں بن سکا۔ ای میل اور پاس ورڈ چیک کرکے دوبارہ کوشش کریں۔')}};
+$('signup').onclick=async()=>{try{
+ const email=$('email').value.trim(),password=$('password').value,phoneDigits=($('phoneNumber').value||'').replace(/\\D/g,''),dialCode=$('phoneCountryCode').value||'+92',normalized=phoneDigits.replace(/^0+/,''),fullE164=phoneDigits?dialCode+normalized:'';
+ if(!email||!$('email').checkValidity()){message('authMsg','درست ای میل درج کریں۔');$('email').focus();return}
+ if(password.length<6||password.length>15){message('authMsg','پاس ورڈ 6 سے 15 حروف کے درمیان ہونا چاہیے۔');$('password').focus();return}
+ if(phoneDigits&&!/^\\+[1-9][0-9]{6,14}$/.test(fullE164)){message('authMsg','موبائل نمبر اور کنٹری کوڈ درست درج کریں۔');return}
+ if(phoneDigits&&dialCode==='+92'&&!selectedPhoneNetwork){message('authMsg','پاکستانی SIM کمپنی منتخب کریں۔');$('phoneNetworkSelect').focus();return}
+ const credential=await createUserWithEmailAndPassword(auth,email,password);
+ if(phoneDigits)await setDoc(doc(db,'userPrivate',credential.user.uid),{phoneE164:fullE164,phoneCountryCode:dialCode,phoneNetwork:dialCode==='+92'?selectedPhoneNetwork:'Other',updatedAt:serverTimestamp()},{merge:true});
+ message('authMsg','اکاؤنٹ بن گیا۔')
+ }catch(e){console.error('RoGo signup failed:',e);message('authMsg','اکاؤنٹ نہیں بن سکا۔ ای میل اور پاس ورڈ چیک کرکے دوبارہ کوشش کریں۔')}};
+$('resetPassword').onclick=async()=>{const email=$('email').value.trim();if(!email||!$('email').checkValidity()){message('authMsg','پاس ورڈ ری سیٹ کرنے کے لیے پہلے درست ای میل درج کریں۔');$('email').focus();return}try{await sendPasswordResetEmail(auth,email);message('authMsg','اگر یہ ای میل رجسٹرڈ ہے تو پاس ورڈ ری سیٹ لنک بھیج دیا گیا ہے۔ Inbox اور Spam چیک کریں۔')}catch(e){console.error('Rishta password reset failed:',e);message('authMsg','ری سیٹ لنک نہیں بھیجا جا سکا؛ ای میل اور انٹرنیٹ چیک کریں۔')}};
 $('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);message('authMsg','لاگ اِن ہو گیا۔')}catch(e){console.error('RoGo login failed:',e);message('authMsg','لاگ اِن نہیں ہو سکا۔ ای میل اور پاس ورڈ چیک کرکے دوبارہ کوشش کریں۔')}};
 $('logout').onclick=()=>signOut(auth);
 $('rishtaReportSend').onclick=async()=>{const subject=$('rishtaReportSubject').value.trim(),messageText=$('rishtaReportMessage').value.trim();if(!currentUser){$('rishtaReportStatus').textContent='رپورٹ بھیجنے کے لیے پہلے لاگ اِن کریں۔';return}const normalizedMessage=messageText.split(/\s+/).filter(Boolean).join(' ');const wordCount=normalizedMessage?normalizedMessage.split(' ').length:0;if(!subject||subject.length>100||wordCount<100||normalizedMessage.length>1500){$('rishtaReportStatus').textContent='موضوع درج کریں اور شکایت کم از کم 100 الفاظ (زیادہ سے زیادہ 1500 حروف) میں لکھیں۔ ابھی '+wordCount+' الفاظ ہیں۔';return}$('rishtaReportSend').disabled=true;try{const report=await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js');const ref=await report.addDoc(report.collection(db,'reports'),{uid:currentUser.uid,module:'rishta',subject,message:normalizedMessage,status:'open',adminReply:'',createdAt:report.serverTimestamp()});$('rishtaReportSubject').value='';$('rishtaReportMessage').value='';$('rishtaReportStatus').textContent='رپورٹ ایڈمن کو بھیج دی گئی۔ ٹریکنگ نمبر: '+ref.id+' — جواب مرکزی رپورٹ ٹریکنگ میں دیکھیں۔'}catch(e){console.error('Rishta report failed:',e);$('rishtaReportStatus').textContent='رپورٹ جمع نہیں ہو سکی؛ دوبارہ کوشش کریں۔'}finally{$('rishtaReportSend').disabled=false}};
