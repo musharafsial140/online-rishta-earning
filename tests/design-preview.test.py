@@ -121,6 +121,7 @@ assert "$('signup').hidden = !!user;" in account_js and "$('logout').hidden = !u
 
 assert "let signupNotice = 'اکاؤنٹ بن گیا ہے۔ RoGo میں خوش آمدید!';" in account_js, 'All-in-One must preserve successful account creation when optional phone saving fails'
 assert "catch (phoneSaveError)" in account_js and "say('authMsg', signupNotice)" in account_js, 'All-in-One must report private phone-save failure without misreporting account creation'
+rishta_phone_source = (ROOT / 'rishta.html').read_text(encoding='utf-8')
 assert "signupNotices.push('موبائل نمبر محفوظ نہیں ہو سکا" in rishta_phone_source, 'Standalone Rishta must preserve successful account creation when private phone saving fails'
 assert "message('authMsg',signupNotices.length?'اکاؤنٹ بن گیا۔ '" in rishta_phone_source, 'Standalone Rishta must preserve phone-save and invite warnings after account creation'
 
