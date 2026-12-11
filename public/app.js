@@ -343,18 +343,8 @@ function ensureMyProfilePanel() {
   panel.className = 'card';
   panel.id = 'myProfilePanel';
   panel.hidden = true;
-  panel.innerHTML = '<div class="section-heading"><div><span class="eyebrow">MY ROGO PROFILE</span><h2>میرا پروفائل</h2><p id="myProfileStatus" class="status-message"></p></div></div><article class="my-profile-card"><img id="myProfilePhoto" class="my-profile-photo" alt="پروفائل تصویر" hidden><div class="my-profile-copy"><h3 id="myProfileName"></h3><p id="myProfileMeta"></p><p id="myProfileAbout"></p></div></article><div class="actions"><button type="button" id="toggleBlueTickPanel" aria-expanded="false">RoGo Blue Tick — ایپ کے اندر درخواست دیں</button></div><section id="blueTickInlinePanel" class="card" hidden><h3>RoGo Blue Tick</h3><p>اپنا پیکج منتخب کریں یا مونیٹائزڈ کریئیٹر کے طور پر مفت درخواست دیں۔ درخواست ایڈمن کی منظوری کے بعد ہی منظور ہوگی۔ ابھی کسی کو رقم نہ بھیجیں۔</p><iframe id="blueTickApplicationFrame" title="RoGo Blue Tick درخواست" loading="lazy" style="display:block;width:100%;min-height:820px;border:0;border-radius:12px;background:transparent"></iframe></section>';
+  panel.innerHTML = '<div class="section-heading"><div><span class="eyebrow">MY ROGO PROFILE</span><h2>میرا پروفائل</h2><p id="myProfileStatus" class="status-message"></p></div></div><article class="my-profile-card"><div class="my-profile-copy"><h3 id="myProfileName"></h3><p id="myProfileMeta"></p><p id="myProfileAbout"></p></div></article>';
   profileSection.insertAdjacentElement('afterend', panel);
-  $('toggleBlueTickPanel').addEventListener('click', () => {
-    const area = $('blueTickInlinePanel');
-    const opening = area.hidden;
-    area.hidden = !opening;
-    $('toggleBlueTickPanel').setAttribute('aria-expanded', String(opening));
-    $('toggleBlueTickPanel').textContent = opening ? 'Blue Tick درخواست بند کریں' : 'RoGo Blue Tick — ایپ کے اندر درخواست دیں';
-    if (opening && !$('blueTickApplicationFrame').src) {
-      $('blueTickApplicationFrame').src = 'blue-tick-apply.html?embedded=1';
-    }
-  });
   myProfilePanelReady = true;
 }
 
@@ -379,15 +369,12 @@ async function loadMyProfile() {
     }
     const p = snap.data();
     editingPendingProfile = p.status === 'pending';
-    const editableFields = ['name','gender','age','province','district','tehsil','city','chak','education','educationDetail','caste','profession','about','photoUrl'];
+    const editableFields = ['name','gender','age','province','district','tehsil','city','chak','education','educationDetail','caste','profession','about'];
     if (editingPendingProfile) {
-      if($('province'))$('province').value=p.province||'';refreshProfileDistricts(p.district||'');if($('tehsil'))$('tehsil').value=p.tehsil||'';if($('city'))$('city').value=p.city||'';if($('chak'))$('chak').value=p.chak||'';['name','gender','age','education','educationDetail','profession','about','photoUrl'].forEach(id => { if ($(id)) $(id).value = p[id] ?? ''; });
+      if($('province'))$('province').value=p.province||'';refreshProfileDistricts(p.district||'');if($('tehsil'))$('tehsil').value=p.tehsil||'';if($('city'))$('city').value=p.city||'';if($('chak'))$('chak').value=p.chak||'';['name','gender','age','education','educationDetail','profession','about'].forEach(id => { if ($(id)) $(id).value = p[id] ?? ''; });
       const casteOptions = [...($('caste')?.options || [])].map(option => option.value);
       if ($('caste')) { if (casteOptions.includes(p.caste || '')) $('caste').value = p.caste || ''; else { $('caste').value = 'دیگر'; if ($('casteCustom')) $('casteCustom').value = p.caste || ''; } }
       $('submitProfile').textContent = 'تبدیلی محفوظ کریں';
-      const preview = $('photoPreview');
-      if (p.photoUrl && p.photoUrl.startsWith('https://')) { preview.src = p.photoUrl; preview.hidden = false; }
-      else { preview.hidden = true; preview.removeAttribute('src'); }
     } else {
       $('submitProfile').disabled = true;
       $('submitProfile').textContent = p.status === 'approved' ? 'پروفائل منظور شدہ ہے' : 'ایڈمن سے رابطہ کریں';
@@ -397,15 +384,6 @@ async function loadMyProfile() {
     $('myProfileName').replaceChildren(document.createTextNode(p.name || 'RoGo صارف')); if (p.creatorVerified === true) { const badge = document.createElement('span'); badge.className = 'rogo-verified-badge'; badge.setAttribute('role', 'img'); badge.setAttribute('aria-label', 'RoGo verified creator'); badge.title = 'RoGo Verified Creator'; badge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 16.2 4.9 12l-1.8 1.8 6.1 6.1L21 8.1l-1.8-1.8z"/></svg>'; $('myProfileName').append(' ', badge); }
     $('myProfileMeta').textContent = [p.age ? p.age + ' سال' : '', [p.city,p.chak].filter(Boolean).join('، '), p.education, p.profession].filter(Boolean).join(' • ');
     $('myProfileAbout').textContent = p.about || 'ابھی تعارف شامل نہیں کیا گیا۔';
-    const avatar = $('myProfilePhoto');
-    if (typeof p.photoUrl === 'string' && p.photoUrl.startsWith('https://')) {
-      avatar.src = p.photoUrl;
-      avatar.hidden = false;
-      avatar.onerror = () => { avatar.hidden = true; avatar.removeAttribute('src'); };
-    } else {
-      avatar.hidden = true;
-      avatar.removeAttribute('src');
-    }
     $('myProfilePanel').hidden = false;
   } catch (error) {
     if (user?.uid === currentUser.uid) {
@@ -421,7 +399,7 @@ onAuthStateChanged(auth, currentUser => {
   user = currentUser;
   // Clear any previous account's private profile data before loading the next account.
   editingPendingProfile = false;
-  ['name','gender','age','province','district','tehsil','city','chak','education','profession','about','photoUrl'].forEach(id => {
+  ['name','gender','age','province','district','tehsil','city','chak','education','profession','about'].forEach(id => {
     if ($(id)) $(id).value = '';
   });
   if($('district'))$('district').disabled=true;
@@ -483,7 +461,6 @@ $('submitProfile').onclick = async () => {
   const selectedCaste = caste === 'دیگر' || casteCustom ? casteCustom : caste;
   const profession = $('profession').value.trim();
   const about = $('about').value.trim();
-  const photoUrl = $('photoUrl').value.trim();
 
   if (!name || !gender || !ageText || !city || !education || !profession) {
     return say('profileMsg', 'نام، جنس، عمر، شہر، تعلیم اور پیشہ لازمی ہیں۔');
@@ -503,15 +480,6 @@ $('submitProfile').onclick = async () => {
     return say('profileMsg', 'کسی خانے کی معلومات بہت لمبی ہیں۔ مختصر کریں۔');
   }
 
-  if (photoUrl) {
-    try {
-      const parsedUrl = new URL(photoUrl);
-      if (parsedUrl.protocol !== 'https:' || !parsedUrl.hostname) throw new Error();
-    } catch {
-      return say('profileMsg', 'تصویر کا درست HTTPS لنک درج کریں۔');
-    }
-  }
-
   const data = {
     uid: currentUser.uid,
     name,
@@ -527,7 +495,6 @@ $('submitProfile').onclick = async () => {
     caste: selectedCaste,
     profession,
     about,
-    photoUrl,
     status: 'pending',
     createdAt: serverTimestamp()
   };
@@ -572,23 +539,6 @@ if (helpGuidesButton) {
     if (opening) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
-
-const photoUrlInput = $('photoUrl');
-const photoPreview = $('photoPreview');
-photoUrlInput.addEventListener('input', () => {
-  const value = photoUrlInput.value.trim();
-  try {
-    const url = new URL(value);
-    if (url.protocol !== 'https:' || !url.hostname) throw new Error();
-    photoPreview.src = url.href;
-    photoPreview.hidden = false;
-    photoPreview.onerror = () => { photoPreview.hidden = true; photoPreview.removeAttribute('src'); };
-  } catch {
-    photoPreview.hidden = true;
-    photoPreview.removeAttribute('src');
-  }
-});
-
 
 const reportOptions = {
   rishta: { stages: ['اکاؤنٹ رجسٹریشن','لاگ اِن / پاس ورڈ','پروفائل بنانا','تصویر / دستاویز','پروفائل منظوری','رشتے تلاش کرنا','پروفائل دیکھنا','پسند / فالو','پیغام / رابطہ','Blue Tick','ادائیگی / پیکج','دیگر'], categories: ['اکاؤنٹ نہیں بن رہا','لاگ اِن / پاس ورڈ مسئلہ','موبائل / ای میل تصدیق','پروفائل محفوظ نہیں ہو رہی','غلط معلومات / جعلی پروفائل','جعلی اکاؤنٹ / دھوکا دہی','نامناسب تصویر یا مواد','ہراسانی / بدسلوکی / دھمکی','بلیک میلنگ / فراڈ','پرائیویسی / ذاتی معلومات کا غلط استعمال','تصویر اپ لوڈ / حذف مسئلہ','تلاش یا فلٹر مسئلہ','پیغام / رابطہ مسئلہ','بلاک / رپورٹ مسئلہ','Blue Tick / ادائیگی مسئلہ','ایپ سست / بند / خرابی','تجویز / فیچر کی درخواست','دیگر'] },
