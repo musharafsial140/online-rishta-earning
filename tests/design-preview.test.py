@@ -124,6 +124,7 @@ assert "catch (phoneSaveError)" in account_js and "say('authMsg', signupNotice)"
 rishta_phone_source = (ROOT / 'rishta.html').read_text(encoding='utf-8')
 assert "signupNotices.push('موبائل نمبر محفوظ نہیں ہو سکا" in rishta_phone_source, 'Standalone Rishta must preserve successful account creation when private phone saving fails'
 assert "message('authMsg',signupNotices.length?'اکاؤنٹ بن گیا۔ '" in rishta_phone_source, 'Standalone Rishta must preserve phone-save and invite warnings after account creation'
+assert rishta_phone_source.index('uploaded.push(attachment)') < rishta_phone_source.index('await uploadBytes(object,file') < rishta_phone_source.index('attachment.url=await getDownloadURL(object)'), 'Rishta report screenshots must be tracked before upload so failed URL retrieval can clean up the uploaded file'
 
 print('RoGo registration screen audit passed.')
 
