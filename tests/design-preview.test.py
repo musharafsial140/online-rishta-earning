@@ -289,4 +289,6 @@ assert 'id="loadMoreProfiles"' in rishta and 'async function loadApprovedProfile
 assert 'startAfter(approvedProfileCursor)' in rishta and 'limit(approvedProfilesPageSize)' in rishta, 'Approved profile pages must use a Firestore cursor and bounded page size'
 assert "['filterProvince','filterGender'].forEach" in rishta and "loadApprovedProfiles(true)" in rishta, 'Changing profile filters must restart pagination from the first page'
 assert 'newlyUploadedQualificationPath=path' in rishta and 'deleteObject(storageRef(storage,newlyUploadedQualificationPath))' in rishta, 'Failed profile saves must clean up newly uploaded qualification files'
+assert 'selectedFile.size<=0' in rishta, 'Empty qualification documents must be rejected before upload'
+assert "$('qualificationFile').value='';" in rishta, 'Successful qualification uploads must clear the file input to prevent accidental duplicate uploads'
 print('RoGo Rishta registration report validation and private evidence audit passed.')
