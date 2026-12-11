@@ -145,6 +145,10 @@ $('logout').onclick = async () => {
 };
 
 
+function countryFlagEmoji(country) {
+  return [...country.toUpperCase()].map(char => String.fromCodePoint(127397 + char.charCodeAt(0))).join('');
+}
+
 function populateRoGoCountryCodes() {
   const select = $('phoneCountryCode');
   if (!select) return;
@@ -161,13 +165,103 @@ function populateRoGoCountryCodes() {
       option.value = '+' + item.dial;
       option.textContent = item.name + ' (+' + item.dial + ')';
       option.dataset.country = item.country;
+      option.dataset.name = item.name;
+      option.dataset.flag = countryFlagEmoji(item.country);
       if (item.country === 'PK') option.selected = true;
       fragment.append(option);
     }
     select.replaceChildren(fragment);
+    initializeRoGoCountryPicker(select);
   } catch (error) {
     console.warn('Country calling codes could not be loaded:', error);
   }
+}
+
+function initializeRoGoCountryPicker(select) {
+  const trigger = $('phoneCountryTrigger');
+  const menu = $('phoneCountryMenu');
+  const search = $('phoneCountrySearch');
+  const list = $('phoneCountryOptions');
+  const flag = $('phoneCountryFlag');
+  const dial = $('phoneCountryDial');
+  if (!trigger || !menu || !search || !list || !flag || !dial) return;
+
+  const currentOption = () => select.selectedOptions[0];
+  const updateCurrent = () => {
+    const option = currentOption();
+    if (!option) return;
+    flag.textContent = option.dataset.flag || '🌐';
+    dial.textContent = option.value;
+    trigger.setAttribute('aria-label', (option.dataset.name || option.textContent) + ' ' + option.value);
+    list.querySelectorAll('[data-country]').forEach(button => {
+      button.setAttribute('aria-selected', String(button.dataset.country === option.dataset.country));
+    });
+  };
+  const closeMenu = () => {
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+  };
+  const renderOptions = (query = '') => {
+    const needle = query.trim().toLocaleLowerCase();
+    const fragment = document.createDocumentFragment();
+    [...select.options].forEach(option => {
+      const countryName = option.dataset.name || option.textContent;
+      const countryCode = option.dataset.country || '';
+      const flagEmoji = option.dataset.flag || '🌐';
+      if (needle && !countryName.toLocaleLowerCase().includes(needle) && !option.value.includes(needle) && !countryCode.toLowerCase().includes(needle)) return;
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'rogo-country-option';
+      item.dataset.country = countryCode;
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(option === currentOption()));
+      const flagWrap = document.createElement('span');
+      flagWrap.className = 'rogo-country-option-identity';
+      const flagNode = document.createElement('span');
+      flagNode.className = 'rogo-country-option-flag';
+      flagNode.textContent = flagEmoji;
+      const nameNode = document.createElement('small');
+      nameNode.className = 'rogo-country-option-name';
+      nameNode.textContent = countryName;
+      flagWrap.append(flagNode, nameNode);
+      const codeNode = document.createElement('strong');
+      codeNode.className = 'rogo-country-option-code';
+      codeNode.textContent = option.value;
+      item.append(flagWrap, codeNode);
+      item.addEventListener('click', () => {
+        select.value = option.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        updateCurrent();
+        closeMenu();
+        search.value = '';
+        trigger.focus();
+      });
+      fragment.append(item);
+    });
+    list.replaceChildren(fragment);
+    if (!fragment.childNodes.length) {
+      const empty = document.createElement('p');
+      empty.className = 'rogo-country-empty';
+      empty.textContent = 'ملک نہیں ملا';
+      list.append(empty);
+    }
+  };
+  renderOptions();
+  updateCurrent();
+  trigger.addEventListener('click', () => {
+    const opening = menu.hidden;
+    menu.hidden = !opening;
+    trigger.setAttribute('aria-expanded', String(opening));
+    if (opening) { search.value = ''; renderOptions(); search.focus(); }
+  });
+  search.addEventListener('input', () => renderOptions(search.value));
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { closeMenu(); trigger.focus(); }
+  });
+  document.addEventListener('click', event => {
+    if (!menu.hidden && !event.target.closest('.rogo-country-picker')) closeMenu();
+  });
+  select.addEventListener('change', updateCurrent);
 }
 populateRoGoCountryCodes();
 
