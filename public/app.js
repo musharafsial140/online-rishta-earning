@@ -86,14 +86,20 @@ $('signup').onclick = async () => {
     );
     const phoneField = $('phoneNumber');
     const phoneDigits = (phoneField?.value || '').replace(/\D/g, '');
+    let signupNotice = 'اکاؤنٹ بن گیا ہے۔ RoGo میں خوش آمدید!';
     if (phoneDigits) {
       const dialCode = $('phoneCountryCode')?.selectedOptions[0]?.dataset.dialCode || '+92';
-      await setDoc(doc(db, 'userPrivate', credential.user.uid), {
-        phoneE164: fullE164,
-        phoneCountryCode: dialCode,
-        phoneNetwork: dialCode === '+92' ? selectedPhoneNetwork : 'Other',
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+      try {
+        await setDoc(doc(db, 'userPrivate', credential.user.uid), {
+          phoneE164: fullE164,
+          phoneCountryCode: dialCode,
+          phoneNetwork: dialCode === '+92' ? selectedPhoneNetwork : 'Other',
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (phoneSaveError) {
+        console.warn('Private phone details were not saved:', phoneSaveError);
+        signupNotice = 'اکاؤنٹ بن گیا ہے، مگر موبائل نمبر محفوظ نہیں ہو سکا۔ آپ بعد میں دوبارہ کوشش کر سکتے ہیں۔';
+      }
     }
     const inviterUid = new URLSearchParams(location.search).get('ref') || '';
     if (inviterUid && inviterUid !== credential.user.uid && inviterUid.length <= 128) {
@@ -106,9 +112,10 @@ $('signup').onclick = async () => {
         });
       } catch (referralError) {
         console.warn('Referral attribution was not saved:', referralError);
+        signupNotice += ' دعوتی لنک محفوظ نہیں ہو سکا، اس لیے دعوتی بونس شامل نہیں ہوا۔';
       }
     }
-    say('authMsg', 'اکاؤنٹ بن گیا ہے۔ RoGo میں خوش آمدید!');
+    say('authMsg', signupNotice);
   } catch (error) {
     console.warn('RoGo signup failed:', error);
     say('authMsg', friendlyAuthError(error));
