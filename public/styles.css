@@ -520,3 +520,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .rogo-live-message.mine{align-self:flex-end;background:#dcecff;border-color:#c4dcf6}
 
 .rogo-select-arrow select,.form-grid select{min-height:44px;cursor:pointer}
+
+
+/* Compact global country picker: flag + dial code when closed, flag + small country name when open */
+.rogo-phone-wrap{grid-template-columns:78px minmax(0,1fr);gap:6px}
+.rogo-country-picker{z-index:20}
+.rogo-country-trigger{width:100%;height:44px;margin:4px 0 9px;padding:5px 7px;display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fff;color:#202838;border:1px solid #d9d7d1;border-radius:10px;font-size:13px}
+.rogo-country-trigger:hover{transform:none;background:#f8fafc}
+.rogo-country-current-flag{font-size:21px;line-height:1}
+.rogo-country-trigger strong{font-size:12px;direction:ltr}
+.rogo-country-menu{position:absolute;top:calc(100% - 4px);left:0;width:min(290px,78vw);max-height:330px;z-index:1000;padding:8px;background:#fff;border:1px solid #d9d7d1;border-radius:12px;box-shadow:0 12px 32px #17203325;direction:ltr}
+.rogo-country-menu[hidden]{display:none!important}
+.rogo-country-search{margin:0 0 7px!important;padding:9px 10px!important;font-size:13px!important}
+.rogo-country-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:260px;overflow:auto}
+.rogo-country-option{min-width:0;min-height:70px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#f8fafc;color:#202838;border:1px solid #edf0f3;border-radius:8px}
+.rogo-country-option:hover,.rogo-country-option[aria-selected=true]{transform:none;background:#edf5ff;border-color:#8bb8e8}
+.rogo-country-option-identity{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.rogo-country-option-flag{font-size:23px;line-height:1.1}
+.rogo-country-option-name{max-width:100%;font-size:9px;line-height:1.25;color:#596579;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rogo-country-option-code{font-size:11px;direction:ltr}
+.rogo-country-empty{grid-column:1/-1;text-align:center;color:#687386;font-size:12px}
+@media(max-width:390px){.rogo-phone-wrap{grid-template-columns:72px minmax(0,1fr);gap:5px}.rogo-number-wrap{grid-template-columns:minmax(0,1fr) minmax(94px,37%)}.rogo-network-select-wrap select{font-size:10px;padding-inline:3px 20px}}
