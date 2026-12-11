@@ -403,8 +403,45 @@ async function loadMyProfile() {
   }
 }
 
+function ensureRoGoAccountProfile(currentUser) {
+  const account = $('account');
+  if (!account) return;
+  let panel = $('rogoAccountProfile');
+  if (!panel) {
+    panel = document.createElement('section');
+    panel.id = 'rogoAccountProfile';
+    panel.className = 'rogo-account-profile';
+    panel.setAttribute('aria-label', 'RoGo All-in-One account profile');
+    const avatar = document.createElement('div');
+    avatar.className = 'rogo-account-avatar';
+    avatar.id = 'rogoAccountAvatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    const copy = document.createElement('div');
+    copy.className = 'rogo-account-copy';
+    const name = document.createElement('strong');
+    name.id = 'rogoAccountName';
+    const email = document.createElement('span');
+    email.id = 'rogoAccountEmail';
+    const state = document.createElement('span');
+    state.id = 'rogoAccountState';
+    state.className = 'rogo-account-state';
+    copy.append(name, email, state);
+    panel.append(avatar, copy);
+    const layout = account.querySelector('.account-layout');
+    account.insertBefore(panel, layout || account.firstChild);
+  }
+  panel.hidden = !currentUser;
+  if (!currentUser) return;
+  const label = currentUser.displayName || 'RoGo Member';
+  $('rogoAccountAvatar').textContent = [...label.trim()][0]?.toUpperCase() || 'R';
+  $('rogoAccountName').textContent = label;
+  $('rogoAccountEmail').textContent = currentUser.email || 'ای میل منسلک نہیں';
+  $('rogoAccountState').textContent = currentUser.emailVerified ? 'ای میل تصدیق شدہ' : 'RoGo اکاؤنٹ فعال';
+}
+
 onAuthStateChanged(auth, currentUser => {
   user = currentUser;
+  ensureRoGoAccountProfile(currentUser);
   // Clear any previous account's private profile data before loading the next account.
   editingPendingProfile = false;
   ['name','gender','age','province','district','tehsil','city','chak','education','profession','about'].forEach(id => {
