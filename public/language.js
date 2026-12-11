@@ -1010,7 +1010,12 @@
     "RoGo Earning": { ur: "روگو ارننگ", en: "RoGo Earning" },
     "RoGo Video": { ur: "روگو ویڈیو", en: "RoGo Video" },
     "RoGo Call & Chat": { ur: "روگو کال اور چیٹ", en: "RoGo Call & Chat" },
-    "روگو — سب کچھ ایک ہی ایپ میں": { ur: "روگو — سب کچھ ایک ہی ایپ میں", en: "RoGo — All-in-One" }
+    "روگو — سب کچھ ایک ہی ایپ میں": { ur: "روگو — سب کچھ ایک ہی ایپ میں", en: "RoGo — All-in-One" },
+    "موبائل پر محفوظ کریں": { ur: "موبائل پر محفوظ کریں", en: "Save on This Device" },
+    "بیک اَپ فائل بنائیں": { ur: "بیک اَپ فائل بنائیں", en: "Create Backup File" },
+    "بیک اَپ بحال کریں": { ur: "بیک اَپ بحال کریں", en: "Restore Backup" },
+    "موبائل کی نقل حذف کریں": { ur: "موبائل کی نقل حذف کریں", en: "Delete Device Copy" },
+    "مقامی نقل صرف اسی اکاؤنٹ کے موبائل میں رہتی ہے۔ بیک اَپ فائل الگ محفوظ کریں۔ بحالی کے بعد معلومات چیک کرکے خود جمع کروائیں۔": { ur: "مقامی نقل صرف اسی اکاؤنٹ کے موبائل میں رہتی ہے۔ بیک اَپ فائل الگ محفوظ کریں۔ بحالی کے بعد معلومات چیک کرکے خود جمع کروائیں۔", en: "The local copy stays on this account's device. Keep the backup file separately. After restoring, review the details and submit them yourself." }
   });
   const getLang=()=>{const saved=localStorage.getItem('rogoLanguage');return saved==='en'?'en':'ur';};
   const localizedCountryName=(iso,fallback,lang=getLang())=>{
