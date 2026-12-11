@@ -121,6 +121,7 @@ print('RoGo search usability audit passed: one-tap filter reset is wired.')
 earning = (ROOT / 'earning.html').read_text(encoding='utf-8')
 video = (ROOT / 'video.html').read_text(encoding='utf-8')
 callchat = (ROOT / 'callchat.html').read_text(encoding='utf-8')
+assert "input.dataset.inviteUrl||input.value" in earning and "input.value=fullUrl" in earning, 'Referral copy must copy the full URL and expose it for manual copying when clipboard access is blocked'
 assert 'id="withdraw" disabled' in earning, 'Withdrawals must remain disabled until secure payout integration is ready'
 assert 'فی الحال رقم نکلوانے کی نئی درخواستیں بند ہیں' in earning, 'Earning page must disclose that withdrawals are not active'
 assert 'video-studio.js' in video, 'RoGo Video must load its native upload studio'
