@@ -106,18 +106,11 @@ service cloud.firestore {
         return exists(/databases/$(database)/documents/profiles/$(uid))
           && get(/databases/$(database)/documents/profiles/$(uid)).data.status == 'approved';
       }
-      allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.uid == uid
-        && request.resource.data.keys().hasAll(['uid','visibility','selectedViewerUids','photoPath','videoPath','updatedAt'])
-        && request.resource.data.keys().hasOnly(['uid','visibility','selectedViewerUids','photoPath','videoPath','updatedAt'])
-        && request.resource.data.visibility in ['private','public','selected']
-        && request.resource.data.selectedViewerUids is list
-        && request.resource.data.selectedViewerUids.size() <= 100
-        && request.resource.data.photoPath is string
-        && request.resource.data.videoPath is string;
+      allow create, update: if signedIn() && request.auth.uid == uid;
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid)
         || (profileApproved() && resource.data.visibility == 'public')
         || (signedIn() && profileApproved() && resource.data.visibility == 'selected'
+          && resource.data.selectedViewerUids is list
           && request.auth.uid in resource.data.selectedViewerUids);
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
