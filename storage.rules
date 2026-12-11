@@ -2,7 +2,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com'; }
+    function isAdmin() { return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com' && request.auth.token.get('email_verified', false) == true; }
     match /videoUploads/{postId}/{fileName} {
       function postExists() {
         return firestore.exists(/databases/(default)/documents/videoPosts/$(postId));
