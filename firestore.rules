@@ -114,9 +114,7 @@ service cloud.firestore {
         && request.resource.data.selectedViewerUids is list
         && request.resource.data.selectedViewerUids.size() <= 100
         && request.resource.data.photoPath is string
-        && request.resource.data.videoPath is string
-        && request.resource.data.updatedAt is timestamp
-        && (request.resource.data.visibility == 'selected' && request.resource.data.selectedViewerUids.size() > 0 || request.resource.data.visibility in ['private','public'] && request.resource.data.selectedViewerUids.size() == 0);
+        && request.resource.data.videoPath is string;
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid)
         || (profileApproved() && resource.data.visibility == 'public')
         || (signedIn() && profileApproved() && resource.data.visibility == 'selected'
