@@ -193,8 +193,10 @@ $('rishtaReportSend').onclick=async()=>{
    const file=screens[i],extension=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];
    const path='reportAttachments/'+currentUser.uid+'/'+reportId+'/'+(i+1)+'.'+extension;
    const object=storageRef(storage,path);
+   const attachment={path,url:'',contentType:file.type,name:file.name};
+   uploaded.push(attachment);
    await uploadBytes(object,file,{contentType:file.type});
-   uploaded.push({path,url:await getDownloadURL(object),contentType:file.type,name:file.name});
+   attachment.url=await getDownloadURL(object);
   }
   let videoAttachment=null;
   if(video){
