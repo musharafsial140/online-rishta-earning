@@ -242,6 +242,10 @@ try {
   await assertFails(setDoc(doc(stranger, 'profiles/stranger'), profile('someone-else')));
   await assertFails(setDoc(doc(owner, 'profiles/invalid-age'), profile('invalid-age', { age: 17 })));
   await assertFails(setDoc(doc(owner, 'profiles/legacy-photo-url'), profile('legacy-photo-url', { photoUrl: 'https://example.test/profile.jpg' })));
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'profiles/legacy-photo-owner'), profile('legacy-photo-owner', { photoUrl: 'https://example.test/old.jpg' }));
+  });
+  await assertSucceeds(updateDoc(doc(testEnv.authenticatedContext('legacy-photo-owner').firestore(), 'profiles/legacy-photo-owner'), { name: 'Legacy profile updated without photo field access' }));
   const noPhotoProfile = profile('no-photo-owner', { adda: 'Adda Example' });
   await assertSucceeds(setDoc(doc(testEnv.authenticatedContext('no-photo-owner').firestore(), 'profiles/no-photo-owner'), noPhotoProfile));
 
