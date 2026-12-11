@@ -93,6 +93,9 @@ assert len(locations['provinces']) == 7 and sum(len(p['districts']) for p in loc
 assert 'list="addaOptions"' in rishta and 'id="addaOptions"' in rishta and 'list="chakOptions"' in rishta and 'id="chakOptions"' in rishta, 'Adda and village fields must support suggestions and custom entry'
 assert 'علاقہ / محلہ (اختیاری)' in rishta and 'گاؤں / مقامی علاقہ (اختیاری)' in rishta, 'Local settlement fields must be optional for worldwide profiles';
 assert 'id="photoUrl"' not in rishta and 'blueTickProfileArea' not in rishta and 'openBlueTickRequest' not in rishta, 'Rishta registration must not show HTTPS photo URL or Blue Tick controls'
+assert '<label for="name">نام *</label>' in rishta and 'id="name" maxlength="80" autocomplete="name" required' in rishta, 'Name is required and visibly marked'
+assert '<label for="gender">جنس *</label>' in rishta and 'id="gender" required' in rishta, 'Gender is required and visibly marked'
+assert '<label for="profession">پیشہ *</label>' in rishta and 'id="profession" maxlength="100" required' in rishta, 'Profession is required and visibly marked'
 assert 'id="qualificationFile"' in rishta and 'ڈگری / سرٹیفکیٹ اپلوڈ کریں (اختیاری' in rishta, 'Qualification upload must remain optional'
 assert 'id="rishtaReportCategory"' in rishta and 'words>150' in rishta and 'id="rishtaReportScreenshots"' in rishta and 'id="rishtaReportVideo"' in rishta, 'Registration report must include one-tap category, 150-word text, screenshots and short video'
 assert "saveProfessionOption(d.profession)" in rishta and "suggestLookup('castes'" in rishta and "suggestLookup('addas'" in rishta and "suggestLookup('villages'" in rishta, 'New profession, caste, adda and village values must enter their intended lists or approval queue'
