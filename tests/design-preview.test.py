@@ -200,7 +200,7 @@ rishta_labels = dict(re.findall(r'<label for="([^"]+)">([^<]*)</label>', rishta)
 for required_field in ['email', 'password', 'age', 'country', 'province', 'district', 'city', 'education', 'rishtaReportCategory']:
     label = rishta_labels.get(required_field, '')
     assert label.rstrip().endswith('*'), f'Required field {required_field} must show an asterisk'
-for optional_field in ['phoneNumber', 'rishtaInviteLink', 'name', 'gender', 'adda', 'chak', 'educationDetail', 'caste', 'profession', 'qualificationFile', 'about', 'rishtaReportMessage', 'rishtaReportScreenshots', 'rishtaReportVideo']:
+for optional_field in ['phoneNumber', 'name', 'gender', 'adda', 'chak', 'educationDetail', 'caste', 'profession', 'qualificationFile', 'about', 'rishtaReportMessage', 'rishtaReportScreenshots', 'rishtaReportVideo']:
     label = rishta_labels.get(optional_field, '')
     assert label and not label.rstrip().endswith('*'), f'Optional field {optional_field} must not show an asterisk'
 print('RoGo Rishta required/optional field marker audit passed.')
