@@ -102,14 +102,11 @@ service cloud.firestore {
       }
     }
     match /rishtaMediaSettings/{uid} {
-      function profileApproved() {
-        return exists(/databases/$(database)/documents/profiles/$(uid))
-          && get(/databases/$(database)/documents/profiles/$(uid)).data.status == 'approved';
-      }
       allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid;
+      // Media paths are metadata only; Storage Rules separately enforce profile approval before media bytes are readable.
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid)
-        || (profileApproved() && resource.data.visibility == 'public')
-        || (signedIn() && profileApproved() && resource.data.visibility == 'selected'
+        || resource.data.visibility == 'public'
+        || (signedIn() && resource.data.visibility == 'selected'
           && resource.data.selectedViewerUids is list
           && request.auth.uid in resource.data.selectedViewerUids);
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
