@@ -19,8 +19,9 @@ try {
   const owner = testEnv.authenticatedContext('media-owner').storage();
   const stranger = testEnv.authenticatedContext('stranger').storage();
   const admin = testEnv.authenticatedContext('admin', {
-    email: 'creationsm786@gmail.com'
+    email: 'creationsm786@gmail.com', email_verified: true
   }).storage();
+  const unverifiedAdmin = testEnv.authenticatedContext('unverified-admin', { email: 'creationsm786@gmail.com', email_verified: false }).storage();
   const anonymous = testEnv.unauthenticatedContext().storage();
 
   const reportVideo = ref(owner, 'rishtaReportVideos/media-owner/report-123/evidence.mp4');
@@ -28,6 +29,7 @@ try {
   await assertSucceeds(uploadBytes(reportVideo, shortVideo));
   await assertSucceeds(getBytes(reportVideo));
   await assertSucceeds(getBytes(ref(admin, 'rishtaReportVideos/media-owner/report-123/evidence.mp4')));
+  await assertFails(getBytes(ref(unverifiedAdmin, 'rishtaReportVideos/media-owner/report-123/evidence.mp4')));
   await assertFails(getBytes(ref(stranger, 'rishtaReportVideos/media-owner/report-123/evidence.mp4')));
   await assertFails(uploadBytes(ref(owner, 'rishtaReportVideos/media-owner/report-124/evidence.txt'), new Blob(['bad'], { type: 'text/plain' })));
   await assertFails(uploadBytes(ref(owner, 'rishtaReportVideos/media-owner/report-125/evidence.mp4'), new Blob([new Uint8Array(20 * 1024 * 1024 + 1)], { type: 'video/mp4' })));
@@ -36,6 +38,7 @@ try {
   await assertSucceeds(getBytes(ownFile));
   await assertFails(getBytes(ref(stranger, 'promotionUploads/media-owner/banner.png')));
   await assertSucceeds(getBytes(ref(admin, 'promotionUploads/media-owner/banner.png')));
+  await assertFails(getBytes(ref(unverifiedAdmin, 'promotionUploads/media-owner/banner.png')));
   await assertFails(getBytes(ref(anonymous, 'promotionUploads/media-owner/banner.png')));
 
   await assertFails(uploadBytes(
