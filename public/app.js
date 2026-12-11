@@ -3,11 +3,13 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, se
 import { getFirestore, doc, setDoc, addDoc, collection, serverTimestamp, getDoc, updateDoc, onSnapshot, query, where, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig, firebaseVapidKey } from './firebase-config.js';
 import { getMessaging, getToken, isSupported, onMessage } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js';
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
 import { getCountries, getCountryCallingCode } from 'https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.20/+esm';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 const $ = id => document.getElementById(id);
 
 let user = null;
@@ -589,12 +591,12 @@ photoUrlInput.addEventListener('input', () => {
 
 
 const reportOptions = {
-  rishta: { stages: ['اکاؤنٹ رجسٹریشن','لاگ اِن / پاس ورڈ','پروفائل بنانا','تصویر / دستاویز','پروفائل منظوری','رشتے تلاش کرنا','پروفائل دیکھنا','پسند / فالو','پیغام / رابطہ','Blue Tick','ادائیگی / پیکج','دیگر'], categories: ['اکاؤنٹ نہیں بن رہا','موبائل / ای میل مسئلہ','پروفائل محفوظ نہیں ہو رہی','غلط یا نامناسب پروفائل','جعلی اکاؤنٹ / دھوکا','تصویر یا معلومات کا مسئلہ','تلاش یا فلٹر مسئلہ','ہراسانی / بدسلوکی','پرائیویسی / بلاک','ادائیگی / Blue Tick','ایپ کی خرابی','دیگر'] },
-  earning: { stages: ['رجسٹریشن','لاگ اِن','اکاؤنٹ / پروفائل','دعوتی لنک','ٹیم / نیٹ ورک','کارکردگی / بونس','والٹ','رقم جمع / ادائیگی','رقم نکلوانا','JazzCash / Easypaisa / بینک','دیگر'], categories: ['اکاؤنٹ / تصدیق مسئلہ','دعوتی لنک کام نہیں کرتا','ٹیم ممبر شامل نہیں ہوا','نیٹ ورک / ٹیم شمار غلط','کمائی / بونس دکھائی نہیں دیتا','والٹ بیلنس مسئلہ','رقم نکلوانے کی درخواست','ادائیگی تاخیر / ناکام','مشکوک سرگرمی / فراڈ','ایپ کی خرابی','دیگر'] },
-  video: { stages: ['رجسٹریشن','لاگ اِن','پروفائل / چینل','ویڈیو دیکھنا','ویڈیو اپ لوڈ','ویڈیو منظوری','لائک / کمنٹ','شیئر / رپورٹ','کریئیٹر / مونیٹائزیشن','دیگر'], categories: ['اکاؤنٹ مسئلہ','ویڈیو نہیں چل رہی','ویڈیو اپ لوڈ نہیں ہو رہی','کاپی رائٹ / اجازت','نامناسب یا نقصان دہ ویڈیو','جعلی / گمراہ کن مواد','لائک / کمنٹ مسئلہ','چینل / کریئیٹر مسئلہ','مونیٹائزیشن / ادائیگی','ایپ کی خرابی','دیگر'] },
-  callchat: { stages: ['رجسٹریشن','لاگ اِن','پروفائل / رابطہ','چیٹ شروع کرنا','پیغام بھیجنا','آڈیو کال','ویڈیو کال','بلاک / رپورٹ','نوٹیفیکیشن','دیگر'], categories: ['اکاؤنٹ مسئلہ','چیٹ نہیں کھلتی','پیغام نہیں جا رہا','پیغام / میڈیا غائب','جعلی اکاؤنٹ','ہراسانی / دھمکی','بلاک / رپورٹ مسئلہ','آڈیو / ویڈیو کال مسئلہ','پرائیویسی / حفاظت','ایپ کی خرابی','دیگر'] },
-  ads: { stages: ['رجسٹریشن','اشتہار بنانا','تصویر / ویڈیو شامل کرنا','پلان / قیمت','ادائیگی','ایڈمن منظوری','اشتہار چلنا','نتائج / رپورٹ','دیگر'], categories: ['اشتہار جمع نہیں ہو رہا','مواد / تصویر مسئلہ','پلان / قیمت مسئلہ','ادائیگی مسئلہ','منظوری میں تاخیر','اشتہار نظر نہیں آ رہا','غلط / گمراہ کن اشتہار','اکاؤنٹ / فراڈ','دیگر'] },
-  general: { stages: ['رجسٹریشن سے پہلے','رجسٹریشن','لاگ اِن','ایپ کے اندر','ادائیگی','حفاظت / پرائیویسی','دیگر'], categories: ['اکاؤنٹ مدد','تکنیکی مسئلہ','حفاظت / شکایت','تجویز','دیگر'] }
+  rishta: { stages: ['اکاؤنٹ رجسٹریشن','لاگ اِن / پاس ورڈ','پروفائل بنانا','تصویر / دستاویز','پروفائل منظوری','رشتے تلاش کرنا','پروفائل دیکھنا','پسند / فالو','پیغام / رابطہ','Blue Tick','ادائیگی / پیکج','دیگر'], categories: ['اکاؤنٹ نہیں بن رہا','لاگ اِن / پاس ورڈ مسئلہ','موبائل / ای میل تصدیق','پروفائل محفوظ نہیں ہو رہی','غلط معلومات / جعلی پروفائل','جعلی اکاؤنٹ / دھوکا دہی','نامناسب تصویر یا مواد','ہراسانی / بدسلوکی / دھمکی','بلیک میلنگ / فراڈ','پرائیویسی / ذاتی معلومات کا غلط استعمال','تصویر اپ لوڈ / حذف مسئلہ','تلاش یا فلٹر مسئلہ','پیغام / رابطہ مسئلہ','بلاک / رپورٹ مسئلہ','Blue Tick / ادائیگی مسئلہ','ایپ سست / بند / خرابی','تجویز / فیچر کی درخواست','دیگر'] },
+  earning: { stages: ['رجسٹریشن','لاگ اِن','اکاؤنٹ / پروفائل','دعوتی لنک','ٹیم / نیٹ ورک','کارکردگی / بونس','والٹ','رقم جمع / ادائیگی','رقم نکلوانا','JazzCash / Easypaisa / بینک','دیگر'], categories: ['اکاؤنٹ / تصدیق مسئلہ','دعوتی لنک کام نہیں کرتا','ٹیم ممبر شامل نہیں ہوا','نیٹ ورک / ٹیم شمار غلط','کمائی / بونس دکھائی نہیں دیتا','والٹ بیلنس مسئلہ','رقم نکلوانے کی درخواست','ادائیگی تاخیر / ناکام','غلط کٹوتی / لین دین','جعلی کمائی / دھوکا دہی','مشکوک سرگرمی / اکاؤنٹ ہیک','پرائیویسی / ڈیٹا مسئلہ','ایپ کی خرابی','تجویز / فیچر کی درخواست','دیگر'] },
+  video: { stages: ['رجسٹریشن','لاگ اِن','پروفائل / چینل','ویڈیو دیکھنا','ویڈیو اپ لوڈ','ویڈیو منظوری','لائک / کمنٹ','شیئر / رپورٹ','کریئیٹر / مونیٹائزیشن','دیگر'], categories: ['اکاؤنٹ / لاگ اِن مسئلہ','ویڈیو نہیں چل رہی','ویڈیو اپ لوڈ نہیں ہو رہی','ویڈیو حذف / غائب','کاپی رائٹ / اجازت','چوری شدہ مواد','نامناسب / فحش / نقصان دہ ویڈیو','تشدد / نفرت انگیز مواد','جعلی / گمراہ کن مواد','ہراسانی / دھمکی','لائک / کمنٹ مسئلہ','چینل / کریئیٹر مسئلہ','مونیٹائزیشن / ادائیگی','پرائیویسی / کاپی رائٹ شکایت','ایپ کی خرابی','تجویز / فیچر کی درخواست','دیگر'] },
+  callchat: { stages: ['رجسٹریشن','لاگ اِن','پروفائل / رابطہ','چیٹ شروع کرنا','پیغام بھیجنا','آڈیو کال','ویڈیو کال','بلاک / رپورٹ','نوٹیفیکیشن','دیگر'], categories: ['اکاؤنٹ / لاگ اِن مسئلہ','چیٹ نہیں کھلتی','پیغام نہیں جا رہا','پیغام / میڈیا غائب','جعلی اکاؤنٹ / نقالی','ہراسانی / بدسلوکی','دھمکی / بلیک میلنگ','فراڈ / مالی دھوکا','غیر مطلوب / نامناسب مواد','بلاک / رپورٹ مسئلہ','آڈیو / ویڈیو کال مسئلہ','پرائیویسی / حفاظت','اکاؤنٹ ہیک / مشکوک لاگ اِن','ایپ کی خرابی','تجویز / فیچر کی درخواست','دیگر'] },
+  ads: { stages: ['رجسٹریشن','اشتہار بنانا','تصویر / ویڈیو شامل کرنا','پلان / قیمت','ادائیگی','ایڈمن منظوری','اشتہار چلنا','نتائج / رپورٹ','دیگر'], categories: ['اشتہار جمع نہیں ہو رہا','مواد / تصویر مسئلہ','غلط / گمراہ کن اشتہار','جعلی کاروبار / فراڈ','غیر قانونی یا ممنوعہ اشتہار','کاپی رائٹ شکایت','ہراسانی / نفرت انگیز مواد','پلان / قیمت مسئلہ','ادائیگی مسئلہ','منظوری میں تاخیر','اشتہار نظر نہیں آ رہا','اکاؤنٹ / پرائیویسی مسئلہ','دیگر'] },
+  general: { stages: ['رجسٹریشن سے پہلے','رجسٹریشن','لاگ اِن','ایپ کے اندر','ادائیگی','حفاظت / پرائیویسی','دیگر'], categories: ['اکاؤنٹ مدد','تکنیکی مسئلہ / ایپ خرابی','جعلی اکاؤنٹ / نقالی','فراڈ / دھوکا دہی','ہراسانی / دھمکی / بلیک میلنگ','غلط یا نقصان دہ مواد','پرائیویسی / ڈیٹا کی شکایت','ادائیگی / رقم کا مسئلہ','کاپی رائٹ / مواد کی ملکیت','سکیورٹی / اکاؤنٹ ہیک','تجویز / نئی سہولت','دیگر'] }
 };
 function refreshReportOptions() {
   const module = $('reportModule')?.value || 'general';
@@ -608,6 +610,38 @@ function refreshReportOptions() {
 }
 $('reportModule')?.addEventListener('change', refreshReportOptions);
 refreshReportOptions();
+
+const reportScreenshotInput = $('reportScreenshots');
+const reportScreenshotPreview = $('reportScreenshotPreview');
+const allowedReportImageTypes = new Set(['image/jpeg','image/png','image/webp']);
+function validateReportScreenshots(files) {
+  if (files.length > 3) return 'زیادہ سے زیادہ 3 اسکرین شاٹس منتخب کریں۔';
+  for (const file of files) {
+    if (!allowedReportImageTypes.has(file.type)) return 'صرف JPG، PNG یا WEBP اسکرین شاٹس قبول ہیں۔';
+    if (file.size <= 0 || file.size > 5 * 1024 * 1024) return 'ہر اسکرین شاٹ 5 MB یا اس سے کم ہونا چاہیے۔';
+  }
+  return '';
+}
+reportScreenshotInput?.addEventListener('change', () => {
+  const files = Array.from(reportScreenshotInput.files || []);
+  const error = validateReportScreenshots(files);
+  if (reportScreenshotPreview) {
+    reportScreenshotPreview.replaceChildren();
+    files.slice(0,3).forEach(file => {
+      const image = document.createElement('img');
+      image.alt = 'منتخب اسکرین شاٹ';
+      image.src = URL.createObjectURL(file);
+      image.onload = () => URL.revokeObjectURL(image.src);
+      reportScreenshotPreview.append(image);
+    });
+  }
+  if (error) {
+    say('reportMsg', error);
+    reportScreenshotInput.value = '';
+    reportScreenshotPreview?.replaceChildren();
+  } else if (files.length) say('reportMsg', files.length + ' اسکرین شاٹ منتخب ہو گئے ہیں۔');
+});
+
 
 $('checkReport').onclick = async () => {
   const trackingNumber = $('trackingNumber').value.trim();
@@ -652,25 +686,45 @@ $('submitReport').onclick = async () => {
   const subject = $('reportSubject').value.trim();
   const message = $('reportMessage').value.trim().split(/\s+/).filter(Boolean).join(' ');
   const reportWordCount = message ? message.split(' ').length : 0;
+  const screenshots = Array.from(reportScreenshotInput?.files || []);
+  const screenshotError = validateReportScreenshots(screenshots);
+  if (screenshotError) return say('reportMsg', screenshotError);
+  if (!$('reportCategory').value) return say('reportMsg', 'براہِ کرم مسئلے کی قسم منتخب کریں۔');
   if (!subject || !message) return say('reportMsg', 'موضوع اور شکایت کی تفصیل دونوں درج کریں۔');
   if (reportWordCount < 10) return say('reportMsg', 'رپورٹ کم از کم 10 الفاظ میں لکھیں۔ ابھی ' + reportWordCount + ' الفاظ ہیں۔');
   if (subject.length > 100 || message.length > 1500) return say('reportMsg', 'متن مقررہ حد سے زیادہ ہے۔');
   const button = $('submitReport');
   reporting = true;
   button.disabled = true;
-  say('reportMsg', 'شکایت جمع ہو رہی ہے…');
+  const uploadedRefs = [];
+  say('reportMsg', 'رپورٹ اور اسکرین شاٹس محفوظ کیے جا رہے ہیں…');
   try {
-    const reportRef = await addDoc(collection(db, 'reports'), {
+    const reportRef = doc(collection(db, 'reports'));
+    const attachments = [];
+    for (let i = 0; i < screenshots.length; i++) {
+      const file = screenshots[i];
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) || ('screenshot-' + (i + 1));
+      const fileRef = storageRef(storage, 'reportAttachments/' + user.uid + '/' + reportRef.id + '/' + (i + 1) + '-' + safeName);
+      uploadedRefs.push(fileRef);
+      await uploadBytes(fileRef, file, { contentType: file.type, customMetadata: { ownerUid: user.uid, reportId: reportRef.id } });
+      attachments.push({ url: await getDownloadURL(fileRef), name: safeName, contentType: file.type, size: file.size });
+      say('reportMsg', 'اسکرین شاٹ ' + (i + 1) + '/' + screenshots.length + ' اپ لوڈ ہو گیا…');
+    }
+    await setDoc(reportRef, {
       uid: user.uid, module, stage: $('reportStage').value, category: $('reportCategory').value, subject, message,
-      contactWhatsApp: $('reportWhatsApp')?.value.trim() || '',
+      contactWhatsApp: $('reportWhatsApp')?.value.trim() || '', attachments,
       status: 'open', adminReply: '', createdAt: serverTimestamp()
     });
     $('reportSubject').value = '';
     $('reportMessage').value = '';
-    say('reportMsg', 'آپ کی شکایت محفوظ ہو گئی ہے۔ ٹریکنگ نمبر: ' + reportRef.id);
+    if ($('reportWhatsApp')) $('reportWhatsApp').value = '';
+    if (reportScreenshotInput) reportScreenshotInput.value = '';
+    reportScreenshotPreview?.replaceChildren();
+    say('reportMsg', 'آپ کی رپورٹ جمع ہو گئی ہے۔ ٹریکنگ نمبر: ' + reportRef.id);
   } catch (error) {
+    await Promise.allSettled(uploadedRefs.map(fileRef => deleteObject(fileRef)));
     console.warn('RoGo report submission failed:', error);
-    say('reportMsg', 'شکایت جمع نہیں ہو سکی۔ براہِ کرم کنکشن چیک کرکے دوبارہ کوشش کریں۔');
+    say('reportMsg', 'رپورٹ جمع نہیں ہو سکی۔ انٹرنیٹ یا تصویر کی اجازت چیک کرکے دوبارہ کوشش کریں۔');
   } finally {
     reporting = false;
     button.disabled = false;
