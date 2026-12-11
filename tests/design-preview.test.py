@@ -118,6 +118,12 @@ assert "button.disabled = true;" in account_js, 'Auth duplicate-submit protectio
 assert "button.disabled = !!user;" in account_js, 'Auth button state is not restored after request'
 assert "$('signup').hidden = !!user;" in account_js and "$('logout').hidden = !user;" in account_js, 'Signed-in account actions are not toggled'
 
+
+assert "let signupNotice = 'اکاؤنٹ بن گیا ہے۔ RoGo میں خوش آمدید!';" in account_js, 'All-in-One must preserve successful account creation when optional phone saving fails'
+assert "catch (phoneSaveError)" in account_js and "say('authMsg', signupNotice)" in account_js, 'All-in-One must report private phone-save failure without misreporting account creation'
+assert "signupNotices.push('موبائل نمبر محفوظ نہیں ہو سکا" in rishta_phone_source, 'Standalone Rishta must preserve successful account creation when private phone saving fails'
+assert "message('authMsg',signupNotices.length?'اکاؤنٹ بن گیا۔ '" in rishta_phone_source, 'Standalone Rishta must preserve phone-save and invite warnings after account creation'
+
 print('RoGo registration screen audit passed.')
 
 # Global phone picker: searchable world flags/calling codes, compact selected state,
