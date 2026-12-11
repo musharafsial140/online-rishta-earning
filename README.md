@@ -4,9 +4,9 @@ RoGo is a multi-service web app/PWA with four connected areas: Rishta, Earning, 
 
 ## Current app areas and verified limits
 
-- **RoGo Rishta:** email/password accounts, 18+ profile submission, pending admin review, approved-profile directory with cursor pagination, location filters, profile privacy, optional private qualification-document upload, and owner profile editing while pending.
+- **RoGo Rishta:** email/password accounts, 18+ profile submission, pending admin review, approved-profile directory with cursor pagination, worldwide country selection and free-text region/district/city fields, profile privacy, optional private qualification-document upload, and owner profile editing while pending.
   - The registration page does **not** ask for a profile-photo URL. Qualification details and certificate upload are optional. Phone number and network details are optional and stored in the owner's private account record; SMS verification and unique-phone enforcement are not implemented.
-  - New caste, adda, and village/chak suggestions require admin review. The included district/tehsil data is not a verified complete gazetteer of every local settlement.
+  - Country selection includes the countries supported by the phone-number metadata library. Region, district, and city are entered as text so members outside Pakistan can register; local neighborhood/village fields are optional. The directory is not yet a verified global gazetteer or localized multi-language product.
 - **RoGo Earning:** task listings and proof submissions, direct-invite attribution/team display, wallet history, deposit-request UI, and admin review interfaces.
   - Referral attribution is not a commission system. Team bonuses and commission rates are not implemented or promised. Deposit receipt handling and wallet crediting are not production-ready. Withdrawal requests remain disabled.
 - **RoGo Video:** direct MP4/WebM uploads (up to 250 MB), browser-readable source metadata checks up to Full HD 1080p, upload progress, private pending moderation, approved playback/download, creator channels, subscriptions, Shorts/Long Video selection, likes, comments, and a paginated feed.
