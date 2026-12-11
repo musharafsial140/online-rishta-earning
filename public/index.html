@@ -224,6 +224,30 @@ try{const s=await getDocs(query(collection(db,'publicPromotions'),where('status'
 
   <script>
     (() => {
+      const body = document.body;
+      const welcome = document.getElementById('welcomeScreen');
+      const account = document.getElementById('account');
+      const getStarted = document.getElementById('getStarted');
+      const continueButton = document.getElementById('continueToApps');
+      if (!welcome || !account || !getStarted || !continueButton) return;
+      body.classList.add('rogo-first-run');
+      getStarted.addEventListener('click', () => {
+        welcome.hidden = true;
+        account.hidden = false;
+        body.classList.remove('rogo-first-run');
+        body.classList.add('rogo-register-stage');
+        window.scrollTo({top:0,behavior:'smooth'});
+      });
+      continueButton.addEventListener('click', () => {
+        account.hidden = true;
+        body.classList.remove('rogo-register-stage');
+        const services = document.getElementById('services');
+        services?.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    })();
+  </script>
+  <script>
+    (() => {
       const panels = ['account','profile','report','rishtaLinks','earningWorkspace','videoWorkspace','callchatWorkspace'];
       const titles = {rishta:'RoGo Rishta',earning:'RoGo Earning',video:'RoGo Video',callchat:'RoGo Call & Chat'};
       const $ = id => document.getElementById(id);
