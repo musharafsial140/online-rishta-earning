@@ -88,6 +88,9 @@ function buildStudio() {
       await new Promise((resolve,reject)=>{probe.onloadedmetadata=resolve;probe.onerror=()=>reject(new Error('ویڈیو فائل پڑھی نہیں جا سکی۔'))});
       if (Math.max(probe.videoWidth, probe.videoHeight) > 1920) { status.textContent='فی الحال زیادہ سے زیادہ Full HD 1080p ویڈیو اپلوڈ کریں۔'; URL.revokeObjectURL(previewUrl); return; }
       if (Math.min(probe.videoWidth, probe.videoHeight) < 360) { status.textContent='کم از کم 360p ویڈیو اپلوڈ کریں۔'; URL.revokeObjectURL(previewUrl); return; }
+      if (!Number.isFinite(probe.duration) || probe.duration <= 0) { status.textContent='ویڈیو کا دورانیہ پڑھا نہیں جا سکا؛ دوسری فائل آزمائیں۔'; URL.revokeObjectURL(previewUrl); return; }
+      if (format.value === 'short' && probe.duration > 180) { status.textContent='Short Video زیادہ سے زیادہ 3 منٹ کی ہو سکتی ہے؛ لمبی ویڈیو کے لیے Long Video منتخب کریں۔'; URL.revokeObjectURL(previewUrl); return; }
+      if (format.value === 'short' && probe.videoWidth / probe.videoHeight > 1.05) { status.textContent='Short Video کے لیے عمودی یا مربع ویڈیو منتخب کریں۔'; URL.revokeObjectURL(previewUrl); return; }
       URL.revokeObjectURL(previewUrl);
     } catch { URL.revokeObjectURL(previewUrl); status.textContent='اس ویڈیو کی معلومات نہیں پڑھی جا سکیں؛ MP4 یا WebM فائل آزمائیں۔'; return; }
     submit.disabled = true; file.disabled = true; progress.hidden = false; progress.value = 0;
