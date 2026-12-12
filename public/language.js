@@ -2908,6 +2908,7 @@
     const select=document.getElementById('rogoLanguageSelect');if(select){select.value=lang;select.setAttribute('aria-label',lang==='ur'?'زبان منتخب کریں':'Choose language');}
     const legacy=document.getElementById('languageToggle');if(legacy)legacy.textContent=lang==='ur'?'English':'اردو';
     updateCountryRegions(true);
+    document.dispatchEvent(new Event('rogo:languagechange'));
   }
   function addSelector(){
     if(document.getElementById('rogoLanguageSelect'))return;
