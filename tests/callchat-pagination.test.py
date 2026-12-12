@@ -8,6 +8,7 @@ checks = {
     "Firestore bounded listener helper imported": "limitToLast" in chat,
     "live chat keeps only latest 100 messages": "orderBy('createdAt'),limitToLast(100)" in chat,
     "message window is disclosed to users": "تازہ ترین 100 پیغامات" in chat,
+    "report minimum matches Firestore rule": "wordCount<10" in chat and "کم از کم 10 الفاظ" in chat,
     "service worker cache version refreshed": "rogo-shell-v18" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
 }
