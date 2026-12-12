@@ -122,6 +122,47 @@ try {
   }));
 
 
+  // RoGo Call & Chat: phone-verified profiles, participant-only rooms, and block enforcement.
+  const callerOne = testEnv.authenticatedContext('caller-one', { phone_number: '+923001111111' }).firestore();
+  const callerTwo = testEnv.authenticatedContext('caller-two', { phone_number: '+923002222222' }).firestore();
+  const callerOutsider = testEnv.authenticatedContext('caller-outsider', { phone_number: '+923003333333' }).firestore();
+  const callerOneProfile = doc(callerOne, 'callProfiles/caller-one');
+  const callerTwoProfile = doc(callerTwo, 'callProfiles/caller-two');
+  await assertSucceeds(setDoc(callerOneProfile, {
+    uid: 'caller-one', name: 'Caller One', about: '', photoUrl: '', status: 'active',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(callerTwoProfile, {
+    uid: 'caller-two', name: 'Caller Two', about: '', photoUrl: '', status: 'active',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(stranger, 'callProfiles/unverified-profile'), {
+    uid: 'unverified-profile', name: 'No Phone', about: '', photoUrl: '', status: 'active',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  const callRoom = doc(callerOne, 'chatRooms/caller-one_caller-two');
+  await assertSucceeds(setDoc(callRoom, {
+    participants: ['caller-one', 'caller-two'], updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(callerTwo, 'chatRooms/caller-one_caller-two')));
+  await assertFails(getDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two')));
+  const callMessage = doc(callerOne, 'chatRooms/caller-one_caller-two/messages/message-one');
+  await assertSucceeds(setDoc(callMessage, {
+    uid: 'caller-one', text: 'Hello from RoGo', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(callerTwo, 'chatRooms/caller-one_caller-two/messages/message-one')));
+  await assertFails(getDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two/messages/message-one')));
+  await assertFails(setDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two/messages/forged-message'), {
+    uid: 'caller-one', text: 'Forged sender', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(callerOne, 'userBlocks/caller-one_caller-two'), {
+    owner: 'caller-one', blocked: 'caller-two', createdAt: serverTimestamp()
+  }));
+  await assertFails(getDoc(doc(callerTwo, 'chatRooms/caller-one_caller-two')));
+  await assertFails(setDoc(doc(callerTwo, 'chatRooms/caller-one_caller-two/messages/after-block'), {
+    uid: 'caller-two', text: 'Message after block', createdAt: serverTimestamp()
+  }));
+
   // Native RoGo video uploads remain private until upload completion and admin approval.
   const nativeVideo = {
     uid: 'pending-owner', title: 'Test RoGo upload', caption: 'Short test clip',
