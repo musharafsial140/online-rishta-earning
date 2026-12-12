@@ -87,24 +87,32 @@ function buildStudio() {
   const libraryTabs=el('div');libraryTabs.className='rogo-video-library-tabs';
   const historyButton=el('button','Watch History');historyButton.type='button';
   const laterButton=el('button','Watch Later');laterButton.type='button';
+  const playlistsButton=el('button','Playlists');playlistsButton.type='button';
   const libraryStatus=el('p','لاگ اِن کریں تاکہ آپ کی لائبریری محفوظ رہے۔');libraryStatus.setAttribute('role','status');
   const libraryList=el('div');libraryList.id='rogoVideoLibraryList';
-  libraryTabs.append(historyButton,laterButton);library.append(libraryTabs,libraryStatus,libraryList);
+  libraryTabs.append(historyButton,laterButton,playlistsButton);library.append(libraryTabs,libraryStatus,libraryList);
+  const playlistCreate=el('div');playlistCreate.className='rogo-playlist-create';
+  const playlistName=el('input');playlistName.maxLength=60;playlistName.placeholder='نئی Playlist کا نام';
+  const playlistSave=el('button','Playlist بنائیں');playlistSave.type='button';playlistCreate.append(playlistName,playlistSave);playlistCreate.hidden=true;library.append(playlistCreate);
   panel.append(library);
   let libraryMode='history';
   async function loadLibrary(mode=libraryMode){
     libraryMode=mode;libraryList.replaceChildren();
-    historyButton.classList.toggle('is-active',mode==='history');laterButton.classList.toggle('is-active',mode==='later');
+    historyButton.classList.toggle('is-active',mode==='history');laterButton.classList.toggle('is-active',mode==='later');playlistsButton.classList.toggle('is-active',mode==='playlists');playlistCreate.hidden=mode!=='playlists';
     if(!currentUser){libraryStatus.textContent='لائبریری دیکھنے کے لیے لاگ اِن کریں۔';return}
     libraryStatus.textContent='آپ کی فہرست لوڈ ہو رہی ہے…';
     try{
-      const collectionName=mode==='history'?'watchHistory':'watchLater';
-      const q=query(collection(db,'videoLibraries',currentUser.uid,collectionName),orderBy(mode==='history'?'watchedAt':'savedAt','desc'),limit(50));
+      const collectionName=mode==='history'?'watchHistory':mode==='later'?'watchLater':'playlists';
+      const q=query(collection(db,'videoLibraries',currentUser.uid,collectionName),orderBy(mode==='history'?'watchedAt':mode==='later'?'savedAt':'updatedAt','desc'),limit(50));
       const snap=await getDocs(q);
-      if(!snap.size){libraryStatus.textContent=mode==='history'?'ابھی Watch History خالی ہے۔':'Watch Later میں ابھی کوئی ویڈیو نہیں۔';return}
+      if(!snap.size){libraryStatus.textContent=mode==='history'?'ابھی Watch History خالی ہے۔':mode==='later'?'Watch Later میں ابھی کوئی ویڈیو نہیں۔':'ابھی کوئی Playlist نہیں بنائی گئی۔';return}
       for(const saved of snap.docs){
         const data=saved.data(),row=el('div',undefined,'rogo-video-library-row');
         row.append(el('span',data.title||'RoGo Video'));
+        if(mode==='playlists'){
+          row.append(el('span',(data.title||'Playlist')+' · نجی Playlist'));
+          const remove=el('button','حذف کریں');remove.type='button';remove.onclick=async()=>{if(!confirm('یہ Playlist حذف کر دیں؟'))return;remove.disabled=true;try{await deleteDoc(saved.ref);row.remove();libraryStatus.textContent='Playlist حذف ہوگئی۔'}catch(error){console.error('Playlist delete failed:',error);remove.disabled=false;libraryStatus.textContent='Playlist حذف نہیں ہوئی۔'}};row.append(remove);
+        }
         if(mode==='later'){
           const remove=el('button','فہرست سے ہٹائیں');remove.type='button';
           remove.onclick=async()=>{remove.disabled=true;try{await deleteDoc(saved.ref);row.remove();libraryStatus.textContent='Watch Later اپڈیٹ ہوگیا۔'}catch(error){console.error('Watch Later remove failed:',error);remove.disabled=false;libraryStatus.textContent='ویڈیو نہیں ہٹی؛ دوبارہ کوشش کریں۔'}};
@@ -112,11 +120,13 @@ function buildStudio() {
         }
         libraryList.append(row);
       }
-      libraryStatus.textContent=mode==='history'?'حالیہ دیکھی گئی ویڈیوز (زیادہ سے زیادہ 50)':'آپ کی محفوظ کردہ ویڈیوز (زیادہ سے زیادہ 50)';
+      libraryStatus.textContent=mode==='history'?'حالیہ دیکھی گئی ویڈیوز (زیادہ سے زیادہ 50)':mode==='later'?'آپ کی محفوظ کردہ ویڈیوز (زیادہ سے زیادہ 50)':'آپ کی نجی Playlists';
     }catch(error){console.error('RoGo video library failed:',error);libraryStatus.textContent='لائبریری لوڈ نہیں ہو سکی؛ دوبارہ کوشش کریں۔'}
   }
   historyButton.addEventListener('click',()=>void loadLibrary('history'));
   laterButton.addEventListener('click',()=>void loadLibrary('later'));
+  playlistsButton.addEventListener('click',()=>void loadLibrary('playlists'));
+  playlistSave.addEventListener('click',async()=>{const title=playlistName.value.trim();if(!currentUser){libraryStatus.textContent='Playlist بنانے کے لیے لاگ اِن کریں۔';return}if(title.length<2){libraryStatus.textContent='Playlist کا نام کم از کم 2 حروف لکھیں۔';return}playlistSave.disabled=true;try{const ref=doc(collection(db,'videoLibraries',currentUser.uid,'playlists'));await setDoc(ref,{playlistId:ref.id,title,visibility:'private',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});playlistName.value='';libraryStatus.textContent='نجی Playlist بن گئی۔';await loadLibrary('playlists')}catch(error){console.error('Playlist create failed:',error);libraryStatus.textContent='Playlist نہیں بنی؛ دوبارہ کوشش کریں۔'}finally{playlistSave.disabled=false}});
   const bottomNav=el('nav',undefined,'rogo-video-bottom-nav');bottomNav.setAttribute('aria-label','RoGo Video navigation');
   const navItems=[['home','⌂','Home'],['shorts','▶','Shorts'],['create','＋','Create'],['subscriptions','▣','Subscriptions'],['you','●','You']];
   for(const [key,symbol,label] of navItems){const button=el('button',symbol+'\\n'+label);button.type='button';button.dataset.videoNav=key;button.setAttribute('aria-label',label);bottomNav.append(button);}
