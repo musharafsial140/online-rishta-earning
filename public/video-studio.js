@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, addDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, getCountFromServer, addDoc, query, where, orderBy, limit, startAfter, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, getBlob, deleteObject } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';
 import { firebaseConfig } from './firebase-config.js';
 
@@ -270,9 +270,12 @@ async function loadOwnUploads(mine, append = false) {
 async function loadChannelStats(target) {
   if (!currentUser || !target) return;
   try {
-    const subs = await getDocs(query(collection(db, 'videoChannels', currentUser.uid, 'subscribers'), limit(500)));
-    target.textContent = 'آپ کے چینل کے سبسکرائبرز: ' + (subs.size >= 500 ? '500+' : subs.size);
-  } catch (error) { console.error('Channel stats failed:', error); target.textContent = 'سبسکرائبر معلومات دستیاب نہیں۔'; }
+    const subscriberCount = await getCountFromServer(collection(db, 'videoChannels', currentUser.uid, 'subscribers'));
+    target.textContent = 'آپ کے چینل کے کل سبسکرائبرز: ' + subscriberCount.data().count;
+  } catch (error) {
+    console.error('Channel stats failed:', error);
+    target.textContent = 'سبسکرائبر معلومات دستیاب نہیں؛ بعد میں دوبارہ کوشش کریں۔';
+  }
 }
 async function loadOwnChannel() {
   channelReady = false;
