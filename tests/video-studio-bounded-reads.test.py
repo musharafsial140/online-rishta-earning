@@ -8,7 +8,7 @@ checks = {
     "video likes query is capped": "collection(db,'videoPosts',item.id,'likes'),limit(500)" in studio,
     "comment query reads only newest ten": "orderBy('createdAt','desc'),limit(10)" in studio,
     "newest comments render in chronological order": "commentDocs.docs.slice().reverse()" in studio,
-    "own upload history is capped at twenty": "orderBy('createdAt', 'desc'), limit(20)" in studio,
+    "own upload history is capped at twenty": "where('videoType', '==', 'upload'), orderBy('createdAt', 'desc')" in studio and "constraints.push(limit(20))" in studio,
     "subscriber count query is capped": "collection(db, 'videoChannels', currentUser.uid, 'subscribers'), limit(500)" in studio,
     "subscriber cap is disclosed as 500 plus": "'500+'" in studio,
     "service worker cache refreshed": "rogo-shell-v22" in worker,
