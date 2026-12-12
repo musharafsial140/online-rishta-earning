@@ -48,6 +48,22 @@ try {
   const admin = testEnv.authenticatedContext('admin', { email: 'creationsm786@gmail.com', email_verified: true }).firestore();
   const unverifiedAdmin = testEnv.authenticatedContext('unverified-admin', { email: 'creationsm786@gmail.com', email_verified: false }).firestore();
 
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'earningWithdrawals/seeded-review-test'), {
+      uid: 'pending-owner', amount: 250, method: 'JazzCash', account: '03001234567',
+      status: 'pending', createdAt: new Date()
+    });
+  });
+  await assertFails(updateDoc(doc(stranger, 'earningWithdrawals/seeded-review-test'), {
+    status: 'paid', reviewedAt: serverTimestamp(), reviewedBy: 'stranger'
+  }));
+  await assertSucceeds(updateDoc(doc(admin, 'earningWithdrawals/seeded-review-test'), {
+    status: 'paid', reviewedAt: serverTimestamp(), reviewedBy: 'admin'
+  }));
+  await assertFails(updateDoc(doc(unverifiedAdmin, 'earningWithdrawals/seeded-review-test'), {
+    status: 'rejected', reviewedAt: serverTimestamp(), reviewedBy: 'unverified-admin'
+  }));
+
   // Rishta media privacy settings are owner-managed and remain hidden until profile approval.
   await assertSucceeds(setDoc(doc(owner, 'rishtaMediaSettings/pending-owner'), {
     uid: 'pending-owner', visibility: 'private', selectedViewerUids: [],
