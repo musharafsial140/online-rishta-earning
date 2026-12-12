@@ -5,6 +5,9 @@ worker = Path("public/sw.js").read_text(encoding="utf-8")
 workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 
 checks = {
+    "phone OTP registration flow exists": "signInWithPhoneNumber" in chat and "RecaptchaVerifier" in chat and "confirm(otp)" in chat,
+    "Call profile is saved only after verified phone auth": "callProfiles" in chat and "user.phoneNumber" in chat,
+    "chat is gated until profile is complete": "callProfileReady" in chat,
     "Firestore bounded listener helper imported": "limitToLast" in chat,
     "live chat keeps only latest 100 messages": "orderBy('createdAt'),limitToLast(100)" in chat,
     "message window is disclosed to users": "تازہ ترین 100 پیغامات" in chat,
