@@ -303,7 +303,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  const bar=document.createElement('span');progress.append(bar);head.append(progress);
  const dots=document.createElement('div');dots.className='call-wizard-dots';
  ['نام','تعارف','تصدیق'].forEach((v,i)=>{const d=document.createElement('span');d.textContent=(i+1)+'. '+v;dots.append(d)});head.append(dots);
- root.insertBefore(head,root.firstChild);\n const nameLabel=root.querySelector('label[for="callDisplayName"]');
+ root.insertBefore(head,root.firstChild);
+ const nameLabel=root.querySelector('label[for="callDisplayName"]');
  const aboutLabel=root.querySelector('label[for="callAbout"]');
  const nameWrap=document.createElement('div');nameWrap.append(nameLabel,name);
  const aboutWrap=document.createElement('div');aboutWrap.append(aboutLabel,about);
