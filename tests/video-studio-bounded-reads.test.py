@@ -11,7 +11,7 @@ checks = {
     "own upload history is capped at twenty": "orderBy('createdAt', 'desc'), limit(20)" in studio,
     "subscriber count query is capped": "collection(db, 'videoChannels', currentUser.uid, 'subscribers'), limit(500)" in studio,
     "subscriber cap is disclosed as 500 plus": "'500+'" in studio,
-    "service worker cache refreshed": "rogo-shell-v19" in worker,
+    "service worker cache refreshed": "rogo-shell-v20" in worker,
     "creator studio audit runs in CI": "tests/video-studio-bounded-reads.test.py" in workflow,
 }
 failed = [name for name, passed in checks.items() if not passed]
