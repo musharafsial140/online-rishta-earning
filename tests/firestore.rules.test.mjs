@@ -555,7 +555,7 @@ try {
   }));
   await assertSucceeds(getDoc(doc(owner, 'videoLibraries/pending-owner/watchHistory/library-video')));
   await assertFails(getDoc(doc(stranger, 'videoLibraries/pending-owner/watchHistory/library-video')));
-  await assertFails(setDoc(doc(stranger, 'videoLibraries/stranger/watchLater/library-video'), {
+  await assertFails(setDoc(doc(stranger, 'videoLibraries/pending-owner/watchLater/library-video'), {
     postId: 'library-video', title: 'Library test video', ownerUid: 'approved-user', savedAt: serverTimestamp()
   }));
   await assertFails(setDoc(doc(owner, 'videoLibraries/pending-owner/watchLater/pending-library-video'), {
