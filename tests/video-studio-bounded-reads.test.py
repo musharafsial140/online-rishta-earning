@@ -9,6 +9,8 @@ checks = {
     "comment query reads only newest ten": "orderBy('createdAt','desc'),limit(10)" in studio,
     "newest comments render in chronological order": "commentDocs.docs.slice().reverse()" in studio,
     "own upload history is capped at twenty": "where('videoType', '==', 'upload'), orderBy('createdAt', 'desc')" in studio and "constraints.push(limit(20))" in studio,
+    "public video cards show exact subscriber aggregate totals": "getCountFromServer(subscribersRef)" in studio and "سبسکرائبرز: " in studio,
+    "subscription toggle refreshes count and accessible label": "await getCountFromServer(subscribersRef)" in studio and "aria-label" in studio,
     "subscriber total uses Firestore aggregate count instead of a capped sample": "getCountFromServer(collection(db, 'videoChannels', currentUser.uid, 'subscribers'))" in studio,
     "subscriber count label identifies the exact total": "کل سبسکرائبرز" in studio,
     "service worker cache refreshed": "rogo-shell-v30" in worker,
