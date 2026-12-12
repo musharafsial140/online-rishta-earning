@@ -83,7 +83,14 @@ try {
   await assertFails(uploadBytes(ref(publicMediaOwner, 'rishtaMedia/media-public-owner/oversized.png'),
     new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'image/png' })));
 
-  const callPhoto = ref(owner, 'callProfilePhotos/media-owner/profile-1700000000000.jpg');\n  await assertSucceeds(uploadBytes(callPhoto, image()));\n  await assertSucceeds(getBytes(ref(stranger, 'callProfilePhotos/media-owner/profile-1700000000000.jpg')));\n  await assertFails(uploadBytes(ref(stranger, 'callProfilePhotos/media-owner/profile-1700000000001.jpg'), image()));\n  await assertFails(uploadBytes(ref(owner, 'callProfilePhotos/media-owner/profile-1700000000002.svg'), new Blob(['bad'], { type: 'image/svg+xml' })));\n  await assertFails(uploadBytes(ref(owner, 'callProfilePhotos/media-owner/profile-1700000000003.png'), new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'image/png' })));\n\n  const reportVideo = ref(owner, 'rishtaReportVideos/media-owner/report-123/evidence.mp4');
+  const callPhoto = ref(owner, 'callProfilePhotos/media-owner/profile-1700000000000.jpg');
+  await assertSucceeds(uploadBytes(callPhoto, image()));
+  await assertSucceeds(getBytes(ref(stranger, 'callProfilePhotos/media-owner/profile-1700000000000.jpg')));
+  await assertFails(uploadBytes(ref(stranger, 'callProfilePhotos/media-owner/profile-1700000000001.jpg'), image()));
+  await assertFails(uploadBytes(ref(owner, 'callProfilePhotos/media-owner/profile-1700000000002.svg'), new Blob(['bad'], { type: 'image/svg+xml' })));
+  await assertFails(uploadBytes(ref(owner, 'callProfilePhotos/media-owner/profile-1700000000003.png'), new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'image/png' })));
+
+  const reportVideo = ref(owner, 'rishtaReportVideos/media-owner/report-123/evidence.mp4');
   const shortVideo = new Blob([new Uint8Array(1024)], { type: 'video/mp4' });
   await assertSucceeds(uploadBytes(reportVideo, shortVideo));
   await assertSucceeds(getBytes(reportVideo));
