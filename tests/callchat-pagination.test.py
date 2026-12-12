@@ -9,7 +9,9 @@ checks = {
     "live chat keeps only latest 100 messages": "orderBy('createdAt'),limitToLast(100)" in chat,
     "message window is disclosed to users": "تازہ ترین 100 پیغامات" in chat,
     "report minimum matches Firestore rule": "wordCount<10" in chat and "کم از کم 10 الفاظ" in chat,
-    "service worker cache version refreshed": "rogo-shell-v25" in worker,
+    "send button remains disabled after sign-out or block during a pending send": "finally{$('send').disabled=!(room&&me&&peer)}" in chat,
+
+    "service worker cache version refreshed": "rogo-shell-v26" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
 }
 failed = [name for name, passed in checks.items() if not passed]
