@@ -175,7 +175,7 @@ jobs:
           node --check public/auth-gate.js
           node --check public/earning-entry.js
           node --check public/earning-register.js
-          node --check public/earning-report.js
+          node --check public/earning-report.js public/rishta-device-notifications.js
           node --check public/language.js
           node --check public/rishta-local-backup.js
           node --check public/rishta-onboarding.js
