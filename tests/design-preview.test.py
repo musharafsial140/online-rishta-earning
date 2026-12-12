@@ -150,7 +150,7 @@ print('RoGo honest-capability audit passed.')
 assert 'id="myUid" readonly' in callchat, 'Call & Chat must show the signed-in user UID as read-only'
 assert 'id="copyMyUid"' in callchat, 'Call & Chat must provide an own-UID copy control'
 assert 'id="uidStatus"' in callchat, 'UID copy feedback must be announced accessibly'
-assert "$('myUid').value=u.uid" in callchat, 'Signed-in user UID must populate after authentication'
+assert "$('myUid').value=user.uid" in callchat and "callProfileReady=true" in callchat, 'Verified Call profile must unlock chat and populate the user UID'
 assert "$('copyMyUid').disabled=false" in callchat, 'UID copy must become available after sign-in'
 assert "navigator.clipboard.writeText(value)" in callchat, 'UID copy must use the browser clipboard when available'
 assert "$('myUid').select()" in callchat, 'UID copy must provide a manual selection fallback'
