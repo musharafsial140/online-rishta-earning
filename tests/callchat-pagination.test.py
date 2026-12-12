@@ -1,0 +1,18 @@
+from pathlib import Path
+
+chat = Path("public/callchat.html").read_text(encoding="utf-8")
+worker = Path("public/sw.js").read_text(encoding="utf-8")
+workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
+
+checks = {
+    "Firestore bounded listener helper imported": "limitToLast" in chat,
+    "live chat keeps only latest 100 messages": "orderBy('createdAt'),limitToLast(100)" in chat,
+    "message window is disclosed to users": "تازہ ترین 100 پیغامات" in chat,
+    "service worker cache version refreshed": "rogo-shell-v18" in worker,
+    "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
+}
+failed = [name for name, passed in checks.items() if not passed]
+for name, passed in checks.items():
+    print(("PASS" if passed else "FAIL") + ": " + name)
+if failed:
+    raise SystemExit("RoGo Call & Chat audit failed: " + ", ".join(failed))
