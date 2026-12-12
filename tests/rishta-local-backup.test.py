@@ -14,7 +14,7 @@ assert "format: 'rogo-rishta-profile-backup'" in source
 assert "version: 1" in source
 assert "payload?.uid !== uid" in source
 assert "file.size > 1024 * 1024" in source
-assert "payload?.profile" in source
+assert "!payload.profile" in source and "typeof payload.profile" in source
 
 # Only the explicit allowlist of profile form fields can be cached/exported.
 allowlist = source.split("const FIELD_IDS = [", 1)[1].split("];", 1)[0]
