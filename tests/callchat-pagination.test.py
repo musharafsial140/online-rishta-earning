@@ -6,7 +6,7 @@ workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 
 checks = {
     "phone OTP registration flow exists": "signInWithPhoneNumber" in chat and "RecaptchaVerifier" in chat and "confirm(otp)" in chat,
-    "Call profile is saved only after verified phone auth": "callProfiles" in chat and "user.phoneNumber" in chat,
+    "Call profile is saved only after verified phone auth": "callProfiles" in chat and "user.phoneNumber" in chat,\n    "optional profile photo is type and size checked before upload": "callProfilePhotos/" in chat and "photo.size>5*1024*1024" in chat and "image/webp" in chat,
     "chat is gated until profile is complete": "callProfileReady" in chat,
     "Firestore bounded listener helper imported": "limitToLast" in chat,
     "live chat keeps only latest 100 messages": "orderBy('createdAt'),limitToLast(100)" in chat,
@@ -14,7 +14,7 @@ checks = {
     "report minimum matches Firestore rule": "wordCount<10" in chat and "کم از کم 10 الفاظ" in chat,
     "send button remains disabled after sign-out or block during a pending send": "finally{$('send').disabled=!(room&&me&&peer)}" in chat,
 
-    "service worker cache version refreshed": "rogo-shell-v27" in worker,
+    "service worker cache version refreshed": "rogo-shell-v28" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
 }
 failed = [name for name, passed in checks.items() if not passed]
