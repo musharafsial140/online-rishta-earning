@@ -2639,7 +2639,7 @@
       (countryCities[country]||[]).forEach(name=>{const o=document.createElement('option');o.dataset.rogoValue=name;o.value=translateText(name,getLang());cityList?.append(o);});
     }
     document.querySelectorAll('datalist option[value]').forEach(option=>{const original=option.dataset.rogoValue??option.value;option.dataset.rogoValue=original;option.value=translateText(original,getLang());});
-    if(province)province.placeholder=country==='Pakistan'?'Select Province':country==='India'?'Select State':'Select Region / Province';
+    if(province){const lang=getLang();province.placeholder=lang==='ur'?(country==='Pakistan'?'صوبہ منتخب کریں':country==='India'?'ریاست منتخب کریں':'علاقہ / صوبہ منتخب کریں'):(country==='Pakistan'?'Select Province':country==='India'?'Select State':'Select Region / Province');}
   }
   const originalDocumentTitle=document.title;
   function applyLanguage(lang){
@@ -2664,6 +2664,7 @@
     document.querySelectorAll('.rogo-country-code option[data-en]').forEach(o=>{o.textContent=o.value+' '+localizedCountryName(o.dataset.iso,o.dataset.en,lang);});
     const select=document.getElementById('rogoLanguageSelect');if(select){select.value=lang;select.setAttribute('aria-label',lang==='ur'?'زبان منتخب کریں':'Choose language');}
     const legacy=document.getElementById('languageToggle');if(legacy)legacy.textContent=lang==='ur'?'English':'اردو';
+    updateCountryRegions(true);
   }
   function addSelector(){
     if(document.getElementById('rogoLanguageSelect'))return;
@@ -2694,8 +2695,10 @@
     for(const record of records) for(const node of record.addedNodes){
       if(node.nodeType===Node.TEXT_NODE){const original=node.nodeValue;node.__rogoOriginal=original;node.nodeValue=translateText(original,lang);}
       else if(node.nodeType===Node.ELEMENT_NODE&&!node.matches('script,style,[data-no-translate]')){
+        if(node.matches('[data-ur][data-en]'))node.textContent=lang==='ur'?node.dataset.ur:node.dataset.en;
         const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let child;
-        while((child=walker.nextNode())){if(child.parentElement?.closest('script,style,textarea,[data-no-translate]'))continue;const original=child.nodeValue;child.__rogoOriginal=original;child.nodeValue=translateText(original,lang);}
+        while((child=walker.nextNode())){if(child.parentElement?.closest('script,style,textarea,[data-no-translate],[data-ur][data-en]'))continue;const original=child.nodeValue;child.__rogoOriginal=original;child.nodeValue=translateText(original,lang);}
+        node.querySelectorAll?.('[data-ur][data-en]').forEach(el=>{el.textContent=lang==='ur'?el.dataset.ur:el.dataset.en;});
         node.querySelectorAll?.('[placeholder]').forEach(el=>{const original=el.getAttribute('placeholder');el.dataset.rogoPlaceholder=original;el.setAttribute('placeholder',translateText(original,lang));});
         node.querySelectorAll?.('[aria-label]').forEach(el=>{const original=el.getAttribute('aria-label');el.dataset.rogoAria=original;el.setAttribute('aria-label',translateText(original,lang));});
       }
