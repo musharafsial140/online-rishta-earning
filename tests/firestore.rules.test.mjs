@@ -567,6 +567,22 @@ try {
   await assertSucceeds(deleteDoc(doc(owner, 'videoLibraries/pending-owner/watchLater/library-video')));
   await assertFails(deleteDoc(doc(stranger, 'videoLibraries/pending-owner/watchHistory/library-video')));
 
+  // Private RoGo Video playlists: only their owner can manage them.
+  await assertSucceeds(setDoc(doc(owner, 'videoLibraries/pending-owner/playlists/my-favorites'), {
+    playlistId: 'my-favorites', title: 'My Favorites', visibility: 'private',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(owner, 'videoLibraries/pending-owner/playlists/my-favorites')));
+  await assertFails(getDoc(doc(stranger, 'videoLibraries/pending-owner/playlists/my-favorites')));
+  await assertFails(setDoc(doc(stranger, 'videoLibraries/pending-owner/playlists/other'), {
+    playlistId: 'other', title: 'Other', visibility: 'private',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'videoLibraries/pending-owner/playlists/public-list'), {
+    playlistId: 'public-list', title: 'Public', visibility: 'public',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(deleteDoc(doc(owner, 'videoLibraries/pending-owner/playlists/my-favorites')));
   console.log('PASS: profile privacy and pagination, owner edits and validation, admin review, private report creation and replies, deposit claim uniqueness, chat participant privacy and blocking, approved-profile chat access, referral attribution, and tutorial visibility rules.');
 } finally {
   await testEnv.cleanup();
