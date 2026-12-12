@@ -205,7 +205,12 @@ async function openPublicChannel(ownerUid) {
     }
     const matching=[...document.querySelectorAll('#rogoNativeVideoFeed .vcard')].filter(card=>card.dataset.ownerUid===ownerUid);
     if(!matching.length)videos.append(el('p','اس وقت اس چینل کی مزید لوڈ شدہ ویڈیوز موجود نہیں۔'));
-    matching.forEach(card=>videos.append(card.cloneNode(true)));
+    matching.forEach(card=>{
+      const row=el('article',undefined,'vcard'),heading=card.querySelector('h3')?.textContent||'RoGo Video';
+      row.append(el('h4',heading));
+      const open=el('button','ویڈیو فیڈ میں دیکھیں');open.type='button';open.onclick=()=>{page.hidden=true;card.scrollIntoView({behavior:'smooth',block:'center'});};
+      row.append(open);videos.append(row);
+    });
   }catch(error){console.error('Public channel page failed:',error);status.textContent='چینل لوڈ نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}
 }
 function applyVideoFilters() {
