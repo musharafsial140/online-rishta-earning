@@ -206,6 +206,14 @@ try {
   }));
   await assertSucceeds(getDoc(doc(stranger, 'videoChannels/pending-owner')));
   await assertSucceeds(getDoc(doc(stranger, 'videoChannels/pending-owner/subscribers/stranger')));
+  await assertFails(setDoc(doc(owner, 'videoChannels/pending-owner/subscribers/forged-subscriber'), {
+    uid: 'stranger', createdAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(doc(stranger, 'videoChannels/pending-owner/subscribers/stranger'), {
+    uid: 'pending-owner'
+  }));
+  await assertSucceeds(deleteDoc(doc(stranger, 'videoChannels/pending-owner/subscribers/stranger')));
+  await assertFails(deleteDoc(doc(owner, 'videoChannels/pending-owner/subscribers/stranger')));
   await assertFails(setDoc(doc(owner, 'videoPosts/external-link'), {
     uid: 'pending-owner', title: 'External link', videoUrl: 'https://youtu.be/abcdefg',
     caption: '', status: 'pending', createdAt: serverTimestamp()
