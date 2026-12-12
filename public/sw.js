@@ -31,7 +31,7 @@ const APP_SHELL = [
   '/earning-register.html',
   '/earning-register.js',
   '/earning-report.html',
-  '/earning-report.js',
+  '/earning-report.js', '/rishta-device-notifications.js',
   '/deposit.html',
   '/video.html',
   '/video-studio.js',
