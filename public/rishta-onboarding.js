@@ -23,7 +23,7 @@
     <div class="eyebrow">ROGO RISHTA</div>
     <h1 data-ur="رشتہ بھی، اعتماد بھی" data-en="Meaningful matches, with trust">رشتہ بھی، اعتماد بھی</h1>
     <p data-ur="RoGo Rishta میں خوش آمدید۔ شروع کرنے سے پہلے آپ چاہیں تو اپنی موجودہ لوکیشن کی اجازت دے سکتے ہیں، تاکہ ملک، صوبہ، ضلع اور شہر خود بھرنے میں مدد ملے۔" data-en="Welcome to RoGo Rishta. Before you begin, you can allow location access to help fill in your country, region, district and city.">RoGo Rishta میں خوش آمدید۔ شروع کرنے سے پہلے آپ چاہیں تو اپنی موجودہ لوکیشن کی اجازت دے سکتے ہیں، تاکہ ملک، صوبہ، ضلع اور شہر خود بھرنے میں مدد ملے۔</p>
-    <p class="welcome-note" data-ur="لوکیشن کی اجازت آپ کی مرضی ہے۔ اجازت دینے پر براؤزر پوچھے گا؛ موبائل کی Location سروس خود آن نہیں کی جا سکتی۔ آپ بعد میں شہر اور باقی معلومات خود تبدیل کر سکتے ہیں۔" data-en="Location access is optional. Your browser will ask for permission; a website cannot switch your phone's Location service on. You can edit your city and other details at any time.">لوکیشن کی اجازت آپ کی مرضی ہے۔ اجازت دینے پر براؤزر پوچھے گا؛ موبائل کی Location سروس خود آن نہیں کی جا سکتی۔ آپ بعد میں شہر اور باقی معلومات خود تبدیل کر سکتے ہیں۔</p>
+    <p class="welcome-note" data-ur="لوکیشن کی اجازت آپ کی مرضی ہے۔ اجازت دینے پر براؤزر پوچھے گا؛ موبائل کی Location سروس خود آن نہیں کی جا سکتی۔ مقام کے نقاط OpenStreetMap کی سروس کو پتے میں تبدیل کرنے کے لیے بھیجے جائیں گے۔ آپ بعد میں شہر اور باقی معلومات خود تبدیل کر سکتے ہیں۔" data-en="Location access is optional. Your browser will ask for permission; a website cannot switch your phone's Location service on. Coordinates are sent to OpenStreetMap's service to look up the address. You can edit your city and other details at any time.">لوکیشن کی اجازت آپ کی مرضی ہے۔ اجازت دینے پر براؤزر پوچھے گا؛ موبائل کی Location سروس خود آن نہیں کی جا سکتی۔ آپ بعد میں شہر اور باقی معلومات خود تبدیل کر سکتے ہیں۔</p>
     <button id="rishtaGetStarted" type="button" data-ur="شروع کریں" data-en="Get Started">شروع کریں</button>
     <p id="rishtaWelcomeStatus" class="status-message" role="status" aria-live="polite"></p>
   `;
@@ -42,8 +42,9 @@
     setIfBlank('country', address.country);
     setIfBlank('province', address.state || address.region);
     setIfBlank('district', address.county || address.state_district || address.city_district);
-    setIfBlank('city', address.city || address.town || address.village || address.municipality || address.hamlet);
+    setIfBlank('city', address.city || address.town || address.municipality || address.village || address.hamlet);
     setIfBlank('adda', address.suburb || address.neighbourhood || address.quarter);
+    setIfBlank('chak', address.village || address.hamlet || address.locality);
   }
   function reverseGeocode(position) {
     const { latitude, longitude } = position.coords;
