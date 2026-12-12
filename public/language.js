@@ -1107,8 +1107,11 @@
   }
   const originalDocumentTitle=document.title;
   function applyLanguage(lang){
-    document.title=translateText(originalDocumentTitle,lang);
     if(!langs.includes(lang)) lang='ur';
+    const title=document.querySelector('title');
+    document.title=title?.dataset[lang]||translateText(originalDocumentTitle,lang);
+    const description=document.querySelector('meta[name="description"]');
+    if(description){const localized=description.dataset[lang];if(localized)description.content=localized;}
     localStorage.setItem('rogoLanguage',lang);
     document.documentElement.lang=lang;
     document.documentElement.dir=lang==='ur'?'rtl':'ltr';
@@ -1123,13 +1126,13 @@
     document.querySelectorAll('datalist option[value]').forEach(option=>{const original=option.dataset.rogoValue??option.value;option.dataset.rogoValue=original;option.value=translateText(original,lang);});
     document.querySelectorAll('#country option[data-en]').forEach(option=>{option.textContent=localizedCountryName(option.dataset.iso,option.dataset.en,lang);});
     document.querySelectorAll('.rogo-country-code option[data-en]').forEach(o=>{o.textContent=o.value+' '+localizedCountryName(o.dataset.iso,o.dataset.en,lang);});
-    const select=document.getElementById('rogoLanguageSelect');if(select)select.value=lang;
+    const select=document.getElementById('rogoLanguageSelect');if(select){select.value=lang;select.setAttribute('aria-label',lang==='ur'?'زبان منتخب کریں':'Choose language');}
     const legacy=document.getElementById('languageToggle');if(legacy)legacy.textContent=lang==='ur'?'English':'اردو';
   }
   function addSelector(){
     if(document.getElementById('rogoLanguageSelect'))return;
     const host=document.querySelector('.header-actions')||document.querySelector('header')||document.body;
-    const select=document.createElement('select');select.id='rogoLanguageSelect';select.className='rogo-language-select';select.setAttribute('aria-label','Choose language');
+    const select=document.createElement('select');select.id='rogoLanguageSelect';select.className='rogo-language-select';select.setAttribute('aria-label',getLang()==='ur'?'زبان منتخب کریں':'Choose language');select.dir='ltr';
     langs.forEach(lang=>{const option=document.createElement('option');option.value=lang;option.textContent=labels[lang];select.append(option);});
     select.addEventListener('change',()=>applyLanguage(select.value));
     host.append(select);
@@ -1147,6 +1150,7 @@
       input.dataset.countrySelectId=select.id='rogoCountry_'+Math.random().toString(36).slice(2,8);
     });
   }
+  window.rogoSetLanguage=applyLanguage;
   addSelector();applyLanguage(getLang());setupCountryCodes();setupCountrySelector();
   const observer=new MutationObserver(records=>{
     setupCountryCodes();setupCountrySelector();
