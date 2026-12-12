@@ -19,6 +19,7 @@ This checklist covers the first screen, language toggle, and optional location h
 | Device Location is switched off | Browser may report unavailable location; app must not claim it can turn the phone setting on. |
 | Slow/no internet during reverse lookup | Form remains usable; location suggestion may fail without blocking registration. |
 | Existing city/region manually entered | Automatic suggestions must not overwrite the user's non-empty values. |
+| Manually choose a country (including Pakistan) before location lookup completes | The automatic suggestion must not replace the country the user selected. |
 | Change the suggested city | User-entered value remains editable and is submitted as entered. |
 | Use My Current Location on the form | Button disables while lookup is running and becomes available again after success/failure. |
 | Reload after update | New service-worker shell is installed; if an old screen remains, close/reopen the tab or refresh after the worker activates. |
