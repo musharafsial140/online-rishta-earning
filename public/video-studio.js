@@ -230,15 +230,15 @@ async function loadNativeFeed(feed, mine, append = false) {
       } catch { card.append(el('p', 'یہ ویڈیو فی الحال دستیاب نہیں۔')); }
       if(currentUser){
         const likeRef=doc(db,'videoPosts',item.id,'likes',currentUser.uid);
-        const [liked,likeDocs,commentDocs]=await Promise.all([
+        const [liked,likeCountSnap,commentDocs]=await Promise.all([
           getDoc(likeRef),
-          getDocs(query(collection(db,'videoPosts',item.id,'likes'),limit(500))),
+          getCountFromServer(collection(db,'videoPosts',item.id,'likes')),
           getDocs(query(collection(db,'videoPosts',item.id,'comments'),orderBy('createdAt','desc'),limit(10)))
         ]);
-        const likeCountLabel=likeDocs.size>=500?'500+':String(likeDocs.size);
-        const likeButton=el('button',(liked.exists()?'♥ پسندیدہ':'♡ پسند کریں')+' · '+likeCountLabel);
+        let likeCount=likeCountSnap.data().count;
+        const likeButton=el('button',(liked.exists()?'♥ پسندیدہ':'♡ پسند کریں')+' · '+likeCount);
         likeButton.type='button';
-        likeButton.onclick=async()=>{likeButton.disabled=true;try{const now=await getDoc(likeRef);if(now.exists())await deleteDoc(likeRef);else await setDoc(likeRef,{uid:currentUser.uid,createdAt:serverTimestamp()});likeButton.textContent=(now.exists()?'♡ پسند کریں':'♥ پسندیدہ')+' · '+(likeDocs.size>=500?'500+':String(likeDocs.size+(now.exists()?-1:1)))}catch(error){console.error('Like action failed:',error)}finally{likeButton.disabled=false}};
+        likeButton.onclick=async()=>{likeButton.disabled=true;try{const now=await getDoc(likeRef);if(now.exists()){await deleteDoc(likeRef);likeCount=Math.max(0,likeCount-1)}else{await setDoc(likeRef,{uid:currentUser.uid,createdAt:serverTimestamp()});likeCount+=1}likeButton.textContent=(now.exists()?'♡ پسند کریں':'♥ پسندیدہ')+' · '+likeCount}catch(error){console.error('Like action failed:',error);likeButton.textContent='دوبارہ کوشش کریں'}finally{likeButton.disabled=false}};
         card.append(likeButton);
         const comments=el('section'); comments.className='rogo-video-comments';
         comments.append(el('h4','تبصرے · '+commentDocs.size));
