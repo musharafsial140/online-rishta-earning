@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/rishta-photo-preview]
+    branches: [main, feature/global-rogo-rollout]
 
 permissions:
   contents: read
