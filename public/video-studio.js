@@ -75,6 +75,13 @@ function buildStudio() {
   const mineTitle = el('h2', 'میری اپلوڈز');
   const mine = el('div'); mine.id = 'rogoNativeVideoMine';
   panel.append(channelBox,titleLabel,title,formatLabel,format,categoryLabel,category,aiLabel,aiGeneratedWrap,aiVoiceWrap,aiEditedWrap,aiThumbnailWrap,captionLabel,caption,fileLabel,file,submit,progress,status,feedTitle,feedSearch,feedFilter,categoryFilter,aiFilter,feed,mineTitle,mine);
+  const channelPage=el('section',undefined,'card');channelPage.id='rogoPublicChannelPage';channelPage.hidden=true;
+  const channelPageTitle=el('h2','RoGo Channel');const channelPageStatus=el('p','چینل لوڈ ہو رہا ہے…');channelPageStatus.setAttribute('role','status');
+  const channelPageAbout=el('p');const channelPageStats=el('p');const channelPageSubscribe=el('button','Subscribe');channelPageSubscribe.type='button';channelPageSubscribe.hidden=true;
+  const channelPageVideos=el('div');channelPageVideos.className='vgrid';
+  const channelPageBack=el('button','تمام ویڈیوز پر واپس جائیں');channelPageBack.type='button';channelPageBack.onclick=()=>{channelPage.hidden=true;feedTitle.scrollIntoView({behavior:'smooth',block:'start'});};
+  channelPage.append(channelPageBack,channelPageTitle,channelPageStatus,channelPageAbout,channelPageStats,channelPageSubscribe,el('h3','چینل کی ویڈیوز'),channelPageVideos);
+  panel.append(channelPage);
   const library=el('section',undefined,'card');library.id='rogoVideoLibrary';
   library.append(el('h2','آپ کی ویڈیو لائبریری'));
   const libraryTabs=el('div');libraryTabs.className='rogo-video-library-tabs';
@@ -177,6 +184,30 @@ function buildStudio() {
   return { feed, mine, channelName, handle, description, channelStats };
 }
 
+async function openPublicChannel(ownerUid) {
+  const page=document.getElementById('rogoPublicChannelPage'),title=page?.querySelector('h2'),status=page?.querySelector('[role="status"]'),about=page?.querySelectorAll('p')[1],stats=page?.querySelectorAll('p')[2],subscribe=page?.querySelector('button.rogo-channel-subscribe'),videos=page?.querySelector('.vgrid');
+  if(!page||!ownerUid)return;
+  page.hidden=false;page.scrollIntoView({behavior:'smooth',block:'start'});
+  title.textContent='RoGo Channel';status.textContent='چینل کی معلومات لوڈ ہو رہی ہیں…';about.textContent='';stats.textContent='';videos.replaceChildren();
+  const subButton=page.querySelector('button:nth-of-type(2)');subButton.hidden=true;subButton.classList.add('rogo-channel-subscribe');
+  try{
+    const snap=await getDoc(doc(db,'videoChannels',ownerUid));
+    if(!snap.exists()){status.textContent='یہ چینل دستیاب نہیں۔';return}
+    const channel=snap.data();title.textContent=channel.channelName||'RoGo Channel';
+    status.textContent='@'+(channel.handle||'');about.textContent=channel.description||'اس چینل کا تعارف موجود نہیں۔';
+    const count=await getCountFromServer(collection(db,'videoChannels',ownerUid,'subscribers'));
+    stats.textContent='سبسکرائبرز: '+count.data().count;
+    if(currentUser&&currentUser.uid!==ownerUid){
+      const ref=doc(db,'videoChannels',ownerUid,'subscribers',currentUser.uid);
+      const refresh=async()=>{const exists=(await getDoc(ref)).exists();subButton.textContent=exists?'Subscribed':'Subscribe';subButton.hidden=false;};
+      await refresh();
+      subButton.onclick=async()=>{subButton.disabled=true;try{const exists=(await getDoc(ref)).exists();if(exists)await deleteDoc(ref);else await setDoc(ref,{uid:currentUser.uid,createdAt:serverTimestamp()});await refresh();const next=await getCountFromServer(collection(db,'videoChannels',ownerUid,'subscribers'));stats.textContent='سبسکرائبرز: '+next.data().count;subscriberCountCache.set(ownerUid,next.data().count);}catch(error){console.error('Channel subscribe failed:',error);status.textContent='Subscribe اپڈیٹ نہیں ہوا؛ دوبارہ کوشش کریں۔'}finally{subButton.disabled=false};};
+    }
+    const matching=[...document.querySelectorAll('#rogoNativeVideoFeed .vcard')].filter(card=>card.dataset.ownerUid===ownerUid);
+    if(!matching.length)videos.append(el('p','اس وقت اس چینل کی مزید لوڈ شدہ ویڈیوز موجود نہیں۔'));
+    matching.forEach(card=>videos.append(card.cloneNode(true)));
+  }catch(error){console.error('Public channel page failed:',error);status.textContent='چینل لوڈ نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}
+}
 function applyVideoFilters() {
   const search = document.getElementById('rogoVideoFeedSearch')?.value.trim().toLowerCase() || '';
   const format = document.getElementById('rogoVideoFeedFilter')?.value || 'all';
@@ -216,7 +247,8 @@ async function loadNativeFeed(feed, mine, append = false) {
         if (channelSnap.exists()) {
           const channel = channelSnap.data();
           card.dataset.videoSearch = ((card.dataset.videoSearch || '') + ' ' + (channel.channelName || '') + ' ' + (channel.handle || '')).toLowerCase();
-          card.append(el('p', 'چینل: ' + channel.channelName + ' · @' + channel.handle));
+          const channelOpen=el('button','چینل دیکھیں: '+channel.channelName+' · @'+channel.handle);channelOpen.type='button';channelOpen.className='rogo-channel-open';channelOpen.onclick=()=>void openPublicChannel(v.uid);
+          card.append(channelOpen);
           const subscribersRef = collection(db, 'videoChannels', v.uid, 'subscribers');
           const subscriberLabel = el('p', 'سبسکرائبرز: شمار ہو رہے ہیں…');
           card.append(subscriberLabel);
