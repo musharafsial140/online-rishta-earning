@@ -46,6 +46,8 @@ assert 'id="installHub"' in home, 'All-in-One install control is missing'
 assert 'id="report"' in home and 'id="sendReport"' in home, 'Public problem report form is missing'
 assert 'id="prayerTimes"' in home and 'api.aladhan.com' in home, 'Prayer times must be location-aware'
 assert 'publicPromotions' in home and 'promotion.html' in home, 'Promotion feed and plan link are missing'
+assert "where('status','==','active'),limit(20)" in home, 'Public promotion feed must have a bounded read'
+
 for forbidden in ['id="signup"', 'id="login"', 'id="password"', 'id="account"']:
     assert forbidden not in home, 'All-in-One must not contain registration/login UI: ' + forbidden
 for target in ['rishta.html', 'earning.html', 'video.html', 'callchat.html']:
