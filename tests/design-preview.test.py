@@ -89,7 +89,7 @@ for field in ['province', 'district', 'city', 'chak', 'education', 'profession']
     assert f'id="{field}"' in rishta, f'rishta is missing {field}'
 assert 'id="province" maxlength="80" list="provinceOptions"' in rishta and 'id="district" maxlength="80" list="districtOptions"' in rishta, 'Rishta province and district must support searchable suggestions and custom entries'
 assert "southAsia=['PK','IN'].includes(iso)" in rishta and 'id="cityOptions"' in rishta, 'Pakistan and India must collect province, district and city'
-assert '<input id="city" maxlength="80" required' in rishta and 'populateProfileCountries()' in rishta and 'getCountries()' in rishta, 'Rishta must support global countries and free-text city locations'
+assert '<input id="city" maxlength="80" list="cityOptions" required' in rishta and 'populateProfileCountries()' in rishta and 'getCountries()' in rishta, 'Rishta must support global countries and searchable city suggestions'
 assert 'id="filterCountry"' in rishta and "profile.country||''" in rishta, 'Approved Rishta directory must filter global profiles by country'
 locations = json.loads((ROOT / 'data' / 'pakistan-admin-divisions.json').read_text(encoding='utf-8'))
 assert len(locations['provinces']) == 7 and sum(len(p['districts']) for p in locations['provinces']) == 160 and sum(len(d['tehsils']) for p in locations['provinces'] for d in p['districts']) == 577, 'Pakistan master location list must contain all provinces, districts, and tehsils'
