@@ -295,6 +295,17 @@ async function loadOwnChannel() {
 const ui = buildStudio();
 onAuthStateChanged(auth, user => {
   currentUser = user;
+  if (!user && ui) {
+    ui.mine.replaceChildren();
+    ui.channelName.value = '';
+    ui.handle.value = '';
+    ui.description.value = '';
+    ui.channelStats.textContent = '';
+    const status = document.getElementById('rogoChannelStatus');
+    if (status) status.textContent = 'چینل بنانے کے لیے لاگ اِن کریں۔';
+    ownCursor = null;
+    ownHasMore = true;
+  }
   void loadOwnChannel();
   if (ui) void loadNativeFeed(ui.feed, ui.mine);
 });
