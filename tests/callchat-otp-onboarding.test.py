@@ -13,7 +13,7 @@ checks = {
     "number cannot silently change after SMS is sent": "getFullPhone()!==pendingPhoneE164" in page,
     "profile save requires verified phone": "if(!user?.phoneNumber)" in page,
     "profile name is validated before save": "name.length<2||name.length>60" in page,
-    "profile step is shown after OTP verification": "موبائل نمبر کامیابی سے Verify ہوگیا۔ پروفائل مکمل کریں۔" in page,
+    "profile step is shown after OTP verification": "موبائل نمبر کی کامیابی سے تصدیق ہوگئی۔ پروفائل مکمل کریں۔" in page,
     "resend SMS has a cooldown": "Date.now()+30000" in page,
     "OTP status is accessible": 'id="phoneSignupStatus" role="status" aria-live="polite"' in page,
 }
