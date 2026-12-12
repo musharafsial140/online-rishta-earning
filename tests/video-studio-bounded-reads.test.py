@@ -12,6 +12,9 @@ checks = {
     "subscriber count query is capped": "collection(db, 'videoChannels', currentUser.uid, 'subscribers'), limit(500)" in studio,
     "subscriber cap is disclosed as 500 plus": "'500+'" in studio,
     "service worker cache refreshed": "rogo-shell-v20" in worker,
+    "own uploads have independent cursor pagination": "async function loadOwnUploads(mine, append = false)" in studio and "if (ownCursor) constraints.push(startAfter(ownCursor))" in studio and "constraints.push(limit(20))" in studio,
+    "feed pagination does not duplicate own upload history": "if (!append) await loadOwnUploads(mine, false);" in studio,
+    "own uploads expose a load-more control": "مزید اپلوڈز دیکھیں" in studio and "rogo-own-load-more" in studio,
     "creator studio audit runs in CI": "tests/video-studio-bounded-reads.test.py" in workflow,
 }
 failed = [name for name, passed in checks.items() if not passed]
