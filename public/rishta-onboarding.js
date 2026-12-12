@@ -1,0 +1,129 @@
+// RoGo Rishta first-run welcome and consent-based location helper.
+(() => {
+  const main = document.querySelector('main.wrap');
+  if (!main || document.getElementById('rishtaWelcome')) return;
+  const t = (ur, en) => localStorage.getItem('rogoLanguage') === 'en' ? en : ur;
+  const style = document.createElement('style');
+  style.textContent = `
+    main.rogo-start-locked > :not(#rishtaWelcome) { display: none !important; }
+    #rishtaWelcome { margin: 22px auto; max-width: 760px; text-align: center; padding: clamp(24px,5vw,44px); border: 1px solid #f0b8d4; border-radius: 22px; background: linear-gradient(145deg,#fff7fb,#fff 65%,#fdf0f7); box-shadow: 0 16px 42px rgba(122,35,83,.09); }
+    #rishtaWelcome .welcome-mark { width: 68px; height: 68px; margin: 0 auto 14px; display:grid; place-items:center; border-radius:22px; background:#f8d7e8; color:#a32666; font-size:38px; }
+    #rishtaWelcome h1 { margin: 8px 0 12px; }
+    #rishtaWelcome p { line-height:1.8; }
+    #rishtaWelcome .welcome-note { padding:12px 14px; border-radius:12px; background:#fff; border:1px solid #f3d9e6; font-size:.94rem; }
+    #rishtaWelcome button { min-width:190px; margin-top:12px; }
+    .rogo-location-action { margin: 8px 0 14px; }
+  `;
+  document.head.append(style);
+  const welcome = document.createElement('section');
+  welcome.id = 'rishtaWelcome';
+  welcome.className = 'card';
+  welcome.innerHTML = `
+    <div class="welcome-mark" aria-hidden="true">♡</div>
+    <div class="eyebrow">ROGO RISHTA</div>
+    <h1 data-ur="رشتہ بھی، اعتماد بھی" data-en="Meaningful matches, with trust">رشتہ بھی، اعتماد بھی</h1>
+    <p data-ur="RoGo Rishta میں خوش آمدید۔ شروع کرنے سے پہلے آپ چاہیں تو اپنی موجودہ لوکیشن کی اجازت دے سکتے ہیں، تاکہ ملک، صوبہ، ضلع اور شہر خود بھرنے میں مدد ملے۔" data-en="Welcome to RoGo Rishta. Before you begin, you can allow location access to help fill in your country, region, district and city.">RoGo Rishta میں خوش آمدید۔ شروع کرنے سے پہلے آپ چاہیں تو اپنی موجودہ لوکیشن کی اجازت دے سکتے ہیں، تاکہ ملک، صوبہ، ضلع اور شہر خود بھرنے میں مدد ملے۔</p>
+    <p class="welcome-note" data-ur="لوکیشن کی اجازت آپ کی مرضی ہے۔ اجازت دینے پر براؤزر پوچھے گا؛ موبائل کی Location سروس خود آن نہیں کی جا سکتی۔ آپ بعد میں شہر اور باقی معلومات خود تبدیل کر سکتے ہیں۔" data-en="Location access is optional. Your browser will ask for permission; a website cannot switch your phone's Location service on. You can edit your city and other details at any time.">لوکیشن کی اجازت آپ کی مرضی ہے۔ اجازت دینے پر براؤزر پوچھے گا؛ موبائل کی Location سروس خود آن نہیں کی جا سکتی۔ آپ بعد میں شہر اور باقی معلومات خود تبدیل کر سکتے ہیں۔</p>
+    <button id="rishtaGetStarted" type="button" data-ur="شروع کریں" data-en="Get Started">شروع کریں</button>
+    <p id="rishtaWelcomeStatus" class="status-message" role="status" aria-live="polite"></p>
+  `;
+  main.prepend(welcome);
+  main.classList.add('rogo-start-locked');
+
+  function applyAddress(address) {
+    if (!address) return;
+    const setIfBlank = (id, value) => {
+      const field = document.getElementById(id);
+      if (field && !field.value.trim() && value) {
+        field.value = value;
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    };
+    setIfBlank('country', address.country);
+    setIfBlank('province', address.state || address.region);
+    setIfBlank('district', address.county || address.state_district || address.city_district);
+    setIfBlank('city', address.city || address.town || address.village || address.municipality || address.hamlet);
+    setIfBlank('adda', address.suburb || address.neighbourhood || address.quarter);
+  }
+  function reverseGeocode(position) {
+    const { latitude, longitude } = position.coords;
+    const url = new URL('https://nominatim.openstreetmap.org/reverse');
+    url.search = new URLSearchParams({ format: 'jsonv2', lat: String(latitude), lon: String(longitude), zoom: '10', addressdetails: '1', 'accept-language': 'en' }).toString();
+    return fetch(url, { headers: { Accept: 'application/json' } }).then(response => {
+      if (!response.ok) throw new Error('Location lookup unavailable');
+      return response.json();
+    }).then(data => data.address || {});
+  }
+  function getLocation() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error('Geolocation is not supported'));
+      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+    });
+  }
+  async function locate(statusElement) {
+    statusElement.textContent = t('لوکیشن حاصل کی جا رہی ہے…', 'Getting your location…');
+    try {
+      const position = await getLocation();
+      const address = await reverseGeocode(position);
+      sessionStorage.setItem('rogoRishtaSuggestedLocation', JSON.stringify(address));
+      applyAddress(address);
+      statusElement.textContent = t('لوکیشن مل گئی۔ شہر اور باقی معلومات آپ تبدیل کر سکتے ہیں۔', 'Location found. You can edit your city and other details.');
+      return true;
+    } catch (error) {
+      const denied = error?.code === 1;
+      statusElement.textContent = denied
+        ? t('لوکیشن کی اجازت نہیں ملی۔ آپ دستی طور پر شہر اور علاقہ درج کر سکتے ہیں۔', 'Location permission was not granted. You can enter your city and region manually.')
+        : t('لوکیشن دستیاب نہیں۔ موبائل کی Location سروس چیک کریں یا معلومات خود درج کریں۔', 'Location is unavailable. Check your phone Location service or enter the details manually.');
+      return false;
+    }
+  }
+  const start = document.getElementById('rishtaGetStarted');
+  start.addEventListener('click', async () => {
+    start.disabled = true;
+    await locate(document.getElementById('rishtaWelcomeStatus'));
+    main.classList.remove('rogo-start-locked');
+    welcome.hidden = true;
+    start.disabled = false;
+  });
+
+  const profilePanel = document.getElementById('profilePanel');
+  const applySaved = () => {
+    try {
+      const address = JSON.parse(sessionStorage.getItem('rogoRishtaSuggestedLocation') || 'null');
+      applyAddress(address);
+    } catch (_) {}
+  };
+  if (profilePanel) new MutationObserver(applySaved).observe(profilePanel, { attributes: true, attributeFilter: ['hidden'] });
+  applySaved();
+
+  const city = document.getElementById('city');
+  if (city?.parentElement && !document.getElementById('rishtaUseLocation')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'rishtaUseLocation';
+    button.className = 'button-outline rogo-location-action';
+    button.textContent = t('میری موجودہ لوکیشن استعمال کریں', 'Use My Current Location');
+    const status = document.createElement('p');
+    status.id = 'rishtaLocationStatus';
+    status.className = 'status-message';
+    status.setAttribute('role', 'status');
+    city.parentElement.append(button, status);
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      await locate(status);
+      button.disabled = false;
+    });
+  }
+  // Keep the welcome screen and its labels in the selected app language.
+  const languageObserver = new MutationObserver(() => {
+    const lang = localStorage.getItem('rogoLanguage') === 'en' ? 'en' : 'ur';
+    welcome.querySelectorAll('[data-ur][data-en]').forEach(el => { el.textContent = el.dataset[lang]; });
+    const locationButton = document.getElementById('rishtaUseLocation');
+    if (locationButton) locationButton.textContent = t('میری موجودہ لوکیشن استعمال کریں', 'Use My Current Location');
+  });
+  languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  languageObserver.observe(document.body, { childList: true, subtree: true });
+  languageObserver.callback?.();
+  const lang = localStorage.getItem('rogoLanguage') === 'en' ? 'en' : 'ur';
+  welcome.querySelectorAll('[data-ur][data-en]').forEach(el => { el.textContent = el.dataset[lang]; });
+})();
