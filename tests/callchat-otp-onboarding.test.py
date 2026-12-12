@@ -9,6 +9,7 @@ checks = {
     "new OTP is sent with Firebase phone auth": "signInWithPhoneNumber(auth,fullPhone,phoneVerifier)" in page,
     "existing email account can link a verified phone": "linkWithPhoneNumber(auth.currentUser,fullPhone,phoneVerifier)" in page,
     "OTP must contain six digits": "!/^\\d{6}$/.test(otp)" in page,
+    "international calling code regex accepts plus-prefixed digits": "!/^\\+[1-9][0-9]{0,5}$/.test(code)" in page,
     "number cannot silently change after SMS is sent": "getFullPhone()!==pendingPhoneE164" in page,
     "profile save requires verified phone": "if(!user?.phoneNumber)" in page,
     "profile name is validated before save": "name.length<2||name.length>60" in page,
