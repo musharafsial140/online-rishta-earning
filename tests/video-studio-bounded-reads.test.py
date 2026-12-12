@@ -15,6 +15,7 @@ checks = {
     "own uploads have independent cursor pagination": "async function loadOwnUploads(mine, append = false)" in studio and "if (ownCursor) constraints.push(startAfter(ownCursor))" in studio and "constraints.push(limit(20))" in studio,
     "feed pagination does not duplicate own upload history": "if (!append) await loadOwnUploads(mine, false);" in studio,
     "own uploads expose a load-more control": "مزید اپلوڈز دیکھیں" in studio and "rogo-own-load-more" in studio,
+    "sign-out clears private creator data": "if (!user && ui)" in studio and "ui.mine.replaceChildren()" in studio and "ui.channelName.value = ''" in studio,
     "creator studio audit runs in CI": "tests/video-studio-bounded-reads.test.py" in workflow,
 }
 failed = [name for name, passed in checks.items() if not passed]
