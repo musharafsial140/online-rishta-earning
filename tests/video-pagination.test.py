@@ -3,6 +3,7 @@ from pathlib import Path
 video = Path("public/video.html").read_text(encoding="utf-8")
 
 checks = {
+    "video report minimum matches Firestore rule": "wordCount<10" in video and "کم از کم 10 الفاظ" in video,
     "bounded page size": "const PAGE_SIZE=20" in video,
     "Firestore limit applied to public feed": "orderBy('createdAt','desc'),limit(PAGE_SIZE)" in video,
     "public feed uses cursor pagination": "startAfter(feedCursor)" in video,
