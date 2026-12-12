@@ -5,7 +5,22 @@
 <meta name="theme-color" content="#fce7f3"><meta name="description" content="RoGo Rishta — منظور شدہ رشتہ پروفائلز اور محفوظ اکاؤنٹ">
 <title data-ur="RoGo Rishta App" data-en="RoGo Rishta App">RoGo Rishta App</title><link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest-rishta.webmanifest"><link rel="apple-touch-icon" href="/icons/rishta.svg">
-<style>.required-star{color:#111!important;font-weight:800;margin-inline-start:2px}.field-help{color:#555}.media-privacy-panel{display:grid;gap:10px;padding:16px;margin:18px 0;border:1px solid #e5b7d1;border-radius:14px;background:#fff8fc}.media-privacy-panel h3{margin:0}.rishta-public-media{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin-top:10px;background:#f5f5f5}.search-profile-card video{width:100%}</style>
+<style>.required-star{color:#111!important;font-weight:800;margin-inline-start:2px}.field-help{color:#555}.media-privacy-panel{display:grid;gap:10px;padding:16px;margin:18px 0;border:1px solid #e5b7d1;border-radius:14px;background:#fff8fc}.media-privacy-panel h3{margin:0}.rishta-public-media{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin-top:10px;background:#f5f5f5}.search-profile-card video{width:100%}
+/* Step-by-step profile builder */
+#profilePanel .rishta-wizard-head{padding:16px;border:1px solid #f0c9df;border-radius:16px;background:linear-gradient(135deg,#fff8fc,#fff);margin:14px 0}
+#profilePanel .rishta-progress{height:8px;background:#f5dce9;border-radius:20px;overflow:hidden;margin:12px 0}
+#profilePanel .rishta-progress>span{display:block;height:100%;width:25%;background:linear-gradient(90deg,#c43d86,#ec82b8);transition:width .2s}
+#profilePanel .rishta-step-dots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#profilePanel .rishta-step-dots span{font-size:12px;text-align:center;padding:7px 3px;border-radius:9px;background:#f8edf3;color:#775269}
+#profilePanel .rishta-step-dots span[aria-current=step]{background:#c43d86;color:white;font-weight:800}
+#profilePanel .rishta-step-pane{padding:8px 0}
+#profilePanel .rishta-step-pane[hidden]{display:none!important}
+#profilePanel .rishta-step-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0}
+#profilePanel .rishta-step-actions button{background:#bd3d82;border-color:#bd3d82}
+#profilePanel .rishta-step-actions button.secondary{background:#fff;color:#87315e;border-color:#e7b8d0}
+#profilePanel .required-star{color:#c43d86!important}
+@media(max-width:520px){#profilePanel .rishta-step-dots span{font-size:10px;padding:6px 2px}}
+</style>
 </head>
 <body class="rogo-rishta-page">
 <header class="site-header"><div class="wrap header-inner"><a class="brand" href="rishta.html"><span class="brand-mark">♡</span><span><strong data-no-translate>RoGo Rishta App</strong><small>SAFE MATCHING · ADULTS 18+</small></span></a><div class="header-actions"><button id="installRishta" type="button" hidden>ایپ انسٹال کریں</button><a class="btn button-outline" href="index.html">مرکزی RoGo</a></div></div></header>
@@ -392,4 +407,55 @@ $('loadMoreProfiles').onclick=()=>loadApprovedProfiles(false);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script><script src="country-codes.js"></script><script type="module" src="tutorials.js"></script><script src="rishta-local-backup.js" defer></script><script src="language.js" defer></script><script type="module" src="rishta-onboarding.js"></script>
 
+
+<script>
+/* Accessible four-stage Rishta profile wizard; all original fields and save handlers stay intact. */
+document.addEventListener('DOMContentLoaded',()=>{
+ const panel=document.getElementById('profilePanel');
+ const grid=panel?.querySelector('.form-grid');
+ if(!panel||!grid||panel.dataset.wizardReady==='1')return;
+ const fields=[...grid.children];
+ if(fields.length<14)return;
+ panel.dataset.wizardReady='1';
+ const labels=['بنیادی معلومات','رہائش','تعلیم اور پیشہ','تصویر اور تعارف'];
+ const titles=['مرحلہ 1 از 4 — بنیادی معلومات','مرحلہ 2 از 4 — رہائش','مرحلہ 3 از 4 — تعلیم اور پیشہ','مرحلہ 4 از 4 — تصویر اور تعارف'];
+ const head=document.createElement('div');head.className='rishta-wizard-head';
+ const title=document.createElement('strong');title.id='rishtaWizardTitle';title.textContent=titles[0];head.append(title);
+ const progress=document.createElement('div');progress.className='rishta-progress';progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','پروفائل مکمل کرنے کی پیش رفت');progress.setAttribute('aria-valuemin','1');progress.setAttribute('aria-valuemax','4');progress.setAttribute('aria-valuenow','1');
+ const bar=document.createElement('span');progress.append(bar);head.append(progress);
+ const dots=document.createElement('div');dots.className='rishta-step-dots';
+ labels.forEach((label,i)=>{const d=document.createElement('span');d.textContent=(i+1)+'. '+label;dots.append(d)});head.append(dots);
+ grid.before(head);
+ const panes=labels.map((_,i)=>{const p=document.createElement('section');p.className='rishta-step-pane';p.dataset.step=String(i);p.setAttribute('aria-labelledby','rishtaWizardTitle');grid.before(p);return p});
+ fields.forEach((field,i)=>panes[i<3?0:i<9?1:2].append(field));
+ const move=(selector,index)=>{const el=panel.querySelector(selector);if(el)panes[index].append(el)};
+ move('.media-privacy-panel',3);
+ const aboutLabel=panel.querySelector('label[for="about"]');if(aboutLabel)panes[3].append(aboutLabel);
+ move('#about',3);move('#submitProfile',3);move('#localProfileTools',3);move('#localBackupStatus',3);move('#profileMsg',3);
+ const qLabel=panel.querySelector('label[for="qualificationFile"]');if(qLabel)panes[2].append(qLabel);
+ move('#qualificationFile',2);move('#qualificationStatus',2);
+ const actions=document.createElement('div');actions.className='rishta-step-actions';
+ const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← پچھلا مرحلہ';
+ const next=document.createElement('button');next.type='button';next.textContent='اگلا مرحلہ →';
+ actions.append(back,next);panes.forEach(p=>p.append(actions.cloneNode(true)));
+ let step=0;
+ function render(){
+  panes.forEach((p,i)=>p.hidden=i!==step);
+  title.textContent=titles[step];bar.style.width=((step+1)*25)+'%';
+  progress.setAttribute('aria-valuenow',String(step+1));
+  [...dots.children].forEach((d,i)=>{if(i===step)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});
+  panes.forEach((p,i)=>{const a=p.querySelector('.rishta-step-actions');if(!a)return;const b=a.querySelector('button:first-child'),n=a.querySelector('button:last-child');b.hidden=i===0;n.hidden=i===3;n.textContent=i===2?'آخری مرحلہ →':'اگلا مرحلہ →'});
+ }
+ function validCurrent(){
+  const invalid=[...panes[step].querySelectorAll('input[required],select[required],textarea[required]')].find(el=>!el.disabled&&!el.checkValidity());
+  if(invalid){invalid.reportValidity();invalid.focus();return false}return true;
+ }
+ panes.forEach((p)=>p.querySelector('.rishta-step-actions').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b===p.querySelector('button:first-child')){step=Math.max(0,step-1);render();title.scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(step<3&&validCurrent()){step++;render();title.scrollIntoView({behavior:'smooth',block:'center'})}
+ }));
+ render();
+});
+</script>
 </body></html>
