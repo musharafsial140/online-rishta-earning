@@ -59,6 +59,38 @@ for phrase in (
 ):
     assert phrase in language, f"Missing translation source: {phrase}"
 
+
+for english_phrase in (
+    "Chats",
+    "Use a simple WhatsApp-like way to connect with a friend.",
+    "For now, you need an approved user's RoGo ID to start a chat. The latest 100 messages are shown in each conversation.",
+    "My RoGo ID",
+    "Your RoGo ID will appear here after login",
+    "Copy my ID",
+    "Friend's RoGo ID",
+    "User ID",
+    "Start Chat",
+    "Chat messages",
+    "Write your message",
+    "Block User",
+    "Unblock User",
+    "Report User",
+    "Enter your name",
+    "A short introduction about yourself",
+    "About you (optional)",
+    "Enter country name or calling code",
+    "Select country",
+    "Country calling code",
+    "6-digit code",
+    "Log In",
+    "Sign In",
+    "Create Account",
+    "Get Started",
+    "Create Profile",
+    "No profiles found",
+):
+    assert english_phrase in language, f"Missing Urdu translation for English interface text: {english_phrase}"
+
 for official_name in ("RoGo App", "RoGo Video App", "RoGo Earning App", "RoGo Rishta App", "RoGo Call & Chat"):
     assert official_name in language, f"Official app name is missing: {official_name}"
 
