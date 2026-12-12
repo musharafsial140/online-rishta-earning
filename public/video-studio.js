@@ -108,11 +108,12 @@ function buildStudio() {
       if(!snap.size){libraryStatus.textContent=mode==='history'?'ابھی Watch History خالی ہے۔':mode==='later'?'Watch Later میں ابھی کوئی ویڈیو نہیں۔':'ابھی کوئی Playlist نہیں بنائی گئی۔';return}
       for(const saved of snap.docs){
         const data=saved.data(),row=el('div',undefined,'rogo-video-library-row');
-        row.append(el('span',data.title||'RoGo Video'));
         if(mode==='playlists'){
           row.append(el('span',(data.title||'Playlist')+' · نجی Playlist'));
+          const open=el('button','Playlist کھولیں');open.type='button';
+          open.onclick=async()=>{open.disabled=true;try{const entries=await getDocs(query(collection(db,'videoLibraries',currentUser.uid,'playlists',saved.id,'items'),orderBy('addedAt','desc'),limit(100)));const detail=el('div',undefined,'rogo-playlist-items');if(!entries.size)detail.append(el('p','اس Playlist میں ابھی کوئی ویڈیو نہیں۔'));for(const entry of entries.docs){const itemData=entry.data(),itemRow=el('div',undefined,'rogo-video-library-row');itemRow.append(el('span',itemData.title||'RoGo Video'));const removeItem=el('button','ہٹائیں');removeItem.type='button';removeItem.onclick=async()=>{removeItem.disabled=true;try{await deleteDoc(entry.ref);itemRow.remove();libraryStatus.textContent='Playlist سے ویڈیو ہٹا دی گئی۔'}catch(error){console.error('Playlist item delete failed:',error);removeItem.disabled=false}};itemRow.append(removeItem);detail.append(itemRow)}const prior=row.querySelector('.rogo-playlist-items');prior?.remove();row.append(detail);libraryStatus.textContent='Playlist میں '+entries.size+' ویڈیوز ہیں۔';}catch(error){console.error('Playlist open failed:',error);libraryStatus.textContent='Playlist نہیں کھل سکی۔'}finally{open.disabled=false}};row.append(open);
           const remove=el('button','حذف کریں');remove.type='button';remove.onclick=async()=>{if(!confirm('یہ Playlist حذف کر دیں؟'))return;remove.disabled=true;try{await deleteDoc(saved.ref);row.remove();libraryStatus.textContent='Playlist حذف ہوگئی۔'}catch(error){console.error('Playlist delete failed:',error);remove.disabled=false;libraryStatus.textContent='Playlist حذف نہیں ہوئی۔'}};row.append(remove);
-        }
+        } else row.append(el('span',data.title||'RoGo Video'));
         if(mode==='later'){
           const remove=el('button','فہرست سے ہٹائیں');remove.type='button';
           remove.onclick=async()=>{remove.disabled=true;try{await deleteDoc(saved.ref);row.remove();libraryStatus.textContent='Watch Later اپڈیٹ ہوگیا۔'}catch(error){console.error('Watch Later remove failed:',error);remove.disabled=false;libraryStatus.textContent='ویڈیو نہیں ہٹی؛ دوبارہ کوشش کریں۔'}};
