@@ -61,13 +61,31 @@
   }
   populateCountryOptions();
 
+  const manuallyEditedLocationFields = new Set();
+  let applyingAddress = false;
+  for (const id of ['country', 'province', 'district', 'city', 'adda', 'chak']) {
+    const field = document.getElementById(id);
+    if (!field) continue;
+    for (const eventName of ['input', 'change']) {
+      field.addEventListener(eventName, () => {
+        if (!applyingAddress) manuallyEditedLocationFields.add(id);
+      });
+    }
+  }
+
   function applyAddress(address) {
     if (!address) return;
     const setIfBlank = (id, value) => {
       const field = document.getElementById(id);
-      if (field && (!field.value.trim() || (id === 'country' && field.value === 'Pakistan')) && value) {
+      if (field && !manuallyEditedLocationFields.has(id) &&
+          (!field.value.trim() || (id === 'country' && field.value === 'Pakistan')) && value) {
         field.value = value;
-        field.dispatchEvent(new Event('change', { bubbles: true }));
+        applyingAddress = true;
+        try {
+          field.dispatchEvent(new Event('change', { bubbles: true }));
+        } finally {
+          applyingAddress = false;
+        }
       }
     };
     setIfBlank('country', address.country);
