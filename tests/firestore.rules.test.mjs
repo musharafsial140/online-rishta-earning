@@ -536,6 +536,37 @@ try {
   await assertSucceeds(setDoc(doc(admin, 'tutorialVideos/hidden-guide'), { ...tutorial, active: false }));
   await assertFails(getDoc(doc(anonymous, 'tutorialVideos/hidden-guide')));
 
+  // RoGo Video personal library entries are private and can only reference approved native uploads.
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'videoPosts/library-video'), {
+      uid: 'approved-user', title: 'Library test video', status: 'approved',
+      videoType: 'upload', uploadState: 'ready'
+    });
+    await setDoc(doc(context.firestore(), 'videoPosts/pending-library-video'), {
+      uid: 'approved-user', title: 'Pending test video', status: 'pending',
+      videoType: 'upload', uploadState: 'pending'
+    });
+  });
+  await assertSucceeds(setDoc(doc(owner, 'videoLibraries/pending-owner/watchHistory/library-video'), {
+    postId: 'library-video', title: 'Library test video', ownerUid: 'approved-user', watchedAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(owner, 'videoLibraries/pending-owner/watchLater/library-video'), {
+    postId: 'library-video', title: 'Library test video', ownerUid: 'approved-user', savedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(owner, 'videoLibraries/pending-owner/watchHistory/library-video')));
+  await assertFails(getDoc(doc(stranger, 'videoLibraries/pending-owner/watchHistory/library-video')));
+  await assertFails(setDoc(doc(stranger, 'videoLibraries/stranger/watchLater/library-video'), {
+    postId: 'library-video', title: 'Library test video', ownerUid: 'approved-user', savedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'videoLibraries/pending-owner/watchLater/pending-library-video'), {
+    postId: 'pending-library-video', title: 'Pending test video', ownerUid: 'approved-user', savedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'videoLibraries/pending-owner/watchHistory/fake-video'), {
+    postId: 'fake-video', title: 'Fake video', ownerUid: 'approved-user', watchedAt: serverTimestamp()
+  }));
+  await assertSucceeds(deleteDoc(doc(owner, 'videoLibraries/pending-owner/watchLater/library-video')));
+  await assertFails(deleteDoc(doc(stranger, 'videoLibraries/pending-owner/watchHistory/library-video')));
+
   console.log('PASS: profile privacy and pagination, owner edits and validation, admin review, private report creation and replies, deposit claim uniqueness, chat participant privacy and blocking, approved-profile chat access, referral attribution, and tutorial visibility rules.');
 } finally {
   await testEnv.cleanup();
