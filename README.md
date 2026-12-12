@@ -43,9 +43,6 @@ See [docs/SECURITY-LAUNCH-CHECKLIST.md](docs/SECURITY-LAUNCH-CHECKLIST.md) for r
 
 ## Verification
 
-The latest recorded GitHub Actions run for the current PR head passed:
-- JavaScript syntax and app/design/configuration audits
-- Firestore and Firebase Storage Emulator security tests
-- Temporary Firebase Hosting preview deployment
+GitHub Actions checks include JavaScript syntax, app/design/configuration audits, the Rishta onboarding regression audit, Firestore and Firebase Storage Emulator security tests, and a temporary Hosting preview deployment.
 
-Passing automated tests does not replace real-device/browser testing, production security review, or the remaining backend work listed above.
+Passing automated tests does not replace the manual device/browser matrix in the onboarding QA guide, production security review, or the remaining backend work listed above.
