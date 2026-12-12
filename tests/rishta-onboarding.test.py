@@ -42,4 +42,9 @@ assert "applyLanguage(select.value)" in language
 assert "/rishta-onboarding.js" in worker
 assert re.search(r"const CACHE_NAME\s*=\s*['\"]rogo-shell-v\d+['\"]", worker)
 assert "id=\"country\"" in rishta and "id=\"city\"" in rishta
+# Lookup and suggestion reads stay bounded as worldwide vocabularies grow.
+assert "query(collection(db,'lookupOptions',kind,'items'),limit(500))" in rishta
+assert "where('uid','==',currentUser.uid),limit(100)" in rishta
+assert "function refreshScopedOptions" in rishta
+
 print("RoGo Rishta onboarding audit passed: instant entry, optional location, editable suggestions, Urdu/English, and offline shell.")
