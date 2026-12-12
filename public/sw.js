@@ -1,10 +1,11 @@
-const CACHE_NAME = 'rogo-shell-v15';
+const CACHE_NAME = 'rogo-shell-v16';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/design-preview.html',
   '/rishta.html',
   '/rishta-local-backup.js',
+  '/rishta-onboarding.js',
   '/manifest-rishta.webmanifest',
   '/icons/rishta.svg',
   '/manifest.webmanifest',
