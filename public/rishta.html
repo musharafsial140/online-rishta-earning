@@ -334,6 +334,6 @@ $('refreshProfiles').onclick=()=>loadApprovedProfiles(true);
 $('loadMoreProfiles').onclick=()=>loadApprovedProfiles(false);
 ['filterCountry','filterProvince','filterGender'].forEach(id=>$(id).addEventListener('change',()=>{if(approvedProfilesStarted)loadApprovedProfiles(true)}));
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
-</script><script type="module" src="tutorials.js"></script><script src="rishta-local-backup.js" defer></script><script src="language.js" defer></script>
+</script><script type="module" src="tutorials.js"></script><script src="rishta-local-backup.js" defer></script><script src="language.js" defer></script><script type="module" src="rishta-onboarding.js"></script>
 
 </body></html>
