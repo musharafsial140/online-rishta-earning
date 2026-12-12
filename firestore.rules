@@ -102,8 +102,24 @@ service cloud.firestore {
       }
     }
     match /rishtaMediaSettings/{uid} {
-      allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid;
-      // Media paths are metadata only; Storage Rules separately enforce profile approval before media bytes are readable.
+      function validMediaSettings() {
+        return request.resource.data.keys().hasAll(['uid','visibility','selectedViewerUids','photoPath','videoPath','updatedAt'])
+          && request.resource.data.keys().hasOnly(['uid','visibility','selectedViewerUids','photoPath','videoPath','updatedAt'])
+          && request.resource.data.uid == uid
+          && request.resource.data.visibility in ['private','public','selected']
+          && request.resource.data.selectedViewerUids is list
+          && request.resource.data.selectedViewerUids.size() <= 100
+          && request.resource.data.photoPath is string
+          && request.resource.data.photoPath.size() <= 220
+          && (request.resource.data.photoPath == '' || request.resource.data.photoPath.matches('^rishtaMedia/' + uid + '/.*'))
+          && request.resource.data.videoPath is string
+          && request.resource.data.videoPath.size() <= 220
+          && (request.resource.data.videoPath == '' || request.resource.data.videoPath.matches('^rishtaMedia/' + uid + '/.*'))
+          && request.resource.data.updatedAt is timestamp;
+      }
+      // Public/selected settings are readable by other members, so only allow non-sensitive media metadata.
+      allow create, update: if signedIn() && request.auth.uid == uid && validMediaSettings();
+      // Storage Rules separately enforce profile approval before media bytes are readable.
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid)
         || resource.data.visibility == 'public'
         || (signedIn() && resource.data.visibility == 'selected'
