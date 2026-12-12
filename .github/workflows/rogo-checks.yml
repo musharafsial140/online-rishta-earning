@@ -134,6 +134,9 @@ jobs:
       - name: Audit RoGo Video bounded feed pagination
         run: python3 tests/video-pagination.test.py
 
+      - name: Audit RoGo Call & Chat bounded message listener
+        run: python3 tests/callchat-pagination.test.py
+
       - name: Check application module syntax
         run: |
           node --check public/app.js
