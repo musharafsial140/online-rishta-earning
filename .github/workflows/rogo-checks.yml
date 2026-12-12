@@ -151,6 +151,7 @@ jobs:
       - name: Check application module syntax
         run: |
           node --check public/app.js
+          node --check public/auth-gate.js
           node --check public/language.js
           node --check public/rishta-local-backup.js
           node --check public/rishta-onboarding.js
