@@ -1,6 +1,6 @@
 import { getApps, initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-import { getFirestore, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { getFirestore, collection, getCountFromServer, query, where } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = getApps().find(item => item.name === '[DEFAULT]') || initializeApp(firebaseConfig);
@@ -62,8 +62,8 @@ function renderInvitePanel(user) {
   }
   panel.append(make('p', 'نوٹ: بونس کی شرح اور ادائیگی صرف تصدیق شدہ آمدنی، نافذ شدہ شرائط اور ایڈمن منظوری کے بعد فعال ہوگی؛ فی الحال کوئی مقررہ رقم یا ادائیگی کا وعدہ نہیں۔', 'muted'));
   root.insertBefore(panel, root.firstChild);
-  getDocs(query(collection(db, 'referrals'), where('inviterUid', '==', user.uid)))
-    .then(snapshot => { count.textContent = 'آپ کی ٹیم: ' + snapshot.size + ' ممبرز'; })
+  getCountFromServer(query(collection(db, 'referrals'), where('inviterUid', '==', user.uid)))
+    .then(snapshot => { count.textContent = 'آپ کی ٹیم: ' + snapshot.data().count + ' ممبرز'; })
     .catch(error => { console.warn('Invite team count unavailable:', error); count.textContent = 'آپ کی ٹیم کی گنتی فی الحال دستیاب نہیں۔'; });
 }
 
