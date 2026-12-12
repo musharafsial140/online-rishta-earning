@@ -8,8 +8,8 @@ rishta = (ROOT / "rishta.html").read_text(encoding="utf-8")
 worker = (ROOT / "sw.js").read_text(encoding="utf-8")
 
 # First-run screen must be added before the app is locked, with a real Get Started control.
-assert "id = 'rishtaWelcome'" in onboarding
-assert "id = 'rishtaGetStarted'" in onboarding
+assert 'id="rishtaWelcome"' in onboarding
+assert 'id="rishtaGetStarted"' in onboarding
 assert "main.classList.add('rogo-start-locked')" in onboarding
 assert "main.classList.remove('rogo-start-locked')" in onboarding
 
