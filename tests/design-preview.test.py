@@ -204,12 +204,13 @@ assert '.rogo-invite-bonus' in account_css and '.rogo-invite-row' in account_css
 # Required registration controls must visibly carry an asterisk; optional controls must not.
 import re
 rishta_labels = dict(re.findall(r'<label for="([^"]+)">([^<]*)</label>', rishta))
-for required_field in ['email', 'password', 'age', 'country', 'province', 'district', 'city', 'education', 'rishtaReportCategory']:
+for required_field in ['email', 'password', 'age', 'country', 'city', 'education', 'rishtaReportCategory']:
     label = rishta_labels.get(required_field, '')
     assert label.rstrip().endswith('*'), f'Required field {required_field} must show an asterisk'
 for optional_field in ['phoneNumber', 'adda', 'chak', 'educationDetail', 'caste', 'qualificationFile', 'about', 'rishtaReportMessage', 'rishtaReportScreenshots', 'rishtaReportVideo']:
     label = rishta_labels.get(optional_field, '')
     assert label and not label.rstrip().endswith('*'), f'Optional field {optional_field} must not show an asterisk'
+assert "for(const id of ['province','district'])" in rishta and "southAsia=['PK','IN'].includes(iso)" in rishta, 'Province and district stars must be required for Pakistan and India only'
 print('RoGo Rishta required/optional field marker audit passed.')
 
 
