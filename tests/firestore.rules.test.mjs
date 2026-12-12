@@ -582,6 +582,18 @@ try {
     playlistId: 'public-list', title: 'Public', visibility: 'public',
     createdAt: serverTimestamp(), updatedAt: serverTimestamp()
   }));
+  await assertSucceeds(setDoc(doc(owner, 'videoLibraries/pending-owner/playlists/my-favorites/items/library-video'), {
+    postId: 'library-video', title: 'Library test video', ownerUid: 'approved-user', addedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(owner, 'videoLibraries/pending-owner/playlists/my-favorites/items/library-video')));
+  await assertFails(getDoc(doc(stranger, 'videoLibraries/pending-owner/playlists/my-favorites/items/library-video')));
+  await assertFails(setDoc(doc(owner, 'videoLibraries/pending-owner/playlists/my-favorites/items/pending-library-video'), {
+    postId: 'pending-library-video', title: 'Pending test video', ownerUid: 'approved-user', addedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(stranger, 'videoLibraries/pending-owner/playlists/my-favorites/items/library-video'), {
+    postId: 'library-video', title: 'Library test video', ownerUid: 'approved-user', addedAt: serverTimestamp()
+  }));
+  await assertSucceeds(deleteDoc(doc(owner, 'videoLibraries/pending-owner/playlists/my-favorites/items/library-video')));
   await assertSucceeds(deleteDoc(doc(owner, 'videoLibraries/pending-owner/playlists/my-favorites')));
   console.log('PASS: profile privacy and pagination, owner edits and validation, admin review, private report creation and replies, deposit claim uniqueness, chat participant privacy and blocking, approved-profile chat access, referral attribution, and tutorial visibility rules.');
 } finally {
