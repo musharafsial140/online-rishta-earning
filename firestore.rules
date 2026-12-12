@@ -359,6 +359,31 @@ service cloud.firestore {
       }
     }
 
+    // Private per-user video library. Entries can only reference an already approved native upload.
+    match /videoLibraries/{libraryUid}/{listName}/{postId} {
+      function approvedNativeVideo() {
+        return exists(/databases/$(database)/documents/videoPosts/$(postId))
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved'
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.videoType == 'upload'
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.uploadState == 'ready';
+      }
+      allow read: if signedIn() && request.auth.uid == libraryUid
+        && listName in ['watchHistory','watchLater'];
+      allow create, update: if signedIn()
+        && request.auth.uid == libraryUid
+        && listName in ['watchHistory','watchLater']
+        && request.resource.data.keys().hasOnly(['postId','title','ownerUid',listName == 'watchHistory' ? 'watchedAt' : 'savedAt'])
+        && request.resource.data.postId == postId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.ownerUid is string
+        && request.resource.data.ownerUid.size() <= 128
+        && (listName == 'watchHistory' ? request.resource.data.watchedAt is timestamp : request.resource.data.savedAt is timestamp)
+        && approvedNativeVideo();
+      allow delete: if signedIn() && request.auth.uid == libraryUid
+        && listName in ['watchHistory','watchLater'];
+    }
+
     match /depositTransactionClaims/{txnKey} {
       // Locked until verified payment instructions, private receipt storage, and review workflow exist.
       allow create: if false;
