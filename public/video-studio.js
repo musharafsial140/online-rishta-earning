@@ -157,6 +157,7 @@ async function loadNativeFeed(feed, mine, append = false) {
         const channelSnap = await getDoc(doc(db, 'videoChannels', v.uid));
         if (channelSnap.exists()) {
           const channel = channelSnap.data();
+          card.dataset.videoSearch = ((card.dataset.videoSearch || '') + ' ' + (channel.channelName || '') + ' ' + (channel.handle || '')).toLowerCase();
           card.append(el('p', 'چینل: ' + channel.channelName + ' · @' + channel.handle));
           if (currentUser && currentUser.uid !== v.uid) {
             const subscriptionRef = doc(db, 'videoChannels', v.uid, 'subscribers', currentUser.uid);
