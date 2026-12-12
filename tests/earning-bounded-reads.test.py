@@ -18,6 +18,7 @@ checks = {
     "transaction composite index declared": '"collectionGroup": "earningTransactions"' in indexes,
     "withdrawal composite index declared": '"collectionGroup": "earningWithdrawals"' in indexes,
     "earning report minimum matches Firestore rules": "wordCount<10" in earning and "کم از کم 10 الفاظ" in earning,
+    "earning report error message matches its ten-word validation": "شکایت کم از کم 10 الفاظ" in earning,
     "withdrawal request remains disabled pending secure payout": 'id="withdraw" disabled' in earning,
 }
 failed = [name for name, passed in checks.items() if not passed]
