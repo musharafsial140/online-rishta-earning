@@ -12,6 +12,7 @@
     #rishtaWelcome p { line-height:1.8; }
     #rishtaWelcome .welcome-note { padding:12px 14px; border-radius:12px; background:#fff; border:1px solid #f3d9e6; font-size:.94rem; }
     #rishtaWelcome button { min-width:190px; margin-top:12px; }
+    #rishtaWelcome .welcome-language { min-width:auto; margin:0 0 16px; padding:9px 16px; border:1px solid #dca8c4; border-radius:999px; background:#fff; color:#8b2459; }
     .rogo-location-action { margin: 8px 0 14px; }
   `;
   document.head.append(style);
@@ -19,6 +20,7 @@
   welcome.id = 'rishtaWelcome';
   welcome.className = 'card';
   welcome.innerHTML = `
+    <button id="rishtaWelcomeLanguage" class="welcome-language" type="button">English</button>
     <div class="welcome-mark" aria-hidden="true">♡</div>
     <div class="eyebrow">ROGO RISHTA</div>
     <h1 data-ur="رشتہ بھی، اعتماد بھی" data-en="Meaningful matches, with trust">رشتہ بھی، اعتماد بھی</h1>
@@ -74,18 +76,33 @@
       const denied = error?.code === 1;
       statusElement.textContent = denied
         ? t('لوکیشن کی اجازت نہیں ملی۔ آپ دستی طور پر شہر اور علاقہ درج کر سکتے ہیں۔', 'Location permission was not granted. You can enter your city and region manually.')
-        : t('لوکیشن دستیاب نہیں۔ موبائل کی Location سروس چیک کریں یا معلومات خود درج کریں۔', 'Location is unavailable. Check your phone Location service or enter the details manually.');
+        : t('لوکیشن دستیاب نہیں۔ آپ معلومات خود درج کر سکتے ہیں۔', 'Location is unavailable. You can enter your details manually.');
       return false;
     }
   }
   const start = document.getElementById('rishtaGetStarted');
-  start.addEventListener('click', async () => {
-    start.disabled = true;
-    await locate(document.getElementById('rishtaWelcomeStatus'));
+  start.addEventListener('click', () => {
+    // Never hold the whole app behind a slow permission prompt or map lookup.
     main.classList.remove('rogo-start-locked');
     welcome.hidden = true;
-    start.disabled = false;
+    void locate(document.getElementById('rishtaWelcomeStatus'));
   });
+  const languageButton = document.getElementById('rishtaWelcomeLanguage');
+  const applyWelcomeLanguage = (lang) => {
+    localStorage.setItem('rogoLanguage', lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+    const selector = document.getElementById('rogoLanguageSelect');
+    if (selector && selector.value !== lang) {
+      selector.value = lang;
+      selector.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    welcome.querySelectorAll('[data-ur][data-en]').forEach(el => { el.textContent = el.dataset[lang]; });
+    languageButton.textContent = lang === 'ur' ? 'English' : 'اردو';
+  };
+  languageButton.addEventListener('click', () => applyWelcomeLanguage(
+    localStorage.getItem('rogoLanguage') === 'en' ? 'ur' : 'en'
+  ));
 
   const profilePanel = document.getElementById('profilePanel');
   const applySaved = () => {
@@ -126,4 +143,5 @@
   
   const lang = localStorage.getItem('rogoLanguage') === 'en' ? 'en' : 'ur';
   welcome.querySelectorAll('[data-ur][data-en]').forEach(el => { el.textContent = el.dataset[lang]; });
+  languageButton.textContent = lang === 'ur' ? 'English' : 'اردو';
 })();
