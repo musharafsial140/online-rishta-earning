@@ -14,7 +14,7 @@ checks = {
     "subscription toggle refreshes count and accessible label": "await getCountFromServer(subscribersRef)" in studio and "aria-label" in studio,
     "subscriber total uses Firestore aggregate count instead of a capped sample": "getCountFromServer(collection(db, 'videoChannels', currentUser.uid, 'subscribers'))" in studio,
     "subscriber count label identifies the exact total": "کل سبسکرائبرز" in studio,
-    "service worker cache refreshed": "rogo-shell-v30" in worker,
+    "service worker cache refreshed": "rogo-shell-v32" in worker,
     "own uploads have independent cursor pagination": "async function loadOwnUploads(mine, append = false)" in studio and "if (ownCursor) constraints.push(startAfter(ownCursor))" in studio and "constraints.push(limit(20))" in studio,
     "feed pagination does not duplicate own upload history": "if (!append) await loadOwnUploads(mine, false);" in studio,
     "own uploads expose a load-more control": "مزید اپلوڈز دیکھیں" in studio and "rogo-own-load-more" in studio,
