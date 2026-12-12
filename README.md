@@ -26,7 +26,7 @@ https://online-rishta-earning--pr-42-syrmypyr.web.app
 
 The latest preview deployment succeeded. Firebase warned that it could not add the temporary preview domain to Authentication's Authorized domains, so sign-in/sign-up may fail until that domain is added in Firebase Console. Hosting preview success does not mean Authentication is ready or that production was deployed.
 
-See [docs/ROGO-RISHTA-ONBOARDING-QA.md](docs/ROGO-RISHTA-ONBOARDING-QA.md) for the onboarding and location manual test matrix.
+See [docs/ROGO-RISHTA-ONBOARDING-QA.md](docs/ROGO-RISHTA-ONBOARDING-QA.md) for the onboarding and location manual test matrix. See [docs/ROGO-MOBILE-RELEASE-QA.md](docs/ROGO-MOBILE-RELEASE-QA.md) for the four-app mobile release matrix and device testing requirements.
 
 ## Security and real-money restrictions
 
