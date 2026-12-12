@@ -19,6 +19,7 @@ checks = {
     "country data covers more than 240 countries and territories": Path("public/country-codes.js").read_text(encoding="utf-8").count('"iso":') >= 240,
     "verified phone number fields lock after OTP confirmation": "$('phoneCountryCode').disabled=true" in chat and "$('phoneNumber').disabled=true" in chat,
     "chat is gated until profile is complete": "callProfileReady" in chat,
+    "new phone users can see the profile form after OTP": "$('callProfileStep').hidden=profile.exists()" in chat and "$('phoneStep').hidden=true" in chat,
     "Firestore bounded listener helper imported": "limitToLast" in chat,
     "live chat keeps only latest 100 messages": "orderBy('createdAt'),limitToLast(100)" in chat,
     "message window is disclosed to users": "تازہ ترین 100 پیغامات" in chat,
