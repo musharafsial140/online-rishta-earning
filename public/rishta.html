@@ -95,14 +95,15 @@ window.addEventListener('appinstalled',()=>{message('installMsg','RoGo Rishta ا
 const fields=['name','gender','age','country','province','district','city','adda','chak','education','educationDetail','caste','casteCustom','profession','about'];
 const provinceSelect=$('province'),districtSelect=$('district'),citySelect=$('city');
 function populateProfileCountries(){
- const countrySelect=$('country');
+ const countrySelect=$('country'),search=$('countrySearch'),flag=$('countryFlag');
  const namesUr=new Intl.DisplayNames(['ur'],{type:'region'}),namesEn=new Intl.DisplayNames(['en'],{type:'region'});
- const countries=getCountries().map(code=>({code,english:namesEn.of(code)||code,local:namesUr.of(code)||namesEn.of(code)||code,dial:getCountryCallingCode(code)})).sort((a,b)=>a.english.localeCompare(b.english));
- const fragment=document.createDocumentFragment();
- countries.forEach(item=>{const option=new Option(item.local+' / '+item.english+' (+'+item.dial+')',item.code==='PK'?'Pakistan':item.english);option.dataset.iso=item.code;fragment.append(option);});
- countrySelect.replaceChildren(fragment);countrySelect.value='Pakistan';
+ const countries=getCountries().map(code=>({code,english:namesEn.of(code)||code,local:namesUr.of(code)||namesEn.of(code)||code})).sort((a,b)=>a.english.localeCompare(b.english));
+ const draw=(term='')=>{const previous=countrySelect.value||'Pakistan',q=term.trim().toLocaleLowerCase(),fragment=document.createDocumentFragment();countries.filter(item=>!q||item.english.toLocaleLowerCase().includes(q)||item.local.toLocaleLowerCase().includes(q)||item.code.toLowerCase()===q).forEach(item=>{const option=new Option(flagEmoji(item.code)+' '+item.local+' / '+item.english,item.code==='PK'?'Pakistan':item.english);option.dataset.iso=item.code;fragment.append(option);});countrySelect.replaceChildren(fragment);if([...countrySelect.options].some(x=>x.value===previous))countrySelect.value=previous;else if([...countrySelect.options].some(x=>x.value==='Pakistan'))countrySelect.value='Pakistan';if(flag)flag.textContent=countrySelect.selectedOptions[0]?.dataset.iso?flagEmoji(countrySelect.selectedOptions[0].dataset.iso):'🌍';};
+ draw();search?.addEventListener('input',()=>draw(search.value));countrySelect.addEventListener('change',()=>{if(flag)flag.textContent=countrySelect.selectedOptions[0]?.dataset.iso?flagEmoji(countrySelect.selectedOptions[0].dataset.iso):'🌍';updateLocationRequirements();});
 }
 populateProfileCountries();
+function updateLocationRequirements(){const iso=$('country').selectedOptions[0]?.dataset.iso||'PK',southAsia=['PK','IN'].includes(iso);for(const id of ['province','district']){$(id).required=southAsia;const label=document.querySelector('label[for="'+id+'"]');if(label){const star=label.querySelector('.required-star');if(southAsia&&!star){const node=document.createElement('span');node.className='required-star';node.textContent=' ★';node.setAttribute('aria-hidden','true');label.append(node);}else if(!southAsia&&star)star.remove();}}$('city').required=true;}
+updateLocationRequirements();
 $('chak').addEventListener('input',()=>{$('chak').setCustomValidity('');});
 function markRequiredFields(){['name','gender','age','country','province','district','city','education','caste','profession'].forEach(id=>{const field=$(id);if(field)field.required=true;const label=document.querySelector('label[for="'+id+'"]');if(label&&!label.querySelector('.required-star')){const star=document.createElement('span');star.className='required-star';star.textContent=' ★';star.setAttribute('aria-hidden','true');label.append(star);}});}
 markRequiredFields();
