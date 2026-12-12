@@ -1,0 +1,46 @@
+# RoGo mobile release QA matrix
+
+This is a manual release checklist. Automated HTML checks can catch missing viewport metadata and basic navigation/status affordances, but cannot prove that a page renders correctly on every phone.
+
+## Devices and browsers
+- Android phone, current Chrome.
+- Android phone, one additional browser (Samsung Internet or Firefox).
+- Desktop Chrome/Edge at a narrow mobile viewport and normal desktop width.
+- Test Urdu RTL and English LTR where the language control is available.
+
+## Shared checks for all four apps
+- Open from the All-in-One dashboard and directly by each standalone page URL.
+- Confirm the page fits the viewport without horizontal scrolling at 320, 360, 390 and 430 CSS pixels.
+- Check that buttons and inputs are reachable with the on-screen keyboard open; no action is hidden behind the keyboard.
+- Verify text is readable at default and enlarged system font sizes.
+- Confirm status/error messages are visible and announced, and that controls can be reached by keyboard.
+- Install each supported PWA, launch it from the home screen, then update/reopen after a service-worker version change.
+- Test slow network, offline navigation, and reconnect behavior. Offline shell availability must not be presented as offline account/chat functionality.
+
+## RoGo Rishta
+- Get Started opens the form immediately; location permission is requested only after user action.
+- Denying location or disabling Location does not block manual registration.
+- Verify required-field markers, optional certificate upload, password visibility, and country calling-code search.
+- Pending profiles remain private; test owner editing and approved directory visibility with separate accounts.
+- Test photo/video privacy modes and selected-viewer access with owner, selected viewer, and unrelated account.
+
+## RoGo Earning
+- Confirm invite link copy and team pagination on a small screen.
+- Verify task proof submission and status feedback.
+- Confirm deposits and new withdrawals remain visibly disabled; do not send real money or promise referral commissions.
+- Confirm the displayed wallet history is read-only to ordinary users.
+
+## RoGo Video
+- Test feed pagination, Shorts/long-video layout, player sizing, and upload form validation.
+- Verify pending content is not public before moderation.
+- Confirm upload progress/error feedback and retry behavior on a weak connection.
+- Live streaming, transcoding, CDN delivery and monetization are not release-ready unless separately implemented and tested.
+
+## RoGo Call & Chat
+- Verify SMS verification, then the new-user profile form, then existing-user login.
+- Test message sending, bounded history loading, block/report controls, and conversation privacy using two accounts.
+- Verify long messages and narrow screens do not overflow.
+- Native audio/video calling and offline mesh are not active production features; do not present them as working.
+
+## Release gate
+Record device model, OS, browser version, account role, test date, and pass/fail for every scenario. Fix blocking issues before production. Keep PR #42 Draft and do not merge or deploy without the owner's explicit approval.
