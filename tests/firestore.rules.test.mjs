@@ -4,7 +4,7 @@ import {
   assertFails,
   assertSucceeds
 } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, orderBy, limit, startAfter, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { collection, doc, deleteDoc, getDoc, getDocs, query, setDoc, updateDoc, where, orderBy, limit, startAfter, serverTimestamp, writeBatch } from 'firebase/firestore';
 
 const projectId = 'demo-rogo-rules';
 const rules = await readFile(new URL('../firestore.rules', import.meta.url), 'utf8');
