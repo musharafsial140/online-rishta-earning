@@ -6,7 +6,7 @@ workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 
 checks = {
     "phone OTP registration flow exists": "signInWithPhoneNumber" in chat and "RecaptchaVerifier" in chat and "confirm(otp)" in chat,
-    "Call profile is saved only after verified phone auth": "callProfiles" in chat and "user.phoneNumber" in chat,
+    "Call profile is saved only after verified phone auth": "callProfiles" in chat and "user.phoneNumber" in chat,\n    "OTP is bound to the exact number that received the SMS": "pendingPhoneE164" in chat and "getFullPhone()!==pendingPhoneE164" in chat,\n    "verified phone number fields lock after OTP confirmation": "$('phoneCountryCode').disabled=true" in chat and "$('phoneNumber').disabled=true" in chat,
     "chat is gated until profile is complete": "callProfileReady" in chat,
     "Firestore bounded listener helper imported": "limitToLast" in chat,
     "live chat keeps only latest 100 messages": "orderBy('createdAt'),limitToLast(100)" in chat,
