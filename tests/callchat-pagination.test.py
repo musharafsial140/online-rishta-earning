@@ -6,7 +6,8 @@ workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 
 checks = {
     "phone OTP registration flow exists": "signInWithPhoneNumber" in chat and "RecaptchaVerifier" in chat and "confirm(otp)" in chat,
-    "Call profile is saved only after verified phone auth": "callProfiles" in chat and "user.phoneNumber" in chat,\n    "optional profile photo is type and size checked before upload": "callProfilePhotos/" in chat and "photo.size>5*1024*1024" in chat and "image/webp" in chat,
+    "Call profile is saved only after verified phone auth": "callProfiles" in chat and "user.phoneNumber" in chat,
+    "optional profile photo is type and size checked before upload": "callProfilePhotos/" in chat and "photo.size>5*1024*1024" in chat and "image/webp" in chat,
     "chat is gated until profile is complete": "callProfileReady" in chat,
     "Firestore bounded listener helper imported": "limitToLast" in chat,
     "live chat keeps only latest 100 messages": "orderBy('createdAt'),limitToLast(100)" in chat,
