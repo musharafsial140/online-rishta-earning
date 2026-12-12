@@ -45,8 +45,8 @@ assert "languageToggle').addEventListener" not in pages["hub"], "Legacy language
 for phrase in (
     "ویڈیو کا عنوان",
     "مختصر دعوتی کوڈ",
-    "RoGo Calling میں خوش آمدید",
-    "پہلے اپنا موبائل نمبر Verify کریں، پھر اپنا نام اور پروفائل مکمل کریں۔",
+    "RoGo Call & Chat میں خوش آمدید",
+    "پہلے اپنے موبائل نمبر کی تصدیق کریں، پھر اپنا نام اور پروفائل مکمل کریں۔",
     "Identity Verification (KYC)",
     "SAFE MATCHING · ADULTS 18+",
     "ROGO VIDEO · WATCH & SHARE",
@@ -70,6 +70,6 @@ assert "callGuideEnglish" not in pages["callchat"] and "callGuideUrdu" not in pa
 assert "document.addEventListener(\"rogo:languagechange\"" in pages["callchat"], "Call & Chat dynamic connection text must follow global language changes"
 assert "document.dispatchEvent(new Event('rogo:languagechange'))" in language, "Shared language engine must notify dynamic app components"
 assert "Joining the Mesh network is optional." in pages["callchat"], "Call & Chat guide needs an English version"
-assert "میش میں حصہ لینا اختیاری ہوگا" in pages["callchat"], "Call & Chat guide needs an Urdu version"
+assert "میش نیٹ ورک میں حصہ لینا اختیاری ہوگا" in pages["callchat"], "Call & Chat guide needs an Urdu version"
 
 print("RoGo language audit passed: Urdu/English selector, persistence, RTL/LTR, bilingual app pages, and official brand names.")
