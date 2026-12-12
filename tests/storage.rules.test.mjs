@@ -44,9 +44,19 @@ try {
       uid: 'media-private-owner', visibility: 'private', selectedViewerUids: [],
       photoPath: 'rishtaMedia/media-private-owner/photo.png', videoPath: '', updatedAt: new Date()
     });
+    await setDoc(doc(db, 'videoPosts/video-exact-size'), {
+      uid: 'media-owner', title: 'Test upload', caption: '', status: 'pending',
+      createdAt: new Date(), videoType: 'upload', format: 'long', category: 'education',
+      aiGenerated: false, aiVoice: false, aiEdited: false, aiThumbnail: false,
+      uploadState: 'pending', storagePath: 'videoUploads/video-exact-size/source.mp4',
+      contentType: 'video/mp4', sizeBytes: 1024
+    });
   });
 
-
+  const videoBytes = new Blob([new Uint8Array(1024)], { type: 'video/mp4' });
+  await assertSucceeds(uploadBytes(ref(owner, 'videoUploads/video-exact-size/source.mp4'), videoBytes));
+  await assertFails(uploadBytes(ref(owner, 'videoUploads/video-exact-size/wrong-size.mp4'), videoBytes));
+  await assertFails(uploadBytes(ref(stranger, 'videoUploads/video-exact-size/stranger.mp4'), videoBytes));
 
   const publicMediaOwner = testEnv.authenticatedContext('media-public-owner').storage();
   const selectedMediaOwner = testEnv.authenticatedContext('media-selected-owner').storage();
@@ -105,7 +115,7 @@ try {
   ));
   await assertSucceeds(deleteObject(ref(admin, 'promotionUploads/media-owner/banner.png')));
 
-  console.log('PASS: Storage owner paths, Rishta private/public/selected media visibility, report-video type and size limits, content-type checks, and admin-only update/delete rules.');
+  console.log('PASS: Storage owner paths, Rishta private/public/selected media visibility, report-video type and size limits, native video owner/path and declared-byte matching, content-type checks, and admin-only update/delete rules.');
 } finally {
   await testEnv.cleanup();
 }
