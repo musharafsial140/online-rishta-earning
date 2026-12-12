@@ -3,7 +3,9 @@ service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com' && request.auth.token.get('email_verified', false) == true; }
-    match /callProfilePhotos/{uid}/{fileName} {\n      allow create: if signedIn() && request.auth.uid == uid\n        && fileName.matches('^profile-[0-9]+\\.(jpg|png|webp)
+    match /callProfilePhotos/{uid}/{fileName} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && fileName.matches('^profile-[0-9]+[.](jpg|png|webp)
       function postExists() {
         return firestore.exists(/databases/(default)/documents/videoPosts/$(postId));
       }
@@ -93,7 +95,14 @@ service firebase.storage {
       allow update, delete: if isAdmin();
     }
   }
-})\n        && request.resource.size > 0 && request.resource.size <= 5 * 1024 * 1024\n        && request.resource.contentType in ['image/jpeg','image/png','image/webp'];\n      allow read: if signedIn();\n      allow update: if false;\n      allow delete: if signedIn() && request.auth.uid == uid;\n    }\n    match /videoUploads/{postId}/{fileName} {
+})
+        && request.resource.size > 0 && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg','image/png','image/webp'];
+      allow read: if signedIn();
+      allow update: if false;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    match /videoUploads/{postId}/{fileName} {
       function postExists() {
         return firestore.exists(/databases/(default)/documents/videoPosts/$(postId));
       }
