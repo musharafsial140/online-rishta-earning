@@ -131,6 +131,9 @@ jobs:
       - name: Audit Rishta local backup ownership and restore safety
         run: python3 tests/rishta-local-backup.test.py
 
+      - name: Audit RoGo Video bounded feed pagination
+        run: python3 tests/video-pagination.test.py
+
       - name: Check application module syntax
         run: |
           node --check public/app.js
