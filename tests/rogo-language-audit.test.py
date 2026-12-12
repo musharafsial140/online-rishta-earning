@@ -72,4 +72,17 @@ assert "document.dispatchEvent(new Event('rogo:languagechange'))" in language, "
 assert "Joining the Mesh network is optional." in pages["callchat"], "Call & Chat guide needs an English version"
 assert "میش نیٹ ورک میں حصہ لینا اختیاری ہوگا" in pages["callchat"], "Call & Chat guide needs an Urdu version"
 
+
+for phrase in (
+    "Chrome مینو سے Install app یا Add to Home Screen منتخب کریں۔",
+    "آف لائن میش نیٹ ورک موڈ ابھی تجرباتی/زیرِ تیاری ہے۔",
+    "موبائل نمبر کی کامیابی سے تصدیق ہوگئی۔ پروفائل مکمل کریں۔",
+    "آپ کا شناختی نمبر کاپی ہوگیا؛ دوست کو بھیج دیں۔",
+    "رشتہ پروفائل بنائیں اور منظور شدہ رشتے تلاش کریں۔",
+    "آپ بغیر لاگ اِن بھی رشتے دیکھ سکتے ہیں۔ پروفائل بنانے کے لیے اوپر بٹن دبائیں۔",
+    "پروفائلز لوڈ نہیں ہو سکیں؛ دوبارہ کوشش کریں۔",
+    "ستارہ (*) والے تمام لازمی خانے پُر کریں۔",
+):
+    assert phrase in language, f"Missing full Urdu/English wording: {phrase}"
+
 print("RoGo language audit passed: Urdu/English selector, persistence, RTL/LTR, bilingual app pages, and official brand names.")
