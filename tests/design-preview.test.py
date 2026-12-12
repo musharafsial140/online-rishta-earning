@@ -156,7 +156,7 @@ assert "navigator.clipboard.writeText(value)" in callchat, 'UID copy must use th
 assert "$('myUid').select()" in callchat, 'UID copy must provide a manual selection fallback'
 assert "UID کاپی ہو گیا" in callchat and "UID منتخب کر دیا ہے" in callchat, 'UID copy outcomes must be explained to the user'
 assert "$('send').disabled=false;unsub=onSnapshot" in callchat, 'Opening a new chat must re-enable sending after leaving a blocked conversation.'
-assert "$('send').disabled=true;show('گفتگو کے لیے پہلے ہوم پیج سے لاگ اِن کریں۔')" in callchat, 'Message sending must remain disabled while signed out.'
+assert "$('send').disabled=true;show('پہلے موبائل نمبر Verify کریں۔')" in callchat and "if(!me||!callProfileReady)" in callchat, 'Message sending must remain disabled until phone verification and profile completion.'
 print('RoGo Call & Chat UID sharing audit passed.')
 
 # Blue Tick approvals must activate the verified badge atomically for Rishta profiles only.
