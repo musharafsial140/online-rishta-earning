@@ -85,4 +85,9 @@ for phrase in (
 ):
     assert phrase in language, f"Missing full Urdu/English wording: {phrase}"
 
+
+assert "const reverse=Object.keys(translations).find(candidate=>translations[candidate]?.en===key);" in language, "Urdu mode must reverse-translate English-authored interface text"
+assert "const englishPrefix=Object.keys(translations)" in language, "Urdu mode must translate dynamic English prefixes"
+assert "lang==='ur'?translations[key]?.ur:null" in language, "Urdu mode must support explicit Urdu dictionary values"
+
 print("RoGo language audit passed: Urdu/English selector, persistence, RTL/LTR, bilingual app pages, and official brand names.")
