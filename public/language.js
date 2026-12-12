@@ -1144,6 +1144,1069 @@
     "en": "RoGo Call & Chat"
   }
 });
+  // Complete Urdu/English coverage for visible labels, form hints, dynamic status messages, and official app names.
+  Object.assign(translations, {
+  "ویڈیو کا عنوان": {
+    "ur": "ویڈیو کا عنوان",
+    "en": "Video Title"
+  },
+  "HTTPS ویڈیو لنک": {
+    "ur": "HTTPS ویڈیو لنک",
+    "en": "HTTPS Video URL"
+  },
+  "بغیر عنوان": {
+    "ur": "بغیر عنوان",
+    "en": "Untitled"
+  },
+  "ویڈیو کھولیں ↗": {
+    "ur": "ویڈیو کھولیں ↗",
+    "en": "Open Video ↗"
+  },
+  "اس ویڈیو کا لنک موجودہ محفوظ فہرست کے مطابق درست نہیں؛ اسے نہ کھولیں۔": {
+    "ur": "اس ویڈیو کا لنک موجودہ محفوظ فہرست کے مطابق درست نہیں؛ اسے نہ کھولیں۔",
+    "en": "This video link does not match the current trusted list. Do not open it."
+  },
+  "ویڈیو کی شکایت کریں": {
+    "ur": "ویڈیو کی شکایت کریں",
+    "en": "Report Video"
+  },
+  "شکایت کی وجہ کم از کم 10 الفاظ میں لکھیں (زیادہ سے زیادہ 1500 حروف):": {
+    "ur": "شکایت کی وجہ کم از کم 10 الفاظ میں لکھیں (زیادہ سے زیادہ 1500 حروف):",
+    "en": "Enter a report reason in at least 10 words (maximum 1,500 characters):"
+  },
+  "شکایت کم از کم 10 الفاظ اور زیادہ سے زیادہ 1500 حروف میں لکھیں۔ ابھی ": {
+    "ur": "شکایت کم از کم 10 الفاظ اور زیادہ سے زیادہ 1500 حروف میں لکھیں۔ ابھی ",
+    "en": "A report must contain at least 10 words and no more than 1,500 characters. Current word count: "
+  },
+  " الفاظ ہیں۔": {
+    "ur": " الفاظ ہیں۔",
+    "en": " words."
+  },
+  "شکایت ایڈمن کو بھیج دی گئی ہے۔": {
+    "ur": "شکایت ایڈمن کو بھیج دی گئی ہے۔",
+    "en": "Your report has been sent to the administrator."
+  },
+  "شکایت جمع نہیں ہوئی؛ براہِ کرم دوبارہ کوشش کریں۔": {
+    "ur": "شکایت جمع نہیں ہوئی؛ براہِ کرم دوبارہ کوشش کریں۔",
+    "en": "The report could not be submitted. Please try again."
+  },
+  "ویڈیوز لوڈ ہو رہی ہیں…": {
+    "ur": "ویڈیوز لوڈ ہو رہی ہیں…",
+    "en": "Loading videos…"
+  },
+  "ابھی کوئی منظور شدہ ویڈیو نہیں۔": {
+    "ur": "ابھی کوئی منظور شدہ ویڈیو نہیں۔",
+    "en": "There are no approved videos yet."
+  },
+  "تمام دستیاب ویڈیوز دکھا دی گئی ہیں۔": {
+    "ur": "تمام دستیاب ویڈیوز دکھا دی گئی ہیں۔",
+    "en": "All available videos are displayed."
+  },
+  "فیڈ دستیاب نہیں؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔": {
+    "ur": "فیڈ دستیاب نہیں؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔",
+    "en": "The feed is unavailable. Check your internet connection and try again."
+  },
+  "آپ کی درخواستیں لوڈ ہو رہی ہیں…": {
+    "ur": "آپ کی درخواستیں لوڈ ہو رہی ہیں…",
+    "en": "Loading your requests…"
+  },
+  "زیرِ جائزہ": {
+    "ur": "زیرِ جائزہ",
+    "en": "Under Review"
+  },
+  "منظور": {
+    "ur": "منظور",
+    "en": "Approved"
+  },
+  "مسترد": {
+    "ur": "مسترد",
+    "en": "Rejected"
+  },
+  "حالت دستیاب نہیں": {
+    "ur": "حالت دستیاب نہیں",
+    "en": "Status unavailable"
+  },
+  "ابھی کوئی درخواست نہیں۔": {
+    "ur": "ابھی کوئی درخواست نہیں۔",
+    "en": "There are no requests yet."
+  },
+  "تمام درخواستیں دکھا دی گئی ہیں۔": {
+    "ur": "تمام درخواستیں دکھا دی گئی ہیں۔",
+    "en": "All requests are displayed."
+  },
+  "آپ کی درخواستیں لوڈ نہیں ہو سکیں؛ دوبارہ کوشش کریں۔": {
+    "ur": "آپ کی درخواستیں لوڈ نہیں ہو سکیں؛ دوبارہ کوشش کریں۔",
+    "en": "Your requests could not be loaded. Please try again."
+  },
+  "لاگ اِن کے بعد نظر آئیں گی۔": {
+    "ur": "لاگ اِن کے بعد نظر آئیں گی۔",
+    "en": "They will appear after you log in."
+  },
+  "پہلے ہوم پیج سے لاگ اِن کریں۔": {
+    "ur": "پہلے ہوم پیج سے لاگ اِن کریں۔",
+    "en": "Please log in from the home page first."
+  },
+  "عنوان (100 حروف تک)، تفصیل (500 حروف تک) اور درست HTTPS ویڈیو لنک درج کریں۔": {
+    "ur": "عنوان (100 حروف تک)، تفصیل (500 حروف تک) اور درست HTTPS ویڈیو لنک درج کریں۔",
+    "en": "Enter a title (up to 100 characters), description (up to 500 characters), and a valid HTTPS video URL."
+  },
+  "درخواست ایڈمن کو بھیج دی گئی ہے۔": {
+    "ur": "درخواست ایڈمن کو بھیج دی گئی ہے۔",
+    "en": "Your request has been sent to the administrator."
+  },
+  "درخواست جمع نہیں ہو سکی؛ براہِ کرم دوبارہ کوشش کریں۔": {
+    "ur": "درخواست جمع نہیں ہو سکی؛ براہِ کرم دوبارہ کوشش کریں۔",
+    "en": "The request could not be submitted. Please try again."
+  },
+  "RoGo Video اس ڈیوائس پر انسٹال ہے۔": {
+    "ur": "RoGo Video اس ڈیوائس پر انسٹال ہے۔",
+    "en": "RoGo Video App is installed on this device."
+  },
+  "RoGo Video انسٹال ہو گئی۔": {
+    "ur": "RoGo Video انسٹال ہو گئی۔",
+    "en": "RoGo Video App has been installed."
+  },
+  "مختصر دعوتی کوڈ": {
+    "ur": "مختصر دعوتی کوڈ",
+    "en": "Short Referral Code"
+  },
+  "اکاؤنٹ لوڈ ہونے پر ظاہر ہوگا": {
+    "ur": "اکاؤنٹ لوڈ ہونے پر ظاہر ہوگا",
+    "en": "It will appear when your account loads."
+  },
+  "مثلاً 500": {
+    "ur": "مثلاً 500",
+    "en": "For example: 500"
+  },
+  "اپنی وصولی کی تفصیل": {
+    "ur": "اپنی وصولی کی تفصیل",
+    "en": "Your payout details"
+  },
+  "مثلاً کام کی درخواست کا مسئلہ": {
+    "ur": "مثلاً کام کی درخواست کا مسئلہ",
+    "en": "For example: a problem with a task request"
+  },
+  "اپنی شکایت کم از کم 10 الفاظ میں واضح لکھیں (زیادہ سے زیادہ 1500 حروف)": {
+    "ur": "اپنی شکایت کم از کم 10 الفاظ میں واضح لکھیں (زیادہ سے زیادہ 1500 حروف)",
+    "en": "Describe your issue in at least 10 words (maximum 1,500 characters)."
+  },
+  "ٹیم ممبرز لوڈ ہو رہے ہیں…": {
+    "ur": "ٹیم ممبرز لوڈ ہو رہے ہیں…",
+    "en": "Loading team members…"
+  },
+  "ممبر ID: ": {
+    "ur": "ممبر ID: ",
+    "en": "Member ID: "
+  },
+  "… — شامل ہونے کی تاریخ: ": {
+    "ur": "… — شامل ہونے کی تاریخ: ",
+    "en": "… — Joined on: "
+  },
+  "درج ہو رہی ہے": {
+    "ur": "درج ہو رہی ہے",
+    "en": "is being recorded"
+  },
+  " کل ٹیم ممبرز": {
+    "ur": " کل ٹیم ممبرز",
+    "en": " total team members"
+  },
+  "ابھی کوئی ممبر شامل نہیں ہوا۔": {
+    "ur": "ابھی کوئی ممبر شامل نہیں ہوا۔",
+    "en": "No members have joined yet."
+  },
+  "گزشتہ 7 دن: ": {
+    "ur": "گزشتہ 7 دن: ",
+    "en": "Last 7 days: "
+  },
+  " نئے ممبرز · گزشتہ 30 دن: ": {
+    "ur": " نئے ممبرز · گزشتہ 30 دن: ",
+    "en": " new members · Last 30 days: "
+  },
+  " نئے ممبرز۔ اب تک ": {
+    "ur": " نئے ممبرز۔ اب تک ",
+    "en": " new members. So far, "
+  },
+  " ممبرز دکھائے گئے۔": {
+    "ur": " ممبرز دکھائے گئے۔",
+    "en": " members have been shown."
+  },
+  " مزید ممبرز اگلے صفحے پر دستیاب ہیں۔": {
+    "ur": " مزید ممبرز اگلے صفحے پر دستیاب ہیں۔",
+    "en": " More members are available on the next page."
+  },
+  " تمام دستیاب ممبرز دکھا دیے گئے ہیں۔": {
+    "ur": " تمام دستیاب ممبرز دکھا دیے گئے ہیں۔",
+    "en": " All available members are displayed."
+  },
+  "مزید ممبرز لوڈ نہیں ہو سکے؛ دوبارہ کوشش کریں۔": {
+    "ur": "مزید ممبرز لوڈ نہیں ہو سکے؛ دوبارہ کوشش کریں۔",
+    "en": "More members could not be loaded. Please try again."
+  },
+  "یہ صرف ایڈمن سے منظور شدہ رقم ہے۔": {
+    "ur": "یہ صرف ایڈمن سے منظور شدہ رقم ہے۔",
+    "en": "This amount is approved by the administrator only."
+  },
+  "فی الحال کوئی کام دستیاب نہیں۔": {
+    "ur": "فی الحال کوئی کام دستیاب نہیں۔",
+    "en": "No tasks are currently available."
+  },
+  "کام": {
+    "ur": "کام",
+    "en": "Task"
+  },
+  "انعام: ": {
+    "ur": "انعام: ",
+    "en": "Reward: "
+  },
+  "تمام ممالک": {
+    "ur": "تمام ممالک",
+    "en": "All Countries"
+  },
+  "ثبوت / لنک": {
+    "ur": "ثبوت / لنک",
+    "en": "Proof / Link"
+  },
+  "کام کا ثبوت یا لنک درج کریں": {
+    "ur": "کام کا ثبوت یا لنک درج کریں",
+    "en": "Enter task proof or a link"
+  },
+  "کام مکمل کرکے جمع کریں": {
+    "ur": "کام مکمل کرکے جمع کریں",
+    "en": "Complete the task and submit"
+  },
+  "ثبوت یا لنک درج کریں۔": {
+    "ur": "ثبوت یا لنک درج کریں۔",
+    "en": "Enter proof or a link."
+  },
+  "درخواست جمع ہو رہی ہے…": {
+    "ur": "درخواست جمع ہو رہی ہے…",
+    "en": "Submitting your request…"
+  },
+  "درخواست ایڈمن کی منظوری کے لیے جمع ہوگئی۔": {
+    "ur": "درخواست ایڈمن کی منظوری کے لیے جمع ہوگئی۔",
+    "en": "Your request has been submitted for administrator approval."
+  },
+  "درخواست جمع نہیں ہو سکی؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔": {
+    "ur": "درخواست جمع نہیں ہو سکی؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔",
+    "en": "Your request could not be submitted. Check your internet connection and try again."
+  },
+  "ابھی کوئی والٹ ٹرانزیکشن نہیں۔": {
+    "ur": "ابھی کوئی والٹ ٹرانزیکشن نہیں۔",
+    "en": "There are no wallet transactions yet."
+  },
+  "ڈپازٹ منظور": {
+    "ur": "ڈپازٹ منظور",
+    "en": "Deposit approved"
+  },
+  "کام کا انعام": {
+    "ur": "کام کا انعام",
+    "en": "Task reward"
+  },
+  "رقم نکلوائی گئی": {
+    "ur": "رقم نکلوائی گئی",
+    "en": "Withdrawal completed"
+  },
+  "تاریخ دستیاب نہیں": {
+    "ur": "تاریخ دستیاب نہیں",
+    "en": "Date unavailable"
+  },
+  "والٹ ٹرانزیکشن": {
+    "ur": "والٹ ٹرانزیکشن",
+    "en": "Wallet transaction"
+  },
+  "ادا شدہ": {
+    "ur": "ادا شدہ",
+    "en": "Paid"
+  },
+  "ڈیٹا لوڈ نہیں ہو سکا؛ براہِ کرم انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔": {
+    "ur": "ڈیٹا لوڈ نہیں ہو سکا؛ براہِ کرم انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔",
+    "en": "Data could not be loaded. Check your internet connection and try again."
+  },
+  "مکمل دعوتی لنک کاپی ہوگیا؛ اسے دوست کو بھیجیں۔": {
+    "ur": "مکمل دعوتی لنک کاپی ہوگیا؛ اسے دوست کو بھیجیں۔",
+    "en": "The full referral link has been copied. Share it with a friend."
+  },
+  "مکمل لنک منتخب کر دیا ہے؛ اب Copy دبائیں۔": {
+    "ur": "مکمل لنک منتخب کر دیا ہے؛ اب Copy دبائیں۔",
+    "en": "The full link is selected. Press Copy now."
+  },
+  "درست رقم، طریقہ اور اکاؤنٹ تفصیل درج کریں۔": {
+    "ur": "درست رقم، طریقہ اور اکاؤنٹ تفصیل درج کریں۔",
+    "en": "Enter a valid amount, payment method, and account details."
+  },
+  "آپ کا منظور شدہ بیلنس اتنا نہیں ہے۔": {
+    "ur": "آپ کا منظور شدہ بیلنس اتنا نہیں ہے۔",
+    "en": "Your approved balance is not sufficient."
+  },
+  "درخواست جمع ہوگئی؛ ایڈمن جائزہ لے گا۔": {
+    "ur": "درخواست جمع ہوگئی؛ ایڈمن جائزہ لے گا۔",
+    "en": "Your request has been submitted. The administrator will review it."
+  },
+  "درخواست جمع نہیں ہو سکی؛ براہِ کرم سپورٹ سے رابطہ کریں۔": {
+    "ur": "درخواست جمع نہیں ہو سکی؛ براہِ کرم سپورٹ سے رابطہ کریں۔",
+    "en": "Your request could not be submitted. Please contact support."
+  },
+  "رپورٹ بھیجنے سے پہلے ہوم پیج پر لاگ اِن کریں۔": {
+    "ur": "رپورٹ بھیجنے سے پہلے ہوم پیج پر لاگ اِن کریں۔",
+    "en": "Log in on the home page before sending a report."
+  },
+  "موضوع درج کریں اور شکایت کم از کم 10 الفاظ (زیادہ سے زیادہ 1500 حروف) میں لکھیں۔ ابھی ": {
+    "ur": "موضوع درج کریں اور شکایت کم از کم 10 الفاظ (زیادہ سے زیادہ 1500 حروف) میں لکھیں۔ ابھی ",
+    "en": "Enter a subject and describe the issue in at least 10 words (maximum 1,500 characters). Current word count: "
+  },
+  "رپورٹ ایڈمن کو بھیج دی گئی۔ ٹریکنگ نمبر: ": {
+    "ur": "رپورٹ ایڈمن کو بھیج دی گئی۔ ٹریکنگ نمبر: ",
+    "en": "Your report has been sent to the administrator. Tracking number: "
+  },
+  " — جواب مرکزی RoGo رپورٹ ٹریکنگ میں دیکھیں۔": {
+    "ur": " — جواب مرکزی RoGo رپورٹ ٹریکنگ میں دیکھیں۔",
+    "en": " — Check the reply in the main RoGo report tracker."
+  },
+  "رپورٹ جمع نہیں ہو سکی؛ دوبارہ کوشش کریں۔": {
+    "ur": "رپورٹ جمع نہیں ہو سکی؛ دوبارہ کوشش کریں۔",
+    "en": "The report could not be submitted. Please try again."
+  },
+  "پہلے ہوم پیج سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔": {
+    "ur": "پہلے ہوم پیج سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔",
+    "en": "Create an account or log in from the home page first."
+  },
+  "لاگ اِن ضروری ہے۔": {
+    "ur": "لاگ اِن ضروری ہے۔",
+    "en": "Login is required."
+  },
+  "RoGo Earning اس ڈیوائس پر انسٹال ہے۔": {
+    "ur": "RoGo Earning اس ڈیوائس پر انسٹال ہے۔",
+    "en": "RoGo Earning App is installed on this device."
+  },
+  "RoGo Earning انسٹال ہو گئی۔": {
+    "ur": "RoGo Earning انسٹال ہو گئی۔",
+    "en": "RoGo Earning App has been installed."
+  },
+  "ملک اور کنٹری کوڈ": {
+    "ur": "ملک اور کنٹری کوڈ",
+    "en": "Country and Calling Code"
+  },
+  "ملک اور کنٹری کوڈ منتخب کریں": {
+    "ur": "ملک اور کنٹری کوڈ منتخب کریں",
+    "en": "Select Country and Calling Code"
+  },
+  "ملک تلاش کریں / Search country": {
+    "ur": "ملک تلاش کریں / Search country",
+    "en": "Search Country"
+  },
+  "ملک تلاش کریں": {
+    "ur": "ملک تلاش کریں",
+    "en": "Search Country"
+  },
+  "ملک منتخب کریں": {
+    "ur": "ملک منتخب کریں",
+    "en": "Select Country"
+  },
+  "صوبہ / ریاست تلاش کریں یا لکھیں": {
+    "ur": "صوبہ / ریاست تلاش کریں یا لکھیں",
+    "en": "Search or enter Province / State"
+  },
+  "ضلع تلاش کریں یا لکھیں": {
+    "ur": "ضلع تلاش کریں یا لکھیں",
+    "en": "Search or enter District"
+  },
+  "شہر / قصبہ تلاش کریں یا لکھیں": {
+    "ur": "شہر / قصبہ تلاش کریں یا لکھیں",
+    "en": "Search or enter City / Town"
+  },
+  "اڈا منتخب کریں یا نام لکھیں": {
+    "ur": "اڈا منتخب کریں یا نام لکھیں",
+    "en": "Select or enter Locality"
+  },
+  "چک یا گاؤں منتخب کریں یا خود لکھیں": {
+    "ur": "چک یا گاؤں منتخب کریں یا خود لکھیں",
+    "en": "Select or enter Village"
+  },
+  "غیر تعلیم یافتہ": {
+    "ur": "غیر تعلیم یافتہ",
+    "en": "No Formal Education"
+  },
+  "پرائمری": {
+    "ur": "پرائمری",
+    "en": "Primary"
+  },
+  "مڈل": {
+    "ur": "مڈل",
+    "en": "Middle"
+  },
+  "میٹرک": {
+    "ur": "میٹرک",
+    "en": "Matriculation"
+  },
+  "او لیول": {
+    "ur": "او لیول",
+    "en": "O Level"
+  },
+  "ایف اے": {
+    "ur": "ایف اے",
+    "en": "FA"
+  },
+  "ایف ایس سی": {
+    "ur": "ایف ایس سی",
+    "en": "FSc"
+  },
+  "آئی کام": {
+    "ur": "آئی کام",
+    "en": "I.Com"
+  },
+  "آئی سی ایس": {
+    "ur": "آئی سی ایس",
+    "en": "ICS"
+  },
+  "اے لیول": {
+    "ur": "اے لیول",
+    "en": "A Level"
+  },
+  "ڈی اے ای": {
+    "ur": "ڈی اے ای",
+    "en": "DAE"
+  },
+  "سرٹیفکیٹ": {
+    "ur": "سرٹیفکیٹ",
+    "en": "Certificate"
+  },
+  "ڈپلومہ": {
+    "ur": "ڈپلومہ",
+    "en": "Diploma"
+  },
+  "بی اے": {
+    "ur": "بی اے",
+    "en": "BA"
+  },
+  "بی ایس سی": {
+    "ur": "بی ایس سی",
+    "en": "BSc"
+  },
+  "بی کام": {
+    "ur": "بی کام",
+    "en": "B.Com"
+  },
+  "بی بی اے": {
+    "ur": "بی بی اے",
+    "en": "BBA"
+  },
+  "بی ایس": {
+    "ur": "بی ایس",
+    "en": "BS"
+  },
+  "ایل ایل بی": {
+    "ur": "ایل ایل بی",
+    "en": "LLB"
+  },
+  "ایم بی بی ایس": {
+    "ur": "ایم بی بی ایس",
+    "en": "MBBS"
+  },
+  "بی ای / بی ایس انجینئرنگ": {
+    "ur": "بی ای / بی ایس انجینئرنگ",
+    "en": "BE / BS Engineering"
+  },
+  "ایم اے": {
+    "ur": "ایم اے",
+    "en": "MA"
+  },
+  "ایم ایس سی": {
+    "ur": "ایم ایس سی",
+    "en": "MSc"
+  },
+  "ایم کام": {
+    "ur": "ایم کام",
+    "en": "M.Com"
+  },
+  "ایم بی اے": {
+    "ur": "ایم بی اے",
+    "en": "MBA"
+  },
+  "ایم ایس": {
+    "ur": "ایم ایس",
+    "en": "MS"
+  },
+  "ایم فل": {
+    "ur": "ایم فل",
+    "en": "MPhil"
+  },
+  "پی ایچ ڈی": {
+    "ur": "پی ایچ ڈی",
+    "en": "PhD"
+  },
+  "حافظ قرآن": {
+    "ur": "حافظ قرآن",
+    "en": "Hafiz-e-Quran"
+  },
+  "درس نظامی": {
+    "ur": "درس نظامی",
+    "en": "Dars-e-Nizami"
+  },
+  "عالم کورس": {
+    "ur": "عالم کورس",
+    "en": "Alim Course"
+  },
+  "کمپیوٹر کورس": {
+    "ur": "کمپیوٹر کورس",
+    "en": "Computer Course"
+  },
+  "NAVTTC سرٹیفکیٹ": {
+    "ur": "NAVTTC سرٹیفکیٹ",
+    "en": "NAVTTC Certificate"
+  },
+  "TEVTA سرٹیفکیٹ": {
+    "ur": "TEVTA سرٹیفکیٹ",
+    "en": "TEVTA Certificate"
+  },
+  "الیکٹریشن کورس": {
+    "ur": "الیکٹریشن کورس",
+    "en": "Electrician Course"
+  },
+  "پلمبر کورس": {
+    "ur": "پلمبر کورس",
+    "en": "Plumber Course"
+  },
+  "شارٹ کورس": {
+    "ur": "شارٹ کورس",
+    "en": "Short Course"
+  },
+  "دیگر": {
+    "ur": "دیگر",
+    "en": "Other"
+  },
+  "فہرست سے منتخب کریں یا خود لکھیں": {
+    "ur": "فہرست سے منتخب کریں یا خود لکھیں",
+    "en": "Select from the list or enter your own"
+  },
+  "اگر فہرست میں نہ ہو تو اپنی ذات لکھیں": {
+    "ur": "اگر فہرست میں نہ ہو تو اپنی ذات لکھیں",
+    "en": "If it is not listed, enter your caste/community"
+  },
+  "پیشہ لکھیں یا فہرست سے چنیں": {
+    "ur": "پیشہ لکھیں یا فہرست سے چنیں",
+    "en": "Enter your profession or choose from the list"
+  },
+  "کمپیوٹر آپریٹر": {
+    "ur": "کمپیوٹر آپریٹر",
+    "en": "Computer Operator"
+  },
+  "سرکاری ملازم": {
+    "ur": "سرکاری ملازم",
+    "en": "Government Employee"
+  },
+  "نجی ملازم": {
+    "ur": "نجی ملازم",
+    "en": "Private Employee"
+  },
+  "کاروبار": {
+    "ur": "کاروبار",
+    "en": "Business"
+  },
+  "زمیندار / کسان": {
+    "ur": "زمیندار / کسان",
+    "en": "Landowner / Farmer"
+  },
+  "استاد": {
+    "ur": "استاد",
+    "en": "Teacher"
+  },
+  "ڈاکٹر": {
+    "ur": "ڈاکٹر",
+    "en": "Doctor"
+  },
+  "انجینئر": {
+    "ur": "انجینئر",
+    "en": "Engineer"
+  },
+  "وکیل": {
+    "ur": "وکیل",
+    "en": "Lawyer"
+  },
+  "بینک ملازم": {
+    "ur": "بینک ملازم",
+    "en": "Bank Employee"
+  },
+  "فوجی ملازم": {
+    "ur": "فوجی ملازم",
+    "en": "Military Employee"
+  },
+  "پولیس": {
+    "ur": "پولیس",
+    "en": "Police Officer"
+  },
+  "دکاندار": {
+    "ur": "دکاندار",
+    "en": "Shopkeeper"
+  },
+  "مزدور": {
+    "ur": "مزدور",
+    "en": "Laborer"
+  },
+  "ڈرائیور": {
+    "ur": "ڈرائیور",
+    "en": "Driver"
+  },
+  "الیکٹریشن": {
+    "ur": "الیکٹریشن",
+    "en": "Electrician"
+  },
+  "پلمبر": {
+    "ur": "پلمبر",
+    "en": "Plumber"
+  },
+  "فری لانسر": {
+    "ur": "فری لانسر",
+    "en": "Freelancer"
+  },
+  "گھریلو خاتون": {
+    "ur": "گھریلو خاتون",
+    "en": "Homemaker"
+  },
+  "طالب علم": {
+    "ur": "طالب علم",
+    "en": "Student"
+  },
+  "ریٹائرڈ": {
+    "ur": "ریٹائرڈ",
+    "en": "Retired"
+  },
+  "بے روزگار": {
+    "ur": "بے روزگار",
+    "en": "Unemployed"
+  },
+  "مثال: صارف کا اکاؤنٹ UID": {
+    "ur": "مثال: صارف کا اکاؤنٹ UID",
+    "en": "Example: User account UID"
+  },
+  "تمام علاقے": {
+    "ur": "تمام علاقے",
+    "en": "All Areas"
+  },
+  "رجسٹریشن / اکاؤنٹ نہیں بن رہا": {
+    "ur": "رجسٹریشن / اکاؤنٹ نہیں بن رہا",
+    "en": "Registration / Account Issue"
+  },
+  "لاگ اِن یا پاس ورڈ کا مسئلہ": {
+    "ur": "لاگ اِن یا پاس ورڈ کا مسئلہ",
+    "en": "Login or Password Issue"
+  },
+  "موبائل نمبر / کنٹری کوڈ کا مسئلہ": {
+    "ur": "موبائل نمبر / کنٹری کوڈ کا مسئلہ",
+    "en": "Mobile Number / Country Code Issue"
+  },
+  "فارم یا لازمی خانے کا مسئلہ": {
+    "ur": "فارم یا لازمی خانے کا مسئلہ",
+    "en": "Form or Required Field Issue"
+  },
+  "ضلع، شہر، تحصیل، اڈا یا چک کی فہرست میں مسئلہ": {
+    "ur": "ضلع، شہر، تحصیل، اڈا یا چک کی فہرست میں مسئلہ",
+    "en": "District, City, Tehsil, Locality or Village List Issue"
+  },
+  "تعلیم یا سرٹیفکیٹ اپلوڈ کا مسئلہ": {
+    "ur": "تعلیم یا سرٹیفکیٹ اپلوڈ کا مسئلہ",
+    "en": "Education or Certificate Upload Issue"
+  },
+  "غلط یا نامناسب مواد": {
+    "ur": "غلط یا نامناسب مواد",
+    "en": "Incorrect or Inappropriate Content"
+  },
+  "رازداری یا سکیورٹی کا مسئلہ": {
+    "ur": "رازداری یا سکیورٹی کا مسئلہ",
+    "en": "Privacy or Security Issue"
+  },
+  "ایپ نہیں چل رہی / تکنیکی مسئلہ": {
+    "ur": "ایپ نہیں چل رہی / تکنیکی مسئلہ",
+    "en": "App Not Working / Technical Issue"
+  },
+  "تجویز یا دوسری شکایت": {
+    "ur": "تجویز یا دوسری شکایت",
+    "en": "Suggestion or Other Complaint"
+  },
+  "مسئلہ مختصر اور واضح لکھیں۔": {
+    "ur": "مسئلہ مختصر اور واضح لکھیں۔",
+    "en": "Describe the issue briefly and clearly."
+  },
+  "ملک نہیں ملا": {
+    "ur": "ملک نہیں ملا",
+    "en": "Country Not Found"
+  },
+  "پنجاب": {
+    "ur": "پنجاب",
+    "en": "Punjab"
+  },
+  "سندھ": {
+    "ur": "سندھ",
+    "en": "Sindh"
+  },
+  "خیبر پختونخوا": {
+    "ur": "خیبر پختونخوا",
+    "en": "Khyber Pakhtunkhwa"
+  },
+  "بلوچستان": {
+    "ur": "بلوچستان",
+    "en": "Balochistan"
+  },
+  "اسلام آباد": {
+    "ur": "اسلام آباد",
+    "en": "Islamabad"
+  },
+  "آزاد کشمیر": {
+    "ur": "آزاد کشمیر",
+    "en": "Azad Kashmir"
+  },
+  "گلگت بلتستان": {
+    "ur": "گلگت بلتستان",
+    "en": "Gilgit-Baltistan"
+  },
+  "درست ای میل درج کریں۔": {
+    "ur": "درست ای میل درج کریں۔",
+    "en": "Enter a valid email address."
+  },
+  "پاس ورڈ 6 سے 15 حروف کے درمیان ہونا چاہیے۔": {
+    "ur": "پاس ورڈ 6 سے 15 حروف کے درمیان ہونا چاہیے۔",
+    "en": "Password must be 6 to 15 characters long."
+  },
+  "موبائل نمبر اور کنٹری کوڈ درست درج کریں۔": {
+    "ur": "موبائل نمبر اور کنٹری کوڈ درست درج کریں۔",
+    "en": "Enter a valid mobile number and country calling code."
+  },
+  "موبائل نمبر محفوظ نہیں ہو سکا؛ آپ بعد میں دوبارہ کوشش کر سکتے ہیں۔": {
+    "ur": "موبائل نمبر محفوظ نہیں ہو سکا؛ آپ بعد میں دوبارہ کوشش کر سکتے ہیں۔",
+    "en": "The mobile number could not be saved. You can try again later."
+  },
+  "اکاؤنٹ بن گیا۔ ": {
+    "ur": "اکاؤنٹ بن گیا۔ ",
+    "en": "Account created. "
+  },
+  "اکاؤنٹ بن گیا۔": {
+    "ur": "اکاؤنٹ بن گیا۔",
+    "en": "Account created."
+  },
+  "اکاؤنٹ نہیں بن سکا۔ ای میل اور پاس ورڈ چیک کرکے دوبارہ کوشش کریں۔": {
+    "ur": "اکاؤنٹ نہیں بن سکا۔ ای میل اور پاس ورڈ چیک کرکے دوبارہ کوشش کریں۔",
+    "en": "Account could not be created. Check your email and password, then try again."
+  },
+  "پاس ورڈ ری سیٹ کرنے کے لیے پہلے درست ای میل درج کریں۔": {
+    "ur": "پاس ورڈ ری سیٹ کرنے کے لیے پہلے درست ای میل درج کریں۔",
+    "en": "Enter a valid email address to reset your password."
+  },
+  "اگر یہ ای میل رجسٹرڈ ہے تو پاس ورڈ ری سیٹ لنک بھیج دیا گیا ہے۔ Inbox اور Spam چیک کریں۔": {
+    "ur": "اگر یہ ای میل رجسٹرڈ ہے تو پاس ورڈ ری سیٹ لنک بھیج دیا گیا ہے۔ Inbox اور Spam چیک کریں۔",
+    "en": "If this email is registered, a password reset link has been sent. Check your inbox and spam folder."
+  },
+  "ری سیٹ لنک نہیں بھیجا جا سکا؛ ای میل اور انٹرنیٹ چیک کریں۔": {
+    "ur": "ری سیٹ لنک نہیں بھیجا جا سکا؛ ای میل اور انٹرنیٹ چیک کریں۔",
+    "en": "The reset link could not be sent. Check your email address and internet connection."
+  },
+  "RoGo Call — آف لائن نیٹ ورک": {
+    "ur": "RoGo Call — آف لائن نیٹ ورک",
+    "en": "RoGo Call — Offline Network"
+  },
+  "RoGo میں فی الحال انٹرنیٹ کے ذریعے پیغام رسانی استعمال کریں۔ آڈیو/ویڈیو کال اور آف لائن Mesh ابھی فعال نہیں؛ اضافی Android ایپ مستقبل کی آزمائشی منصوبہ بندی ہے۔": {
+    "ur": "RoGo میں فی الحال انٹرنیٹ کے ذریعے پیغام رسانی استعمال کریں۔ آڈیو/ویڈیو کال اور آف لائن Mesh ابھی فعال نہیں؛ اضافی Android ایپ مستقبل کی آزمائشی منصوبہ بندی ہے۔",
+    "en": "Use RoGo for internet messaging. Audio/video calls and offline Mesh are not active yet; a separate Android app is only a future experimental plan."
+  },
+  "آف لائن کال ہر فاصلے پر یقینی نہیں؛ یہ آس پاس موجود فعال ڈیوائسز، ریڈیو رینج اور نیٹ ورک کی دستیابی پر منحصر ہوگی۔": {
+    "ur": "آف لائن کال ہر فاصلے پر یقینی نہیں؛ یہ آس پاس موجود فعال ڈیوائسز، ریڈیو رینج اور نیٹ ورک کی دستیابی پر منحصر ہوگی۔",
+    "en": "Offline calls cannot be guaranteed at every distance. They depend on nearby active devices, radio range, and network availability."
+  },
+  "RoGo Call ایپ انسٹال کریں": {
+    "ur": "RoGo Call ایپ انسٹال کریں",
+    "en": "Install RoGo Call App"
+  },
+  "Google Play پر ایپ شائع ہونے کے بعد یہ بٹن براہِ راست اس کے اصل صفحے پر لے جائے گا۔ ابھی اس ایپ کا Play Store لنک موجود نہیں، اس لیے جعلی یا غیر متعلقہ لنک نہیں دیا جا رہا۔": {
+    "ur": "Google Play پر ایپ شائع ہونے کے بعد یہ بٹن براہِ راست اس کے اصل صفحے پر لے جائے گا۔ ابھی اس ایپ کا Play Store لنک موجود نہیں، اس لیے جعلی یا غیر متعلقہ لنک نہیں دیا جا رہا۔",
+    "en": "After the app is published on Google Play, this button will open its official listing. There is no Play Store link yet, so no fake or unrelated link is provided."
+  },
+  "Play Store پر جلد دستیاب ہوگی": {
+    "ur": "Play Store پر جلد دستیاب ہوگی",
+    "en": "Coming soon to the Play Store"
+  },
+  "مختصر استعمال کا طریقہ": {
+    "ur": "مختصر استعمال کا طریقہ",
+    "en": "Quick Start Guide"
+  },
+  "زبان منتخب کریں، پھر مرحلہ وار طریقہ پڑھیں۔ اصل مختصر ویڈیو ایپ کی ریلیز سے پہلے شامل کی جائے گی۔": {
+    "ur": "زبان منتخب کریں، پھر مرحلہ وار طریقہ پڑھیں۔ اصل مختصر ویڈیو ایپ کی ریلیز سے پہلے شامل کی جائے گی۔",
+    "en": "Choose a language, then follow the steps. The official short tutorial video will be added before the app release."
+  },
+  "RoGo Call — رابطے کا طریقہ": {
+    "ur": "RoGo Call — رابطے کا طریقہ",
+    "en": "RoGo Call — Connection Method"
+  },
+  "یہ موڈ کا انتخاب ہے؛ فون کا موبائل ڈیٹا یا Wi-Fi خود بند یا چالو نہیں کرتا۔": {
+    "ur": "یہ موڈ کا انتخاب ہے؛ فون کا موبائل ڈیٹا یا Wi-Fi خود بند یا چالو نہیں کرتا۔",
+    "en": "This selects the connection mode. It does not turn your phone's mobile data or Wi-Fi on or off."
+  },
+  "رابطے کا طریقہ": {
+    "ur": "رابطے کا طریقہ",
+    "en": "Connection Method"
+  },
+  "انٹرنیٹ / Wi-Fi": {
+    "ur": "انٹرنیٹ / Wi-Fi",
+    "en": "Internet / Wi-Fi"
+  },
+  "آف لائن Mesh": {
+    "ur": "آف لائن Mesh",
+    "en": "Offline Mesh"
+  },
+  "کنکشن کی حالت معلوم کی جا رہی ہے…": {
+    "ur": "کنکشن کی حالت معلوم کی جا رہی ہے…",
+    "en": "Checking connection status…"
+  },
+  "آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ آڈیو/ویڈیو کال فی الحال دستیاب نہیں۔": {
+    "ur": "آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ آڈیو/ویڈیو کال فی الحال دستیاب نہیں۔",
+    "en": "Mobile data or Wi-Fi is required for online messaging. Audio/video calls are not currently available."
+  },
+  "ملک کا نام یا فون کوڈ لکھیں": {
+    "ur": "ملک کا نام یا فون کوڈ لکھیں",
+    "en": "Enter country name or calling code"
+  },
+  "6 ہندسوں کا کوڈ": {
+    "ur": "6 ہندسوں کا کوڈ",
+    "en": "6-digit code"
+  },
+  "اپنا نام لکھیں": {
+    "ur": "اپنا نام لکھیں",
+    "en": "Enter your name"
+  },
+  "اپنے بارے میں مختصر تعارف": {
+    "ur": "اپنے بارے میں مختصر تعارف",
+    "en": "Write a short introduction about yourself"
+  },
+  "لاگ اِن کے بعد آپ کا UID یہاں آئے گا": {
+    "ur": "لاگ اِن کے بعد آپ کا UID یہاں آئے گا",
+    "en": "Your UID will appear here after login"
+  },
+  "میرا RoGo UID": {
+    "ur": "میرا RoGo UID",
+    "en": "My RoGo UID"
+  },
+  "صارف کا UID": {
+    "ur": "صارف کا UID",
+    "en": "User UID"
+  },
+  "گفتگو کے پیغامات": {
+    "ur": "گفتگو کے پیغامات",
+    "en": "Chat Messages"
+  },
+  "پیغام لکھیں": {
+    "ur": "پیغام لکھیں",
+    "en": "Write a message"
+  },
+  "دوبارہ SMS بھیجیں": {
+    "ur": "دوبارہ SMS بھیجیں",
+    "en": "Resend SMS"
+  },
+  "ملک کا درست کوڈ اور 15 ہندسوں تک کا موبائل نمبر درج کریں۔": {
+    "ur": "ملک کا درست کوڈ اور 15 ہندسوں تک کا موبائل نمبر درج کریں۔",
+    "en": "Enter a valid country calling code and a mobile number of up to 15 digits."
+  },
+  "SMS verification تیار ہو رہی ہے…": {
+    "ur": "SMS verification تیار ہو رہی ہے…",
+    "en": "Preparing SMS verification…"
+  },
+  "SMS کوڈ بھیج دیا گیا ہے؛ اپنا OTP درج کریں۔": {
+    "ur": "SMS کوڈ بھیج دیا گیا ہے؛ اپنا OTP درج کریں۔",
+    "en": "SMS code sent. Enter your OTP."
+  },
+  "SMS کوڈ نہیں بھیجا جا سکا؛ نمبر اور انٹرنیٹ چیک کریں۔": {
+    "ur": "SMS کوڈ نہیں بھیجا جا سکا؛ نمبر اور انٹرنیٹ چیک کریں۔",
+    "en": "Could not send the SMS code. Check your number and internet connection."
+  },
+  "SMS کا 6 ہندسوں والا OTP درج کریں۔": {
+    "ur": "SMS کا 6 ہندسوں والا OTP درج کریں۔",
+    "en": "Enter the 6-digit SMS OTP."
+  },
+  "SMS بھیجنے کے بعد نمبر تبدیل ہوا ہے؛ نئے نمبر کے لیے دوبارہ SMS کوڈ بھیجیں۔": {
+    "ur": "SMS بھیجنے کے بعد نمبر تبدیل ہوا ہے؛ نئے نمبر کے لیے دوبارہ SMS کوڈ بھیجیں۔",
+    "en": "The number changed after the SMS was sent. Send a new code for the new number."
+  },
+  "موبائل نمبر کامیابی سے Verify ہوگیا۔ پروفائل مکمل کریں۔": {
+    "ur": "موبائل نمبر کامیابی سے Verify ہوگیا۔ پروفائل مکمل کریں۔",
+    "en": "Mobile number verified successfully. Complete your profile."
+  },
+  "OTP درست نہیں یا اس کی مدت ختم ہو گئی ہے؛ دوبارہ کوشش کریں۔": {
+    "ur": "OTP درست نہیں یا اس کی مدت ختم ہو گئی ہے؛ دوبارہ کوشش کریں۔",
+    "en": "The OTP is invalid or has expired. Please try again."
+  },
+  "پہلے موبائل نمبر Verify کریں۔": {
+    "ur": "پہلے موبائل نمبر Verify کریں۔",
+    "en": "Verify your mobile number first."
+  },
+  "نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔": {
+    "ur": "نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔",
+    "en": "Enter a name between 2 and 60 characters."
+  },
+  "رجسٹریشن مکمل ہوگئی؛ RoGo Calling استعمال کریں۔": {
+    "ur": "رجسٹریشن مکمل ہوگئی؛ RoGo Calling استعمال کریں۔",
+    "en": "Registration complete. You can now use RoGo Calling."
+  },
+  "پروفائل محفوظ نہیں ہو سکی؛ دوبارہ کوشش کریں۔": {
+    "ur": "پروفائل محفوظ نہیں ہو سکی؛ دوبارہ کوشش کریں۔",
+    "en": "The profile could not be saved. Please try again."
+  },
+  "RoGo Calling کے لیے موبائل نمبر Verify کرنا ضروری ہے۔": {
+    "ur": "RoGo Calling کے لیے موبائل نمبر Verify کرنا ضروری ہے۔",
+    "en": "You must verify your mobile number to use RoGo Calling."
+  },
+  "آپ کی RoGo Calling پروفائل تیار ہے۔ دوست کا UID درج کریں۔": {
+    "ur": "آپ کی RoGo Calling پروفائل تیار ہے۔ دوست کا UID درج کریں۔",
+    "en": "Your RoGo Calling profile is ready. Enter your friend's UID."
+  },
+  "نمبر Verify ہوگیا؛ اب اپنا نام درج کریں۔": {
+    "ur": "نمبر Verify ہوگیا؛ اب اپنا نام درج کریں۔",
+    "en": "Your number is verified. Now enter your name."
+  },
+  "پروفائل لوڈ نہیں ہو سکی؛ دوبارہ کوشش کریں۔": {
+    "ur": "پروفائل لوڈ نہیں ہو سکی؛ دوبارہ کوشش کریں۔",
+    "en": "The profile could not be loaded. Please try again."
+  },
+  "آپ کا UID کاپی ہو گیا؛ دوست کو بھیج دیں۔": {
+    "ur": "آپ کا UID کاپی ہو گیا؛ دوست کو بھیج دیں۔",
+    "en": "Your UID has been copied. Send it to your friend."
+  },
+  "UID منتخب کر دیا ہے؛ Copy دبائیں۔": {
+    "ur": "UID منتخب کر دیا ہے؛ Copy دبائیں۔",
+    "en": "Your UID is selected. Press Copy."
+  },
+  "پہلے موبائل نمبر Verify کرکے پروفائل مکمل کریں۔": {
+    "ur": "پہلے موبائل نمبر Verify کرکے پروفائل مکمل کریں۔",
+    "en": "Verify your mobile number and complete your profile first."
+  },
+  "دوسرے صارف کا درست UID درج کریں۔": {
+    "ur": "دوسرے صارف کا درست UID درج کریں۔",
+    "en": "Enter a valid UID for another user."
+  },
+  "یہ صارف دستیاب نہیں یا اس کا پروفائل منظور شدہ نہیں۔": {
+    "ur": "یہ صارف دستیاب نہیں یا اس کا پروفائل منظور شدہ نہیں۔",
+    "en": "This user is unavailable or their profile has not been approved."
+  },
+  "اس صارف کے ساتھ گفتگو دستیاب نہیں؛ ممکن ہے کسی ایک طرف سے بلاک کیا گیا ہو۔": {
+    "ur": "اس صارف کے ساتھ گفتگو دستیاب نہیں؛ ممکن ہے کسی ایک طرف سے بلاک کیا گیا ہو۔",
+    "en": "Chat with this user is unavailable. One of you may have blocked the other."
+  },
+  "گفتگو: ": {
+    "ur": "گفتگو: ",
+    "en": "Chat: "
+  },
+  "پیغامات لوڈ نہیں ہو سکے؛ براہِ کرم دوبارہ کوشش کریں۔": {
+    "ur": "پیغامات لوڈ نہیں ہو سکے؛ براہِ کرم دوبارہ کوشش کریں۔",
+    "en": "Messages could not be loaded. Please try again."
+  },
+  "گفتگو کھل گئی۔": {
+    "ur": "گفتگو کھل گئی۔",
+    "en": "Chat opened."
+  },
+  "گفتگو نہیں کھل سکی۔ براہِ کرم دوبارہ کوشش کریں۔": {
+    "ur": "گفتگو نہیں کھل سکی۔ براہِ کرم دوبارہ کوشش کریں۔",
+    "en": "Could not open the chat. Please try again."
+  },
+  "پیغام لکھ کر بھیجیں۔": {
+    "ur": "پیغام لکھ کر بھیجیں۔",
+    "en": "Write a message before sending."
+  },
+  "پیغام 2000 حروف سے زیادہ نہیں ہو سکتا۔": {
+    "ur": "پیغام 2000 حروف سے زیادہ نہیں ہو سکتا۔",
+    "en": "A message cannot exceed 2,000 characters."
+  },
+  "پیغام نہیں بھیجا جا سکا۔ ممکن ہے گفتگو بلاک ہو یا رابطہ منقطع ہو۔": {
+    "ur": "پیغام نہیں بھیجا جا سکا۔ ممکن ہے گفتگو بلاک ہو یا رابطہ منقطع ہو۔",
+    "en": "The message could not be sent. The chat may be blocked or the connection may be lost."
+  },
+  "صارف بلاک کر دیا گیا؛ اب اس گفتگو میں پیغامات نہیں بھیجے جا سکتے۔": {
+    "ur": "صارف بلاک کر دیا گیا؛ اب اس گفتگو میں پیغامات نہیں بھیجے جا سکتے۔",
+    "en": "User blocked. You can no longer send messages in this chat."
+  },
+  "صارف بلاک نہیں ہو سکا؛ دوبارہ کوشش کریں۔": {
+    "ur": "صارف بلاک نہیں ہو سکا؛ دوبارہ کوشش کریں۔",
+    "en": "Could not block the user. Please try again."
+  },
+  "آپ کی طرف سے بلاک ختم کر دیا گیا۔": {
+    "ur": "آپ کی طرف سے بلاک ختم کر دیا گیا۔",
+    "en": "You have unblocked this user."
+  },
+  "بلاک ختم نہیں ہو سکا؛ دوبارہ کوشش کریں۔": {
+    "ur": "بلاک ختم نہیں ہو سکا؛ دوبارہ کوشش کریں۔",
+    "en": "Could not unblock the user. Please try again."
+  },
+  "رپورٹ کی وجہ کم از کم 10 الفاظ میں لکھیں (زیادہ سے زیادہ 1500 حروف):": {
+    "ur": "رپورٹ کی وجہ کم از کم 10 الفاظ میں لکھیں (زیادہ سے زیادہ 1500 حروف):",
+    "en": "Describe the reason for your report in at least 10 words (maximum 1,500 characters):"
+  },
+  "رپورٹ کم از کم 10 الفاظ اور زیادہ سے زیادہ 1500 حروف میں لکھیں۔ ابھی ": {
+    "ur": "رپورٹ کم از کم 10 الفاظ اور زیادہ سے زیادہ 1500 حروف میں لکھیں۔ ابھی ",
+    "en": "A report must contain at least 10 words and no more than 1,500 characters. Current word count: "
+  },
+  "رپورٹ ایڈمن کو بھیج دی گئی۔": {
+    "ur": "رپورٹ ایڈمن کو بھیج دی گئی۔",
+    "en": "Your report has been sent to the administrator."
+  },
+  "RoGo Call & Chat اس ڈیوائس پر انسٹال ہے۔": {
+    "ur": "RoGo Call & Chat اس ڈیوائس پر انسٹال ہے۔",
+    "en": "RoGo Call & Chat is installed on this device."
+  },
+  "RoGo Call & Chat انسٹال ہو گئی۔": {
+    "ur": "RoGo Call & Chat انسٹال ہو گئی۔",
+    "en": "RoGo Call & Chat has been installed."
+  },
+  "RoGo Call ایپ صرف Google Play کے اصل صفحے سے انسٹال کریں۔": {
+    "ur": "RoGo Call ایپ صرف Google Play کے اصل صفحے سے انسٹال کریں۔",
+    "en": "Install RoGo Call App only from its official Google Play listing."
+  },
+  "ایپ کھولیں اور بنیادی تعارف دیکھیں۔": {
+    "ur": "ایپ کھولیں اور بنیادی تعارف دیکھیں۔",
+    "en": "Open the app and view the basic introduction."
+  },
+  "Nearby devices کی اجازت صرف تب دیں جب آپ Mesh سہولت استعمال کرنا چاہیں۔": {
+    "ur": "Nearby devices کی اجازت صرف تب دیں جب آپ Mesh سہولت استعمال کرنا چاہیں۔",
+    "en": "Allow Nearby Devices only if you want to use the Mesh feature."
+  },
+  "Mesh میں حصہ لینا اختیاری ہوگا؛ اجازت نہ دینے پر عام انٹرنیٹ کال اور چیٹ دستیاب رہے گی۔": {
+    "ur": "Mesh میں حصہ لینا اختیاری ہوگا؛ اجازت نہ دینے پر عام انٹرنیٹ کال اور چیٹ دستیاب رہے گی۔",
+    "en": "Joining Mesh is optional. Regular internet messaging remains available if you do not grant this permission."
+  },
+  "نیٹ ورک اسٹیٹس: ڈیوائس آن لائن دکھائی دے رہی ہے۔ یہ انٹرنیٹ کی مکمل تصدیق نہیں۔": {
+    "ur": "نیٹ ورک اسٹیٹس: ڈیوائس آن لائن دکھائی دے رہی ہے۔ یہ انٹرنیٹ کی مکمل تصدیق نہیں۔",
+    "en": "Network status: The device appears to be online. This does not fully confirm internet access."
+  },
+  "نیٹ ورک اسٹیٹس: ڈیوائس آف لائن دکھائی دے رہی ہے۔": {
+    "ur": "نیٹ ورک اسٹیٹس: ڈیوائس آف لائن دکھائی دے رہی ہے۔",
+    "en": "Network status: The device appears to be offline."
+  },
+  "آن لائن موڈ: کال اور چیٹ کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ ڈیٹا چارجز آپ کے نیٹ ورک پیکج کے مطابق ہوں گے۔": {
+    "ur": "آن لائن موڈ: کال اور چیٹ کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ ڈیٹا چارجز آپ کے نیٹ ورک پیکج کے مطابق ہوں گے۔",
+    "en": "Online mode: Mobile data or Wi-Fi is required for messaging. Data charges depend on your network plan."
+  },
+  "آف لائن Mesh موڈ ابھی تجرباتی/زیرِ تیاری ہے۔ کال یا پیغام صرف مناسب فعال Mesh ڈیوائسز کی دستیابی میں ممکن ہو سکتا ہے؛ دور دراز کال کی ضمانت نہیں۔": {
+    "ur": "آف لائن Mesh موڈ ابھی تجرباتی/زیرِ تیاری ہے۔ کال یا پیغام صرف مناسب فعال Mesh ڈیوائسز کی دستیابی میں ممکن ہو سکتا ہے؛ دور دراز کال کی ضمانت نہیں۔",
+    "en": "Offline Mesh mode is experimental and under development. Calls or messages may work only when suitable active Mesh devices are nearby; long-distance calls are not guaranteed."
+  },
+  "RoGo": {
+    "ur": "RoGo",
+    "en": "RoGo"
+  },
+  "RoGo All-in-One": {
+    "ur": "RoGo All-in-One",
+    "en": "RoGo App"
+  },
+  "RoGo Rishta": {
+    "ur": "RoGo Rishta",
+    "en": "RoGo Rishta App"
+  },
+  "RoGo Earning": {
+    "ur": "RoGo Earning",
+    "en": "RoGo Earning App"
+  },
+  "RoGo Video": {
+    "ur": "RoGo Video",
+    "en": "RoGo Video App"
+  },
+  "RoGo Call & Chat": {
+    "ur": "RoGo Call & Chat",
+    "en": "RoGo Call & Chat"
+  }
+});
   const langs = ['ur','en'];
   const labels = {ur:'اردو',en:'English'};
   const countries = [
