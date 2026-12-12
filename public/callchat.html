@@ -57,9 +57,78 @@
 </div>
 <p id="phoneSignupStatus" role="status" aria-live="polite"></p>
 </section>
-<section class="card chat-contact-card"><h1>Chats</h1><p class="muted">واٹس ایپ جیسے سادہ انداز میں دوست سے رابطہ کریں۔ فی الحال گفتگو شروع کرنے کے لیے منظور شدہ صارف کا RoGo شناختی نمبر درکار ہے۔ ہر گفتگو میں تازہ ترین 100 پیغامات دکھائے جاتے ہیں۔</p><label for="myUid">میرا RoGo شناختی نمبر</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="myUid" readonly placeholder="لاگ اِن کے بعد آپ کا شناختی نمبر یہاں آئے گا" aria-label="میرا RoGo شناختی نمبر"><button id="copyMyUid" type="button" disabled>اپنا شناختی نمبر کاپی کریں</button></div><p id="uidStatus" class="muted" role="status" aria-live="polite"></p><label for="peer">دوست کا RoGo شناختی نمبر</label><input id="peer" placeholder="صارف کا شناختی نمبر" autocomplete="off" aria-describedby="status"><button id="start">گفتگو کھولیں</button><p id="status" role="status" aria-live="polite"></p></section><section class="card" id="room" hidden><h2 id="roomTitle">گفتگو</h2><div id="messages" class="chatbox" role="log" aria-live="polite" aria-relevant="additions text" aria-label="گفتگو کے پیغامات"></div><textarea id="body" rows="2" maxlength="2000" placeholder="اپنا پیغام لکھیں" aria-label="پیغام لکھیں" aria-describedby="status"></textarea><button id="send">پیغام بھیجیں</button><button id="block">صارف کو بلاک کریں</button><button id="unblock">بلاک ختم کریں</button><button id="report">رپورٹ کریں</button></section><section class="card" aria-labelledby="callchatTutorialTitle"><h2 id="callchatTutorialTitle">RoGo Call & Chat کی ویڈیوز</h2><p>اس ایپ کے استعمال، رپورٹ کرنے اور مدد حاصل کرنے کی ویڈیوز یہاں نظر آئیں گی۔</p><div class="help-guide-grid tutorial-video-grid" data-tutorial-scope="callchat"><p>ویڈیوز لوڈ ہو رہی ہیں…</p></div></section></main><script src="./country-codes.js"></script>
+<section class="card chat-contact-card"><h1>Chats</h1><p class="muted">واٹس ایپ جیسے سادہ انداز میں دوست سے رابطہ کریں۔ فی الحال گفتگو شروع کرنے کے لیے منظور شدہ صارف کا RoGo شناختی نمبر درکار ہے۔ ہر گفتگو میں تازہ ترین 100 پیغامات دکھائے جاتے ہیں۔</p><label for="myUid">میرا RoGo شناختی نمبر</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="myUid" readonly placeholder="لاگ اِن کے بعد آپ کا شناختی نمبر یہاں آئے گا" aria-label="میرا RoGo شناختی نمبر"><button id="copyMyUid" type="button" disabled>اپنا شناختی نمبر کاپی کریں</button></div><p id="uidStatus" class="muted" role="status" aria-live="polite"></p><label for="peer">دوست کا RoGo شناختی نمبر</label><input id="peer" placeholder="صارف کا شناختی نمبر" autocomplete="off" aria-describedby="status"><button id="start">گفتگو کھولیں</button><p id="status" role="status" aria-live="polite"></p></section><section class="card" id="room" hidden><h2 id="roomTitle">گفتگو</h2><div id="messages" class="chatbox" role="log" aria-live="polite" aria-relevant="additions text" aria-label="گفتگو کے پیغامات"></div><textarea id="body" rows="2" maxlength="2000" placeholder="اپنا پیغام لکھیں" aria-label="پیغام لکھیں" aria-describedby="status"></textarea><button id="send">پیغام بھیجیں</button><button id="block">صارف کو بلاک کریں</button><button id="unblock">بلاک ختم کریں</button><button id="report">رپورٹ کریں</button></section><section class="card" id="rogoChannels" style="border:2px solid #128c7e">
+<h2 data-ur="RoGo Channels — اپنے چینلز" data-en="RoGo Channels">RoGo Channels</h2>
+<p data-ur="اپنا عوامی چینل بنائیں، پوسٹس شیئر کریں اور دوسرے چینلز کو فالو کریں۔" data-en="Create a public channel, share posts, and follow other channels.">اپنا عوامی چینل بنائیں، پوسٹس شیئر کریں اور دوسرے چینلز کو فالو کریں۔</p>
+<div class="card">
+<h3 data-ur="نیا چینل بنائیں" data-en="Create a channel">نیا چینل بنائیں</h3>
+<label for="rogoChannelName" data-ur="چینل کا نام" data-en="Channel name">چینل کا نام</label>
+<input id="rogoChannelName" maxlength="60" placeholder="چینل کا نام">
+<label for="rogoChannelHandle" data-ur="چینل شناخت (مثلاً rogo_updates)" data-en="Channel handle (e.g. rogo_updates)">چینل شناخت</label>
+<input id="rogoChannelHandle" maxlength="30" placeholder="rogo_updates" dir="ltr">
+<label for="rogoChannelDescription" data-ur="تعارف (اختیاری)" data-en="Description (optional)">تعارف (اختیاری)</label>
+<textarea id="rogoChannelDescription" rows="2" maxlength="300"></textarea>
+<button id="rogoCreateChannel" type="button" data-ur="چینل بنائیں" data-en="Create channel">چینل بنائیں</button>
+<p id="rogoChannelStatus" role="status" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3 data-ur="چینلز دریافت کریں" data-en="Discover channels">چینلز دریافت کریں</h3>
+<div id="rogoChannelList"><p data-ur="چینلز لوڈ ہو رہے ہیں…" data-en="Loading channels…">چینلز لوڈ ہو رہے ہیں…</p></div>
+</div>
+<div class="card" id="rogoChannelComposer" hidden>
+<h3 id="rogoChannelComposerTitle" data-ur="چینل پر نئی پوسٹ" data-en="New channel post">چینل پر نئی پوسٹ</h3>
+<textarea id="rogoChannelPostText" rows="3" maxlength="5000" placeholder="اپنی پوسٹ لکھیں"></textarea>
+<button id="rogoPublishChannelPost" type="button" data-ur="پوسٹ شائع کریں" data-en="Publish post">پوسٹ شائع کریں</button>
+<div id="rogoChannelPosts"></div>
+</div>
+</section>
+<section class="card" aria-labelledby="callchatTutorialTitle"><h2 id="callchatTutorialTitle">RoGo Call & Chat کی ویڈیوز</h2><p>اس ایپ کے استعمال، رپورٹ کرنے اور مدد حاصل کرنے کی ویڈیوز یہاں نظر آئیں گی۔</p><div class="help-guide-grid tutorial-video-grid" data-tutorial-scope="callchat"><p>ویڈیوز لوڈ ہو رہی ہیں…</p></div></section></main><script src="./country-codes.js"></script>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,orderBy,limitToLast,serverTimestamp,onSnapshot,deleteDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore(auth.app),$=id=>document.getElementById(id);let me=null,peer=null,room=null,unsub=null;
+function channelStatus(t){$('rogoChannelStatus').textContent=t}
+let selectedChannelId=null;
+function safeText(tag,value,cls=''){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value||'';return el}
+async function loadRogoChannels(){
+ const list=$('rogoChannelList');list.replaceChildren();
+ try{
+  const snap=await getDocs(query(collection(db,'callChannels'),orderBy('createdAt','desc'),limitToLast(40)));
+  if(snap.empty){list.append(safeText('p','ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔'));return}
+  snap.forEach(item=>{
+   const data=item.data(),card=document.createElement('article');card.className='card';card.style.margin='10px 0';
+   card.append(safeText('h3',data.name||'RoGo Channel'));
+   if(data.handle)card.append(safeText('p','@'+data.handle,'muted'));
+   if(data.description)card.append(safeText('p',data.description));
+   const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='8px';actions.style.flexWrap='wrap';
+   const open=document.createElement('button');open.type='button';open.textContent='چینل دیکھیں';open.onclick=()=>openRogoChannel(item.id,data);actions.append(open);
+   if(me&&data.ownerUid!==me.uid){const follow=document.createElement('button');follow.type='button';follow.textContent='فالو کریں';follow.onclick=async()=>{follow.disabled=true;try{await setDoc(doc(db,'callChannels',item.id,'followers',me.uid),{uid:me.uid,createdAt:serverTimestamp()});follow.textContent='فالو ہوگیا'}catch(e){console.error(e);follow.disabled=false;channelStatus('چینل فالو نہیں ہو سکا۔')} };actions.append(follow)}
+   card.append(actions);list.append(card);
+  });
+ }catch(e){console.error('Channel list load failed:',e);list.textContent='چینلز لوڈ نہیں ہو سکے۔'}
+}
+async function openRogoChannel(id,data){
+ selectedChannelId=id;$('rogoChannelComposer').hidden=false;$('rogoChannelComposerTitle').textContent=(data.name||'Channel')+' — پوسٹس';
+ $('rogoChannelPosts').replaceChildren();
+ try{const snap=await getDocs(query(collection(db,'callChannels',id,'posts'),orderBy('createdAt','desc'),limitToLast(30)));snap.forEach(p=>{$('rogoChannelPosts').append(safeText('article',p.data().text||'','bubble'))})}catch(e){console.error(e);$('rogoChannelPosts').textContent='پوسٹس لوڈ نہیں ہو سکیں۔'}
+ $('rogoChannelComposer').dataset.owner=data.ownerUid||'';
+ $('rogoPublishChannelPost').hidden=!me||data.ownerUid!==me.uid;
+}
+$('rogoCreateChannel').onclick=async()=>{
+ if(!me||!callProfileReady){channelStatus('پہلے فون نمبر کی تصدیق اور پروفائل مکمل کریں۔');return}
+ const name=$('rogoChannelName').value.trim(),handle=$('rogoChannelHandle').value.trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,''),description=$('rogoChannelDescription').value.trim();
+ if(name.length<2||name.length>60||handle.length<3||handle.length>30){channelStatus('چینل کا نام 2 سے 60 اور شناخت 3 سے 30 حروف کی ہونی چاہیے۔');return}
+ $('rogoCreateChannel').disabled=true;
+ try{await addDoc(collection(db,'callChannels'),{ownerUid:me.uid,name,handle,description,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});$('rogoChannelName').value='';$('rogoChannelHandle').value='';$('rogoChannelDescription').value='';channelStatus('چینل کامیابی سے بن گیا۔');await loadRogoChannels()}
+ catch(e){console.error('Channel create failed:',e);channelStatus('چینل نہیں بن سکا؛ شناخت پہلے سے استعمال ہو سکتی ہے یا اجازت درکار ہے۔')}
+ finally{$('rogoCreateChannel').disabled=false}
+};
+$('rogoPublishChannelPost').onclick=async()=>{
+ if(!me||!selectedChannelId||$('rogoChannelComposer').dataset.owner!==me.uid)return;
+ const value=$('rogoChannelPostText').value.trim();if(!value||value.length>5000){channelStatus('پوسٹ 1 سے 5000 حروف کے درمیان لکھیں۔');return}
+ $('rogoPublishChannelPost').disabled=true;
+ try{await addDoc(collection(db,'callChannels',selectedChannelId,'posts'),{ownerUid:me.uid,text:value,createdAt:serverTimestamp()});$('rogoChannelPostText').value='';await openRogoChannel(selectedChannelId,{name:$('rogoChannelComposerTitle').textContent,ownerUid:me.uid})}
+ catch(e){console.error('Channel post failed:',e);channelStatus('پوسٹ شائع نہیں ہو سکی۔')}
+ finally{$('rogoPublishChannelPost').disabled=false}
+};
 function show(t){$('status').textContent=t}function draw(m){const n=document.createElement('div');n.className='bubble'+(m.uid===me.uid?' mine':'');n.textContent=m.text;$('messages').append(n);$('messages').scrollTop=$('messages').scrollHeight}
 let phoneConfirmation=null,phoneVerifier=null,phoneWasLinked=false,callProfileReady=false,pendingPhoneE164='';
 function signupStatus(message){$('phoneSignupStatus').textContent=message}
