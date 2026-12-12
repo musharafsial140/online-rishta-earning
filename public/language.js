@@ -3458,14 +3458,24 @@
     return '+92';
   };
   function translateText(text,lang){
-    const key=String(text).trim();
-    const exact=translations[key]?.[lang];
+    const source=String(text);
+    const key=source.trim();
+    const exact=translations[key]?.[lang] || (lang==='ur'?translations[key]?.ur:null);
     if(exact)return exact;
+    // Urdu mode must also translate English-authored source text back to its Urdu dictionary key.
+    if(lang==='ur'){
+      const reverse=Object.keys(translations).find(candidate=>translations[candidate]?.en===key);
+      if(reverse)return reverse;
+      const englishPrefix=Object.keys(translations).filter(candidate=>(candidate.endsWith(' ')||candidate.endsWith('('))&&translations[candidate]?.en&&source.startsWith(translations[candidate].en)).sort((a,b)=>translations[b].en.length-translations[a].en.length)[0];
+      if(englishPrefix)return englishPrefix+source.slice(translations[englishPrefix].en.length);
+      const englishSuffix=Object.keys(translations).filter(candidate=>candidate.startsWith(' ')&&translations[candidate]?.en&&source.endsWith(translations[candidate].en)).sort((a,b)=>translations[b].en.length-translations[a].en.length)[0];
+      if(englishSuffix)return source.slice(0,-translations[englishSuffix].en.length)+englishSuffix;
+    }
     // Translate only explicitly authored space-terminated prefixes, preserving user-entered suffixes.
-    const prefix=Object.keys(translations).filter(candidate=>(candidate.endsWith(' ')||candidate.endsWith('('))&&String(text).startsWith(candidate)).sort((a,b)=>b.length-a.length)[0];
-    if(prefix)return (translations[prefix]?.[lang]||prefix)+String(text).slice(prefix.length);
-    const suffix=Object.keys(translations).filter(candidate=>candidate.startsWith(' ')&&String(text).endsWith(candidate)).sort((a,b)=>b.length-a.length)[0];
-    return suffix ? String(text).slice(0,-suffix.length)+(translations[suffix]?.[lang]||suffix) : text;
+    const prefix=Object.keys(translations).filter(candidate=>(candidate.endsWith(' ')||candidate.endsWith('('))&&source.startsWith(candidate)).sort((a,b)=>b.length-a.length)[0];
+    if(prefix)return (translations[prefix]?.[lang]||prefix)+source.slice(prefix.length);
+    const suffix=Object.keys(translations).filter(candidate=>candidate.startsWith(' ')&&source.endsWith(candidate)).sort((a,b)=>b.length-a.length)[0];
+    return suffix ? source.slice(0,-suffix.length)+(translations[suffix]?.[lang]||suffix) : text;
   }
   const countryRegions = {
     Pakistan: ['Punjab','Sindh','Khyber Pakhtunkhwa','Balochistan','Islamabad Capital Territory','Gilgit-Baltistan','Azad Jammu and Kashmir'],
