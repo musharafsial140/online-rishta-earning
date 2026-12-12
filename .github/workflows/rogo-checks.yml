@@ -131,6 +131,9 @@ jobs:
       - name: Audit mobile readiness across all RoGo apps
         run: python3 tests/mobile-release-audit.test.py
 
+      - name: Audit complete Urdu and English language switching
+        run: python3 tests/rogo-language-audit.test.py
+
       - name: Audit Rishta local backup ownership and restore safety
         run: python3 tests/rishta-local-backup.test.py
 
