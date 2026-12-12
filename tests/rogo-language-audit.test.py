@@ -156,7 +156,7 @@ for phrase in (
     "This service can also be installed as a standalone app without All-in-One, where the browser supports it.",
     "This selects the RoGo connection mode; it does not switch the phone’s mobile data or Wi-Fi on or off.",
     "Joining the Mesh network is optional. Regular internet messaging remains available if you decline.",
-    "Contact friends with a simple WhatsApp-like interface. A RoGo user ID for an approved user is currently required to start a chat. Each chat shows the latest 100 messages.",
+    "Contact friends with a simple WhatsApp-style interface. A RoGo user ID for an approved user is currently required to start a chat. Each chat shows the latest 100 messages.",
     "Create a public channel, share posts, and follow other channels.",
     "Videos about using the app, reporting issues and getting help will appear here.",
     "روگو کال اور چیٹ کا بنیادی استعمال مفت ہوگا۔",
