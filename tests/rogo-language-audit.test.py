@@ -40,4 +40,29 @@ for english_phrase in (
     assert english_phrase in language, f"Missing Urdu/English translation pair: {english_phrase}"
 
 assert "languageToggle').addEventListener" not in pages["hub"], "Legacy language toggle conflicts with shared language engine"
+
+# Verify complete translations for the key visible flows on every app.
+for phrase in (
+    "ویڈیو کا عنوان",
+    "مختصر دعوتی کوڈ",
+    "RoGo Calling میں خوش آمدید",
+    "پہلے اپنا موبائل نمبر Verify کریں، پھر اپنا نام اور پروفائل مکمل کریں۔",
+    "Identity Verification (KYC)",
+    "SAFE MATCHING · ADULTS 18+",
+    "ROGO VIDEO · WATCH & SHARE",
+    "RoGo Video کو الگ انسٹال کریں",
+    "RoGo Earning کو الگ انسٹال کریں",
+    "RoGo Call & Chat کو الگ انسٹال کریں",
+    "RoGo Rishta کو موبائل پر الگ ایپ کے طور پر انسٹال کیا جا سکتا ہے۔",
+    "صوبہ منتخب کریں",
+    "ریاست منتخب کریں",
+):
+    assert phrase in language, f"Missing translation source: {phrase}"
+
+for official_name in ("RoGo App", "RoGo Video App", "RoGo Earning App", "RoGo Rishta App", "RoGo Call & Chat"):
+    assert official_name in language, f"Official app name is missing: {official_name}"
+
+assert "candidate.endsWith(' ')" in language, "Dynamic message prefixes must be localized without changing user-entered suffixes"
+assert "updateCountryRegions(true)" in language, "Country region placeholders must refresh when language changes"
+
 print("RoGo language audit passed: Urdu/English selector, persistence, RTL/LTR, bilingual app pages, and official brand names.")
