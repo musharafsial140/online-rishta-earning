@@ -144,6 +144,12 @@ try {
   await assertSucceeds(setDoc(callRoom, {
     participants: ['caller-one', 'caller-two'], updatedAt: serverTimestamp()
   }));
+  await assertFails(setDoc(doc(callerOne, 'chatRooms/three-person-room'), {
+    participants: ['caller-one', 'caller-two', 'caller-outsider'], updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(callerOne, 'chatRooms/room-without-owner'), {
+    participants: ['caller-two', 'caller-outsider'], updatedAt: serverTimestamp()
+  }));
   await assertSucceeds(getDoc(doc(callerTwo, 'chatRooms/caller-one_caller-two')));
   await assertFails(getDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two')));
   const callMessage = doc(callerOne, 'chatRooms/caller-one_caller-two/messages/message-one');
@@ -151,6 +157,7 @@ try {
     uid: 'caller-one', text: 'Hello from RoGo', createdAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(doc(callerTwo, 'chatRooms/caller-one_caller-two/messages/message-one')));
+  await assertFails(updateDoc(callMessage, { text: 'Edited after sending' }));
   await assertFails(getDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two/messages/message-one')));
   await assertFails(setDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two/messages/forged-message'), {
     uid: 'caller-one', text: 'Forged sender', createdAt: serverTimestamp()
