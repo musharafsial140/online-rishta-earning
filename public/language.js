@@ -2267,7 +2267,14 @@
     if(locale.endsWith('-np'))return '+977';
     return '+92';
   };
-  function translateText(text,lang){const key=text.trim();return translations[key]?.[lang]||text;}
+  function translateText(text,lang){
+    const key=String(text).trim();
+    const exact=translations[key]?.[lang];
+    if(exact)return exact;
+    // Translate only explicitly authored space-terminated prefixes, preserving user-entered suffixes.
+    const prefix=Object.keys(translations).filter(candidate=>candidate.endsWith(' ')&&String(text).startsWith(candidate)).sort((a,b)=>b.length-a.length)[0];
+    return prefix ? (translations[prefix]?.[lang]||prefix)+String(text).slice(prefix.length) : text;
+  }
   const countryRegions = {
     Pakistan: ['Punjab','Sindh','Khyber Pakhtunkhwa','Balochistan','Islamabad Capital Territory','Gilgit-Baltistan','Azad Jammu and Kashmir'],
     India: ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi','Jammu and Kashmir','Ladakh'],
