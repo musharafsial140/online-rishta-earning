@@ -395,6 +395,24 @@ service cloud.firestore {
         && listName in ['watchHistory','watchLater','playlists'];
     }
 
+    match /videoLibraries/{libraryUid}/playlists/{playlistId}/items/{postId} {
+      function isApprovedPlaylistVideo() {
+        return exists(/databases/$(database)/documents/videoPosts/$(postId))
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved'
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.videoType == 'upload'
+          && get(/databases/$(database)/documents/videoPosts/$(postId)).data.uploadState == 'ready';
+      }
+      allow read: if signedIn() && request.auth.uid == libraryUid;
+      allow create: if signedIn() && request.auth.uid == libraryUid
+        && request.resource.data.keys().hasOnly(['postId','title','ownerUid','addedAt'])
+        && request.resource.data.postId == postId
+        && request.resource.data.title is string && request.resource.data.title.size() <= 100
+        && request.resource.data.ownerUid is string && request.resource.data.ownerUid.size() <= 128
+        && request.resource.data.addedAt is timestamp && isApprovedPlaylistVideo();
+      allow update: if false;
+      allow delete: if signedIn() && request.auth.uid == libraryUid;
+    }
+
     match /depositTransactionClaims/{txnKey} {
       // Locked until verified payment instructions, private receipt storage, and review workflow exist.
       allow create: if false;
