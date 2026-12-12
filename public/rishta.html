@@ -94,21 +94,68 @@ $('installRishta').onclick=async()=>{if(!installPrompt){message('installMsg','Ch
 window.addEventListener('appinstalled',()=>{message('installMsg','RoGo Rishta اس ڈیوائس پر انسٹال ہو گئی۔');$('installRishta').hidden=true});
 const fields=['name','gender','age','country','province','district','city','adda','chak','education','educationDetail','caste','casteCustom','profession','about'];
 const provinceSelect=$('province'),districtSelect=$('district'),citySelect=$('city');
-function populateProfileCountries(){
- const countrySelect=$('country'),search=$('countrySearch'),flag=$('countryFlag');
- const namesUr=new Intl.DisplayNames(['ur'],{type:'region'}),namesEn=new Intl.DisplayNames(['en'],{type:'region'});
- const countries=getCountries().map(code=>({code,english:namesEn.of(code)||code,local:namesUr.of(code)||namesEn.of(code)||code})).sort((a,b)=>a.english.localeCompare(b.english));
- const draw=(term='')=>{const previous=countrySelect.value||'Pakistan',q=term.trim().toLocaleLowerCase(),fragment=document.createDocumentFragment();countries.filter(item=>!q||item.english.toLocaleLowerCase().includes(q)||item.local.toLocaleLowerCase().includes(q)||item.code.toLowerCase()===q).forEach(item=>{const option=new Option(flagEmoji(item.code)+' '+item.local+' / '+item.english,item.code==='PK'?'Pakistan':item.english);option.dataset.iso=item.code;fragment.append(option);});countrySelect.replaceChildren(fragment);if([...countrySelect.options].some(x=>x.value===previous))countrySelect.value=previous;else if([...countrySelect.options].some(x=>x.value==='Pakistan'))countrySelect.value='Pakistan';if(flag)flag.textContent=countrySelect.selectedOptions[0]?.dataset.iso?flagEmoji(countrySelect.selectedOptions[0].dataset.iso):'🌍';};
- draw();search?.addEventListener('input',()=>draw(search.value));countrySelect.addEventListener('change',()=>{if(flag)flag.textContent=countrySelect.selectedOptions[0]?.dataset.iso?flagEmoji(countrySelect.selectedOptions[0].dataset.iso):'🌍';updateLocationRequirements();
 const southAsiaRegions={
  PK:['پنجاب','سندھ','خیبر پختونخوا','بلوچستان','اسلام آباد','آزاد کشمیر','گلگت بلتستان'],
  IN:['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry']
 };
-function populateProvinceOptions(){const iso=$('country').selectedOptions[0]?.dataset.iso||'PK',items=southAsiaRegions[iso]||[],target=$('provinceOptions');target.replaceChildren(...items.map(value=>new Option(value,value)));}
-populateProvinceOptions();
-});
+const pakistanLocationsPromise=fetch('./data/pakistan-admin-divisions.json').then(response=>{if(!response.ok)throw new Error('Pakistan location list unavailable');return response.json()}).catch(error=>{console.warn('Pakistan location list unavailable:',error);return null});
+function updateLocationRequirements(){
+ const iso=$('country').selectedOptions[0]?.dataset.iso||'PK',southAsia=['PK','IN'].includes(iso);
+ for(const id of ['province','district']){
+  $(id).required=southAsia;
+  const label=document.querySelector('label[for="'+id+'"]'),star=label?.querySelector('.required-star');
+  if(southAsia&&!star){const node=document.createElement('span');node.className='required-star';node.textContent=' ★';node.setAttribute('aria-hidden','true');label.append(node);}
+  else if(!southAsia&&star)star.remove();
+ }
+ $('city').required=true;
+}
+async function populateProvinceOptions(){
+ const iso=$('country').selectedOptions[0]?.dataset.iso||'PK',target=$('provinceOptions');
+ let names=southAsiaRegions[iso]||[];
+ if(iso==='PK'){const data=await pakistanLocationsPromise;if(data?.provinces?.length)names=data.provinces.map(item=>item.name);}
+ target.replaceChildren(...names.map(value=>new Option(value,value)));
+}
+async function populateDistrictOptions(){
+ const iso=$('country').selectedOptions[0]?.dataset.iso||'PK',province=$('province').value.trim(),target=$('districtOptions');
+ if(iso==='PK'){
+  const data=await pakistanLocationsPromise,region=data?.provinces?.find(item=>item.name===province||item.en?.toLowerCase()===province.toLowerCase());
+  const rows=region?.districts||[];
+  target.replaceChildren(...rows.flatMap(item=>[new Option(item.name,item.name),...(item.en&&item.en!==item.name?[new Option(item.en,item.en)]:[])]));
+ }else target.replaceChildren();
+}
+async function populateCityOptions(){
+ const iso=$('country').selectedOptions[0]?.dataset.iso||'PK',province=$('province').value.trim(),district=$('district').value.trim(),target=$('cityOptions');
+ if(iso==='PK'){
+  const data=await pakistanLocationsPromise,region=data?.provinces?.find(item=>item.name===province||item.en?.toLowerCase()===province.toLowerCase()),area=region?.districts?.find(item=>item.name===district||item.en?.toLowerCase()===district.toLowerCase()),rows=area?.tehsils||[];
+  target.replaceChildren(...rows.flatMap(item=>[new Option(item.name,item.name),...(item.en&&item.en!==item.name?[new Option(item.en,item.en)]:[])]));
+ }else target.replaceChildren();
+}
+function populateProfileCountries(){
+ const countrySelect=$('country'),search=$('countrySearch'),flag=$('countryFlag');
+ const namesUr=new Intl.DisplayNames(['ur'],{type:'region'}),namesEn=new Intl.DisplayNames(['en'],{type:'region'});
+ const countries=getCountries().map(code=>({code,english:namesEn.of(code)||code,local:namesUr.of(code)||namesEn.of(code)||code})).sort((a,b)=>a.english.localeCompare(b.english));
+ const draw=(term='')=>{
+  const previous=countrySelect.value||'Pakistan',q=term.trim().toLocaleLowerCase(),fragment=document.createDocumentFragment();
+  countries.filter(item=>!q||item.english.toLocaleLowerCase().includes(q)||item.local.toLocaleLowerCase().includes(q)||item.code.toLowerCase()===q).forEach(item=>{const option=new Option(flagEmoji(item.code)+' '+item.local+' / '+item.english,item.code==='PK'?'Pakistan':item.english);option.dataset.iso=item.code;fragment.append(option);});
+  countrySelect.replaceChildren(fragment);
+  if([...countrySelect.options].some(item=>item.value===previous))countrySelect.value=previous;
+  else if([...countrySelect.options].some(item=>item.value==='Pakistan'))countrySelect.value='Pakistan';
+  if(flag)flag.textContent=countrySelect.selectedOptions[0]?.dataset.iso?flagEmoji(countrySelect.selectedOptions[0].dataset.iso):'🌍';
+ };
+ draw();
+ search?.addEventListener('input',()=>draw(search.value));
+ countrySelect.addEventListener('change',async()=>{
+  if(flag)flag.textContent=countrySelect.selectedOptions[0]?.dataset.iso?flagEmoji(countrySelect.selectedOptions[0].dataset.iso):'🌍';
+  updateLocationRequirements();$('province').value='';$('district').value='';$('city').value='';
+  await populateProvinceOptions();$('districtOptions').replaceChildren();$('cityOptions').replaceChildren();
+ });
 }
 populateProfileCountries();
+updateLocationRequirements();
+void populateProvinceOptions();
+$('province').addEventListener('change',async()=>{$('district').value='';$('city').value='';await populateDistrictOptions();$('cityOptions').replaceChildren();});
+$('district').addEventListener('change',async()=>{$('city').value='';await populateCityOptions();});
+
 function updateLocationRequirements(){const iso=$('country').selectedOptions[0]?.dataset.iso||'PK',southAsia=['PK','IN'].includes(iso);for(const id of ['province','district']){$(id).required=southAsia;const label=document.querySelector('label[for="'+id+'"]');if(label){const star=label.querySelector('.required-star');if(southAsia&&!star){const node=document.createElement('span');node.className='required-star';node.textContent=' ★';node.setAttribute('aria-hidden','true');label.append(node);}else if(!southAsia&&star)star.remove();}}$('city').required=true;}
 updateLocationRequirements();
 $('chak').addEventListener('input',()=>{$('chak').setCustomValidity('');});
