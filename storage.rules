@@ -17,6 +17,7 @@ service firebase.storage {
         && postData().storagePath == 'videoUploads/' + postId + '/' + fileName
         && request.resource.size > 0
         && request.resource.size <= 250 * 1024 * 1024
+        && request.resource.size == postData().sizeBytes
         && request.resource.contentType in ['video/mp4','video/webm']
         && request.resource.contentType == postData().contentType;
       allow read: if isAdmin()
