@@ -159,7 +159,7 @@ for phrase in (
     "Contact friends with a simple WhatsApp-like interface. A RoGo user ID for an approved user is currently required to start a chat. Each chat shows the latest 100 messages.",
     "Create a public channel, share posts, and follow other channels.",
     "Videos about using the app, reporting issues and getting help will appear here.",
-    "روگو کال اور چیٹ بنیادی استعمال کے لیے مفت ہوگا۔",
+    "روگو کال اور چیٹ کا بنیادی استعمال مفت ہوگا۔",
     "مختصر ویڈیوز",
     "دنیا بھر میں · کام کی بنیاد پر",
 ):
