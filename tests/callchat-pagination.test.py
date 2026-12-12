@@ -26,7 +26,7 @@ checks = {
     "report minimum matches Firestore rule": "wordCount<10" in chat and "کم از کم 10 الفاظ" in chat,
     "send button remains disabled after sign-out or block during a pending send": "finally{$('send').disabled=!(room&&me&&peer)}" in chat,
 
-    "service worker cache version refreshed": "rogo-shell-v33" in worker,
+    "service worker cache version refreshed": "rogo-shell-v34" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
 }
 failed = [name for name, passed in checks.items() if not passed]
