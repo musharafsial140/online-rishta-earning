@@ -75,7 +75,28 @@ function buildStudio() {
   const mineTitle = el('h2', 'میری اپلوڈز');
   const mine = el('div'); mine.id = 'rogoNativeVideoMine';
   panel.append(channelBox,titleLabel,title,formatLabel,format,categoryLabel,category,aiLabel,aiGeneratedWrap,aiVoiceWrap,aiEditedWrap,aiThumbnailWrap,captionLabel,caption,fileLabel,file,submit,progress,status,feedTitle,feedSearch,feedFilter,categoryFilter,aiFilter,feed,mineTitle,mine);
+  const bottomNav=el('nav',undefined,'rogo-video-bottom-nav');bottomNav.setAttribute('aria-label','RoGo Video navigation');
+  const navItems=[['home','⌂','Home'],['shorts','▶','Shorts'],['create','＋','Create'],['subscriptions','▣','Subscriptions'],['you','●','You']];
+  for(const [key,symbol,label] of navItems){const button=el('button',symbol+'\\n'+label);button.type='button';button.dataset.videoNav=key;button.setAttribute('aria-label',label);bottomNav.append(button);}
+  panel.append(bottomNav);
   host.insertBefore(panel, document.getElementById('feed').closest('.card'));
+  bottomNav.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-video-nav]');if(!button)return;
+    const destination=button.dataset.videoNav;
+    bottomNav.querySelectorAll('button').forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-current',active?'page':'false');});
+    if(destination==='create'){title.scrollIntoView({behavior:'smooth',block:'center'});title.focus();return;}
+    if(destination==='you'){mineTitle.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    if(destination==='subscriptions'){
+      if(!currentUser){status.textContent='Subscriptions دیکھنے کے لیے پہلے لاگ اِن کریں۔';return;}
+      const subscribed=feed.querySelectorAll('.vcard[data-subscribed="true"]');
+      feed.querySelectorAll('.vcard').forEach(card=>{card.hidden=card.dataset.subscribed!=='true';});
+      status.textContent=subscribed.length?'آپ کے subscribed چینلز کی لوڈ شدہ ویڈیوز دکھائی جا رہی ہیں۔':'اس وقت لوڈ شدہ ویڈیوز میں کسی subscribed چینل کی ویڈیو نہیں۔';
+      feedTitle.scrollIntoView({behavior:'smooth',block:'start'});return;
+    }
+    feed.querySelectorAll('.vcard').forEach(card=>{card.hidden=destination==='shorts'?card.dataset.videoFormat!=='short':false;});
+    status.textContent=destination==='shorts'?'صرف Shorts دکھائی جا رہی ہیں۔':'تمام ویڈیوز دکھائی جا رہی ہیں۔';
+    feedTitle.scrollIntoView({behavior:'smooth',block:'start'});
+  });
   submit.addEventListener('click', async () => {
     if (!currentUser) { status.textContent = 'پہلے ہوم پیج سے لاگ اِن کریں۔'; return; }
     if (!channelReady) { status.textContent = 'ویڈیو اپلوڈ کرنے سے پہلے اپنا RoGo چینل بنائیں۔'; return; }
@@ -150,7 +171,7 @@ async function loadNativeFeed(feed, mine, append = false) {
     feedHasMore = approved.size === 20;
     for (const item of approved.docs) {
       const v = item.data(), card = el('article', undefined, 'vcard');
-      card.dataset.videoFormat = v.format || 'long'; card.dataset.videoCategory=v.category||'other'; card.dataset.aiGenerated=String(v.aiGenerated===true); card.dataset.videoSearch = ((v.title || '') + ' ' + (v.caption || '')).toLowerCase();
+      card.dataset.videoFormat = v.format || 'long'; card.dataset.videoCategory=v.category||'other'; card.dataset.aiGenerated=String(v.aiGenerated===true); card.dataset.videoSearch = ((v.title || '') + ' ' + (v.caption || '')).toLowerCase(); card.dataset.ownerUid=v.uid||''; card.dataset.subscribed='false';
       card.append(el('h3', (v.format === 'short' ? 'Short · ' : 'Long Video · ') + (v.title || 'RoGo Video')));
       const categoryNames={entertainment:'Entertainment',education:'Education',islamic:'Islamic',sports:'Sports',gaming:'Gaming',news:'News',comedy:'Comedy',music:'Music',technology:'Technology',cooking:'Cooking',travel:'Travel',beauty:'Beauty & Fashion',kids:'Kids',other:'Other'};
       card.append(el('p','Category: '+(categoryNames[v.category]||'Other')+(v.aiGenerated?' · AI Generated':' · عام ویڈیو')+(v.aiVoice?' · AI Voice':'')+(v.aiEdited?' · AI Edited':'')+(v.aiThumbnail?' · AI Thumbnail':'')));
@@ -178,6 +199,7 @@ async function loadNativeFeed(feed, mine, append = false) {
           if (currentUser && currentUser.uid !== v.uid) {
             const subscriptionRef = doc(db, 'videoChannels', v.uid, 'subscribers', currentUser.uid);
             const subscription = await getDoc(subscriptionRef);
+            card.dataset.subscribed=String(subscription.exists());
             const subscribe = el('button', subscription.exists() ? 'Subscribed' : 'Subscribe');
             subscribe.type = 'button';
             subscribe.setAttribute('aria-label', (subscription.exists() ? 'Unsubscribe from ' : 'Subscribe to ') + (channel.channelName || 'channel'));
@@ -187,10 +209,12 @@ async function loadNativeFeed(feed, mine, append = false) {
                 const latest = await getDoc(subscriptionRef);
                 if (latest.exists()) {
                   await deleteDoc(subscriptionRef);
+                  card.dataset.subscribed='false';
                   subscribe.textContent = 'Subscribe';
                   subscribe.setAttribute('aria-label', 'Subscribe to ' + (channel.channelName || 'channel'));
                 } else {
                   await setDoc(subscriptionRef, { uid: currentUser.uid, createdAt: serverTimestamp() });
+                  card.dataset.subscribed='true';
                   subscribe.textContent = 'Subscribed';
                   subscribe.setAttribute('aria-label', 'Unsubscribe from ' + (channel.channelName || 'channel'));
                 }
