@@ -380,6 +380,19 @@ try {
     uid: 'chat-recipient', text: 'Blocked message', createdAt: serverTimestamp()
   }));
 
+  const callUser = testEnv.authenticatedContext('phone-user', { phone_number: '+923001234567' }).firestore();
+  const otherCallUser = testEnv.authenticatedContext('phone-friend', { phone_number: '+923009876543' }).firestore();
+  const noPhoneUser = testEnv.authenticatedContext('no-phone-user').firestore();
+  const callProfile = { uid: 'phone-user', name: 'Phone User', about: '', photoUrl: '', status: 'active', createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(callUser, 'callProfiles/phone-user'), callProfile));
+  await assertSucceeds(getDoc(doc(otherCallUser, 'callProfiles/phone-user')));
+  await assertFails(setDoc(doc(noPhoneUser, 'callProfiles/no-phone-user'), { ...callProfile, uid: 'no-phone-user' }));
+  await assertFails(setDoc(doc(callUser, 'callProfiles/phone-user-extra'), { ...callProfile, uid: 'phone-user-extra' }));
+  await assertFails(updateDoc(doc(callUser, 'callProfiles/phone-user'), { status: 'suspended', updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(otherCallUser, 'callProfiles/phone-friend'), { ...callProfile, uid: 'phone-friend', name: 'Phone Friend' }));
+  await assertSucceeds(setDoc(doc(callUser, 'chatRooms/phone-user_phone-friend'), { participants: ['phone-friend','phone-user'], updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(callUser, 'chatRooms/phone-user_phone-friend/messages/hello'), { uid: 'phone-user', text: 'Hello', createdAt: serverTimestamp() }));
+
   const inviter = testEnv.authenticatedContext('inviter-user').firestore();
   const referred = testEnv.authenticatedContext('referred-user').firestore();
   await assertSucceeds(setDoc(doc(referred, 'referrals/referred-user'), {
