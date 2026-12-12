@@ -34,7 +34,7 @@
     if (!address) return;
     const setIfBlank = (id, value) => {
       const field = document.getElementById(id);
-      if (field && !field.value.trim() && value) {
+      if (field && (!field.value.trim() || (id === 'country' && field.value === 'Pakistan')) && value) {
         field.value = value;
         field.dispatchEvent(new Event('change', { bubbles: true }));
       }
@@ -122,8 +122,7 @@
     if (locationButton) locationButton.textContent = t('میری موجودہ لوکیشن استعمال کریں', 'Use My Current Location');
   });
   languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  languageObserver.observe(document.body, { childList: true, subtree: true });
-  languageObserver.callback?.();
+  
   const lang = localStorage.getItem('rogoLanguage') === 'en' ? 'en' : 'ur';
   welcome.querySelectorAll('[data-ur][data-en]').forEach(el => { el.textContent = el.dataset[lang]; });
 })();
