@@ -11,7 +11,7 @@ checks = {
     "own upload history is capped at twenty": "where('videoType', '==', 'upload'), orderBy('createdAt', 'desc')" in studio and "constraints.push(limit(20))" in studio,
     "subscriber count query is capped": "collection(db, 'videoChannels', currentUser.uid, 'subscribers'), limit(500)" in studio,
     "subscriber cap is disclosed as 500 plus": "'500+'" in studio,
-    "service worker cache refreshed": "rogo-shell-v28" in worker,
+    "service worker cache refreshed": "rogo-shell-v29" in worker,
     "own uploads have independent cursor pagination": "async function loadOwnUploads(mine, append = false)" in studio and "if (ownCursor) constraints.push(startAfter(ownCursor))" in studio and "constraints.push(limit(20))" in studio,
     "feed pagination does not duplicate own upload history": "if (!append) await loadOwnUploads(mine, false);" in studio,
     "own uploads expose a load-more control": "مزید اپلوڈز دیکھیں" in studio and "rogo-own-load-more" in studio,
