@@ -125,6 +125,9 @@ jobs:
       - name: Run RoGo design and registration audit
         run: python3 tests/design-preview.test.py
 
+      - name: Audit Rishta onboarding and location consent
+        run: python3 tests/rishta-onboarding.test.py
+
       - name: Check application module syntax
         run: |
           node --check public/app.js
