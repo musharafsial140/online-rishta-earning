@@ -8,7 +8,7 @@ const app = initializeApp(firebaseConfig, 'rogo-video-studio');
 const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
 const MAX_BYTES = 250 * 1024 * 1024;
 const TYPES = new Set(['video/mp4', 'video/webm']);
-let currentUser = null, channelReady = false, feedCursor = null, feedHasMore = true, feedBusy = false;
+let currentUser = null, channelReady = false, feedCursor = null, feedHasMore = true, feedBusy = false, ownCursor = null, ownHasMore = true, ownBusy = false;
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 
 function buildStudio() {
@@ -226,17 +226,41 @@ async function loadNativeFeed(feed, mine, append = false) {
   } catch (error) { console.error('RoGo approved upload feed failed:', error); feed.append(el('p', 'ویڈیو فیڈ لوڈ نہیں ہو سکی۔')); }
   if (!currentUser) { mine.append(el('p', 'اپنی اپلوڈز دیکھنے کے لیے لاگ اِن کریں۔')); feedBusy = false; return; }
   try {
-    const own = await getDocs(query(collection(db, 'videoPosts'), where('uid', '==', currentUser.uid), where('videoType', '==', 'upload'), orderBy('createdAt', 'desc'), limit(20)));
-    if (!own.size) mine.append(el('p', 'ابھی آپ نے کوئی ویڈیو اپلوڈ نہیں کی۔'));
-    else mine.append(el('p', 'آپ کی تازہ ترین 20 اپلوڈز دکھائی جا رہی ہیں۔'));
+    if (!append) await loadOwnUploads(mine, false);
+  } catch (error) { console.error('RoGo own uploads failed:', error); mine.append(el('p', 'آپ کی اپلوڈز لوڈ نہیں ہو سکیں۔')); }
+  feedBusy = false;
+}
+
+async function loadOwnUploads(mine, append = false) {
+  if (!mine || !currentUser || ownBusy) return;
+  ownBusy = true;
+  if (!append) { mine.replaceChildren(); ownCursor = null; ownHasMore = true; }
+  mine.querySelector('.rogo-own-load-more')?.remove();
+  try {
+    const constraints = [where('uid', '==', currentUser.uid), where('videoType', '==', 'upload'), orderBy('createdAt', 'desc')];
+    if (ownCursor) constraints.push(startAfter(ownCursor));
+    constraints.push(limit(20));
+    const own = await getDocs(query(collection(db, 'videoPosts'), ...constraints));
+    if (!append && !own.size) mine.append(el('p', 'ابھی آپ نے کوئی ویڈیو اپلوڈ نہیں کی۔'));
+    if (own.size) ownCursor = own.docs[own.docs.length - 1];
+    ownHasMore = own.size === 20;
+    if (own.size) mine.append(el('p', 'آپ کی اپلوڈز کی فہرست میں تازہ ترین ویڈیوز پہلے ہیں۔'));
     own.docs.forEach(item => {
       const v = item.data(), row = el('p');
       const labels = { pending: 'منظوری کے انتظار میں', approved: 'منظور شدہ', rejected: 'مسترد' };
       row.textContent = (v.title || 'ویڈیو') + ' — ' + (labels[v.status] || 'نامکمل اپلوڈ');
       mine.append(row);
     });
-  } catch (error) { console.error('RoGo own uploads failed:', error); mine.append(el('p', 'آپ کی اپلوڈز لوڈ نہیں ہو سکیں۔')); }
-  feedBusy = false;
+    if (ownHasMore) {
+      const more = el('button', 'مزید اپلوڈز دیکھیں');
+      more.type = 'button'; more.className = 'rogo-own-load-more';
+      more.addEventListener('click', () => void loadOwnUploads(mine, true));
+      mine.append(more);
+    } else if (append && own.size) mine.append(el('p', 'تمام اپلوڈز دکھا دی گئی ہیں۔'));
+  } catch (error) {
+    console.error('RoGo own uploads failed:', error);
+    mine.append(el('p', 'آپ کی اپلوڈز لوڈ نہیں ہو سکیں؛ دوبارہ کوشش کریں۔'));
+  } finally { ownBusy = false; }
 }
 
 async function loadChannelStats(target) {
