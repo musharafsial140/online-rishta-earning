@@ -2518,6 +2518,249 @@
     "en": "RoGo Video App"
   }
 });
+  // Localize remaining country regions, mixed-language labels, and official product headings.
+  Object.assign(translations, {
+  "RoGo Video کو الگ انسٹال کریں": {
+    "ur": "RoGo Video کو الگ انسٹال کریں",
+    "en": "RoGo Video App الگ انسٹال کریں"
+  },
+  "RoGo Earning کو الگ انسٹال کریں": {
+    "ur": "RoGo Earning کو الگ انسٹال کریں",
+    "en": "RoGo Earning App الگ انسٹال کریں"
+  },
+  "RoGo Rishta کو موبائل پر الگ ایپ کے طور پر انسٹال کیا جا سکتا ہے۔": {
+    "ur": "RoGo Rishta کو موبائل پر الگ ایپ کے طور پر انسٹال کیا جا سکتا ہے۔",
+    "en": "RoGo Rishta App can be installed separately on your mobile device."
+  },
+  "RoGo Call & Chat کو الگ انسٹال کریں": {
+    "ur": "RoGo Call & Chat کو الگ انسٹال کریں",
+    "en": "RoGo Call & Chat الگ انسٹال کریں"
+  },
+  "RoGo ایپ کی تشہیری ویڈیو": {
+    "ur": "RoGo ایپ کی تشہیری ویڈیو",
+    "en": "RoGo App کی تعارفی ویڈیو"
+  },
+  "RoGo کی چاروں سروسز اور All-in-One ایپ کا تعارف دیکھیں۔": {
+    "ur": "RoGo کی چاروں سروسز اور All-in-One ایپ کا تعارف دیکھیں۔",
+    "en": "RoGo کی چاروں سہولتوں اور مرکزی ایپ کا تعارف دیکھیں۔"
+  },
+  "RoGo App — چار ایپس ایک جگہ": {
+    "ur": "RoGo App — چار ایپس ایک جگہ",
+    "en": "RoGo App — چار ایپس ایک جگہ"
+  },
+  "RoGo کے اعلانات": {
+    "ur": "RoGo کے اعلانات",
+    "en": "RoGo کے اعلانات"
+  },
+  "RoGo مشہوری اور اعلانات": {
+    "ur": "RoGo مشہوری اور اعلانات",
+    "en": "RoGo کی تشہیر اور اعلانات"
+  },
+  "RoGo All-in-One": {
+    "ur": "RoGo All-in-One",
+    "en": "RoGo App"
+  },
+  "RoGo Rishta": {
+    "ur": "RoGo Rishta",
+    "en": "RoGo Rishta App"
+  },
+  "RoGo Earning": {
+    "ur": "RoGo Earning",
+    "en": "RoGo Earning App"
+  },
+  "RoGo Video": {
+    "ur": "RoGo Video",
+    "en": "RoGo Video App"
+  },
+  "RoGo Call & Chat": {
+    "ur": "RoGo Call & Chat",
+    "en": "RoGo Call & Chat"
+  },
+  "RoGo Call": {
+    "ur": "RoGo Call",
+    "en": "RoGo Call"
+  },
+  "RoGo App": {
+    "ur": "RoGo App",
+    "en": "RoGo App"
+  },
+  "روگو — سب ایک جگہ": {
+    "ur": "روگو — سب ایک جگہ",
+    "en": "RoGo App"
+  },
+  "روگو": {
+    "ur": "روگو",
+    "en": "RoGo"
+  },
+  "Punjab": {
+    "ur": "Punjab",
+    "en": "پنجاب"
+  },
+  "Sindh": {
+    "ur": "Sindh",
+    "en": "سندھ"
+  },
+  "Khyber Pakhtunkhwa": {
+    "ur": "Khyber Pakhtunkhwa",
+    "en": "خیبر پختونخوا"
+  },
+  "Balochistan": {
+    "ur": "Balochistan",
+    "en": "بلوچستان"
+  },
+  "Islamabad Capital Territory": {
+    "ur": "Islamabad Capital Territory",
+    "en": "اسلام آباد وفاقی علاقہ"
+  },
+  "Gilgit-Baltistan": {
+    "ur": "Gilgit-Baltistan",
+    "en": "گلگت بلتستان"
+  },
+  "Azad Jammu and Kashmir": {
+    "ur": "Azad Jammu and Kashmir",
+    "en": "آزاد جموں و کشمیر"
+  },
+  "Andhra Pradesh": {
+    "ur": "Andhra Pradesh",
+    "en": "آندھرا پردیش"
+  },
+  "Arunachal Pradesh": {
+    "ur": "Arunachal Pradesh",
+    "en": "اروناچل پردیش"
+  },
+  "Assam": {
+    "ur": "Assam",
+    "en": "آسام"
+  },
+  "Bihar": {
+    "ur": "Bihar",
+    "en": "بہار"
+  },
+  "Chhattisgarh": {
+    "ur": "Chhattisgarh",
+    "en": "چھتیس گڑھ"
+  },
+  "Goa": {
+    "ur": "Goa",
+    "en": "گوا"
+  },
+  "Gujarat": {
+    "ur": "Gujarat",
+    "en": "گجرات"
+  },
+  "Haryana": {
+    "ur": "Haryana",
+    "en": "ہریانہ"
+  },
+  "Himachal Pradesh": {
+    "ur": "Himachal Pradesh",
+    "en": "ہماچل پردیش"
+  },
+  "Jharkhand": {
+    "ur": "Jharkhand",
+    "en": "جھارکھنڈ"
+  },
+  "Karnataka": {
+    "ur": "Karnataka",
+    "en": "کرناٹک"
+  },
+  "Kerala": {
+    "ur": "Kerala",
+    "en": "کیرالا"
+  },
+  "Madhya Pradesh": {
+    "ur": "Madhya Pradesh",
+    "en": "مدھیہ پردیش"
+  },
+  "Maharashtra": {
+    "ur": "Maharashtra",
+    "en": "مہاراشٹر"
+  },
+  "Manipur": {
+    "ur": "Manipur",
+    "en": "منی پور"
+  },
+  "Meghalaya": {
+    "ur": "Meghalaya",
+    "en": "میگھالیہ"
+  },
+  "Mizoram": {
+    "ur": "Mizoram",
+    "en": "میزورم"
+  },
+  "Nagaland": {
+    "ur": "Nagaland",
+    "en": "ناگالینڈ"
+  },
+  "Odisha": {
+    "ur": "Odisha",
+    "en": "اوڈیشہ"
+  },
+  "Rajasthan": {
+    "ur": "Rajasthan",
+    "en": "راجستھان"
+  },
+  "Sikkim": {
+    "ur": "Sikkim",
+    "en": "سکم"
+  },
+  "Tamil Nadu": {
+    "ur": "Tamil Nadu",
+    "en": "تمل ناڈو"
+  },
+  "Telangana": {
+    "ur": "Telangana",
+    "en": "تلنگانہ"
+  },
+  "Tripura": {
+    "ur": "Tripura",
+    "en": "تریپورہ"
+  },
+  "Uttar Pradesh": {
+    "ur": "Uttar Pradesh",
+    "en": "اتر پردیش"
+  },
+  "Uttarakhand": {
+    "ur": "Uttarakhand",
+    "en": "اتراکھنڈ"
+  },
+  "West Bengal": {
+    "ur": "West Bengal",
+    "en": "مغربی بنگال"
+  },
+  "Delhi": {
+    "ur": "Delhi",
+    "en": "دہلی"
+  },
+  "Jammu and Kashmir": {
+    "ur": "Jammu and Kashmir",
+    "en": "جموں و کشمیر"
+  },
+  "Ladakh": {
+    "ur": "Ladakh",
+    "en": "لداخ"
+  },
+  "Select Province": {
+    "ur": "Select Province",
+    "en": "صوبہ منتخب کریں"
+  },
+  "Select State": {
+    "ur": "Select State",
+    "en": "ریاست منتخب کریں"
+  },
+  "Select Region / Province": {
+    "ur": "Select Region / Province",
+    "en": "علاقہ / صوبہ منتخب کریں"
+  },
+  "🇵🇰 پاکستان / Pakistan": {
+    "ur": "🇵🇰 پاکستان / Pakistan",
+    "en": "🇵🇰 پاکستان"
+  },
+  "RoGo Rishta — منظور شدہ رشتہ پروفائلز اور محفوظ اکاؤنٹ": {
+    "ur": "RoGo Rishta — منظور شدہ رشتہ پروفائلز اور محفوظ اکاؤنٹ",
+    "en": "RoGo Rishta App — منظور شدہ رشتہ پروفائلز اور محفوظ اکاؤنٹ"
+  }
+});
   const langs = ['ur','en'];
   const labels = {ur:'اردو',en:'English'};
   const countries = [
