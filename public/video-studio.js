@@ -8,7 +8,7 @@ const app = initializeApp(firebaseConfig, 'rogo-video-studio');
 const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
 const MAX_BYTES = 250 * 1024 * 1024;
 const TYPES = new Set(['video/mp4', 'video/webm']);
-let currentUser = null, channelReady = false, feedCursor = null, feedHasMore = true, feedBusy = false, ownCursor = null, ownHasMore = true, ownBusy = false;
+let currentUser = null, channelReady = false, feedCursor = null, feedHasMore = true, feedBusy = false, ownCursor = null, ownHasMore = true, ownBusy = false, activeVideoTab = 'home';
 const subscriberCountCache = new Map();
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 
@@ -82,7 +82,7 @@ function buildStudio() {
   host.insertBefore(panel, document.getElementById('feed').closest('.card'));
   bottomNav.addEventListener('click',event=>{
     const button=event.target.closest('button[data-video-nav]');if(!button)return;
-    const destination=button.dataset.videoNav;
+    const destination=button.dataset.videoNav;activeVideoTab=destination;
     bottomNav.querySelectorAll('button').forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-current',active?'page':'false');});
     if(destination==='create'){title.scrollIntoView({behavior:'smooth',block:'center'});title.focus();return;}
     if(destination==='you'){mineTitle.scrollIntoView({behavior:'smooth',block:'start'});return;}
@@ -152,7 +152,8 @@ function applyVideoFilters() {
     const matchesCategory = category === 'all' || card.dataset.videoCategory === category;
     const matchesAi = ai === 'all' || (ai === 'ai' ? card.dataset.aiGenerated === 'true' : card.dataset.aiGenerated !== 'true');
     const matchesSearch = !search || (card.dataset.videoSearch || '').includes(search);
-    card.hidden = !(matchesFormat && matchesCategory && matchesAi && matchesSearch);
+    const matchesTab = activeVideoTab === 'shorts' ? card.dataset.videoFormat === 'short' : activeVideoTab === 'subscriptions' ? card.dataset.subscribed === 'true' : true;
+    card.hidden = !(matchesFormat && matchesCategory && matchesAi && matchesSearch && matchesTab);
   });
 }
 
