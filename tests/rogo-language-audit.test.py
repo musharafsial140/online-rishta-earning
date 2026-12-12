@@ -65,4 +65,11 @@ for official_name in ("RoGo App", "RoGo Video App", "RoGo Earning App", "RoGo Ri
 assert "candidate.endsWith(' ')" in language, "Dynamic message prefixes must be localized without changing user-entered suffixes"
 assert "updateCountryRegions(true)" in language, "Country region placeholders must refresh when language changes"
 
+
+assert "callGuideEnglish" not in pages["callchat"] and "callGuideUrdu" not in pages["callchat"], "Call & Chat must use the same global language selector"
+assert "document.addEventListener(\"rogo:languagechange\"" in pages["callchat"], "Call & Chat dynamic connection text must follow global language changes"
+assert "document.dispatchEvent(new Event('rogo:languagechange'))" in language, "Shared language engine must notify dynamic app components"
+assert "Joining the Mesh network is optional." in pages["callchat"], "Call & Chat guide needs an English version"
+assert "میش میں حصہ لینا اختیاری ہوگا" in pages["callchat"], "Call & Chat guide needs an Urdu version"
+
 print("RoGo language audit passed: Urdu/English selector, persistence, RTL/LTR, bilingual app pages, and official brand names.")
