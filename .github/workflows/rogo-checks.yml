@@ -128,6 +128,9 @@ jobs:
       - name: Audit Rishta onboarding and location consent
         run: python3 tests/rishta-onboarding.test.py
 
+      - name: Audit mobile readiness across all RoGo apps
+        run: python3 tests/mobile-release-audit.test.py
+
       - name: Audit Rishta local backup ownership and restore safety
         run: python3 tests/rishta-local-backup.test.py
 
