@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rogo-shell-v38';
+const CACHE_NAME = 'rogo-shell-v39';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -26,6 +26,12 @@ const APP_SHELL = [
   '/invite-bonus.js',
   '/clock-widget.js',
   '/earning.html',
+  '/earning-welcome.html',
+  '/earning-entry.js',
+  '/earning-register.html',
+  '/earning-register.js',
+  '/earning-report.html',
+  '/earning-report.js',
   '/deposit.html',
   '/video.html',
   '/video-studio.js',
