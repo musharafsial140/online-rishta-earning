@@ -303,7 +303,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const bar=document.createElement('span');progress.append(bar);head.append(progress);
  const dots=document.createElement('div');dots.className='call-wizard-dots';
  ['نام','تعارف','تصدیق'].forEach((v,i)=>{const d=document.createElement('span');d.textContent=(i+1)+'. '+v;dots.append(d)});head.append(dots);
- const nameLabel=root.querySelector('label[for="callDisplayName"]');
+ root.insertBefore(head,root.firstChild);\n const nameLabel=root.querySelector('label[for="callDisplayName"]');
  const aboutLabel=root.querySelector('label[for="callAbout"]');
  const nameWrap=document.createElement('div');nameWrap.append(nameLabel,name);
  const aboutWrap=document.createElement('div');aboutWrap.append(aboutLabel,about);
@@ -321,7 +321,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← پچھلا';
  const next=document.createElement('button');next.type='button';next.textContent='اگلا →';
  actions.append(back,next);panes.forEach(p=>{p.append(actions.cloneNode(true));root.insertBefore(p,save)});
- const saveParent=save.parentElement;saveParent.style.display='none';panes[2].append(save);save.textContent='رجسٹریشن مکمل کریں';
+ panes[2].append(save);save.textContent='رجسٹریشن مکمل کریں';
  let step=0;
  function updatePreview(){const v=name.value.trim();avatar.textContent=v?v.slice(0,1).toLocaleUpperCase():'R';previewName.textContent=v||'آپ کا نام';previewAbout.textContent=about.value.trim()||'تعارف شامل نہیں کیا گیا';}
  function render(){panes.forEach((p,i)=>p.hidden=i!==step);heading.textContent=['مرحلہ 1 از 3 — اپنا نام','مرحلہ 2 از 3 — مختصر تعارف','مرحلہ 3 از 3 — پروفائل کی تصدیق'][step];bar.style.width=((step+1)/3*100)+'%';progress.setAttribute('aria-valuenow',String(step+1));[...dots.children].forEach((d,i)=>i===step?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));panes.forEach((p,i)=>{const a=p.querySelector('.call-wizard-actions');if(!a)return;const b=a.querySelector('button:first-child'),n=a.querySelector('button:last-child');b.hidden=i===0;n.hidden=i===2;n.textContent=i===1?'پروفائل چیک کریں →':'اگلا →';});save.hidden=step!==2;updatePreview();}
