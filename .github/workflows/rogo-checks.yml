@@ -52,7 +52,7 @@ jobs:
 
           const appManifests = [
             ['public/manifest-rishta.webmanifest', 'RoGo Rishta', '/rishta.html', '/icons/rishta.svg'],
-            ['public/manifest-earning.webmanifest', 'RoGo Earning', '/earning.html', '/icons/earning.svg'],
+            ['public/manifest-earning.webmanifest', 'RoGo Earning', '/earning-welcome.html', '/icons/earning.svg'],
             ['public/manifest-video.webmanifest', 'RoGo Video', '/video.html', '/icons/video.svg'],
             ['public/manifest-callchat.webmanifest', 'RoGo Call & Chat', '/callchat.html', '/icons/callchat.svg']
           ];
@@ -85,7 +85,7 @@ jobs:
           }
 
           const worker = readFileSync('public/sw.js', 'utf8');
-          for (const shellPage of ['/earning.html', '/video.html', '/callchat.html', '/search.html']) {
+          for (const shellPage of ['/earning.html', '/earning-welcome.html', '/earning-register.html', '/earning-report.html', '/video.html', '/callchat.html', '/search.html']) {
             if (!worker.includes(shellPage)) throw new Error(`Offline app shell is missing ${shellPage}`);
           }
 
@@ -93,7 +93,7 @@ jobs:
             throw new Error('Offline navigation must fall back to the cached path, including embedded pages');
           }
 
-          for (const offlineAsset of ['/auth-gate.js', '/language.js', '/tutorials.js', '/invite-bonus.js', '/clock-widget.js', '/deposit.html', '/blue-tick-apply.html', '/creator.html', '/creator.js']) {
+          for (const offlineAsset of ['/auth-gate.js', '/language.js', '/tutorials.js', '/invite-bonus.js', '/clock-widget.js', '/earning-entry.js', '/earning-register.js', '/earning-report.js', '/deposit.html', '/blue-tick-apply.html', '/creator.html', '/creator.js']) {
             if (!worker.includes(`'${offlineAsset}'`)) throw new Error(`Offline app shell is missing ${offlineAsset}`);
           }
 
@@ -173,6 +173,9 @@ jobs:
         run: |
           node --check public/app.js
           node --check public/auth-gate.js
+          node --check public/earning-entry.js
+          node --check public/earning-register.js
+          node --check public/earning-report.js
           node --check public/language.js
           node --check public/rishta-local-backup.js
           node --check public/rishta-onboarding.js
@@ -209,7 +212,7 @@ jobs:
                       self.scripts.append("".join(self.parts))
                       self.capture = False
 
-          for html_file in [Path("public/index.html"), Path("public/search.html"), Path("public/dashboard.html"), Path("public/rishta.html"), Path("public/earning.html"), Path("public/video.html"), Path("public/callchat.html"), Path("public/tutorial-admin.html"), Path("public/blue-tick.html"), Path("public/blue-tick-apply.html"), Path("public/blue-tick-admin.html"), Path("public/video-admin.html"), Path("public/creator.html")]:
+          for html_file in [Path("public/index.html"), Path("public/search.html"), Path("public/dashboard.html"), Path("public/rishta.html"), Path("public/earning.html"), Path("public/earning-welcome.html"), Path("public/earning-register.html"), Path("public/earning-report.html"), Path("public/video.html"), Path("public/callchat.html"), Path("public/tutorial-admin.html"), Path("public/blue-tick.html"), Path("public/blue-tick-apply.html"), Path("public/blue-tick-admin.html"), Path("public/video-admin.html"), Path("public/creator.html")]:
               parser = ModuleScripts()
               parser.feed(html_file.read_text(encoding="utf-8"))
               for number, source in enumerate(parser.scripts, start=1):
