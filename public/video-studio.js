@@ -159,19 +159,41 @@ async function loadNativeFeed(feed, mine, append = false) {
           const channel = channelSnap.data();
           card.dataset.videoSearch = ((card.dataset.videoSearch || '') + ' ' + (channel.channelName || '') + ' ' + (channel.handle || '')).toLowerCase();
           card.append(el('p', 'چینل: ' + channel.channelName + ' · @' + channel.handle));
+          const subscribersRef = collection(db, 'videoChannels', v.uid, 'subscribers');
+          const subscriberLabel = el('p', 'سبسکرائبرز: شمار ہو رہے ہیں…');
+          card.append(subscriberLabel);
+          try {
+            const count = await getCountFromServer(subscribersRef);
+            subscriberLabel.textContent = 'سبسکرائبرز: ' + count.data().count;
+          } catch (countError) {
+            console.warn('RoGo public subscriber count unavailable:', countError);
+            subscriberLabel.textContent = 'سبسکرائبرز کی تعداد دستیاب نہیں۔';
+          }
           if (currentUser && currentUser.uid !== v.uid) {
             const subscriptionRef = doc(db, 'videoChannels', v.uid, 'subscribers', currentUser.uid);
             const subscription = await getDoc(subscriptionRef);
             const subscribe = el('button', subscription.exists() ? 'Subscribed' : 'Subscribe');
             subscribe.type = 'button';
+            subscribe.setAttribute('aria-label', (subscription.exists() ? 'Unsubscribe from ' : 'Subscribe to ') + (channel.channelName || 'channel'));
             subscribe.onclick = async () => {
               subscribe.disabled = true;
               try {
                 const latest = await getDoc(subscriptionRef);
-                if (latest.exists()) { await deleteDoc(subscriptionRef); subscribe.textContent = 'Subscribe'; }
-                else { await setDoc(subscriptionRef, { uid: currentUser.uid, createdAt: serverTimestamp() }); subscribe.textContent = 'Subscribed'; }
-              } catch (error) { console.error('RoGo subscription failed:', error); subscribe.textContent = 'دوبارہ کوشش کریں'; }
-              finally { subscribe.disabled = false; }
+                if (latest.exists()) {
+                  await deleteDoc(subscriptionRef);
+                  subscribe.textContent = 'Subscribe';
+                  subscribe.setAttribute('aria-label', 'Subscribe to ' + (channel.channelName || 'channel'));
+                } else {
+                  await setDoc(subscriptionRef, { uid: currentUser.uid, createdAt: serverTimestamp() });
+                  subscribe.textContent = 'Subscribed';
+                  subscribe.setAttribute('aria-label', 'Unsubscribe from ' + (channel.channelName || 'channel'));
+                }
+                const count = await getCountFromServer(subscribersRef);
+                subscriberLabel.textContent = 'سبسکرائبرز: ' + count.data().count;
+              } catch (error) {
+                console.error('RoGo subscription failed:', error);
+                subscribe.textContent = 'دوبارہ کوشش کریں';
+              } finally { subscribe.disabled = false; }
             };
             card.append(subscribe);
           }
