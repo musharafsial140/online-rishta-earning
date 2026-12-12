@@ -272,6 +272,23 @@ async function loadNativeFeed(feed, mine, append = false) {
         const commentButton=el('button','تبصرہ بھیجیں');commentButton.type='button';
         commentButton.onclick=async()=>{const value=commentInput.value.trim();if(value.length<2){commentInput.setCustomValidity('کم از کم دو حروف لکھیں۔');commentInput.reportValidity();return}commentButton.disabled=true;try{await addDoc(collection(db,'videoPosts',item.id,'comments'),{uid:currentUser.uid,text:value,createdAt:serverTimestamp()});commentInput.value='';commentButton.textContent='تبصرہ شامل ہوگیا؛ ریفریش کریں'}catch(error){console.error('Comment action failed:',error);commentButton.textContent='دوبارہ کوشش کریں'}finally{commentButton.disabled=false}};
         comments.append(commentInput,commentButton);card.append(comments);
+        const reportPanel=el('section');reportPanel.className='rogo-video-report';
+        const reportTitle=el('h4','ویڈیو کی شکایت / Report');
+        const reportInput=el('textarea');reportInput.rows=3;reportInput.maxLength=1500;reportInput.placeholder='مسئلہ واضح لکھیں (کم از کم 10 الفاظ)…';reportInput.setAttribute('aria-label','ویڈیو کی شکایت کی وجہ');
+        const reportStatus=el('p');reportStatus.setAttribute('role','status');reportStatus.setAttribute('aria-live','polite');
+        const reportButton=el('button','شکایت جمع کریں');reportButton.type='button';
+        reportButton.onclick=async()=>{
+          const message=reportInput.value.trim().split(/\\s+/).filter(Boolean).join(' ');
+          const words=message?message.split(' ').length:0;
+          if(words<10||message.length>1500){reportStatus.textContent='شکایت کم از کم 10 الفاظ اور زیادہ سے زیادہ 1500 حروف میں لکھیں۔';return}
+          reportButton.disabled=true;
+          try{
+            await addDoc(collection(db,'reports'),{uid:currentUser.uid,module:'video',subject:'Video report: '+String(v.title||'Video').slice(0,75),message,status:'open',adminReply:'',createdAt:serverTimestamp(),videoPostId:item.id});
+            reportInput.value='';reportStatus.textContent='شکایت ایڈمن کو بھیج دی گئی ہے۔';
+          }catch(error){console.error('RoGo native video report failed:',error);reportStatus.textContent='شکایت جمع نہیں ہوئی؛ دوبارہ کوشش کریں۔';}
+          finally{reportButton.disabled=false}
+        };
+        reportPanel.append(reportTitle,reportInput,reportButton,reportStatus);card.append(reportPanel);
       }
       feed.append(card);
     }
