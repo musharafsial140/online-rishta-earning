@@ -199,16 +199,17 @@ async function loadNativeFeed(feed, mine, append = false) {
         const likeRef=doc(db,'videoPosts',item.id,'likes',currentUser.uid);
         const [liked,likeDocs,commentDocs]=await Promise.all([
           getDoc(likeRef),
-          getDocs(collection(db,'videoPosts',item.id,'likes')),
-          getDocs(query(collection(db,'videoPosts',item.id,'comments'),orderBy('createdAt','asc')))
+          getDocs(query(collection(db,'videoPosts',item.id,'likes'),limit(500))),
+          getDocs(query(collection(db,'videoPosts',item.id,'comments'),orderBy('createdAt','desc'),limit(10)))
         ]);
-        const likeButton=el('button',(liked.exists()?'♥ پسندیدہ':'♡ پسند کریں')+' · '+likeDocs.size);
+        const likeCountLabel=likeDocs.size>=500?'500+':String(likeDocs.size);
+        const likeButton=el('button',(liked.exists()?'♥ پسندیدہ':'♡ پسند کریں')+' · '+likeCountLabel);
         likeButton.type='button';
-        likeButton.onclick=async()=>{likeButton.disabled=true;try{const now=await getDoc(likeRef);if(now.exists())await deleteDoc(likeRef);else await setDoc(likeRef,{uid:currentUser.uid,createdAt:serverTimestamp()});likeButton.textContent=(now.exists()?'♡ پسند کریں':'♥ پسندیدہ')+' · '+(likeDocs.size+(now.exists()?-1:1))}catch(error){console.error('Like action failed:',error)}finally{likeButton.disabled=false}};
+        likeButton.onclick=async()=>{likeButton.disabled=true;try{const now=await getDoc(likeRef);if(now.exists())await deleteDoc(likeRef);else await setDoc(likeRef,{uid:currentUser.uid,createdAt:serverTimestamp()});likeButton.textContent=(now.exists()?'♡ پسند کریں':'♥ پسندیدہ')+' · '+(likeDocs.size>=500?'500+':String(likeDocs.size+(now.exists()?-1:1)))}catch(error){console.error('Like action failed:',error)}finally{likeButton.disabled=false}};
         card.append(likeButton);
         const comments=el('section'); comments.className='rogo-video-comments';
         comments.append(el('h4','تبصرے · '+commentDocs.size));
-        commentDocs.docs.slice(-10).forEach(comment=>comments.append(el('p',comment.data().text||'')));
+        commentDocs.docs.slice().reverse().forEach(comment=>comments.append(el('p',comment.data().text||'')));
         const commentInput=el('textarea');commentInput.maxLength=1000;commentInput.rows=2;commentInput.placeholder='اپنا تبصرہ لکھیں…';
         const commentButton=el('button','تبصرہ بھیجیں');commentButton.type='button';
         commentButton.onclick=async()=>{const value=commentInput.value.trim();if(value.length<2){commentInput.setCustomValidity('کم از کم دو حروف لکھیں۔');commentInput.reportValidity();return}commentButton.disabled=true;try{await addDoc(collection(db,'videoPosts',item.id,'comments'),{uid:currentUser.uid,text:value,createdAt:serverTimestamp()});commentInput.value='';commentButton.textContent='تبصرہ شامل ہوگیا؛ ریفریش کریں'}catch(error){console.error('Comment action failed:',error);commentButton.textContent='دوبارہ کوشش کریں'}finally{commentButton.disabled=false}};
@@ -225,8 +226,9 @@ async function loadNativeFeed(feed, mine, append = false) {
   } catch (error) { console.error('RoGo approved upload feed failed:', error); feed.append(el('p', 'ویڈیو فیڈ لوڈ نہیں ہو سکی۔')); }
   if (!currentUser) { mine.append(el('p', 'اپنی اپلوڈز دیکھنے کے لیے لاگ اِن کریں۔')); feedBusy = false; return; }
   try {
-    const own = await getDocs(query(collection(db, 'videoPosts'), where('uid', '==', currentUser.uid), where('videoType', '==', 'upload'), orderBy('createdAt', 'desc')));
+    const own = await getDocs(query(collection(db, 'videoPosts'), where('uid', '==', currentUser.uid), where('videoType', '==', 'upload'), orderBy('createdAt', 'desc'), limit(20)));
     if (!own.size) mine.append(el('p', 'ابھی آپ نے کوئی ویڈیو اپلوڈ نہیں کی۔'));
+    else mine.append(el('p', 'آپ کی تازہ ترین 20 اپلوڈز دکھائی جا رہی ہیں۔'));
     own.docs.forEach(item => {
       const v = item.data(), row = el('p');
       const labels = { pending: 'منظوری کے انتظار میں', approved: 'منظور شدہ', rejected: 'مسترد' };
@@ -240,8 +242,8 @@ async function loadNativeFeed(feed, mine, append = false) {
 async function loadChannelStats(target) {
   if (!currentUser || !target) return;
   try {
-    const subs = await getDocs(collection(db, 'videoChannels', currentUser.uid, 'subscribers'));
-    target.textContent = 'آپ کے چینل کے سبسکرائبرز: ' + subs.size;
+    const subs = await getDocs(query(collection(db, 'videoChannels', currentUser.uid, 'subscribers'), limit(500)));
+    target.textContent = 'آپ کے چینل کے سبسکرائبرز: ' + (subs.size >= 500 ? '500+' : subs.size);
   } catch (error) { console.error('Channel stats failed:', error); target.textContent = 'سبسکرائبر معلومات دستیاب نہیں۔'; }
 }
 async function loadOwnChannel() {
