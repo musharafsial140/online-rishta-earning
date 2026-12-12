@@ -16,6 +16,20 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 .rogo-callchat-page #rogoConnectionMode button[aria-pressed=true]{background:linear-gradient(120deg,#063b83,#0878e8);outline:3px solid #1685f833}
 .rogo-callchat-page .muted{color:#52657d}
 @media(min-width:760px){.rogo-callchat-page main.wrap{max-width:900px}.rogo-callchat-page #rogoChannels{padding:24px}}
+
+/* RoGo Call & Chat WhatsApp-inspired onboarding */
+#callProfileStep{border:1px solid #c8dcf6;border-radius:18px;background:linear-gradient(145deg,#f8fbff,#edf5ff);padding:16px;margin-top:14px}
+#callProfileStep .call-wizard-head{background:#fff;border:1px solid #d8e6f8;border-radius:15px;padding:14px;margin:0 0 14px}
+#callProfileStep .call-wizard-progress{height:7px;background:#e0ebf9;border-radius:20px;overflow:hidden;margin:10px 0}
+#callProfileStep .call-wizard-progress span{display:block;height:100%;width:33.33%;background:linear-gradient(90deg,#0759c7,#32a2ff);transition:width .2s}
+#callProfileStep .call-wizard-dots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#callProfileStep .call-wizard-dots span{font-size:12px;text-align:center;padding:7px 3px;border-radius:9px;background:#edf3fb;color:#375578}
+#callProfileStep .call-wizard-dots span[aria-current=step]{background:#0759c7;color:#fff;font-weight:700}
+#callProfileStep .call-wizard-pane[hidden]{display:none!important}
+#callProfileStep .call-avatar-preview{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:12px auto;background:linear-gradient(135deg,#0759c7,#36a4ff);color:white;font-size:30px;font-weight:800;box-shadow:0 6px 18px #0759c733}
+#callProfileStep .call-profile-preview{border:1px solid #d5e4f7;background:#fff;border-radius:15px;padding:14px;margin:12px 0;text-align:center}
+#callProfileStep .call-wizard-actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+#callProfileStep .call-wizard-actions .secondary{background:#fff;color:#0759c7;border:1px solid #9bbce8}
 </style><link rel="apple-touch-icon" href="/icons/callchat.svg"></head><body class="rogo-callchat-page"><section class="card" style="margin:16px 0"><h3>RoGo Call & Chat کو الگ انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp">CallChat ایپ انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section><header class="site-header"><div class="wrap header-inner"><h2>RoGo Call & Chat</h2><a href="index.html">ہوم</a></div></header><main class="wrap">
 <section class="card" id="rogoKycPanel" style="border:2px solid #287bd1">
 <h2 data-ur="شناخت کی تصدیق (KYC)" data-en="Identity Verification (KYC)">شناخت کی تصدیق (KYC)</h2>
@@ -274,4 +288,47 @@ $('report').onclick=async()=>{if(!me||!peer)return;const reason=prompt('رپور
 <script type="module" src="tutorials.js"></script>  <script src="language.js" defer></script>
 
 <script type="module" src="./auth-gate.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.getElementById('callProfileStep');
+ if(!root||root.dataset.wizardReady==='1')return;
+ const name=root.querySelector('#callDisplayName'),about=root.querySelector('#callAbout'),save=root.querySelector('#saveCallProfile');
+ if(!name||!about||!save)return;
+ root.dataset.wizardReady='1';
+ const panes=[...Array(3)].map((_,i)=>{const p=document.createElement('section');p.className='call-wizard-pane';p.dataset.step=String(i);return p});
+ const head=document.createElement('div');head.className='call-wizard-head';
+ const heading=document.createElement('strong');heading.textContent='مرحلہ 1 از 3 — اپنا نام';head.append(heading);
+ const progress=document.createElement('div');progress.className='call-wizard-progress';progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','پروفائل کی پیش رفت');progress.setAttribute('aria-valuemin','1');progress.setAttribute('aria-valuemax','3');progress.setAttribute('aria-valuenow','1');
+ const bar=document.createElement('span');progress.append(bar);head.append(progress);
+ const dots=document.createElement('div');dots.className='call-wizard-dots';
+ ['نام','تعارف','تصدیق'].forEach((v,i)=>{const d=document.createElement('span');d.textContent=(i+1)+'. '+v;dots.append(d)});head.append(dots);
+ const nameLabel=root.querySelector('label[for="callDisplayName"]');
+ const aboutLabel=root.querySelector('label[for="callAbout"]');
+ const nameWrap=document.createElement('div');nameWrap.append(nameLabel,name);
+ const aboutWrap=document.createElement('div');aboutWrap.append(aboutLabel,about);
+ const avatar=document.createElement('div');avatar.className='call-avatar-preview';avatar.setAttribute('aria-hidden','true');
+ const preview=document.createElement('div');preview.className='call-profile-preview';preview.append(avatar);
+ const previewName=document.createElement('strong');previewName.textContent='آپ کا نام';preview.append(previewName);
+ const previewAbout=document.createElement('p');previewAbout.className='muted';previewAbout.textContent='اپنا تعارف شامل کریں (اختیاری)';preview.append(previewAbout);
+ panes[0].append(nameWrap);
+ const nameHint=document.createElement('p');nameHint.className='muted';nameHint.textContent='یہ نام آپ کے دوستوں کو چیٹ میں نظر آئے گا۔ کم از کم 2 اور زیادہ سے زیادہ 60 حروف۔';panes[0].append(nameHint);
+ panes[1].append(aboutWrap);
+ const aboutHint=document.createElement('p');aboutHint.className='muted';aboutHint.textContent='یہ خانہ اختیاری ہے۔ آپ بعد میں بھی تعارف تبدیل کر سکیں گے۔';panes[1].append(aboutHint);
+ panes[2].append(preview);
+ const finalHint=document.createElement('p');finalHint.className='muted';finalHint.textContent='موبائل نمبر کی تصدیق مکمل ہے۔ اپنا نام اور تعارف چیک کرکے رجسٹریشن مکمل کریں۔';panes[2].append(finalHint);
+ const actions=document.createElement('div');actions.className='call-wizard-actions';
+ const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← پچھلا';
+ const next=document.createElement('button');next.type='button';next.textContent='اگلا →';
+ actions.append(back,next);panes.forEach(p=>{p.append(actions.cloneNode(true));root.insertBefore(p,save)});
+ const saveParent=save.parentElement;saveParent.style.display='none';panes[2].append(save);save.textContent='رجسٹریشن مکمل کریں';
+ let step=0;
+ function updatePreview(){const v=name.value.trim();avatar.textContent=v?v.slice(0,1).toLocaleUpperCase():'R';previewName.textContent=v||'آپ کا نام';previewAbout.textContent=about.value.trim()||'تعارف شامل نہیں کیا گیا';}
+ function render(){panes.forEach((p,i)=>p.hidden=i!==step);heading.textContent=['مرحلہ 1 از 3 — اپنا نام','مرحلہ 2 از 3 — مختصر تعارف','مرحلہ 3 از 3 — پروفائل کی تصدیق'][step];bar.style.width=((step+1)/3*100)+'%';progress.setAttribute('aria-valuenow',String(step+1));[...dots.children].forEach((d,i)=>i===step?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));panes.forEach((p,i)=>{const a=p.querySelector('.call-wizard-actions');if(!a)return;const b=a.querySelector('button:first-child'),n=a.querySelector('button:last-child');b.hidden=i===0;n.hidden=i===2;n.textContent=i===1?'پروفائل چیک کریں →':'اگلا →';});save.hidden=step!==2;updatePreview();}
+ function validName(){const v=name.value.trim();if(v.length<2||v.length>60){name.setCustomValidity('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا ہونا چاہیے۔');name.reportValidity();name.focus();return false}name.setCustomValidity('');return true}
+ panes.forEach(p=>p.querySelector('.call-wizard-actions').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b===p.querySelector('button:first-child'))step=Math.max(0,step-1);else if(step===0){if(!validName())return;step=1}else if(step===1){if(!validName())return;step=2}render();heading.scrollIntoView({behavior:'smooth',block:'center'})}));
+ name.addEventListener('input',()=>{name.setCustomValidity('');updatePreview()});about.addEventListener('input',updatePreview);
+ render();
+});
+</script>
 </body></html>
