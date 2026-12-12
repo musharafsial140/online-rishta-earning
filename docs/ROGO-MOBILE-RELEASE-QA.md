@@ -2,6 +2,12 @@
 
 This is a manual release checklist. Automated HTML checks can catch missing viewport metadata and basic navigation/status affordances, but cannot prove that a page renders correctly on every phone.
 
+## Firebase preview and authentication setup
+- Each temporary Hosting Preview uses a generated `*.web.app` domain. Add the exact preview hostname under Firebase Console → Authentication → Settings → Authorized domains before testing SMS phone authentication on that preview.
+- The latest PR #42 preview deployment reported that Firebase Auth could not automatically add/sync its preview domain. Treat SMS OTP testing on that preview as blocked until the hostname is authorized.
+- Re-test SMS OTP on the final production domain after the owner approves production release; do not use preview success as proof that SMS delivery is configured.
+- Review dependency audit findings before production. The latest preview install reported 15 npm vulnerabilities (14 moderate, 1 high); investigate and resolve with compatible dependency updates before release rather than running an unreviewed force upgrade.
+
 ## Devices and browsers
 - Android phone, current Chrome.
 - Android phone, one additional browser (Samsung Internet or Firefox).
