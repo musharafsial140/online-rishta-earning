@@ -989,6 +989,161 @@
     "مختصر ویڈیو": { ar: "فيديو قصير" },
     "لمبی ویڈیو": { ar: "فيديو طويل" }
   });
+  // Explicit English-source translations keep Urdu mode fully Urdu without translating official product names.
+  Object.assign(translations, {
+  "Identity Verification (KYC)": {
+    "ur": "شناخت کی تصدیق (KYC)",
+    "en": "Identity Verification (KYC)"
+  },
+  "Coming Soon. KYC is currently disabled. You can create and use your RoGo account without submitting an identity card, face scan or video.": {
+    "ur": "یہ سہولت جلد دستیاب ہوگی۔ فی الحال شناخت کی تصدیق بند ہے۔ آپ شناختی کارڈ، چہرے کی اسکیننگ یا ویڈیو جمع کرائے بغیر اپنا RoGo اکاؤنٹ بنا اور استعمال کر سکتے ہیں۔",
+    "en": "Coming Soon. KYC is currently disabled. You can create and use your RoGo account without submitting an identity card, face scan or video."
+  },
+  "KYC is not active yet": {
+    "ur": "شناخت کی تصدیق ابھی فعال نہیں",
+    "en": "KYC is not active yet"
+  },
+  "When enabled, identity checks will require your explicit consent. Only authorized administrators will be able to review submitted records.": {
+    "ur": "فعال ہونے پر شناخت کی جانچ کے لیے آپ کی واضح اجازت ضروری ہوگی۔ جمع کرائی گئی معلومات صرف مجاز منتظمین دیکھ سکیں گے۔",
+    "en": "When enabled, identity checks will require your explicit consent. Only authorized administrators will be able to review submitted records."
+  },
+  "RoGo Earning کو الگ انسٹال کریں": {
+    "ur": "RoGo Earning App الگ انسٹال کریں",
+    "en": "Install RoGo Earning App separately"
+  },
+  "RoGo Video کو الگ انسٹال کریں": {
+    "ur": "RoGo Video App الگ انسٹال کریں",
+    "en": "Install RoGo Video App separately"
+  },
+  "RoGo Call & Chat کو الگ انسٹال کریں": {
+    "ur": "RoGo Call & Chat الگ انسٹال کریں",
+    "en": "Install RoGo Call & Chat separately"
+  },
+  "یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔": {
+    "ur": "یہ سہولت براؤزر کی معاونت کے مطابق مرکزی ایپ سے الگ بھی انسٹال کی جا سکتی ہے۔",
+    "en": "Where supported by your browser, this service can also be installed separately from the All-in-One app."
+  },
+  "Install the RoGo Call app": {
+    "ur": "RoGo Call ایپ انسٹال کریں",
+    "en": "Install the RoGo Call app"
+  },
+  "Once the app is published on Google Play, this button will open its official listing. There is no Play Store listing yet, so we are not using a fake or unrelated link.": {
+    "ur": "Google Play پر ایپ شائع ہونے کے بعد یہ بٹن اس کے اصل صفحے پر لے جائے گا۔ ابھی Play Store کا لنک موجود نہیں، اس لیے کوئی جعلی یا غیر متعلقہ لنک نہیں دیا جا رہا۔",
+    "en": "Once the app is published on Google Play, this button will open its official listing. There is no Play Store listing yet, so we are not using a fake or unrelated link."
+  },
+  "Coming soon to Google Play": {
+    "ur": "Google Play پر جلد دستیاب ہوگی",
+    "en": "Coming soon to Google Play"
+  },
+  "Quick getting-started guide": {
+    "ur": "استعمال شروع کرنے کا مختصر طریقہ",
+    "en": "Quick getting-started guide"
+  },
+  "Choose a language and follow the steps. The short tutorial video will be added before the app release.": {
+    "ur": "زبان منتخب کریں اور درج مراحل پر عمل کریں۔ مختصر رہنمائی کی ویڈیو ایپ کے اجرا سے پہلے شامل کی جائے گی۔",
+    "en": "Choose a language and follow the steps. The short tutorial video will be added before the app release."
+  },
+  "RoGo Call — Offline Network": {
+    "ur": "RoGo Call — آف لائن نیٹ ورک",
+    "en": "RoGo Call — Offline Network"
+  },
+  "Use RoGo text messaging over the internet. Audio/video calls and offline Mesh are not active; a separate Android app is only a future experimental plan.": {
+    "ur": "RoGo پر فی الحال انٹرنیٹ کے ذریعے پیغامات بھیجیں۔ آڈیو، ویڈیو کال اور آف لائن میش ابھی فعال نہیں؛ الگ Android ایپ مستقبل کا تجرباتی منصوبہ ہے۔",
+    "en": "Use RoGo text messaging over the internet. Audio/video calls and offline Mesh are not active; a separate Android app is only a future experimental plan."
+  },
+  "Offline calls cannot be guaranteed at every distance; they depend on nearby participating devices, radio range, and network availability.": {
+    "ur": "آف لائن کال ہر فاصلے پر یقینی نہیں۔ اس کا انحصار قریب موجود فعال ڈیوائسز، سگنل کی حد اور نیٹ ورک کی دستیابی پر ہوگا۔",
+    "en": "Offline calls cannot be guaranteed at every distance; they depend on nearby participating devices, radio range, and network availability."
+  },
+  "RoGo Call — Connection mode": {
+    "ur": "RoGo Call — رابطے کا طریقہ",
+    "en": "RoGo Call — Connection mode"
+  },
+  "This selects the RoGo connection mode; it does not switch the phone’s mobile data or Wi-Fi on or off.": {
+    "ur": "یہ صرف RoGo کے رابطے کا طریقہ منتخب کرتا ہے؛ فون کا موبائل ڈیٹا یا Wi-Fi خود بند یا چالو نہیں کرتا۔",
+    "en": "This selects the RoGo connection mode; it does not switch the phone’s mobile data or Wi-Fi on or off."
+  },
+  "Internet / Wi-Fi": {
+    "ur": "انٹرنیٹ / Wi-Fi",
+    "en": "Internet / Wi-Fi"
+  },
+  "Offline Mesh": {
+    "ur": "آف لائن میش",
+    "en": "Offline Mesh"
+  },
+  "Checking connection status…": {
+    "ur": "کنکشن کی حالت معلوم کی جا رہی ہے…",
+    "en": "Checking connection status…"
+  },
+  "Online messaging requires mobile data or Wi-Fi. Audio/video calling is not currently available.": {
+    "ur": "آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi ضروری ہے۔ آڈیو اور ویڈیو کال فی الحال دستیاب نہیں۔",
+    "en": "Online messaging requires mobile data or Wi-Fi. Audio/video calling is not currently available."
+  },
+  "WORLDWIDE · TASK BASED": {
+    "ur": "دنیا بھر کے صارفین · کام کی بنیاد پر",
+    "en": "Worldwide · Task Based"
+  },
+  "Invite & Earn — اپنی ٹیم بنائیں": {
+    "ur": "دعوت دیں اور کمائیں — اپنی ٹیم بنائیں",
+    "en": "Invite & Earn — Build Your Team"
+  },
+  "Deposit / رقم جمع کروائیں": {
+    "ur": "رقم جمع کروائیں",
+    "en": "Deposit"
+  },
+  "Bank Transfer": {
+    "ur": "بینک کے ذریعے",
+    "en": "Bank Transfer"
+  },
+  "Shorts": {
+    "ur": "مختصر ویڈیوز",
+    "en": "Shorts"
+  },
+  "Live": {
+    "ur": "براہِ راست نشریات",
+    "en": "Live"
+  },
+  "Watch and share videos": {
+    "ur": "ویڈیوز دیکھیں اور شیئر کریں",
+    "en": "Watch and share videos"
+  },
+  "ROGO VIDEO · WATCH & SHARE": {
+    "ur": "RoGo Video · ویڈیوز دیکھیں اور شیئر کریں",
+    "en": "RoGo Video · Watch & Share"
+  },
+  "Install RoGo Video App separately": {
+    "ur": "RoGo Video App الگ انسٹال کریں",
+    "en": "Install RoGo Video App separately"
+  },
+  "Install RoGo Earning App separately": {
+    "ur": "RoGo Earning App الگ انسٹال کریں",
+    "en": "Install RoGo Earning App separately"
+  },
+  "Install RoGo Call & Chat separately": {
+    "ur": "RoGo Call & Chat الگ انسٹال کریں",
+    "en": "Install RoGo Call & Chat separately"
+  },
+  "RoGo App": {
+    "ur": "RoGo App",
+    "en": "RoGo App"
+  },
+  "RoGo Earning App": {
+    "ur": "RoGo Earning App",
+    "en": "RoGo Earning App"
+  },
+  "RoGo Rishta App": {
+    "ur": "RoGo Rishta App",
+    "en": "RoGo Rishta App"
+  },
+  "RoGo Video App": {
+    "ur": "RoGo Video App",
+    "en": "RoGo Video App"
+  },
+  "RoGo Call & Chat": {
+    "ur": "RoGo Call & Chat",
+    "en": "RoGo Call & Chat"
+  }
+});
   const langs = ['ur','en'];
   const labels = {ur:'اردو',en:'English'};
   const countries = [
