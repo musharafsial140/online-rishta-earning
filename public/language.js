@@ -2761,6 +2761,161 @@
     "en": "RoGo Rishta App — منظور شدہ رشتہ پروفائلز اور محفوظ اکاؤنٹ"
   }
 });
+  // Final Call & Chat wording and OTP translations.
+  Object.assign(translations, {
+  "RoGo Call & Chat — میش نیٹ ورک": {
+    "ur": "RoGo Call & Chat — میش نیٹ ورک",
+    "en": "RoGo Call & Chat — Mesh Network"
+  },
+  "RoGo Call & Chat — رابطے کا طریقہ": {
+    "ur": "RoGo Call & Chat — رابطے کا طریقہ",
+    "en": "RoGo Call & Chat — Connection Method"
+  },
+  "RoGo Call & Chat انسٹال کریں": {
+    "ur": "RoGo Call & Chat انسٹال کریں",
+    "en": "Install RoGo Call & Chat"
+  },
+  "RoGo Call & Chat صرف Google Play کے اصل صفحے سے انسٹال کریں۔": {
+    "ur": "RoGo Call & Chat صرف Google Play کے اصل صفحے سے انسٹال کریں۔",
+    "en": "Install RoGo Call & Chat only from its official Google Play listing."
+  },
+  "Chrome کے مینو سے ایپ انسٹال کریں یا ہوم اسکرین پر شامل کریں کا انتخاب کریں۔": {
+    "ur": "Chrome کے مینو سے ایپ انسٹال کریں یا ہوم اسکرین پر شامل کریں کا انتخاب کریں۔",
+    "en": "Open the Chrome menu and choose Install app or Add to Home Screen."
+  },
+  "RoGo میں فی الحال انٹرنیٹ کے ذریعے پیغام رسانی استعمال کریں۔ آڈیو/ویڈیو کال اور آف لائن میش نیٹ ورک ابھی فعال نہیں؛ اضافی Android ایپ مستقبل کی آزمائشی منصوبہ بندی ہے۔": {
+    "ur": "RoGo میں فی الحال انٹرنیٹ کے ذریعے پیغام رسانی استعمال کریں۔ آڈیو/ویڈیو کال اور آف لائن میش نیٹ ورک ابھی فعال نہیں؛ اضافی Android ایپ مستقبل کی آزمائشی منصوبہ بندی ہے۔",
+    "en": "Use RoGo for internet messaging. Audio/video calls and offline Mesh are not active yet; a separate Android app is only a future experimental plan."
+  },
+  "آف لائن میش نیٹ ورک کا طریقہ ابھی تجرباتی اور زیرِ تیاری ہے۔ کال یا پیغام صرف مناسب فعال میش نیٹ ورک کے آلات قریب موجود ہونے پر ممکن ہو سکتا ہے؛ دور دراز کال کی ضمانت نہیں۔": {
+    "ur": "آف لائن میش نیٹ ورک کا طریقہ ابھی تجرباتی اور زیرِ تیاری ہے۔ کال یا پیغام صرف مناسب فعال میش نیٹ ورک کے آلات قریب موجود ہونے پر ممکن ہو سکتا ہے؛ دور دراز کال کی ضمانت نہیں۔",
+    "en": "Offline Mesh networking is experimental and under development. Calls or messages may work only when suitable active Mesh devices are nearby; long-distance calls are not guaranteed."
+  },
+  "تصدیقی پیغام بھیج دیا گیا ہے؛ موصول ہونے والا یک وقتی کوڈ درج کریں۔": {
+    "ur": "تصدیقی پیغام بھیج دیا گیا ہے؛ موصول ہونے والا یک وقتی کوڈ درج کریں۔",
+    "en": "Verification message sent. Enter the one-time code you received."
+  },
+  "تصدیقی پیغام نہیں بھیجا جا سکا؛ نمبر اور انٹرنیٹ چیک کریں۔": {
+    "ur": "تصدیقی پیغام نہیں بھیجا جا سکا؛ نمبر اور انٹرنیٹ چیک کریں۔",
+    "en": "Could not send the verification message. Check your number and internet connection."
+  },
+  "پیغام میں موصول ہونے والا 6 ہندسوں کا یک وقتی کوڈ درج کریں۔": {
+    "ur": "پیغام میں موصول ہونے والا 6 ہندسوں کا یک وقتی کوڈ درج کریں۔",
+    "en": "Enter the 6-digit one-time code received by message."
+  },
+  "موبائل نمبر کی تصدیق کی تیاری ہو رہی ہے…": {
+    "ur": "موبائل نمبر کی تصدیق کی تیاری ہو رہی ہے…",
+    "en": "Preparing mobile number verification…"
+  },
+  "موبائل نمبر کی کامیابی سے تصدیق ہوگئی۔ پروفائل مکمل کریں۔": {
+    "ur": "موبائل نمبر کی کامیابی سے تصدیق ہوگئی۔ پروفائل مکمل کریں۔",
+    "en": "Your mobile number has been verified. Complete your profile."
+  },
+  "یک وقتی کوڈ درست نہیں یا اس کی مدت ختم ہوگئی ہے؛ دوبارہ کوشش کریں۔": {
+    "ur": "یک وقتی کوڈ درست نہیں یا اس کی مدت ختم ہوگئی ہے؛ دوبارہ کوشش کریں۔",
+    "en": "The one-time code is invalid or has expired. Please try again."
+  },
+  "اندراج مکمل ہوگیا؛ اب RoGo Call & Chat استعمال کریں۔": {
+    "ur": "اندراج مکمل ہوگیا؛ اب RoGo Call & Chat استعمال کریں۔",
+    "en": "Registration is complete. You can now use RoGo Call & Chat."
+  },
+  "RoGo Call & Chat استعمال کرنے کے لیے موبائل نمبر کی تصدیق ضروری ہے۔": {
+    "ur": "RoGo Call & Chat استعمال کرنے کے لیے موبائل نمبر کی تصدیق ضروری ہے۔",
+    "en": "You must verify your mobile number to use RoGo Call & Chat."
+  },
+  "آپ کی RoGo Call & Chat پروفائل تیار ہے۔ دوست کا شناختی نمبر درج کریں۔": {
+    "ur": "آپ کی RoGo Call & Chat پروفائل تیار ہے۔ دوست کا شناختی نمبر درج کریں۔",
+    "en": "Your RoGo Call & Chat profile is ready. Enter your friend's user ID."
+  },
+  "نمبر کی تصدیق ہوگئی؛ اب اپنا نام درج کریں۔": {
+    "ur": "نمبر کی تصدیق ہوگئی؛ اب اپنا نام درج کریں۔",
+    "en": "Your number is verified. Now enter your name."
+  },
+  "آپ کا شناختی نمبر کاپی ہوگیا؛ دوست کو بھیج دیں۔": {
+    "ur": "آپ کا شناختی نمبر کاپی ہوگیا؛ دوست کو بھیج دیں۔",
+    "en": "Your user ID has been copied. Send it to your friend."
+  },
+  "شناختی نمبر منتخب کر دیا ہے؛ نقل کرنے کا بٹن دبائیں۔": {
+    "ur": "شناختی نمبر منتخب کر دیا ہے؛ نقل کرنے کا بٹن دبائیں۔",
+    "en": "Your user ID is selected. Press Copy."
+  },
+  "پہلے موبائل نمبر کی تصدیق کرکے پروفائل مکمل کریں۔": {
+    "ur": "پہلے موبائل نمبر کی تصدیق کرکے پروفائل مکمل کریں۔",
+    "en": "Verify your mobile number and complete your profile first."
+  },
+  "دوسرے صارف کا درست شناختی نمبر درج کریں۔": {
+    "ur": "دوسرے صارف کا درست شناختی نمبر درج کریں۔",
+    "en": "Enter a valid user ID for another person."
+  },
+  "لاگ اِن کے بعد آپ کا شناختی نمبر یہاں آئے گا": {
+    "ur": "لاگ اِن کے بعد آپ کا شناختی نمبر یہاں آئے گا",
+    "en": "Your user ID will appear here after login"
+  },
+  "صارف کا شناختی نمبر": {
+    "ur": "صارف کا شناختی نمبر",
+    "en": "User ID"
+  },
+  "دوبارہ تصدیقی پیغام بھیجیں": {
+    "ur": "دوبارہ تصدیقی پیغام بھیجیں",
+    "en": "Resend verification message"
+  },
+  "قریب موجود آلات کی اجازت صرف تب دیں جب آپ میش نیٹ ورک استعمال کرنا چاہیں۔": {
+    "ur": "قریب موجود آلات کی اجازت صرف تب دیں جب آپ میش نیٹ ورک استعمال کرنا چاہیں۔",
+    "en": "Allow Nearby Devices only if you want to use the Mesh network."
+  },
+  "میش نیٹ ورک میں حصہ لینا اختیاری ہوگا؛ اجازت نہ دینے پر عام انٹرنیٹ پیغام رسانی دستیاب رہے گی۔": {
+    "ur": "میش نیٹ ورک میں حصہ لینا اختیاری ہوگا؛ اجازت نہ دینے پر عام انٹرنیٹ پیغام رسانی دستیاب رہے گی۔",
+    "en": "Joining the Mesh network is optional. Regular internet messaging remains available if you decline."
+  },
+  "RoGo Call & Chat میں خوش آمدید": {
+    "ur": "RoGo Call & Chat میں خوش آمدید",
+    "en": "Welcome to RoGo Call & Chat"
+  },
+  "پہلے اپنے موبائل نمبر کی تصدیق کریں، پھر اپنا نام اور پروفائل مکمل کریں۔": {
+    "ur": "پہلے اپنے موبائل نمبر کی تصدیق کریں، پھر اپنا نام اور پروفائل مکمل کریں۔",
+    "en": "Verify your mobile number first, then complete your name and profile."
+  },
+  "تصدیقی پیغام بھیجیں": {
+    "ur": "تصدیقی پیغام بھیجیں",
+    "en": "Send Verification Message"
+  },
+  "پیغام میں موصول ہونے والا یک وقتی تصدیقی کوڈ": {
+    "ur": "پیغام میں موصول ہونے والا یک وقتی تصدیقی کوڈ",
+    "en": "One-Time Verification Code Received by Message"
+  },
+  "نمبر کی تصدیق کریں": {
+    "ur": "نمبر کی تصدیق کریں",
+    "en": "Verify Number"
+  },
+  "اپنے بارے میں (اختیاری)": {
+    "ur": "اپنے بارے میں (اختیاری)",
+    "en": "About You (Optional)"
+  },
+  "گفتگوئیں": {
+    "ur": "گفتگوئیں",
+    "en": "Chats"
+  },
+  "واٹس ایپ جیسے سادہ انداز میں دوست سے رابطہ کریں۔ فی الحال گفتگو شروع کرنے کے لیے منظور شدہ صارف کا RoGo شناختی نمبر درکار ہے۔ ہر گفتگو میں تازہ ترین 100 پیغامات دکھائے جاتے ہیں۔": {
+    "ur": "واٹس ایپ جیسے سادہ انداز میں دوست سے رابطہ کریں۔ فی الحال گفتگو شروع کرنے کے لیے منظور شدہ صارف کا RoGo شناختی نمبر درکار ہے۔ ہر گفتگو میں تازہ ترین 100 پیغامات دکھائے جاتے ہیں۔",
+    "en": "Contact friends with a simple WhatsApp-style interface. A RoGo user ID for an approved user is currently required to start a chat. Each chat shows the latest 100 messages."
+  },
+  "میرا RoGo شناختی نمبر": {
+    "ur": "میرا RoGo شناختی نمبر",
+    "en": "My RoGo User ID"
+  },
+  "اپنا شناختی نمبر کاپی کریں": {
+    "ur": "اپنا شناختی نمبر کاپی کریں",
+    "en": "Copy My User ID"
+  },
+  "دوست کا RoGo شناختی نمبر": {
+    "ur": "دوست کا RoGo شناختی نمبر",
+    "en": "Friend's RoGo User ID"
+  },
+  "RoGo Call & Chat کی رہنمائی والی ویڈیوز": {
+    "ur": "RoGo Call & Chat کی رہنمائی والی ویڈیوز",
+    "en": "RoGo Call & Chat Tutorial Videos"
+  }
+});
   const langs = ['ur','en'];
   const labels = {ur:'اردو',en:'English'};
   const countries = [
