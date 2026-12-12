@@ -44,7 +44,7 @@
       const key = item.iso.toUpperCase();
       if (!countries.has(key)) countries.set(key, { name: item.name, iso: key, codes: new Set() });
       for (const code of item.codes) {
-        if (typeof code === 'string' && /^\\+\\d{1,4}$/.test(code)) countries.get(key).codes.add(code);
+        if (typeof code === 'string' && /^\+\d{1,4}$/.test(code)) countries.get(key).codes.add(code);
       }
     }
     const options = [...countries.values()].sort((a, b) => a.name.localeCompare(b.name));
