@@ -160,6 +160,9 @@ jobs:
       - name: Audit RoGo Video Creator Studio bounded reads
         run: python3 tests/video-studio-bounded-reads.test.py
 
+      - name: Audit RoGo Video Shorts duration and orientation
+        run: python3 tests/video-format-validation.test.py
+
       - name: Check application module syntax
         run: |
           node --check public/app.js
