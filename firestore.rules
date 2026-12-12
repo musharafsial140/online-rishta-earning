@@ -481,6 +481,10 @@ service cloud.firestore {
       && request.resource.data.inviterUid.size() > 0
       && request.resource.data.inviterUid.size() <= 128
       && request.resource.data.inviterUid != request.auth.uid
+      && ((exists(/databases/$(database)/documents/callProfiles/$(request.resource.data.inviterUid))
+            && get(/databases/$(database)/documents/callProfiles/$(request.resource.data.inviterUid)).data.status == 'active')
+          || (exists(/databases/$(database)/documents/profiles/$(request.resource.data.inviterUid))
+            && get(/databases/$(database)/documents/profiles/$(request.resource.data.inviterUid)).data.status == 'approved'))
       && request.resource.data.status == 'joined'
       && request.resource.data.joinedAt is timestamp;
     allow read: if isAdmin() || (signedIn() && (resource.data.uid == request.auth.uid || resource.data.inviterUid == request.auth.uid));
