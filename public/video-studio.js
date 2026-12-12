@@ -273,7 +273,7 @@ async function loadNativeFeed(feed, mine, append = false) {
         const downloadUrl = await getDownloadURL(ref(storage, v.storagePath));
         player.src = downloadUrl; card.dataset.postId=item.id; card.append(player);
         if(currentUser){
-          void setDoc(doc(db,'videoLibraries',currentUser.uid,'watchHistory',item.id),{postId:item.id,title:String(v.title||'RoGo Video').slice(0,100),ownerUid:String(v.uid||''),watchedAt:serverTimestamp()},{merge:true}).catch(error=>console.warn('Watch history save failed:',error));
+          player.addEventListener('play',()=>{void setDoc(doc(db,'videoLibraries',currentUser.uid,'watchHistory',item.id),{postId:item.id,title:String(v.title||'RoGo Video').slice(0,100),ownerUid:String(v.uid||''),watchedAt:serverTimestamp()},{merge:true}).catch(error=>console.warn('Watch history save failed:',error));},{once:true});
           const laterRef=doc(db,'videoLibraries',currentUser.uid,'watchLater',item.id);
           const laterSnap=await getDoc(laterRef);
           const laterButton=el('button',laterSnap.exists()?'Watch Later میں محفوظ ہے':'Watch Later میں محفوظ کریں');
