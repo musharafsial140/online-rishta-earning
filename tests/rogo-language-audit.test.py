@@ -149,4 +149,20 @@ assert "const reverse=Object.keys(translations).find(candidate=>translations[can
 assert "const englishPrefix=Object.keys(translations)" in language, "Urdu mode must translate dynamic English prefixes"
 assert "lang==='ur'?translations[key]?.ur:null" in language, "Urdu mode must support explicit Urdu dictionary values"
 
+# Regression checks for fully localized standalone app screens and shared controls.
+for phrase in (
+    "Phone number in international format",
+    "Verify and log in",
+    "This service can also be installed as a standalone app without All-in-One, where the browser supports it.",
+    "This selects the RoGo connection mode; it does not switch the phone’s mobile data or Wi-Fi on or off.",
+    "Joining the Mesh network is optional. Regular internet messaging remains available if you decline.",
+    "Contact friends with a simple WhatsApp-like interface. A RoGo user ID for an approved user is currently required to start a chat. Each chat shows the latest 100 messages.",
+    "Create a public channel, share posts, and follow other channels.",
+    "Videos about using the app, reporting issues and getting help will appear here.",
+    "روگو کال اور چیٹ بنیادی استعمال کے لیے مفت ہوگا۔",
+    "مختصر ویڈیوز",
+    "دنیا بھر میں · کام کی بنیاد پر",
+):
+    assert phrase in language, f"Missing complete Urdu/English translation pair: {phrase}"
+
 print("RoGo language audit passed: Urdu/English selector, persistence, RTL/LTR, bilingual app pages, and official brand names.")
