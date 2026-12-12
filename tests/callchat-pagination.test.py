@@ -1,0 +1,36 @@
+from pathlib import Path
+
+chat = Path("public/callchat.html").read_text(encoding="utf-8")
+worker = Path("public/sw.js").read_text(encoding="utf-8")
+workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
+
+checks = {
+    "phone OTP registration flow exists": "signInWithPhoneNumber" in chat and "RecaptchaVerifier" in chat and "confirm(otp)" in chat,
+    "Call profile is saved only after verified phone auth": "callProfiles" in chat and "user.phoneNumber" in chat,
+    "OTP is bound to the exact number that received the SMS": "pendingPhoneE164" in chat and "getFullPhone()!==pendingPhoneE164" in chat,
+    "SMS resend has a 30-second cooldown": "phoneResendUntil=Date.now()+30000" in chat and "دوبارہ تصدیقی پیغام بھیجیں" in chat,
+    "global country calling-code dataset is loaded": 'src="./country-codes.js"' in chat and "ROGO_COUNTRY_CODES" in chat,
+    "global country selector is searchable by country or dial code": "phoneCountrySearch" in chat and "renderPhoneCountries(countrySearch.value)" in chat,
+    "Pakistan remains the default calling code": "item.iso==='PK'&&item.dialCode==='+92'" in chat,
+    "country calling codes support E.164 length limits": "number.length<6||code.length-1+number.length>15" in chat,
+    "country data contains broad global coverage": Path("public/country-codes.js").exists() and "Pakistan" in Path("public/country-codes.js").read_text(encoding="utf-8") and "United States" in Path("public/country-codes.js").read_text(encoding="utf-8"),
+    "country dial data includes shared numbering-plan prefixes": '"iso":"US","codes":["+1"]' in Path("public/country-codes.js").read_text(encoding="utf-8") and '"iso":"CA","codes":["+1"]' in Path("public/country-codes.js").read_text(encoding="utf-8") and '"iso":"JM","codes":["+1876"]' in Path("public/country-codes.js").read_text(encoding="utf-8"),
+    "extended territory dial prefixes fit the selector": 'maxlength="7" autocomplete="tel-country-code" readonly' in chat and '[0-9]{0,5}' in chat,
+    "country data covers more than 240 countries and territories": Path("public/country-codes.js").read_text(encoding="utf-8").count('"iso":') >= 240,
+    "verified phone number fields lock after OTP confirmation": "$('phoneCountryCode').disabled=true" in chat and "$('phoneNumber').disabled=true" in chat,
+    "chat is gated until profile is complete": "callProfileReady" in chat,
+    "new phone users can see the profile form after OTP": "$('callProfileStep').hidden=profile.exists()" in chat and "$('phoneStep').hidden=true" in chat,
+    "Firestore bounded listener helper imported": "limitToLast" in chat,
+    "live chat keeps only latest 100 messages": "orderBy('createdAt'),limitToLast(100)" in chat,
+    "message window is disclosed to users": "تازہ ترین 100 پیغامات" in chat,
+    "report minimum matches Firestore rule": "wordCount<10" in chat and "کم از کم 10 الفاظ" in chat,
+    "send button remains disabled after sign-out or block during a pending send": "finally{$('send').disabled=!(room&&me&&peer)}" in chat,
+
+    "service worker cache version refreshed": "rogo-shell-v36" in worker,
+    "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
+}
+failed = [name for name, passed in checks.items() if not passed]
+for name, passed in checks.items():
+    print(("PASS" if passed else "FAIL") + ": " + name)
+if failed:
+    raise SystemExit("RoGo Call & Chat audit failed: " + ", ".join(failed))

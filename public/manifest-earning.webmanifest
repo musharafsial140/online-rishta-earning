@@ -1,0 +1,25 @@
+{
+  "id": "/app-earning",
+  "name": "RoGo Earning",
+  "short_name": "Earning",
+  "description": "RoGo Earning — RoGo service",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "/earning.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fb",
+  "theme_color": "#101522",
+  "icons": [
+    {
+      "src": "/icons/earning.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}
