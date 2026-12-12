@@ -45,6 +45,16 @@ assert "id=\"country\"" in rishta and "id=\"city\"" in rishta
 # Worldwide profile country selector must load the shared country metadata before onboarding.
 assert 'src="country-codes.js"' in rishta
 assert "populateCountryOptions()" in onboarding
+assert "flagEmoji(key)" in onboarding
+assert "countrySearch" in onboarding
+assert 'id="showAccountPanel"' in rishta
+assert '<section class="card" id="account" hidden>' in rishta
+assert "updateLocationRequirements()" in rishta
+assert "southAsia=['PK','IN'].includes(iso)" in rishta
+assert "provinceOptions" in rishta and "districtOptions" in rishta and "cityOptions" in rishta
+assert "Andhra Pradesh" in rishta and "گلگت بلتستان" in rishta
+assert "آپ بغیر لاگ اِن بھی رشتے دیکھ سکتے ہیں" in rishta
+
 assert "window.ROGO_COUNTRY_CODES" in onboarding
 assert "select.replaceChildren(fragment)" in onboarding
 assert "country.codes.size" in onboarding
@@ -62,4 +72,4 @@ assert "function refreshScopedOptions" in rishta
 assert "limit(500)));return snap.docs.some" in rishta
 
 
-print("RoGo Rishta onboarding audit passed: instant entry, optional location, editable suggestions, Urdu/English, and offline shell.")
+print("RoGo Rishta audit passed: searchable flag countries, Pakistan/India regions, optional login gate, instant entry, and offline shell.")
