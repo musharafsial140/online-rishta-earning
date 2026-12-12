@@ -9,6 +9,7 @@ const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
 const MAX_BYTES = 250 * 1024 * 1024;
 const TYPES = new Set(['video/mp4', 'video/webm']);
 let currentUser = null, channelReady = false, feedCursor = null, feedHasMore = true, feedBusy = false, ownCursor = null, ownHasMore = true, ownBusy = false;
+const subscriberCountCache = new Map();
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 
 function buildStudio() {
@@ -163,8 +164,13 @@ async function loadNativeFeed(feed, mine, append = false) {
           const subscriberLabel = el('p', 'سبسکرائبرز: شمار ہو رہے ہیں…');
           card.append(subscriberLabel);
           try {
-            const count = await getCountFromServer(subscribersRef);
-            subscriberLabel.textContent = 'سبسکرائبرز: ' + count.data().count;
+            let subscriberCount = subscriberCountCache.get(v.uid);
+            if (subscriberCount === undefined) {
+              const count = await getCountFromServer(subscribersRef);
+              subscriberCount = count.data().count;
+              subscriberCountCache.set(v.uid, subscriberCount);
+            }
+            subscriberLabel.textContent = 'سبسکرائبرز: ' + subscriberCount;
           } catch (countError) {
             console.warn('RoGo public subscriber count unavailable:', countError);
             subscriberLabel.textContent = 'سبسکرائبرز کی تعداد دستیاب نہیں۔';
@@ -189,6 +195,7 @@ async function loadNativeFeed(feed, mine, append = false) {
                   subscribe.setAttribute('aria-label', 'Unsubscribe from ' + (channel.channelName || 'channel'));
                 }
                 const count = await getCountFromServer(subscribersRef);
+                subscriberCountCache.set(v.uid, count.data().count);
                 subscriberLabel.textContent = 'سبسکرائبرز: ' + count.data().count;
               } catch (error) {
                 console.error('RoGo subscription failed:', error);
