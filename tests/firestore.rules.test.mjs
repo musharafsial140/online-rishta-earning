@@ -388,15 +388,18 @@ try {
   await assertSucceeds(setDoc(doc(callUser, 'chatRooms/phone-user_phone-friend'), { participants: ['phone-friend','phone-user'], updatedAt: serverTimestamp() }));
   await assertSucceeds(setDoc(doc(callUser, 'chatRooms/phone-user_phone-friend/messages/hello'), { uid: 'phone-user', text: 'Hello', createdAt: serverTimestamp() }));
 
-  const inviter = testEnv.authenticatedContext('inviter-user').firestore();
+  const inviter = testEnv.authenticatedContext('approved-user').firestore();
   const referred = testEnv.authenticatedContext('referred-user').firestore();
   await assertSucceeds(setDoc(doc(referred, 'referrals/referred-user'), {
-    uid: 'referred-user', inviterUid: 'inviter-user', status: 'joined', joinedAt: serverTimestamp()
+    uid: 'referred-user', inviterUid: 'approved-user', status: 'joined', joinedAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(doc(inviter, 'referrals/referred-user')));
   await assertFails(getDoc(doc(stranger, 'referrals/referred-user')));
   await assertFails(setDoc(doc(referred, 'referrals/referred-user-2'), {
     uid: 'referred-user', inviterUid: 'referred-user', status: 'joined', joinedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(referred, 'referrals/referred-user'), {
+    uid: 'referred-user', inviterUid: 'not-a-real-user', status: 'joined', joinedAt: serverTimestamp()
   }));
 
   // Ad campaign requests capture advertiser identity and selected placements, but stay private and pending until admin review.
