@@ -6,7 +6,7 @@ This checklist records the security work required before RoGo handles real users
 
 - The admin check still relies on the fixed email address `creationsm786@gmail.com`. Browser admin pages and Firestore/Storage rules now also require Firebase's `email_verified` flag, which blocks an unverified account using that address. This is defense in depth only: a fixed email check is still a demo gate, not production-grade administrator authorization. Replace it with Firebase Authentication custom claims and trusted backend authorization before launch.
 - Referral records currently capture direct inviter attribution only. No referral commission rate, level structure, eligibility rule, reversal policy, or payout schedule has been approved or implemented.
-- Deposit receipts are currently stored as base64 data in Firestore documents. This is not an appropriate production receipt-storage design.
+- Deposit request creation is disabled in Firestore rules and the user interface until verified payment instructions, private receipt storage, and a secure review/reconciliation workflow are ready. Legacy receipt fields remain in the schema and must not be used for new submissions.
 - Deposit approval and wallet crediting are currently initiated by admin-page client code. Real-money balance changes must be enforced by a trusted backend.
 - Task submission approval and wallet crediting also require trusted backend enforcement and auditability.
 - New withdrawal requests are intentionally disabled in the current app. Do not re-enable them until a secure payout workflow exists.
