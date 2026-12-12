@@ -87,7 +87,8 @@ assert '<input id="country"' in search and '<input id="province"' in search, 'De
 assert "matches(window.rogoCountryName?.(p.country)||p.country,f.country)" in search and 'f.country||f.province' in search, 'Detailed Rishta search must filter profiles by country and region'
 for field in ['province', 'district', 'city', 'chak', 'education', 'profession']:
     assert f'id="{field}"' in rishta, f'rishta is missing {field}'
-assert '<input id="province" maxlength="80" required' in rishta and '<input id="district" maxlength="80" required' in rishta, 'Rishta region and district must support worldwide free-text locations'
+assert 'id="province" maxlength="80" list="provinceOptions"' in rishta and 'id="district" maxlength="80" list="districtOptions"' in rishta, 'Rishta province and district must support searchable suggestions and custom entries'
+assert "southAsia=['PK','IN'].includes(iso)" in rishta and 'id="cityOptions"' in rishta, 'Pakistan and India must collect province, district and city'
 assert '<input id="city" maxlength="80" required' in rishta and 'populateProfileCountries()' in rishta and 'getCountries()' in rishta, 'Rishta must support global countries and free-text city locations'
 assert 'id="filterCountry"' in rishta and "profile.country||''" in rishta, 'Approved Rishta directory must filter global profiles by country'
 locations = json.loads((ROOT / 'data' / 'pakistan-admin-divisions.json').read_text(encoding='utf-8'))
