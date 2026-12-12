@@ -33,6 +33,7 @@
   main.classList.add('rogo-start-locked');
 
   // Populate the profile country selector from the shared international country/dial-code list.
+  function flagEmoji(code) { return [...code].map(char => String.fromCodePoint(127397 + char.charCodeAt(0))).join(''); }
   function populateCountryOptions() {
     const select = document.getElementById('country');
     const source = window.ROGO_COUNTRY_CODES;
@@ -52,12 +53,30 @@
     for (const country of options) {
       const option = document.createElement('option');
       option.value = country.name;
-      option.textContent = country.name + (country.codes.size ? ' (' + [...country.codes].join(' / ') + ')' : '');
+      option.textContent = flagEmoji(key) + ' ' + country.name;
+      option.dataset.iso = key;
       fragment.append(option);
     }
     select.replaceChildren(fragment);
     select.value = options.some(country => country.name === selected) ? selected : 'Pakistan';
     if (!select.value && options.length) select.selectedIndex = 0;
+    const search = document.getElementById('countrySearch');
+    const flag = document.getElementById('countryFlag');
+    const updateFlag = () => { const option = select.selectedOptions[0]; if (flag) flag.textContent = option && option.dataset.iso ? flagEmoji(option.dataset.iso) : '🌍'; };
+    const filterCountries = () => {
+      const term = (search && search.value || '').trim().toLocaleLowerCase();
+      const selectedValue = select.value;
+      const filtered = options.filter(country => !term || country.name.toLocaleLowerCase().includes(term) || country.iso.toLowerCase() === term);
+      const fragment = document.createDocumentFragment();
+      filtered.forEach(country => { const option = document.createElement('option'); option.value = country.name; option.textContent = flagEmoji(country.iso) + ' ' + country.name; option.dataset.iso = country.iso; fragment.append(option); });
+      select.replaceChildren(fragment);
+      if (filtered.some(country => country.name === selectedValue)) select.value = selectedValue;
+      else if (filtered.some(country => country.name === 'Pakistan')) select.value = 'Pakistan';
+      updateFlag();
+    };
+    if (search && !search.dataset.countrySearchReady) { search.addEventListener('input', filterCountries); search.dataset.countrySearchReady = 'true'; }
+    select.addEventListener('change', updateFlag);
+    updateFlag();
   }
   populateCountryOptions();
 
