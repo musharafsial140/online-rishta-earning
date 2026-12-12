@@ -42,6 +42,16 @@ assert "applyLanguage(select.value)" in language
 assert "/rishta-onboarding.js" in worker
 assert re.search(r"const CACHE_NAME\s*=\s*['\"]rogo-shell-v\d+['\"]", worker)
 assert "id=\"country\"" in rishta and "id=\"city\"" in rishta
+# Worldwide profile country selector must load the shared country metadata before onboarding.
+assert 'src="country-codes.js"' in rishta
+assert "populateCountryOptions()" in onboarding
+assert "window.ROGO_COUNTRY_CODES" in onboarding
+assert "select.replaceChildren(fragment)" in onboarding
+assert "country.codes.size" in onboarding
+country_data = (ROOT / "country-codes.js").read_text(encoding="utf-8")
+assert len(re.findall(r'"iso":"[A-Z]{2}"', country_data)) >= 190
+assert "'/country-codes.js'" in worker
+
 # Lookup and suggestion reads stay bounded as worldwide vocabularies grow.
 assert "query(collection(db,'lookupOptions',kind,'items'),limit(500))" in rishta
 assert "where('uid','==',currentUser.uid),limit(100)" in rishta
