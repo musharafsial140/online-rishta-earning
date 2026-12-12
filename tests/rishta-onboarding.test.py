@@ -48,6 +48,9 @@ assert "populateCountryOptions()" in onboarding
 assert "window.ROGO_COUNTRY_CODES" in onboarding
 assert "select.replaceChildren(fragment)" in onboarding
 assert "country.codes.size" in onboarding
+assert "manuallyEditedLocationFields" in onboarding
+assert "if (!applyingAddress) manuallyEditedLocationFields.add(id)" in onboarding
+assert "!manuallyEditedLocationFields.has(id)" in onboarding
 country_data = (ROOT / "country-codes.js").read_text(encoding="utf-8")
 assert len(re.findall(r'"iso":"[A-Z]{2}"', country_data)) >= 190
 assert "'/country-codes.js'" in worker
