@@ -142,6 +142,9 @@ jobs:
       - name: Audit RoGo deposit safety lock
         run: python3 tests/deposit-safety.test.py
 
+      - name: Audit RoGo referral attribution across signup methods
+        run: python3 tests/referral-attribution.test.py
+
       - name: Audit RoGo Video Creator Studio bounded reads
         run: python3 tests/video-studio-bounded-reads.test.py
 
