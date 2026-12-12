@@ -251,6 +251,8 @@ async function loadNativeFeed(feed, mine, append = false) {
     if (!append && !approved.size) feed.append(el('p', 'ابھی کوئی منظور شدہ RoGo ویڈیو نہیں۔'));
     if (approved.size) feedCursor = approved.docs[approved.docs.length - 1];
     feedHasMore = approved.size === 20;
+    let availablePlaylists=[];
+    if(currentUser){try{const lists=await getDocs(query(collection(db,'videoLibraries',currentUser.uid,'playlists'),orderBy('updatedAt','desc'),limit(50)));availablePlaylists=lists.docs.map(d=>({id:d.id,title:String(d.data().title||'Playlist')}));}catch(error){console.warn('Playlist choices unavailable:',error);}}
     for (const item of approved.docs) {
       const v = item.data(), card = el('article', undefined, 'vcard');
       card.dataset.videoFormat = v.format || 'long'; card.dataset.videoCategory=v.category||'other'; card.dataset.aiGenerated=String(v.aiGenerated===true); card.dataset.videoSearch = ((v.title || '') + ' ' + (v.caption || '')).toLowerCase(); card.dataset.ownerUid=v.uid||''; card.dataset.subscribed='false';
@@ -327,6 +329,14 @@ async function loadNativeFeed(feed, mine, append = false) {
           laterButton.type='button';
           laterButton.onclick=async()=>{laterButton.disabled=true;try{const latest=await getDoc(laterRef);if(latest.exists()){await deleteDoc(laterRef);laterButton.textContent='Watch Later میں محفوظ کریں'}else{await setDoc(laterRef,{postId:item.id,title:String(v.title||'RoGo Video').slice(0,100),ownerUid:String(v.uid||''),savedAt:serverTimestamp()});laterButton.textContent='Watch Later میں محفوظ ہے'}}catch(error){console.error('Watch Later toggle failed:',error);laterButton.textContent='دوبارہ کوشش کریں'}finally{laterButton.disabled=false}};
           card.append(laterButton);
+          if(availablePlaylists.length){
+            const playlistSelect=el('select');playlistSelect.setAttribute('aria-label','ویڈیو کو Playlist میں شامل کریں');
+            const placeholder=el('option','Playlist منتخب کریں');placeholder.value='';playlistSelect.append(placeholder);
+            availablePlaylists.forEach(list=>{const option=el('option',list.title);option.value=list.id;playlistSelect.append(option)});
+            const addToPlaylist=el('button','Playlist میں شامل کریں');addToPlaylist.type='button';
+            addToPlaylist.onclick=async()=>{const playlistId=playlistSelect.value;if(!playlistId){libraryStatus.textContent='پہلے Playlist منتخب کریں۔';return}addToPlaylist.disabled=true;try{const itemRef=doc(db,'videoLibraries',currentUser.uid,'playlists',playlistId,'items',item.id);await setDoc(itemRef,{postId:item.id,title:String(v.title||'RoGo Video').slice(0,100),ownerUid:String(v.uid||''),addedAt:serverTimestamp()});addToPlaylist.textContent='Playlist میں شامل ہوگئی';}catch(error){console.error('Add video to playlist failed:',error);addToPlaylist.textContent='شامل نہیں ہوئی؛ دوبارہ کوشش کریں'}finally{addToPlaylist.disabled=false}};
+            card.append(playlistSelect,addToPlaylist);
+          }
         }
         const download = el('button','ویڈیو ڈاؤن لوڈ کریں'); download.type='button';
         download.addEventListener('click', async () => {
