@@ -368,8 +368,19 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/videoPosts/$(postId)).data.uploadState == 'ready';
       }
       allow read: if signedIn() && request.auth.uid == libraryUid
-        && listName in ['watchHistory','watchLater'];
+        && listName in ['watchHistory','watchLater','playlists'];
       allow create, update: if signedIn()
+        && request.auth.uid == libraryUid
+        && listName == 'playlists'
+        && request.resource.data.keys().hasOnly(['playlistId','title','visibility','createdAt','updatedAt'])
+        && request.resource.data.playlistId == postId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.title.size() <= 60
+        && request.resource.data.visibility == 'private'
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        || (signedIn()
         && request.auth.uid == libraryUid
         && listName in ['watchHistory','watchLater']
         && request.resource.data.keys().hasOnly(['postId','title','ownerUid',listName == 'watchHistory' ? 'watchedAt' : 'savedAt'])
@@ -379,9 +390,9 @@ service cloud.firestore {
         && request.resource.data.ownerUid is string
         && request.resource.data.ownerUid.size() <= 128
         && (listName == 'watchHistory' ? request.resource.data.watchedAt is timestamp : request.resource.data.savedAt is timestamp)
-        && approvedNativeVideo();
+        && approvedNativeVideo());
       allow delete: if signedIn() && request.auth.uid == libraryUid
-        && listName in ['watchHistory','watchLater'];
+        && listName in ['watchHistory','watchLater','playlists'];
     }
 
     match /depositTransactionClaims/{txnKey} {
