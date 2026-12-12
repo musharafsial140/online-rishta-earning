@@ -142,6 +142,9 @@ jobs:
       - name: Audit RoGo Earning admin bounded referral reads
         run: python3 tests/earning-admin-bounded-reads.test.py
 
+      - name: Audit RoGo Earning admin bounded queues
+        run: python3 tests/earning-admin-queues.test.py
+
       - name: Audit RoGo deposit safety lock
         run: python3 tests/deposit-safety.test.py
 
