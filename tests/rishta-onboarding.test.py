@@ -32,7 +32,7 @@ assert "sessionStorage.setItem('rogoRishtaSuggestedLocation'" in onboarding
 assert "rogoRishtaSuggestedLocation" in onboarding
 
 # Only Urdu and English may be offered in the visible language selector.
-match = re.search(r"const\\s+langs\\s*=\\s*\\[([^\\]]+)\\]", language)
+match = re.search(r"const\s+langs\s*=\s*\[([^\]]+)\]", language)
 assert match, "Language selector list was not found"
 assert re.findall(r"['\"]([^'\"]+)['\"]", match.group(1)) == ["ur", "en"]
 assert "id='rogoLanguageSelect'" in language or 'id="rogoLanguageSelect"' in language
@@ -40,6 +40,6 @@ assert "applyLanguage(select.value)" in language
 
 # The onboarding script and the updated cache shell must ship together.
 assert "/rishta-onboarding.js" in worker
-assert re.search(r"const CACHE_NAME\\s*=\\s*['\"]rogo-shell-v\\d+['\"]", worker)
+assert re.search(r"const CACHE_NAME\s*=\s*['\"]rogo-shell-v\d+['\"]", worker)
 assert "id=\"country\"" in rishta and "id=\"city\"" in rishta
 print("RoGo Rishta onboarding audit passed: instant entry, optional location, editable suggestions, Urdu/English, and offline shell.")
