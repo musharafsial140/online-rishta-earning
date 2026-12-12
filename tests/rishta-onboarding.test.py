@@ -49,6 +49,14 @@ assert "flagEmoji(key)" in onboarding
 assert "countrySearch" in onboarding
 assert 'id="showAccountPanel"' in rishta
 assert '<section class="card" id="account" hidden>' in rishta
+assert "Andhra Pradesh" in rishta and "گلگت بلتستان" in rishta
+assert "آپ بغیر لاگ اِن بھی رشتے دیکھ سکتے ہیں" in rishta
+assert "pakistan-admin-divisions.json" in rishta
+
+assert "flagEmoji(key)" in onboarding
+assert "countrySearch" in onboarding
+assert 'id="showAccountPanel"' in rishta
+assert '<section class="card" id="account" hidden>' in rishta
 assert "updateLocationRequirements()" in rishta
 assert "southAsia=['PK','IN'].includes(iso)" in rishta
 assert "provinceOptions" in rishta and "districtOptions" in rishta and "cityOptions" in rishta
