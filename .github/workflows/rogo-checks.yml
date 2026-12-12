@@ -130,6 +130,7 @@ jobs:
           node --check public/app.js
           node --check public/language.js
           node --check public/rishta-local-backup.js
+          node --check public/rishta-onboarding.js
           node --check public/tutorials.js
           node --check public/video-studio.js
 
