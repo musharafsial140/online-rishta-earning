@@ -3486,6 +3486,30 @@
     "پروفائل بنائیں": { en: "Create Profile" },
     "کوئی پروفائل نہیں ملی": { en: "No profiles found" },
   });
+  Object.assign(translations, {
+    "RoGo Channels — اپنے چینلز": { en: "RoGo Channels — Your Channels" },
+    "اپنا عوامی چینل بنائیں، پوسٹس شیئر کریں اور دوسرے چینلز کو فالو کریں۔": { en: "Create a public channel, share posts, and follow other channels." },
+    "نیا چینل بنائیں": { en: "Create a channel" },
+    "چینل کا نام": { en: "Channel name" },
+    "چینل شناخت (مثلاً rogo_updates)": { en: "Channel handle (e.g. rogo_updates)" },
+    "تعارف (اختیاری)": { en: "Description (optional)" },
+    "چینل بنائیں": { en: "Create channel" },
+    "چینلز دریافت کریں": { en: "Discover channels" },
+    "چینلز لوڈ ہو رہے ہیں…": { en: "Loading channels…" },
+    "پوسٹ شائع کریں": { en: "Publish post" },
+    "چینل دیکھیں": { en: "View channel" },
+    "فالو کریں": { en: "Follow" },
+    "فالو ہوگیا": { en: "Following" },
+    "ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔": { en: "No channels yet. Create the first one." },
+    "پہلے فون نمبر کی تصدیق اور پروفائل مکمل کریں۔": { en: "Verify your phone number and complete your profile first." },
+    "چینل کا نام 2 سے 60 اور شناخت 3 سے 30 حروف کی ہونی چاہیے۔": { en: "Channel name must be 2–60 characters and handle 3–30 characters." },
+    "چینل کامیابی سے بن گیا۔": { en: "Channel created successfully." },
+    "چینل نہیں بن سکا؛ شناخت پہلے سے استعمال ہو سکتی ہے یا اجازت درکار ہے۔": { en: "Could not create channel. The handle may already be taken or permission is required." },
+    "پوسٹ 1 سے 5000 حروف کے درمیان لکھیں۔": { en: "Write a post between 1 and 5,000 characters." },
+    "پوسٹ شائع نہیں ہو سکی۔": { en: "Post could not be published." },
+    "چینلز لوڈ نہیں ہو سکے۔": { en: "Channels could not be loaded." },
+    "پوسٹس لوڈ نہیں ہو سکیں۔": { en: "Posts could not be loaded." },
+  });
   function translateText(text,lang){
     const source=String(text);
     const key=source.trim();
