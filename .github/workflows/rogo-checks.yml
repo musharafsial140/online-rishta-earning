@@ -140,6 +140,9 @@ jobs:
       - name: Audit RoGo Call & Chat bounded message listener
         run: python3 tests/callchat-pagination.test.py
 
+      - name: Audit RoGo Call & Chat phone OTP onboarding
+        run: python3 tests/callchat-otp-onboarding.test.py
+
       - name: Audit RoGo Earning bounded data reads
         run: python3 tests/earning-bounded-reads.test.py
       - name: Audit RoGo Earning admin bounded referral reads
