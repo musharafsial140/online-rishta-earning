@@ -3,11 +3,11 @@ from pathlib import Path
 earning = Path("public/earning.html").read_text(encoding="utf-8")
 indexes = Path("firestore.indexes.json").read_text(encoding="utf-8")
 checks = {
-    "Firestore order, limit, and cursor helpers imported": all(helper in earning for helper in ["getDoc","orderBy","limit","startAfter","serverTimestamp"]),
+    "Firestore order, limit, and cursor helpers imported": all(helper in earning for helper in ["getDoc","getCountFromServer","orderBy","limit","startAfter","serverTimestamp"]),
     "referral team query capped and newest first": "where('inviterUid','==',current.uid),orderBy('joinedAt','desc')" in earning and "constraints.push(limit(50))" in earning,
     "team members support cursor pagination": "async function loadTeam(append=false)" in earning and "constraints.push(startAfter(teamCursor))" in earning and "id=\"loadMoreTeam\"" in earning,
     "team pagination exposes completion state": "teamHasMore=team.size===50" in earning and "button.hidden=!teamHasMore" in earning,
-    "team count label describes displayed results": "ممبرز دکھائے گئے" in earning and "String(shown)" in earning,
+    "team total count uses a bounded aggregate query": "getCountFromServer(query(collection(db,'referrals'),where('inviterUid','==',current.uid)))" in earning and "کل ٹیم ممبرز" in earning,
     "active tasks capped and newest first": "where('active','==',true),orderBy('createdAt','desc'),limit(50)" in earning,
     "submission history capped and newest first": "collection(db,'earningSubmissions'),where('uid','==',current.uid),orderBy('createdAt','desc'),limit(50)" in earning,
     "wallet transaction history capped and newest first": "collection(db,'earningTransactions'),where('uid','==',current.uid),orderBy('createdAt','desc'),limit(50)" in earning,
