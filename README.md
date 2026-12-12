@@ -19,12 +19,14 @@ RoGo is a multi-service web app/PWA with four connected areas: Rishta, Earning, 
 
 ## Development and preview
 
-The active development work is in the Draft pull request [#38](https://github.com/musharafsial140/online-rishta-earning/pull/38), branch `feature/rishta-photo-preview`. Keep this pull request Draft until the owner explicitly authorizes a merge. Do not merge or deploy production without that explicit authorization.
+The active development work is in the Draft pull request [#42](https://github.com/musharafsial140/online-rishta-earning/pull/42), branch `feature/global-rogo-rollout`. Keep this pull request Draft until the owner explicitly authorizes a merge. Do not merge or deploy production without that explicit authorization.
 
-Temporary Firebase Hosting preview:
-https://online-rishta-earning--pr-38-5jsd0d3d.web.app
+Latest verified Firebase Hosting preview (temporary, expires 19 December 2026):
+https://online-rishta-earning--pr-42-syrmypyr.web.app
 
-Firebase Authentication may require the preview domain to be added to the project's Authorized domains before sign-in works there. The preview is temporary and is not the production release.
+The latest preview deployment succeeded. Firebase warned that it could not add the temporary preview domain to Authentication's Authorized domains, so sign-in/sign-up may fail until that domain is added in Firebase Console. Hosting preview success does not mean Authentication is ready or that production was deployed.
+
+See [docs/ROGO-RISHTA-ONBOARDING-QA.md](docs/ROGO-RISHTA-ONBOARDING-QA.md) for the onboarding and location manual test matrix.
 
 ## Security and real-money restrictions
 
