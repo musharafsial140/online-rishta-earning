@@ -65,6 +65,20 @@ try {
     photoPath: 'rishtaMedia/pending-owner/photo.png', videoPath: '', updatedAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(doc(stranger, 'rishtaMediaSettings/pending-owner')));
+  // Public media metadata must not become a carrier for arbitrary private profile fields.
+  await assertFails(setDoc(doc(owner, 'rishtaMediaSettings/pending-owner'), {
+    uid: 'pending-owner', visibility: 'public', selectedViewerUids: [],
+    photoPath: 'rishtaMedia/pending-owner/photo.png', videoPath: '',
+    phoneE164: '+923001234567', updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'rishtaMediaSettings/pending-owner'), {
+    uid: 'pending-owner', visibility: 'public', selectedViewerUids: [],
+    photoPath: 'rishtaMedia/another-user/photo.png', videoPath: '', updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'rishtaMediaSettings/pending-owner'), {
+    uid: 'pending-owner', visibility: 'public', selectedViewerUids: Array.from({ length: 101 }, (_, i) => 'viewer-' + i),
+    photoPath: '', videoPath: '', updatedAt: serverTimestamp()
+  }));
   await assertSucceeds(setDoc(doc(owner, 'rishtaMediaSettings/pending-owner'), {
     uid: 'pending-owner', visibility: 'selected', selectedViewerUids: ['stranger'],
     photoPath: '', videoPath: '', updatedAt: serverTimestamp()
