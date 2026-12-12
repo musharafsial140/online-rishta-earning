@@ -2916,6 +2916,477 @@
     "en": "RoGo Call & Chat Tutorial Videos"
   }
 });
+  // Complete remaining All-in-One, Rishta, and location guidance translations.
+  Object.assign(translations, {
+  "رشتہ پروفائل بنائیں اور منظور شدہ رشتے تلاش کریں۔": {
+    "ur": "رشتہ پروفائل بنائیں اور منظور شدہ رشتے تلاش کریں۔",
+    "en": "Create a matchmaking profile and discover approved profiles."
+  },
+  "ایپ کھولیں / انسٹال کریں": {
+    "ur": "ایپ کھولیں / انسٹال کریں",
+    "en": "Open / Install App"
+  },
+  "اپنی ٹیم بنائیں، کام دیکھیں اور دستیاب سہولتیں استعمال کریں۔": {
+    "ur": "اپنی ٹیم بنائیں، کام دیکھیں اور دستیاب سہولتیں استعمال کریں۔",
+    "en": "Build your team, explore tasks, and use available features."
+  },
+  "ویڈیوز دیکھیں، شیئر کریں اور اپنی ویڈیوز جمع کروائیں۔": {
+    "ur": "ویڈیوز دیکھیں، شیئر کریں اور اپنی ویڈیوز جمع کروائیں۔",
+    "en": "Watch and share videos, and submit your own."
+  },
+  "پیغامات بھیجیں اور اپنے رابطوں سے بات چیت کریں۔": {
+    "ur": "پیغامات بھیجیں اور اپنے رابطوں سے بات چیت کریں۔",
+    "en": "Send messages and stay in touch with your contacts."
+  },
+  "کیا مسئلہ آ رہا ہے؟": {
+    "ur": "کیا مسئلہ آ رہا ہے؟",
+    "en": "What problem are you experiencing?"
+  },
+  "Chrome مینو کھولیں اور Install app یا Add to Home Screen منتخب کریں۔": {
+    "ur": "Chrome مینو کھولیں اور Install app یا Add to Home Screen منتخب کریں۔",
+    "en": "Open the Chrome menu and choose Install app or Add to Home Screen."
+  },
+  "RoGo All-in-One انسٹال ہوگئی۔": {
+    "ur": "RoGo All-in-One انسٹال ہوگئی۔",
+    "en": "RoGo App has been installed."
+  },
+  "انٹرنیٹ وقت دستیاب نہیں؛ ڈیوائس کا مقامی وقت دکھایا جا رہا ہے۔": {
+    "ur": "انٹرنیٹ وقت دستیاب نہیں؛ ڈیوائس کا مقامی وقت دکھایا جا رہا ہے۔",
+    "en": "Internet time is unavailable. The device's local time is being shown."
+  },
+  "نماز کے اوقات لوڈ ہو رہے ہیں…": {
+    "ur": "نماز کے اوقات لوڈ ہو رہے ہیں…",
+    "en": "Loading prayer times…"
+  },
+  "طلوع آفتاب": {
+    "ur": "طلوع آفتاب",
+    "en": "Sunrise"
+  },
+  "مغرب": {
+    "ur": "مغرب",
+    "en": "Maghrib"
+  },
+  "عشاء": {
+    "ur": "عشاء",
+    "en": "Isha"
+  },
+  "نماز کے اوقات اس وقت دستیاب نہیں۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔": {
+    "ur": "نماز کے اوقات اس وقت دستیاب نہیں۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔",
+    "en": "Prayer times are currently unavailable. Check your internet connection and try again."
+  },
+  "مقام معلوم کیا جا رہا ہے…": {
+    "ur": "مقام معلوم کیا جا رہا ہے…",
+    "en": "Finding your location…"
+  },
+  "آپ کا موجودہ مقام": {
+    "ur": "آپ کا موجودہ مقام",
+    "en": "Your current location"
+  },
+  "مقام نہیں ملا؛ بورےوالا کے اوقات دکھائے جا رہے ہیں۔": {
+    "ur": "مقام نہیں ملا؛ بورےوالا کے اوقات دکھائے جا رہے ہیں۔",
+    "en": "Location not found. Showing prayer times for Burewala."
+  },
+  "براہِ کرم مسئلے کی مختصر تفصیل لکھیں۔": {
+    "ur": "براہِ کرم مسئلے کی مختصر تفصیل لکھیں۔",
+    "en": "Please briefly describe the issue."
+  },
+  "متعلقہ ایپ: ": {
+    "ur": "متعلقہ ایپ: ",
+    "en": "Related app: "
+  },
+  "\\nمسئلے کی قسم: ": {
+    "ur": "\\nمسئلے کی قسم: ",
+    "en": "\\nIssue type: "
+  },
+  "\\nرابطہ ای میل: ": {
+    "ur": "\\nرابطہ ای میل: ",
+    "en": "\\nContact email: "
+  },
+  "\\nتفصیل: ": {
+    "ur": "\\nتفصیل: ",
+    "en": "\\nDetails: "
+  },
+  "آپ کی ای میل ایپ میں رپورٹ تیار کر دی گئی ہے؛ بھیجنے کے لیے Send دبائیں۔": {
+    "ur": "آپ کی ای میل ایپ میں رپورٹ تیار کر دی گئی ہے؛ بھیجنے کے لیے Send دبائیں۔",
+    "en": "A report has been prepared in your email app. Press Send to submit it."
+  },
+  "ابھی کوئی منظور شدہ مشہوری موجود نہیں۔": {
+    "ur": "ابھی کوئی منظور شدہ مشہوری موجود نہیں۔",
+    "en": "There are no approved advertisements yet."
+  },
+  "RoGo مشہوری تصویر": {
+    "ur": "RoGo مشہوری تصویر",
+    "en": "RoGo advertisement image"
+  },
+  "مشہوری فیڈ ابھی دستیاب نہیں۔": {
+    "ur": "مشہوری فیڈ ابھی دستیاب نہیں۔",
+    "en": "The advertisement feed is not available yet."
+  },
+  "RoGo کی تشہیری ویڈیو": {
+    "ur": "RoGo کی تشہیری ویڈیو",
+    "en": "RoGo App promotional video"
+  },
+  "RoGo Rishta کی انسٹالیشن شروع ہو گئی۔": {
+    "ur": "RoGo Rishta کی انسٹالیشن شروع ہو گئی۔",
+    "en": "RoGo Rishta App installation has started."
+  },
+  "RoGo Rishta اس ڈیوائس پر انسٹال ہو گئی۔": {
+    "ur": "RoGo Rishta اس ڈیوائس پر انسٹال ہو گئی۔",
+    "en": "RoGo Rishta App is installed on this device."
+  },
+  "رپورٹ کی قسم منتخب کریں۔": {
+    "ur": "رپورٹ کی قسم منتخب کریں۔",
+    "en": "Select a report category."
+  },
+  "رپورٹ زیادہ سے زیادہ 150 الفاظ کی ہو سکتی ہے۔": {
+    "ur": "رپورٹ زیادہ سے زیادہ 150 الفاظ کی ہو سکتی ہے۔",
+    "en": "A report can contain up to 150 words."
+  },
+  "زیادہ سے زیادہ 3 اسکرین شاٹس؛ ہر ایک JPG، PNG یا WEBP اور 5 MB تک ہو۔": {
+    "ur": "زیادہ سے زیادہ 3 اسکرین شاٹس؛ ہر ایک JPG، PNG یا WEBP اور 5 MB تک ہو۔",
+    "en": "Up to 3 screenshots; each must be JPG, PNG or WEBP and no larger than 5 MB."
+  },
+  "صرف MP4، WEBM یا MOV ویڈیو 20 MB تک اپلوڈ کریں۔": {
+    "ur": "صرف MP4، WEBM یا MOV ویڈیو 20 MB تک اپلوڈ کریں۔",
+    "en": "Upload only an MP4, WEBM or MOV video up to 20 MB."
+  },
+  "ویڈیو کی مدت چیک ہو رہی ہے…": {
+    "ur": "ویڈیو کی مدت چیک ہو رہی ہے…",
+    "en": "Checking video duration…"
+  },
+  "ویڈیو 30 سیکنڈ سے زیادہ نہیں ہونی چاہیے۔": {
+    "ur": "ویڈیو 30 سیکنڈ سے زیادہ نہیں ہونی چاہیے۔",
+    "en": "The video must not exceed 30 seconds."
+  },
+  "رپورٹ اور ثبوت اپلوڈ ہو رہے ہیں…": {
+    "ur": "رپورٹ اور ثبوت اپلوڈ ہو رہے ہیں…",
+    "en": "Uploading report and evidence…"
+  },
+  "آپ کی میڈیا پرائیویسی سیٹنگ لوڈ ہوگئی۔": {
+    "ur": "آپ کی میڈیا پرائیویسی سیٹنگ لوڈ ہوگئی۔",
+    "en": "Your media privacy settings have loaded."
+  },
+  "میڈیا سیٹنگ لوڈ نہیں ہوسکی۔": {
+    "ur": "میڈیا سیٹنگ لوڈ نہیں ہوسکی۔",
+    "en": "Media settings could not be loaded."
+  },
+  "کیا آپ سرور سے اپنی اپلوڈ کی ہوئی تصویر اور ویڈیو حذف کرنا چاہتے ہیں؟ اس سے پروفائل حذف نہیں ہوگا۔": {
+    "ur": "کیا آپ سرور سے اپنی اپلوڈ کی ہوئی تصویر اور ویڈیو حذف کرنا چاہتے ہیں؟ اس سے پروفائل حذف نہیں ہوگا۔",
+    "en": "Do you want to delete your uploaded photo and video from the server? This will not delete your profile."
+  },
+  "حذف کرنے کے لیے کوئی میڈیا موجود نہیں۔": {
+    "ur": "حذف کرنے کے لیے کوئی میڈیا موجود نہیں۔",
+    "en": "There is no media to delete."
+  },
+  "آپ کی تصویر اور ویڈیو سرور سے حذف ہوگئی ہیں۔ پروفائل برقرار ہے۔": {
+    "ur": "آپ کی تصویر اور ویڈیو سرور سے حذف ہوگئی ہیں۔ پروفائل برقرار ہے۔",
+    "en": "Your photo and video have been deleted from the server. Your profile remains."
+  },
+  "میڈیا حذف نہیں ہوسکا۔ دوبارہ کوشش کریں۔": {
+    "ur": "میڈیا حذف نہیں ہوسکا۔ دوبارہ کوشش کریں۔",
+    "en": "Media could not be deleted. Please try again."
+  },
+  "پہلے اپنا رشتہ پروفائل جمع کروائیں۔": {
+    "ur": "پہلے اپنا رشتہ پروفائل جمع کروائیں۔",
+    "en": "Submit your matchmaking profile first."
+  },
+  "منتخب صارفین کے درست UID درج کریں؛ زیادہ سے زیادہ 100۔": {
+    "ur": "منتخب صارفین کے درست UID درج کریں؛ زیادہ سے زیادہ 100۔",
+    "en": "Enter valid user IDs for selected users; up to 100."
+  },
+  "منتخب صارفین کی فہرست خالی ہے۔": {
+    "ur": "منتخب صارفین کی فہرست خالی ہے۔",
+    "en": "The selected users list is empty."
+  },
+  "تصویر JPG، PNG یا WebP ہو اور 5 MB سے زیادہ نہ ہو۔": {
+    "ur": "تصویر JPG، PNG یا WebP ہو اور 5 MB سے زیادہ نہ ہو۔",
+    "en": "The image must be JPG, PNG or WebP and no larger than 5 MB."
+  },
+  "ویڈیو MP4 یا WebM ہو اور 50 MB سے زیادہ نہ ہو۔": {
+    "ur": "ویڈیو MP4 یا WebM ہو اور 50 MB سے زیادہ نہ ہو۔",
+    "en": "The video must be MP4 or WebM and no larger than 50 MB."
+  },
+  "میڈیا اور پرائیویسی محفوظ ہوگئی۔ عوامی/منتخب میڈیا منظوری کے بعد نظر آئے گا۔": {
+    "ur": "میڈیا اور پرائیویسی محفوظ ہوگئی۔ عوامی/منتخب میڈیا منظوری کے بعد نظر آئے گا۔",
+    "en": "Media and privacy settings have been saved. Public/selected media will appear after approval."
+  },
+  "میڈیا محفوظ نہیں ہوسکا۔ دوبارہ کوشش کریں۔": {
+    "ur": "میڈیا محفوظ نہیں ہوسکا۔ دوبارہ کوشش کریں۔",
+    "en": "Media could not be saved. Please try again."
+  },
+  "آپ بغیر لاگ اِن بھی رشتے دیکھ سکتے ہیں۔ پروفائل بنانے کے لیے اوپر بٹن دبائیں۔": {
+    "ur": "آپ بغیر لاگ اِن بھی رشتے دیکھ سکتے ہیں۔ پروفائل بنانے کے لیے اوپر بٹن دبائیں۔",
+    "en": "You can browse profiles without logging in. Press the button above to create a profile."
+  },
+  "لاگ اِن: ": {
+    "ur": "لاگ اِن: ",
+    "en": "Login: "
+  },
+  "RoGo صارف": {
+    "ur": "RoGo صارف",
+    "en": "RoGo User"
+  },
+  "دستاویز پہلے سے محفوظ ہے: ": {
+    "ur": "دستاویز پہلے سے محفوظ ہے: ",
+    "en": "Document already saved: "
+  },
+  "کوئی دستاویز اپلوڈ نہیں کی گئی۔": {
+    "ur": "کوئی دستاویز اپلوڈ نہیں کی گئی۔",
+    "en": "No document has been uploaded."
+  },
+  "پروفائل کی حالت: ": {
+    "ur": "پروفائل کی حالت: ",
+    "en": "Profile status: "
+  },
+  "ذات کی فہرست میں نہ ہو تو اپنی ذات لکھیں۔": {
+    "ur": "ذات کی فہرست میں نہ ہو تو اپنی ذات لکھیں۔",
+    "en": "If your community is not listed, enter it manually."
+  },
+  "ستارہ (*) والے تمام لازمی خانے پُر کریں۔": {
+    "ur": "ستارہ (*) والے تمام لازمی خانے پُر کریں۔",
+    "en": "Complete all required fields marked with an asterisk (*)."
+  },
+  "صرف خالی نہ ہونے والی PDF، JPG یا PNG فائل اپلوڈ کریں، زیادہ سے زیادہ 10 MB۔": {
+    "ur": "صرف خالی نہ ہونے والی PDF، JPG یا PNG فائل اپلوڈ کریں، زیادہ سے زیادہ 10 MB۔",
+    "en": "Upload a non-empty PDF, JPG or PNG file up to 10 MB."
+  },
+  "دستاویز اپلوڈ ہو رہی ہے…": {
+    "ur": "دستاویز اپلوڈ ہو رہی ہے…",
+    "en": "Uploading document…"
+  },
+  "پروفائل جمع ہو گیا ہے، مگر نئی فہرست کی تجویز بھیجنے میں مسئلہ ہوا۔": {
+    "ur": "پروفائل جمع ہو گیا ہے، مگر نئی فہرست کی تجویز بھیجنے میں مسئلہ ہوا۔",
+    "en": "Your profile was submitted, but the new list suggestion could not be sent."
+  },
+  "پروفائل جمع ہو گیا ہے۔ نئی ذات، اڈا یا چک/گاؤں کی تجاویز ایڈمن کی منظوری کے لیے بھیج دی گئی ہیں۔": {
+    "ur": "پروفائل جمع ہو گیا ہے۔ نئی ذات، اڈا یا چک/گاؤں کی تجاویز ایڈمن کی منظوری کے لیے بھیج دی گئی ہیں۔",
+    "en": "Your profile was submitted. Suggestions for new community names, localities or villages have been sent for administrator approval."
+  },
+  "منظور شدہ پروفائلز لوڈ ہو رہے ہیں…": {
+    "ur": "منظور شدہ پروفائلز لوڈ ہو رہے ہیں…",
+    "en": "Loading approved profiles…"
+  },
+  "مزید منظور شدہ پروفائلز لوڈ ہو رہے ہیں…": {
+    "ur": "مزید منظور شدہ پروفائلز لوڈ ہو رہے ہیں…",
+    "en": "Loading more approved profiles…"
+  },
+  " سال": {
+    "ur": " سال",
+    "en": " years old"
+  },
+  " منظور شدہ پروفائلز دکھائی جا رہی ہیں۔": {
+    "ur": " منظور شدہ پروفائلز دکھائی جا رہی ہیں۔",
+    "en": " approved profiles are being shown."
+  },
+  " مزید نتائج موجود نہیں۔": {
+    "ur": " مزید نتائج موجود نہیں۔",
+    "en": " No more results are available."
+  },
+  " مزید دیکھنے کے لیے بٹن دبائیں۔": {
+    "ur": " مزید دیکھنے کے لیے بٹن دبائیں۔",
+    "en": " Press the button to see more."
+  },
+  "منتخب فلٹر کے مطابق کوئی منظور شدہ پروفائل نہیں ملی۔": {
+    "ur": "منتخب فلٹر کے مطابق کوئی منظور شدہ پروفائل نہیں ملی۔",
+    "en": "No approved profiles match the selected filters."
+  },
+  "اس صفحے پر منتخب فلٹر کے مطابق پروفائل نہیں ملی؛ مزید نتائج کے لیے بٹن دبائیں۔": {
+    "ur": "اس صفحے پر منتخب فلٹر کے مطابق پروفائل نہیں ملی؛ مزید نتائج کے لیے بٹن دبائیں۔",
+    "en": "No profiles on this page match the selected filters. Press the button to load more results."
+  },
+  "پروفائلز لوڈ نہیں ہو سکیں؛ دوبارہ کوشش کریں۔": {
+    "ur": "پروفائلز لوڈ نہیں ہو سکیں؛ دوبارہ کوشش کریں۔",
+    "en": "Profiles could not be loaded. Please try again."
+  },
+  "آف لائن میش نیٹ ورک": {
+    "ur": "آف لائن میش نیٹ ورک",
+    "en": "Offline Mesh Network"
+  },
+  "ملک اور فون کوڈ منتخب کریں": {
+    "ur": "ملک اور فون کوڈ منتخب کریں",
+    "en": "Select Country and Calling Code"
+  },
+  "SMS بھیجنے کے بعد نمبر تبدیل ہوا ہے؛ نئے نمبر کے لیے دوبارہ تصدیقی پیغام بھیجیں۔": {
+    "ur": "SMS بھیجنے کے بعد نمبر تبدیل ہوا ہے؛ نئے نمبر کے لیے دوبارہ تصدیقی پیغام بھیجیں۔",
+    "en": "The number changed after the verification message was sent. Send a new verification message for the new number."
+  },
+  "پہلے موبائل نمبر کی تصدیق کریں۔": {
+    "ur": "پہلے موبائل نمبر کی تصدیق کریں۔",
+    "en": "Verify your mobile number first."
+  },
+  "دوبارہ تصدیقی پیغام بھیجیں (": {
+    "ur": "دوبارہ تصدیقی پیغام بھیجیں (",
+    "en": "Resend Verification Message ("
+  },
+  "میش نیٹ ورک موڈ ابھی تجرباتی/زیرِ تیاری ہے۔ کال یا پیغام صرف مناسب فعال میش نیٹ ورک کے آلات کی دستیابی میں ممکن ہو سکتا ہے؛ دور دراز کال کی ضمانت نہیں۔": {
+    "ur": "میش نیٹ ورک موڈ ابھی تجرباتی/زیرِ تیاری ہے۔ کال یا پیغام صرف مناسب فعال میش نیٹ ورک کے آلات کی دستیابی میں ممکن ہو سکتا ہے؛ دور دراز کال کی ضمانت نہیں۔",
+    "en": "Mesh network mode is experimental and under development. Calls or messages may work only when suitable active Mesh devices are available nearby; long-distance calls are not guaranteed."
+  },
+  "چک 145 ای بی": {
+    "ur": "چک 145 ای بی",
+    "en": "Chak 145 E.B."
+  },
+  "چک 155 ای بی": {
+    "ur": "چک 155 ای بی",
+    "en": "Chak 155 E.B."
+  },
+  "چک 157 ای بی": {
+    "ur": "چک 157 ای بی",
+    "en": "Chak 157 E.B."
+  },
+  "چک 165 ای بی": {
+    "ur": "چک 165 ای بی",
+    "en": "Chak 165 E.B."
+  },
+  "چک 169 ای بی": {
+    "ur": "چک 169 ای بی",
+    "en": "Chak 169 E.B."
+  },
+  "چک 187 ای بی": {
+    "ur": "چک 187 ای بی",
+    "en": "Chak 187 E.B."
+  },
+  "چک 201 ای بی": {
+    "ur": "چک 201 ای بی",
+    "en": "Chak 201 E.B."
+  },
+  "چک 205 ای بی": {
+    "ur": "چک 205 ای بی",
+    "en": "Chak 205 E.B."
+  },
+  "چک 207 ای بی": {
+    "ur": "چک 207 ای بی",
+    "en": "Chak 207 E.B."
+  },
+  "چک 213 ای بی": {
+    "ur": "چک 213 ای بی",
+    "en": "Chak 213 E.B."
+  },
+  "چک 225 ای بی": {
+    "ur": "چک 225 ای بی",
+    "en": "Chak 225 E.B."
+  },
+  "چک 231 ای بی": {
+    "ur": "چک 231 ای بی",
+    "en": "Chak 231 E.B."
+  },
+  "چک 235 ای بی": {
+    "ur": "چک 235 ای بی",
+    "en": "Chak 235 E.B."
+  },
+  "چک 243 ای بی": {
+    "ur": "چک 243 ای بی",
+    "en": "Chak 243 E.B."
+  },
+  "چک 255 ای بی": {
+    "ur": "چک 255 ای بی",
+    "en": "Chak 255 E.B."
+  },
+  "چک 259 ای بی": {
+    "ur": "چک 259 ای بی",
+    "en": "Chak 259 E.B."
+  },
+  "چک 265 ای بی": {
+    "ur": "چک 265 ای بی",
+    "en": "Chak 265 E.B."
+  },
+  "چک 273 ای بی": {
+    "ur": "چک 273 ای بی",
+    "en": "Chak 273 E.B."
+  },
+  "چک 275 ای بی": {
+    "ur": "چک 275 ای بی",
+    "en": "Chak 275 E.B."
+  },
+  "چک 279 ای بی": {
+    "ur": "چک 279 ای بی",
+    "en": "Chak 279 E.B."
+  },
+  "چک 283 ای بی": {
+    "ur": "چک 283 ای بی",
+    "en": "Chak 283 E.B."
+  },
+  "چک 289 ای بی": {
+    "ur": "چک 289 ای بی",
+    "en": "Chak 289 E.B."
+  },
+  "چک 295 ای بی": {
+    "ur": "چک 295 ای بی",
+    "en": "Chak 295 E.B."
+  },
+  "چک 301 ای بی": {
+    "ur": "چک 301 ای بی",
+    "en": "Chak 301 E.B."
+  },
+  "چک 305 ای بی": {
+    "ur": "چک 305 ای بی",
+    "en": "Chak 305 E.B."
+  },
+  "چک 307 ای بی": {
+    "ur": "چک 307 ای بی",
+    "en": "Chak 307 E.B."
+  },
+  "چک 311 ای بی": {
+    "ur": "چک 311 ای بی",
+    "en": "Chak 311 E.B."
+  },
+  "چک 317 ای بی": {
+    "ur": "چک 317 ای بی",
+    "en": "Chak 317 E.B."
+  },
+  "چک 319 ای بی": {
+    "ur": "چک 319 ای بی",
+    "en": "Chak 319 E.B."
+  },
+  "راجپوت": {
+    "ur": "راجپوت",
+    "en": "Rajput"
+  },
+  "آرائیں": {
+    "ur": "آرائیں",
+    "en": "Arain"
+  },
+  "اعوان": {
+    "ur": "اعوان",
+    "en": "Awan"
+  },
+  "قریشی": {
+    "ur": "قریشی",
+    "en": "Qureshi"
+  },
+  "چوہدری": {
+    "ur": "چوہدری",
+    "en": "Chaudhry"
+  },
+  "کاکڑ": {
+    "ur": "کاکڑ",
+    "en": "Kakar"
+  },
+  "پٹھان": {
+    "ur": "پٹھان",
+    "en": "Pathan"
+  },
+  "بلوچ": {
+    "ur": "بلوچ",
+    "en": "Baloch"
+  },
+  "کشمیری": {
+    "ur": "کشمیری",
+    "en": "Kashmiri"
+  },
+  "عباسی": {
+    "ur": "عباسی",
+    "en": "Abbasi"
+  },
+  "انصاری": {
+    "ur": "انصاری",
+    "en": "Ansari"
+  },
+  "روگو": {
+    "ur": "روگو",
+    "en": "RoGo"
+  }
+});
   const langs = ['ur','en'];
   const labels = {ur:'اردو',en:'English'};
   const countries = [
@@ -2981,7 +3452,7 @@
     const exact=translations[key]?.[lang];
     if(exact)return exact;
     // Translate only explicitly authored space-terminated prefixes, preserving user-entered suffixes.
-    const prefix=Object.keys(translations).filter(candidate=>candidate.endsWith(' ')&&String(text).startsWith(candidate)).sort((a,b)=>b.length-a.length)[0];
+    const prefix=Object.keys(translations).filter(candidate=>(candidate.endsWith(' ')||candidate.endsWith('('))&&String(text).startsWith(candidate)).sort((a,b)=>b.length-a.length)[0];
     return prefix ? (translations[prefix]?.[lang]||prefix)+String(text).slice(prefix.length) : text;
   }
   const countryRegions = {
