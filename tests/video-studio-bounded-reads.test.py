@@ -5,7 +5,7 @@ worker = Path("public/sw.js").read_text(encoding="utf-8")
 workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 
 checks = {
-    "video likes query is capped": "collection(db,'videoPosts',item.id,'likes'),limit(500)" in studio,
+    "video likes use exact aggregate totals": "getCountFromServer(collection(db,'videoPosts',item.id,'likes'))" in studio and "let likeCount=likeCountSnap.data().count" in studio,
     "comment query reads only newest ten": "orderBy('createdAt','desc'),limit(10)" in studio,
     "newest comments render in chronological order": "commentDocs.docs.slice().reverse()" in studio,
     "own upload history is capped at twenty": "where('videoType', '==', 'upload'), orderBy('createdAt', 'desc')" in studio and "constraints.push(limit(20))" in studio,
