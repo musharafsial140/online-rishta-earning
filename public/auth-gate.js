@@ -1,5 +1,5 @@
 import { getApps, initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, RecaptchaVerifier, signInWithPhoneNumber } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, RecaptchaVerifier, signInWithPhoneNumber, getAdditionalUserInfo } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
@@ -16,10 +16,22 @@ const gate=document.createElement('section');gate.id='rogoAccountGate';gate.inne
 </div><p id="rgStatus" role="status" aria-live="polite">Sign in or create an account to use this app. Phone login requires a real SMS verification code.</p>`;
 const main=document.querySelector('main');if(main)main.prepend(gate);else document.body.prepend(gate);
 const $=id=>document.getElementById(id);let confirmation=null,recaptcha=null;
+async function saveReferralForNewUser(user) {
+ const inviterUid=new URLSearchParams(location.search).get('ref')||'';
+ if(!user?.uid||!inviterUid||inviterUid===user.uid||inviterUid.length>128)return;
+ try {
+  const {getFirestore,doc,setDoc,serverTimestamp}=await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js');
+  const db=getFirestore(app);
+  await setDoc(doc(db,'referrals',user.uid),{uid:user.uid,inviterUid,status:'joined',joinedAt:serverTimestamp()});
+ } catch(error) {
+  console.warn('RoGo invite attribution was not saved:',error);
+  status('اکاؤنٹ بن گیا، مگر دعوتی نسبت محفوظ نہیں ہو سکی۔ آپ کا اکاؤنٹ محفوظ ہے۔');
+ }
+}
 const status=t=>$('rgStatus').textContent=t;
-$('rgCreate').onclick=async()=>{const email=$('rgEmail').value.trim(),password=$('rgPassword').value;if(!email||password.length<6||password.length>128)return status('Enter a valid email and a password of 6–128 characters.');try{await createUserWithEmailAndPassword(auth,email,password);status('Account created. You can now use the RoGo apps.')}catch(e){status(e.code==='auth/email-already-in-use'?'This email already has an account. Log in instead.':e.code==='auth/weak-password'?'Use a stronger password.':e.code==='auth/unauthorized-domain'?'This website domain is not authorized in Firebase Authentication.': 'Could not create account: '+e.code)}};
+$('rgCreate').onclick=async()=>{const email=$('rgEmail').value.trim(),password=$('rgPassword').value;if(!email||password.length<6||password.length>128)return status('Enter a valid email and a password of 6–128 characters.');try{const credential=await createUserWithEmailAndPassword(auth,email,password);await saveReferralForNewUser(credential.user);status('Account created. You can now use the RoGo apps.')}catch(e){status(e.code==='auth/email-already-in-use'?'This email already has an account. Log in instead.':e.code==='auth/weak-password'?'Use a stronger password.':e.code==='auth/unauthorized-domain'?'This website domain is not authorized in Firebase Authentication.': 'Could not create account: '+e.code)}};
 $('rgLogin').onclick=async()=>{const email=$('rgEmail').value.trim(),password=$('rgPassword').value;if(!email||!password)return status('Enter your email and password.');try{await signInWithEmailAndPassword(auth,email,password);status('You are logged in.')}catch(e){status(e.code==='auth/invalid-credential'?'Email or password is incorrect.':'Could not log in: '+e.code)}};
 $('rgSendOtp').onclick=async()=>{const phone=$('rgPhone').value.trim();if(!/^\+[1-9]\d{7,14}$/.test(phone))return status('Enter a valid number with country code, e.g. +923001234567.');try{if(!recaptcha)recaptcha=new RecaptchaVerifier(auth,'rgRecaptcha',{size:'normal'});confirmation=await signInWithPhoneNumber(auth,phone,recaptcha);$('rgVerifyOtp').disabled=false;status('SMS code sent. Enter the code received on your phone.')}catch(e){status('SMS verification could not start: '+e.code+' — check Firebase phone sign-in and authorized domains.');try{await recaptcha?.clear()}catch{}recaptcha=null}};
-$('rgVerifyOtp').onclick=async()=>{const code=$('rgOtp').value.trim();if(!confirmation||!code)return status('Request an SMS code and enter it first.');try{await confirmation.confirm(code);status('Phone number verified. You are logged in.')}catch(e){status('The SMS code is invalid or expired: '+e.code)}};
+$('rgVerifyOtp').onclick=async()=>{const code=$('rgOtp').value.trim();if(!confirmation||!code)return status('Request an SMS code and enter it first.');try{const credential=await confirmation.confirm(code);if(getAdditionalUserInfo(credential)?.isNewUser)await saveReferralForNewUser(credential.user);status('Phone number verified. You are logged in.')}catch(e){status('The SMS code is invalid or expired: '+e.code)}};
 $('rgLogout').onclick=async()=>{await signOut(auth);status('You have logged out.')};
 auth.onAuthStateChanged(user=>{ $('rgForms').hidden=!!user;$('rgSigned').hidden=!user;if(user)$('rgIdentity').textContent=user.email||user.phoneNumber||user.uid;});
