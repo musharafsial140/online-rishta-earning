@@ -139,6 +139,8 @@ jobs:
 
       - name: Audit RoGo Earning bounded data reads
         run: python3 tests/earning-bounded-reads.test.py
+      - name: Audit RoGo deposit safety lock
+        run: python3 tests/deposit-safety.test.py
 
       - name: Audit RoGo Video Creator Studio bounded reads
         run: python3 tests/video-studio-bounded-reads.test.py
