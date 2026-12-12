@@ -4,7 +4,9 @@ earning = Path("public/earning.html").read_text(encoding="utf-8")
 indexes = Path("firestore.indexes.json").read_text(encoding="utf-8")
 checks = {
     "Firestore order and limit helpers imported": "getDoc,orderBy,limit,serverTimestamp" in earning,
-    "referral team query capped and newest first": "where('inviterUid','==',current.uid),orderBy('joinedAt','desc'),limit(50)" in earning,
+    "referral team query capped and newest first": "where('inviterUid','==',current.uid),orderBy('joinedAt','desc')" in earning and "constraints.push(limit(50))" in earning,
+    "team members support cursor pagination": "async function loadTeam(append=false)" in earning and "constraints.push(startAfter(teamCursor))" in earning and "id=\"loadMoreTeam\"" in earning,
+    "team pagination exposes completion state": "teamHasMore=team.size===50" in earning and "button.hidden=!teamHasMore" in earning,
     "team count label describes displayed page": "ممبرز دکھائے گئے (زیادہ سے زیادہ 50)" in earning,
     "active tasks capped and newest first": "where('active','==',true),orderBy('createdAt','desc'),limit(50)" in earning,
     "submission history capped and newest first": "collection(db,'earningSubmissions'),where('uid','==',current.uid),orderBy('createdAt','desc'),limit(50)" in earning,
@@ -15,6 +17,7 @@ checks = {
     "submission composite index declared": '"collectionGroup": "earningSubmissions"' in indexes,
     "transaction composite index declared": '"collectionGroup": "earningTransactions"' in indexes,
     "withdrawal composite index declared": '"collectionGroup": "earningWithdrawals"' in indexes,
+    "earning report minimum matches Firestore rules": "wordCount<10" in earning and "کم از کم 10 الفاظ" in earning,
     "withdrawal request remains disabled pending secure payout": 'id="withdraw" disabled' in earning,
 }
 failed = [name for name, passed in checks.items() if not passed]
