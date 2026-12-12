@@ -65,7 +65,7 @@ assert "آپ بغیر لاگ اِن بھی رشتے دیکھ سکتے ہیں" in
 
 assert "window.ROGO_COUNTRY_CODES" in onboarding
 assert "select.replaceChildren(fragment)" in onboarding
-assert "country.codes.size" in onboarding
+assert "flagEmoji(key)" in onboarding and "countrySearch" in onboarding, "Profile country list must use searchable flags without phone-code clutter"
 assert "manuallyEditedLocationFields" in onboarding
 assert "if (!applyingAddress) manuallyEditedLocationFields.add(id)" in onboarding
 assert "!manuallyEditedLocationFields.has(id)" in onboarding
