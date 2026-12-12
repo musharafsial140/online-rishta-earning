@@ -93,7 +93,7 @@ jobs:
             throw new Error('Offline navigation must fall back to the cached path, including embedded pages');
           }
 
-          for (const offlineAsset of ['/auth-gate.js', '/language.js', '/tutorials.js', '/invite-bonus.js', '/clock-widget.js', '/deposit.html', '/blue-tick-apply.html']) {
+          for (const offlineAsset of ['/auth-gate.js', '/language.js', '/tutorials.js', '/invite-bonus.js', '/clock-widget.js', '/deposit.html', '/blue-tick-apply.html', '/creator.html', '/creator.js']) {
             if (!worker.includes(`'${offlineAsset}'`)) throw new Error(`Offline app shell is missing ${offlineAsset}`);
           }
 
@@ -178,6 +178,7 @@ jobs:
           node --check public/rishta-onboarding.js
           node --check public/tutorials.js
           node --check public/video-studio.js
+          node --check public/creator.js
 
       - name: Check inline JavaScript modules
         run: |
@@ -208,7 +209,7 @@ jobs:
                       self.scripts.append("".join(self.parts))
                       self.capture = False
 
-          for html_file in [Path("public/index.html"), Path("public/search.html"), Path("public/dashboard.html"), Path("public/rishta.html"), Path("public/earning.html"), Path("public/video.html"), Path("public/callchat.html"), Path("public/tutorial-admin.html"), Path("public/blue-tick.html"), Path("public/blue-tick-apply.html"), Path("public/blue-tick-admin.html"), Path("public/video-admin.html")]:
+          for html_file in [Path("public/index.html"), Path("public/search.html"), Path("public/dashboard.html"), Path("public/rishta.html"), Path("public/earning.html"), Path("public/video.html"), Path("public/callchat.html"), Path("public/tutorial-admin.html"), Path("public/blue-tick.html"), Path("public/blue-tick-apply.html"), Path("public/blue-tick-admin.html"), Path("public/video-admin.html"), Path("public/creator.html")]:
               parser = ModuleScripts()
               parser.feed(html_file.read_text(encoding="utf-8"))
               for number, source in enumerate(parser.scripts, start=1):
