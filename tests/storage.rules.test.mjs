@@ -7,7 +7,7 @@ import {
 import { ref, uploadBytes, getBytes, deleteObject } from 'firebase/storage';
 import { doc, setDoc } from 'firebase/firestore';
 
-const projectId = 'demo-rogo-storage-rules';
+const projectId = 'demo-rogo-rules';
 const rules = await readFile(new URL('../storage.rules', import.meta.url), 'utf8');
 const firestoreRules = await readFile(new URL('../firestore.rules', import.meta.url), 'utf8');
 const testEnv = await initializeTestEnvironment({
