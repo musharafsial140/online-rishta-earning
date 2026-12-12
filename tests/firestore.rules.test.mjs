@@ -189,6 +189,16 @@ try {
     status: 'approved', reviewedAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(doc(stranger, 'videoPosts/native-test')));
+  // Approved-video like documents are publicly countable, but each user controls only their own like.
+  await assertSucceeds(setDoc(doc(stranger, 'videoPosts/native-test/likes/stranger'), {
+    uid: 'stranger', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDocs(collection(owner, 'videoPosts/native-test/likes')));
+  await assertFails(setDoc(doc(owner, 'videoPosts/native-test/likes/forged'), {
+    uid: 'stranger', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(deleteDoc(doc(stranger, 'videoPosts/native-test/likes/stranger')));
+  await assertFails(deleteDoc(doc(owner, 'videoPosts/native-test/likes/stranger')));
   // Creator channel and subscriber ownership checks.
   await assertSucceeds(setDoc(doc(owner, 'videoChannels/pending-owner'), {
     uid: 'pending-owner', channelName: 'My RoGo Channel', handle: 'rogo_creator',
