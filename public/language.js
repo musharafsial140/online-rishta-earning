@@ -3453,7 +3453,9 @@
     if(exact)return exact;
     // Translate only explicitly authored space-terminated prefixes, preserving user-entered suffixes.
     const prefix=Object.keys(translations).filter(candidate=>(candidate.endsWith(' ')||candidate.endsWith('('))&&String(text).startsWith(candidate)).sort((a,b)=>b.length-a.length)[0];
-    return prefix ? (translations[prefix]?.[lang]||prefix)+String(text).slice(prefix.length) : text;
+    if(prefix)return (translations[prefix]?.[lang]||prefix)+String(text).slice(prefix.length);
+    const suffix=Object.keys(translations).filter(candidate=>candidate.startsWith(' ')&&String(text).endsWith(candidate)).sort((a,b)=>b.length-a.length)[0];
+    return suffix ? String(text).slice(0,-suffix.length)+(translations[suffix]?.[lang]||suffix) : text;
   }
   const countryRegions = {
     Pakistan: ['Punjab','Sindh','Khyber Pakhtunkhwa','Balochistan','Islamabad Capital Territory','Gilgit-Baltistan','Azad Jammu and Kashmir'],
