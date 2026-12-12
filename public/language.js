@@ -3457,6 +3457,35 @@
     if(locale.endsWith('-np'))return '+977';
     return '+92';
   };
+  Object.assign(translations, {
+    "گفتگوئیں": { en: "Chats" },
+    "دوست سے رابطے کے لیے واٹس ایپ جیسا آسان طریقہ استعمال کریں۔": { en: "Use a simple WhatsApp-like way to connect with a friend." },
+    "فی الحال گفتگو شروع کرنے کے لیے منظور شدہ صارف کا RoGo شناختی نمبر درکار ہے۔ ہر گفتگو میں تازہ ترین 100 پیغامات دکھائے جاتے ہیں۔": { en: "For now, you need an approved user's RoGo ID to start a chat. The latest 100 messages are shown in each conversation." },
+    "میری RoGo شناخت": { en: "My RoGo ID" },
+    "لاگ اِن کے بعد آپ کا شناختی نمبر یہاں آئے گا": { en: "Your RoGo ID will appear here after login" },
+    "اپنا شناختی نمبر کاپی کریں": { en: "Copy my ID" },
+    "دوست کا RoGo شناختی نمبر": { en: "Friend's RoGo ID" },
+    "صارف کا شناختی نمبر": { en: "User ID" },
+    "گفتگو شروع کریں": { en: "Start Chat" },
+    "گفتگو کے پیغامات": { en: "Chat messages" },
+    "اپنا پیغام لکھیں": { en: "Write your message" },
+    "صارف کو بلاک کریں": { en: "Block User" },
+    "بلاک ختم کریں": { en: "Unblock User" },
+    "رپورٹ کریں": { en: "Report User" },
+    "اپنا نام لکھیں": { en: "Enter your name" },
+    "اپنے بارے میں مختصر تعارف": { en: "A short introduction about yourself" },
+    "اپنے بارے میں (اختیاری)": { en: "About you (optional)" },
+    "ملک کا نام یا فون کوڈ لکھیں": { en: "Enter country name or calling code" },
+    "ملک منتخب کریں": { en: "Select country" },
+    "ملک کا فون کوڈ": { en: "Country calling code" },
+    "6 ہندسوں کا کوڈ": { en: "6-digit code" },
+    "لاگ اِن کریں": { en: "Log In" },
+    "سائن اِن کریں": { en: "Sign In" },
+    "اکاؤنٹ بنائیں": { en: "Create Account" },
+    "شروع کریں": { en: "Get Started" },
+    "پروفائل بنائیں": { en: "Create Profile" },
+    "کوئی پروفائل نہیں ملی": { en: "No profiles found" },
+  });
   function translateText(text,lang){
     const source=String(text);
     const key=source.trim();
