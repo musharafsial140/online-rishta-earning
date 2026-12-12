@@ -32,6 +32,35 @@
   main.prepend(welcome);
   main.classList.add('rogo-start-locked');
 
+  // Populate the profile country selector from the shared international country/dial-code list.
+  function populateCountryOptions() {
+    const select = document.getElementById('country');
+    const source = window.ROGO_COUNTRY_CODES;
+    if (!select || !Array.isArray(source) || !source.length) return;
+    const selected = select.value || 'Pakistan';
+    const countries = new Map();
+    for (const item of source) {
+      if (!item || typeof item.name !== 'string' || typeof item.iso !== 'string' || !Array.isArray(item.codes)) continue;
+      const key = item.iso.toUpperCase();
+      if (!countries.has(key)) countries.set(key, { name: item.name, iso: key, codes: new Set() });
+      for (const code of item.codes) {
+        if (typeof code === 'string' && /^\\+\\d{1,4}$/.test(code)) countries.get(key).codes.add(code);
+      }
+    }
+    const options = [...countries.values()].sort((a, b) => a.name.localeCompare(b.name));
+    const fragment = document.createDocumentFragment();
+    for (const country of options) {
+      const option = document.createElement('option');
+      option.value = country.name;
+      option.textContent = country.name + (country.codes.size ? ' (' + [...country.codes].join(' / ') + ')' : '');
+      fragment.append(option);
+    }
+    select.replaceChildren(fragment);
+    select.value = options.some(country => country.name === selected) ? selected : 'Pakistan';
+    if (!select.value && options.length) select.selectedIndex = 0;
+  }
+  populateCountryOptions();
+
   function applyAddress(address) {
     if (!address) return;
     const setIfBlank = (id, value) => {
