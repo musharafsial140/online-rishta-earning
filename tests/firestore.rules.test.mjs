@@ -317,20 +317,15 @@ try {
     phone: '03001234567', amount: 500, method: 'JazzCash', transactionId: 'TEST-TXN-1234',
     txnKey: 'testtxn1234', screenshotData: '', status: 'pending', createdAt: serverTimestamp()
   });
-  await assertSucceeds(depositBatch.commit());
-  await assertSucceeds(getDoc(doc(owner, 'depositRequests/deposit-valid')));
-  await assertFails(getDoc(doc(stranger, 'depositRequests/deposit-valid')));
-
-  const duplicateDeposit = writeBatch(owner);
-  duplicateDeposit.set(doc(owner, 'depositTransactionClaims/testtxn1234'), {
-    uid: 'pending-owner', depositId: 'deposit-duplicate', createdAt: serverTimestamp()
-  });
-  duplicateDeposit.set(doc(owner, 'depositRequests/deposit-duplicate'), {
+  await assertFails(depositBatch.commit());
+  await assertFails(setDoc(doc(owner, 'depositTransactionClaims/standalone123'), {
+    uid: 'pending-owner', depositId: 'deposit-standalone', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(owner, 'depositRequests/standalone'), {
     uid: 'pending-owner', trackingId: 'RGO-TEST-654321', name: 'Test User',
-    phone: '03001234567', amount: 500, method: 'JazzCash', transactionId: 'TEST-TXN-1234',
-    txnKey: 'testtxn1234', screenshotData: '', status: 'pending', createdAt: serverTimestamp()
-  });
-  await assertFails(duplicateDeposit.commit());
+    phone: '03001234567', amount: 500, method: 'JazzCash', transactionId: 'TEST-TXN-5678',
+    txnKey: 'standalone123', screenshotData: '', status: 'pending', createdAt: serverTimestamp()
+  }));
 
 
   await testEnv.withSecurityRulesDisabled(async context => {
