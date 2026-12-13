@@ -33,6 +33,7 @@ checks = {
     "group member IDs accept newline, comma, or semicolon separators": "split(/[\\n,;]+/)" in chat,
     "group chat lists only the signed-in user's memberships": "where('memberUids','array-contains',me.uid)" in chat,
     "group chat identifies each sender": "رکن: '+m.uid" in chat,
+    "group conversation export identifies non-owner senders": "roomType==='group'?'رکن '+m.uid" in chat,
     "group chat static controls are bilingual": 'data-en="Group chats"' in chat and 'data-en="Create group"' in chat and "Files and voice notes are not available in groups yet." in chat,
     "attachment preview validates allowed MIME types and 10 MB size": "attachmentPreview" in chat and "allowed.includes(file.type)" in chat and "file.size>10*1024*1024" in chat,
     "attachment preview supports image thumbnails and remove action": "بھیجنے سے پہلے تصویر کا پیش منظر" in chat and "منسلکہ ہٹائیں" in chat,
