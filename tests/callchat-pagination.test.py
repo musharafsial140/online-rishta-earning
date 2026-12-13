@@ -108,7 +108,8 @@ checks = {
     "channel discovery reads real user-created Firestore channels only": "query(collection(db,'callChannels'),orderBy('createdAt','desc'),limit(40))" in chat and "snap.forEach(item=>" in chat,
     "empty discovery invites the user to create the first channel instead of showing samples": "ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔" in chat,
     "channel creation does not inject demo or seeded channel records": "setDoc(channelRef,{ownerUid:me.uid,name,handle,description" in chat and "seedChannels" not in chat and "demoChannels" not in chat,
-}failed = [name for name, passed in checks.items() if not passed]
+}
+failed = [name for name, passed in checks.items() if not passed]
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + ": " + name)
 if failed:
