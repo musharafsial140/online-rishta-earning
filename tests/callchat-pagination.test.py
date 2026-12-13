@@ -26,6 +26,8 @@ checks = {
     "conversation search filters the loaded message window": "messageSearch" in chat and "currentMessages.filter" in chat,
     "conversation export includes text and attachment names": "function conversationText()" in chat and "attachmentName" in chat and "rogo-chat-" in chat,
     "conversation copy uses the clipboard with error handling": "navigator.clipboard.writeText(conversationText())" in chat and "Conversation copy failed" in chat,
+    "chat has a useful empty state and no-result state": "ابھی کوئی پیغام نہیں؛ گفتگو شروع کریں۔" in chat and "کوئی پیغام نہیں ملا۔" in chat,
+    "message bubbles display the Firestore timestamp": "m.createdAt?.toDate" in chat and "toLocaleString()" in chat,
     "attachment preview validates allowed MIME types and 10 MB size": "attachmentPreview" in chat and "allowed.includes(file.type)" in chat and "file.size>10*1024*1024" in chat,
     "attachment preview supports image thumbnails and remove action": "بھیجنے سے پہلے تصویر کا پیش منظر" in chat and "منسلکہ ہٹائیں" in chat,
     "attachment object URLs are revoked when cleared": "URL.revokeObjectURL(attachmentPreviewUrl)" in chat,
