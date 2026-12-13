@@ -52,6 +52,8 @@ checks = {
     "channel posts can be copied with clipboard error handling": "پوسٹ کاپی کریں" in chat and "navigator.clipboard.writeText(post.text||'')" in chat and "Channel post copy failed" in chat,
     "channel empty collection resets stale search status": "$('rogoChannelSearchStatus').textContent='ابھی کوئی چینل موجود نہیں۔'" in chat,
     "channel handle can be copied for sharing": "چینل شناخت کاپی کریں" in chat and "navigator.clipboard.writeText('@'+data.handle)" in chat and "Channel handle copy failed" in chat,
+    "channel owner can replace their own bounded avatar": "چینل کی تصویر تبدیل کریں" in chat and "uploadBytes(imageRef,nextImage" in chat and "data:imageUrl" not in chat and "Object.assign(data,imageUpdate)" in chat,
+    "channel avatar replacement is storage-owner restricted": "allow update: if signedIn() && request.auth.uid == uid && channelExists()" in storage and "channelData().imagePath == 'rogoChannelImages/' + uid + '/' + channelId" in storage,
     "channel creation supports optional bounded image upload": 'id="rogoChannelImage"' in chat and "selectedImage.size>2*1024*1024" in chat and "uploadBytes(imageRef,selectedImage" in chat and "getDownloadURL(imageRef)" in chat,
     "channel image storage is owner-only and image-type bounded": "match /rogoChannelImages/{uid}/{channelId}" in storage and "channelData().ownerUid == uid" in storage and "request.resource.size <= 2 * 1024 * 1024" in storage,
     "channel image metadata is constrained in Firestore rules": "imagePath" in rules and "firebasestorage\\\\.googleapis" in rules,
