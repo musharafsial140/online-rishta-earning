@@ -255,6 +255,7 @@ $('exportConversation').onclick=()=>{
 };
 async function draw(m){
  const n=document.createElement('div');n.className='bubble'+(m.uid===me.uid?' mine':'');
+ if(roomType==='group')n.append(safeText('small',m.uid===me.uid?'آپ':'رکن: '+m.uid,'muted'));
  $('messages').append(n);
  if(m.text)n.append(safeText('p',m.text));
  if(m.attachmentPath){
