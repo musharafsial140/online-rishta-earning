@@ -2,6 +2,7 @@ from pathlib import Path
 
 page = Path("public/callchat.html").read_text(encoding="utf-8")
 phone_signup = page.split('<section class="card" id="phoneSignup"', 1)[1].split("</section>", 1)[0]
+onboarding = Path("public/callchat-onboarding.js").read_text(encoding="utf-8")
 checks = {
     "Call & Chat begins with Get Started": 'id="callGetStartedButton"' in page and 'id="callGetStarted"' in page,
     "Call & Chat uses one switch button for Gmail and phone": 'id="toggleAuthMethod"' in page and 'id="chooseEmailAuth"' not in page and 'id="choosePhoneAuth"' not in page,
@@ -9,12 +10,12 @@ checks = {
     "Gmail and phone paths share one profile form": "async function refreshCallProfile(user)" in page and "callProfileStep" in page,
     "Call & Chat does not load the shared account gate": 'src="./auth-gate.js"' not in page,
     "Call & Chat hides app panels until onboarding completes": "appSections.forEach(node=>node.hidden=true)" in page and "__rogoCallProfileReady" in page,
-    "Call & Chat toggles between the two methods using one button": "toggle.addEventListener('click'" in page and "authMethod==='email'" in page,
+    "Call & Chat toggles between the two methods using one button": "addEventListener('click'" in onboarding and "const showingEmail = !emailForm.hidden" in onboarding,
     "Call & Chat account signup does not ask for Gmail or password": 'type="email"' not in phone_signup and 'type="password"' not in phone_signup,
     "country dial-code filter accepts plus-prefixed numbers": "!/^\\+[0-9]{1,7}$/.test(dialCode)" in page,
     "country selector and search are present": 'id="phoneCountrySelect"' in page and 'id="phoneCountrySearch"' in page,
     "country dropdown shows flags dial codes and country names": "option.textContent=flag+' '+item.dialCode+' '+item.label.replace(/ \\([^)]*\\)$/,'')" in page and "option.setAttribute('aria-label',item.label)" in page,
-    "selected country remains fully visible below native dropdown": 'id="phoneCountrySelected" role="status" aria-live="polite"' in page and "countrySelect.selectedOptions[0]?.textContent" in page,
+    "phone country code is stored once without a duplicate visible code field": 'id="phoneCountryCode" type="hidden" value="+92" maxlength="8"' in page and 'id="phoneCountrySelected"' not in page,
     "SMS OTP input uses one-time-code autocomplete": 'id="phoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code"' in page,
     "SMS send and verify controls exist": 'id="sendPhoneCode"' in page and 'id="verifyPhoneCode"' in page,
     "Firebase phone auth uses reCAPTCHA": "new RecaptchaVerifier(auth,'recaptcha-container'" in page,
