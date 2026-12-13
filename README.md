@@ -21,12 +21,12 @@ RoGo is a multi-service web app/PWA with four connected areas: Rishta, Earning, 
 
 The active development work is in the Draft pull request [#42](https://github.com/musharafsial140/online-rishta-earning/pull/42), branch `feature/global-rogo-rollout`. Keep this pull request Draft until the owner explicitly authorizes a merge. Do not merge or deploy production without that explicit authorization.
 
-Latest verified Firebase Hosting preview (temporary, expires 19 December 2026):
+Latest verified Firebase Hosting preview (temporary):
 https://online-rishta-earning--pr-42-syrmypyr.web.app
 
 The latest preview deployment succeeded. Firebase warned that it could not add the temporary preview domain to Authentication's Authorized domains, so sign-in/sign-up may fail until that domain is added in Firebase Console. Hosting preview success does not mean Authentication is ready or that production was deployed.
 
-See [docs/ROGO-RISHTA-ONBOARDING-QA.md](docs/ROGO-RISHTA-ONBOARDING-QA.md) for the onboarding and location manual test matrix. See [docs/ROGO-MOBILE-RELEASE-QA.md](docs/ROGO-MOBILE-RELEASE-QA.md) for the four-app mobile release matrix and device testing requirements.
+See [docs/ROGO-RISHTA-ONBOARDING-QA.md](docs/ROGO-RISHTA-ONBOARDING-QA.md) for the onboarding and location manual test matrix. See [docs/ROGO-MOBILE-RELEASE-QA.md](docs/ROGO-MOBILE-RELEASE-QA.md) for the four-app mobile release matrix and device testing requirements. See [docs/ANDROID-APK-RELEASE.md](docs/ANDROID-APK-RELEASE.md) for the Android APK / Play Store packaging path and remaining release inputs.
 
 ## Security and real-money restrictions
 
