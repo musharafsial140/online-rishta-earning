@@ -24,6 +24,8 @@ checks = {
     "OTP expiry timer is cleared after successful verification": "clearPhoneOtpExpiry();resetPhoneCaptcha()" in page,
     "OTP status is accessible": 'id="phoneSignupStatus" role="status" aria-live="polite"' in page,
     "message search includes sender RoGo IDs": "[m.text,m.attachmentName,m.senderUid]" in page,
+    "compact brand credit footer appears at the bottom": 'class="rogo-brand-footer"' in page and "Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat" in page,
+    "embedded Call & Chat keeps its brand footer": "document.querySelector('footer')?.remove()" not in page,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
