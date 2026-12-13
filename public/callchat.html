@@ -211,7 +211,7 @@ async function openGroupChat(id,data){
 }
 $('createGroupChat').onclick=async()=>{
  if(!me||!callProfileReady)return groupStatus('پہلے فون کی تصدیق اور پروفائل مکمل کریں۔');
- const name=$('groupChatName').value.trim(),entered=$('groupChatMembers').value.split(/[\\n,;]+/).map(v=>v.trim()).filter(Boolean);
+ const name=$('groupChatName').value.trim(),entered=$('groupChatMembers').value.split(/[\n,;]+/).map(v=>v.trim()).filter(Boolean);
  const members=[...new Set([me.uid,...entered])];
  if(name.length<2||name.length>60)return groupStatus('گروپ نام 2 سے 60 حروف کا ہونا چاہیے۔');
  if(members.length<2||members.length>20||entered.some(v=>v===me.uid))return groupStatus('اپنے علاوہ 1 سے 19 منفرد RoGo IDs درج کریں۔');
