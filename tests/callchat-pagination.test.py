@@ -30,6 +30,7 @@ checks = {
     "message bubbles display the Firestore timestamp": "m.createdAt?.toDate" in chat and "toLocaleString()" in chat,
     "group chat supports member-only text messages": "groupChats',activeRoom,'messages" in chat and "roomType==='group'" in chat,
     "group chat validates members and caps membership at 20": "members.length>20" in chat and "INVALID_MEMBER" in chat,
+    "group member IDs accept newline, comma, or semicolon separators": "split(/[\\n,;]+/)" in chat,
     "group chat lists only the signed-in user's memberships": "where('memberUids','array-contains',me.uid)" in chat,
     "group chat identifies each sender": "رکن: '+m.uid" in chat,
     "group chat static controls are bilingual": 'data-en="Group chats"' in chat and 'data-en="Create group"' in chat and "Files and voice notes are not available in groups yet." in chat,
