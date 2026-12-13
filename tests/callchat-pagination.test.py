@@ -57,6 +57,8 @@ checks = {
     "channel creation supports optional bounded image upload": 'id="rogoChannelImage"' in chat and "selectedImage.size>2*1024*1024" in chat and "uploadBytes(imageRef,selectedImage" in chat and "getDownloadURL(imageRef)" in chat,
     "channel image storage is owner-only and image-type bounded": "match /rogoChannelImages/{uid}/{channelId}" in storage and "channelData().ownerUid == uid" in storage and "request.resource.size <= 2 * 1024 * 1024" in storage,
     "channel image metadata is constrained in Firestore rules": "imagePath" in rules and "firebasestorage\\\\.googleapis" in rules and "request.resource.data.get('imagePath','')" in rules,
+    "channel owner can delete their own posts with confirmation": "اپنی پوسٹ حذف کریں" in chat and "if(!confirm('کیا آپ واقعی یہ پوسٹ حذف کرنا چاہتے ہیں؟'))return" in chat and "deleteDoc(doc(db,'callChannels',id,'posts',p.id))" in chat,
+    "channel post delete is restricted to its owner in Firestore": "allow delete: if signedIn()" in rules and "resource.data.ownerUid == request.auth.uid" in rules,
     "channel post composer exposes a live character counter": 'id="rogoChannelPostLength"' in chat and "updateRogoChannelPostLength()" in chat and "addEventListener('input',updateRogoChannelPostLength)" in chat,
     "channel post counter resets after a successful publish": "$('rogoChannelPostText').value='';updateRogoChannelPostLength()" in chat,
     "channel owners can edit their own channel details": "data.ownerUid===me.uid" in chat and "updateDoc(doc(db,'callChannels',item.id),{name:nextName,description:nextDescription,...imageUpdate,updatedAt:serverTimestamp()})" in chat and "چینل میں ترمیم" in chat,
