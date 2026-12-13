@@ -44,7 +44,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <section class="card" id="callAuthChoices" hidden style="border:2px solid #0759c7;text-align:center">
   <h2>اکاؤنٹ بنانے کا طریقہ</h2>
   <p id="authMethodHint">Gmail / ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔</p>
-  <button type="button" id="toggleAuthMethod" style="min-width:240px">Gmail / ای میل منتخب کریں</button>
+  <button type="button" id="toggleAuthMethod" style="min-width:240px">موبائل SIM سے اکاؤنٹ بنائیں</button>
 </section>
 <section class="card" id="emailSignup" hidden style="border:2px solid #0759c7">
   <h2>Gmail / ای میل سے لاگ اِن یا رجسٹریشن</h2>
@@ -605,18 +605,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  const choices=document.getElementById('callAuthChoices'),emailForm=document.getElementById('emailSignup'),toggle=document.getElementById('toggleAuthMethod'),hint=document.getElementById('authMethodHint');
  let authMethod='none';
  const showChoices=()=>{choices.hidden=false;emailForm.hidden=true;signup.hidden=true;authMethod='none';toggle.textContent='Gmail سے اکاؤنٹ بنائیں';hint.textContent='ایک ہی بٹن دبائیں؛ اگلی بار یہی بٹن موبائل اور Gmail کے درمیان تبدیل ہوگا۔';choices.scrollIntoView({behavior:'smooth',block:'start'})};
- start.addEventListener('click',()=>{started=true;welcome.hidden=true;lockApp();if(window.__rogoCallProfileReady){unlockApp();return}showChoices()});
- toggle.addEventListener('click',()=>{authMethod=authMethod==='email'?'phone':'email';if(authMethod==='email'){toggle.textContent='موبائل SIM سے اکاؤنٹ بنائیں';hint.textContent='Gmail / ای میل کا فارم کھلا ہے۔ اسی بٹن سے موبائل نمبر پر تبدیل کریں۔';signup.hidden=true;emailForm.hidden=false;emailForm.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('callEmail')?.focus({preventScroll:true})}else{toggle.textContent='Gmail سے اکاؤنٹ بنائیں';hint.textContent='موبائل نمبر کا فارم کھلا ہے۔ اسی بٹن سے Gmail پر تبدیل کریں۔';emailForm.hidden=true;signup.hidden=false;signup.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('phoneCountrySearch')?.focus({preventScroll:true})}});
+ // Get Started is handled by callchat-onboarding.js in capture phase.
+ // The shared Gmail/phone switch is handled only by callchat-onboarding.js.
 
  document.getElementById('callEmailCreate').addEventListener('click',async()=>{const email=document.getElementById('callEmail').value.trim(),password=document.getElementById('callEmailPassword').value,status=document.getElementById('callEmailStatus');if(!email||password.length<6){status.textContent='درست ای میل اور کم از کم 6 حروف کا پاس ورڈ درج کریں۔';return}try{const credential=await createUserWithEmailAndPassword(auth,email,password);await sendEmailVerification(credential.user);status.textContent='تصدیقی لنک آپ کے ای میل پر بھیج دیا گیا ہے۔ Inbox کھول کر لنک پر کلک کریں، پھر تصدیق مکمل کرنے کا بٹن دبائیں۔';document.getElementById('callEmailVerified').hidden=false}catch(error){status.textContent=error.code==='auth/email-already-in-use'?'یہ ای میل پہلے سے رجسٹرڈ ہے؛ لاگ اِن کریں۔':'اکاؤنٹ نہیں بن سکا: '+error.code}});
  document.getElementById('callEmailLogin').addEventListener('click',async()=>{const email=document.getElementById('callEmail').value.trim(),password=document.getElementById('callEmailPassword').value,status=document.getElementById('callEmailStatus');if(!email||!password){status.textContent='ای میل اور پاس ورڈ درج کریں۔';return}try{const credential=await signInWithEmailAndPassword(auth,email,password);if(!credential.user.emailVerified){await sendEmailVerification(credential.user);status.textContent='پہلے ای میل کی تصدیق کریں؛ نیا تصدیقی لنک بھیج دیا گیا ہے۔';document.getElementById('callEmailVerified').hidden=false}else{status.textContent='لاگ اِن کامیاب؛ پروفائل چیک ہو رہی ہے۔';await refreshCallProfile(credential.user)}}catch(error){status.textContent='لاگ اِن نہیں ہو سکا: '+error.code}});
  document.getElementById('callEmailVerified').addEventListener('click',async()=>{const user=auth.currentUser,status=document.getElementById('callEmailStatus');if(!user){status.textContent='پہلے لاگ اِن کریں۔';return}try{await reload(user);if(!auth.currentUser.emailVerified){status.textContent='ای میل ابھی تصدیق شدہ نہیں دکھائی دے رہی؛ Inbox میں تصدیقی لنک کھولیں۔';return}status.textContent='ای میل کی تصدیق ہوگئی؛ پروفائل کھل رہی ہے۔';await refreshCallProfile(auth.currentUser)}catch(error){status.textContent='تصدیق چیک نہیں ہو سکی: '+error.code}});
- window.addEventListener('rogo-call-profile-ready',()=>{if(started)unlockApp()});
- const observer=new MutationObserver(()=>{if(!started&& !signup.hidden){signup.hidden=true;return}if(started&&signup.hidden)unlockApp()});
- observer.observe(signup,{attributes:true,attributeFilter:['hidden']});
+ window.addEventListener('rogo-call-profile-ready',()=>{if(window.__rogoCallStarted)unlockApp()});
  const card=document.getElementById('callchatInstallCard');
  if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
 })();
 </script>
-<script src="callchat-onboarding.js?v=1" defer></script>
+<script src="callchat-onboarding.js?v=2" defer></script>
 </body></html>
