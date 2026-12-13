@@ -37,6 +37,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
   <h1>RoGo Call & Chat</h1>
   <p>خوش آمدید! شروع کرنے کے لیے Get Started دبائیں، پھر ایک ہی بٹن سے Gmail یا موبائل نمبر کا طریقہ منتخب کریں۔</p>
   <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">Get Started — شروع کریں</button>
+  <p id="callGetStartedStatus" role="status" aria-live="polite"></p>
   <p class="muted">Gmail اور موبائل نمبر میں سے ایک طریقہ منتخب کرنے کے لیے نیچے والا بٹن دبائیں۔</p>
 <section class="card" id="callchatInstallCard" style="margin:16px 0"><h3>RoGo Call & Chat — فون میں انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp">RoGo Call انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section>
 </section>
@@ -617,4 +618,5 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
 })();
 </script>
+<script src="callchat-onboarding.js?v=1" defer></script>
 </body></html>
