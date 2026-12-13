@@ -331,7 +331,7 @@ function renderPhoneCountries(filter=''){
   for(const country of countryRows){
     if(!country||typeof country.name!=='string'||typeof country.iso!=='string'||!Array.isArray(country.codes)) continue;
     for(const dialCode of country.codes){
-      if(typeof dialCode!=='string'||!/^\\+[0-9]{1,7}$/.test(dialCode)) continue;
+      if(typeof dialCode!=='string'||!/^\+[0-9]{1,7}$/.test(dialCode)) continue;
       const label=country.name+' ('+dialCode+')';
       if(!term||country.name.toLocaleLowerCase().includes(term)||country.iso.toLowerCase()===term||dialCode.includes(term)||label.toLocaleLowerCase().includes(term)){
         options.push({value:country.iso+'|'+dialCode,label,iso:country.iso,dialCode});
