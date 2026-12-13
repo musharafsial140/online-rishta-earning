@@ -191,7 +191,7 @@ function conversationText(){
   const stamp=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString():'';
   const body=(m.uid===me?.uid?'آپ':'دوسرا صارف')+ (stamp?' ['+stamp+']':'')+': '+(m.text||'');
   return m.attachmentName?body+' [منسلکہ: '+m.attachmentName+']':body;
- }).join('\\n');
+ }).join('\n');
 }
 $('copyConversation').onclick=async()=>{
  if(!currentMessages.length)return show('محفوظ کرنے کے لیے کوئی پیغام موجود نہیں۔');
