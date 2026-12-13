@@ -131,7 +131,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <button id="addBusinessLabel" type="button">لیبل بنائیں</button><div id="businessLabels"></div>
 <p>پروڈکٹ تصاویر اور گفتگو کے ساتھ کسٹمر لیبل منسلک کرنے کا اگلا مرحلہ باقی ہے۔</p></section><section class="card" aria-labelledby="callchatTutorialTitle"><h2 id="callchatTutorialTitle">RoGo Call & Chat کی ویڈیوز</h2><p>اس ایپ کے استعمال، رپورٹ کرنے اور مدد حاصل کرنے کی ویڈیوز یہاں نظر آئیں گی۔</p><div class="help-guide-grid tutorial-video-grid" data-tutorial-scope="callchat"><p>ویڈیوز لوڈ ہو رہی ہیں…</p></div></section></main><script src="./country-codes.js"></script>
 <script type="module">
-import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,orderBy,limitToLast,serverTimestamp,onSnapshot,deleteDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,orderBy,limit,limitToLast,serverTimestamp,onSnapshot,deleteDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore(auth.app),storage=getStorage(auth.app),$=id=>document.getElementById(id);let me=null,peer=null,room=null,unsub=null;
 function channelStatus(t){$('rogoChannelStatus').textContent=t}
 let selectedChannelId=null;
@@ -139,7 +139,7 @@ function safeText(tag,value,cls=''){const el=document.createElement(tag);if(cls)
 async function loadRogoChannels(){
  const list=$('rogoChannelList');list.replaceChildren();
  try{
-  const snap=await getDocs(query(collection(db,'callChannels'),orderBy('createdAt','desc'),limitToLast(40)));
+  const snap=await getDocs(query(collection(db,'callChannels'),orderBy('createdAt','desc'),limit(40)));
   if(snap.empty){list.append(safeText('p','ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔'));return}
   snap.forEach(item=>{
    const data=item.data(),card=document.createElement('article');card.className='card';card.style.margin='10px 0';
@@ -148,7 +148,7 @@ async function loadRogoChannels(){
    if(data.description)card.append(safeText('p',data.description));
    const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='8px';actions.style.flexWrap='wrap';
    const open=document.createElement('button');open.type='button';open.textContent='چینل دیکھیں';open.onclick=()=>openRogoChannel(item.id,data);actions.append(open);
-   if(me&&data.ownerUid!==me.uid){const follow=document.createElement('button');follow.type='button';follow.textContent='فالو کریں';follow.onclick=async()=>{follow.disabled=true;try{await setDoc(doc(db,'callChannels',item.id,'followers',me.uid),{uid:me.uid,createdAt:serverTimestamp()});follow.textContent='فالو ہوگیا'}catch(e){console.error(e);follow.disabled=false;channelStatus('چینل فالو نہیں ہو سکا۔')} };actions.append(follow)}
+   if(me&&data.ownerUid!==me.uid){const followRef=doc(db,'callChannels',item.id,'followers',me.uid),follow=document.createElement('button');follow.type='button';follow.disabled=true;follow.textContent='حالت معلوم ہو رہی ہے…';getDoc(followRef).then(existing=>{follow.textContent=existing.exists()?'فالو ختم کریں':'فالو کریں';follow.disabled=false}).catch(e=>{console.error('Channel follow state failed:',e);follow.textContent='فالو کریں';follow.disabled=false});follow.onclick=async()=>{if(!me)return;follow.disabled=true;try{const existing=await getDoc(followRef);if(existing.exists()){await deleteDoc(followRef);follow.textContent='فالو کریں';channelStatus('چینل اَن فالو ہوگیا۔')}else{await setDoc(followRef,{uid:me.uid,createdAt:serverTimestamp()});follow.textContent='فالو ختم کریں';channelStatus('چینل فالو ہوگیا۔')}}catch(e){console.error('Channel follow toggle failed:',e);channelStatus('فالو کی تبدیلی محفوظ نہیں ہو سکی۔')}finally{follow.disabled=false}};actions.append(follow)}
    card.append(actions);list.append(card);
   });
  }catch(e){console.error('Channel list load failed:',e);list.textContent='چینلز لوڈ نہیں ہو سکے۔'}
@@ -156,7 +156,7 @@ async function loadRogoChannels(){
 async function openRogoChannel(id,data){
  selectedChannelId=id;$('rogoChannelComposer').hidden=false;$('rogoChannelComposerTitle').textContent=(data.name||'Channel')+' — پوسٹس';
  $('rogoChannelPosts').replaceChildren();
- try{const snap=await getDocs(query(collection(db,'callChannels',id,'posts'),orderBy('createdAt','desc'),limitToLast(30)));snap.forEach(p=>{$('rogoChannelPosts').append(safeText('article',p.data().text||'','bubble'))})}catch(e){console.error(e);$('rogoChannelPosts').textContent='پوسٹس لوڈ نہیں ہو سکیں۔'}
+ try{const snap=await getDocs(query(collection(db,'callChannels',id,'posts'),orderBy('createdAt','desc'),limit(30)));snap.forEach(p=>{$('rogoChannelPosts').append(safeText('article',p.data().text||'','bubble'))})}catch(e){console.error(e);$('rogoChannelPosts').textContent='پوسٹس لوڈ نہیں ہو سکیں۔'}
  $('rogoChannelComposer').dataset.owner=data.ownerUid||'';
  $('rogoPublishChannelPost').hidden=!me||data.ownerUid!==me.uid;
 }
