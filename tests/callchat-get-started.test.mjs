@@ -22,7 +22,7 @@ const document = {
   getElementById(id) { return ids[id] || null; }
 };
 
-vm.runInNewContext(readFileSync('public/callchat-onboarding.js', 'utf8'), { document });
+vm.runInNewContext(readFileSync('public/callchat-onboarding.js', 'utf8'), { document, window: {} });
 assert.equal(handlers.length, 2, 'welcome and method-switch capture handlers are installed');
 assert.ok(handlers.every(item => item.capture === true), 'handlers capture taps before other page handlers');
 
