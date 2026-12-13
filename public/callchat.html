@@ -239,7 +239,8 @@ $('messageSearch').addEventListener('input',renderMessageResults);
 function conversationText(){
  return currentMessages.map(m=>{
   const stamp=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString():'';
-  const body=(m.uid===me?.uid?'آپ':'دوسرا صارف')+ (stamp?' ['+stamp+']':'')+': '+(m.text||'');
+  const sender=m.uid===me?.uid?'آپ':(roomType==='group'?'رکن '+m.uid:'دوسرا صارف');
+  const body=sender+ (stamp?' ['+stamp+']':'')+': '+(m.text||'');
   return m.attachmentName?body+' [منسلکہ: '+m.attachmentName+']':body;
  }).join('\n');
 }
