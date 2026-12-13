@@ -84,3 +84,10 @@ assert "limit(500)));return snap.docs.some" in rishta
 
 
 print("RoGo Rishta audit passed: searchable flag countries, Pakistan/India regions, optional login gate, instant entry, and offline shell.")
+
+# Email sign-up sends a verification link and profile submission requires verified email.
+rishta_script = rishta[rishta.index("<script type=\"module\">"):]
+assert "sendEmailVerification" in rishta_script
+assert "await sendEmailVerification(credential.user)" in rishta_script
+assert "await reload(currentUser)" in rishta_script
+assert "!currentUser.emailVerified" in rishta_script
