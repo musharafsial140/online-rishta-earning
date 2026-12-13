@@ -242,7 +242,7 @@ $('recordVoice').onclick=async()=>{
   voiceRecorder=new MediaRecorder(voiceStream,preferred?{mimeType:preferred}:{});
   voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
   voiceRecorder.onstop=()=>{
-   const type=voiceRecorder.mimeType||'audio/webm';
+   const type=(voiceRecorder.mimeType||'audio/webm').split(';')[0];
    const blob=new Blob(voiceChunks,{type});
    if(blob.size>10*1024*1024){recordedVoiceFile=null;$('voiceRecordStatus').textContent='وائس نوٹ 10 MB سے بڑا ہے؛ دوبارہ مختصر ریکارڈ کریں۔'}
    else{recordedVoiceFile=new File([blob],'rogo-voice-note.'+(type.includes('ogg')?'ogg':'webm'),{type});$('chatAttachment').value='';$('voiceRecordStatus').textContent='وائس نوٹ تیار ہے؛ بھیجنے کے لیے پیغام بھیجیں دبائیں۔'}
