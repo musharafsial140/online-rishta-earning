@@ -197,6 +197,52 @@ try {
   await assertSucceeds(getDoc(doc(callerTwo, 'chatRooms/caller-one_caller-two/messages/message-one')));
   await assertFails(updateDoc(callMessage, { text: 'Edited after sending' }));
   await assertFails(getDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two/messages/message-one')));
+  // WebRTC call invitations and ICE candidates are visible only to the two approved, unblocked room members.
+  const callSession = doc(callerOne, 'chatRooms/caller-one_caller-two/calls/call-one');
+  await assertSucceeds(setDoc(callSession, {
+    callerUid: 'caller-one', receiverUid: 'caller-two', type: 'audio', status: 'ringing',
+    offer: { type: 'offer', sdp: 'v=0\\r\\no=- test offer' },
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(callerTwo, 'chatRooms/caller-one_caller-two/calls/call-one')));
+  await assertFails(getDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two/calls/call-one')));
+  const callerIce = doc(callerOne, 'chatRooms/caller-one_caller-two/calls/call-one/callerCandidates/ice-one');
+  await assertSucceeds(setDoc(callerIce, {
+    uid: 'caller-one', candidate: 'candidate:1 1 UDP 1 127.0.0.1 9 typ host',
+    sdpMid: '0', sdpMLineIndex: 0, createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(callerTwo, 'chatRooms/caller-one_caller-two/calls/call-one/callerCandidates/ice-one')));
+  await assertFails(setDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two/calls/call-one/callerCandidates/forged'), {
+    uid: 'caller-one', candidate: 'forged', sdpMid: '0', sdpMLineIndex: 0, createdAt: serverTimestamp()
+  }));
+  const receiverIce = doc(callerTwo, 'chatRooms/caller-one_caller-two/calls/call-one/receiverCandidates/ice-two');
+  await assertSucceeds(setDoc(receiverIce, {
+    uid: 'caller-two', candidate: 'candidate:2 1 UDP 1 127.0.0.1 10 typ host',
+    sdpMid: '0', sdpMLineIndex: 0, createdAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(callSession, {
+    status: 'accepted', answer: { type: 'answer', sdp: 'v=0\\r\\no=- test answer' }, updatedAt: serverTimestamp()
+  }));
+  const receiverCall = doc(callerTwo, 'chatRooms/caller-one_caller-two/calls/call-one');
+  await assertSucceeds(updateDoc(receiverCall, {
+    status: 'accepted', answer: { type: 'answer', sdp: 'v=0\\r\\no=- test answer' }, updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(updateDoc(callSession, { status: 'ended', updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(callerOne, 'chatRooms/caller-one_caller-two/calls/invalid-call'), {
+    callerUid: 'caller-one', receiverUid: 'caller-outsider', type: 'video', status: 'ringing',
+    offer: { type: 'offer', sdp: 'v=0\\r\\no=- test offer' },
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(callerOne, 'chatRooms/caller-one_caller-two/calls/bad-sdp'), {
+    callerUid: 'caller-one', receiverUid: 'caller-two', type: 'audio', status: 'ringing',
+    offer: { type: 'answer', sdp: 'bad type' },
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two/calls/forged-call'), {
+    callerUid: 'caller-outsider', receiverUid: 'caller-two', type: 'audio', status: 'ringing',
+    offer: { type: 'offer', sdp: 'v=0\\r\\no=- test offer' },
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
   await assertFails(setDoc(doc(callerOutsider, 'chatRooms/caller-one_caller-two/messages/forged-message'), {
     uid: 'caller-one', text: 'Forged sender', createdAt: serverTimestamp()
   }));
