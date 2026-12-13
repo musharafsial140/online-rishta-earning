@@ -119,5 +119,29 @@ for label, passed in {
     if not passed:
         failures.append(f"embedded install UI: {label}")
 
+# Hub manifest and every declared standalone icon must resolve to a real hosted file.
+hub_manifest = json.loads(Path("public/manifest.webmanifest").read_text(encoding="utf-8"))
+hub_checks = {
+    "hub identity": hub_manifest.get("name") == "RoGo App" and hub_manifest.get("start_url") == "/",
+    "all four app shortcuts": {item.get("url") for item in hub_manifest.get("shortcuts", [])} >= {"/rishta.html", "/earning.html", "/video.html", "/callchat.html"},
+    "hub icon declared": any(icon.get("src") == "/icons/rogo.svg" for icon in hub_manifest.get("icons", [])),
+}
+for label, passed in hub_checks.items():
+    print(("PASS" if passed else "FAIL") + f": All-in-One PWA — {label}")
+    if not passed:
+        failures.append(f"All-in-One PWA: {label}")
+
+for manifest_path in ["public/manifest.webmanifest", *[item[0] for item in manifest_checks.values()]]:
+    data = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    for icon in data.get("icons", []):
+        icon_src = icon.get("src", "")
+        local_path = Path("public") / icon_src.lstrip("/")
+        valid = bool(icon_src) and local_path.is_file() and local_path.stat().st_size > 0
+        print(("PASS" if valid else "FAIL") + f": {manifest_path} — icon asset exists ({icon_src})")
+        if not valid:
+            failures.append(f"{manifest_path}: missing icon asset {icon_src}")
+        if icon.get("purpose") and "maskable" in icon.get("purpose", "") and "any" not in icon.get("purpose", ""):
+            print(f"INFO: {manifest_path} — maskable icon is separately declared")
+
 if failures:
     raise SystemExit("RoGo mobile release audit failed: " + "; ".join(failures))
