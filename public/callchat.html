@@ -270,7 +270,7 @@ $('closeChatRoom').onclick=()=>{if(unsub){unsub();unsub=null}room=null;peer=null
 function show(t){$('status').textContent=t}
 function renderMessageResults(){
  const term=$('messageSearch').value.trim().toLocaleLowerCase();
- const filtered=currentMessages.filter(m=>!term||[m.text,m.attachmentName].some(v=>String(v||'').toLocaleLowerCase().includes(term)));
+ const filtered=currentMessages.filter(m=>!term||[m.text,m.attachmentName,m.senderUid].some(v=>String(v||'').toLocaleLowerCase().includes(term)));
  $('messages').replaceChildren();
  if(!filtered.length){const empty=safeText('p',term?'کوئی پیغام نہیں ملا۔':'ابھی کوئی پیغام نہیں؛ گفتگو شروع کریں۔');empty.className='muted';$('messages').append(empty)}
  filtered.forEach(m=>draw(m));
