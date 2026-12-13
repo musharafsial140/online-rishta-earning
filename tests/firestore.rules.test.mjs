@@ -140,6 +140,39 @@ try {
     uid: 'unverified-profile', name: 'No Phone', about: '', photoUrl: '', status: 'active',
     createdAt: serverTimestamp(), updatedAt: serverTimestamp()
   }));
+  // RoGo Channels: handle is the unique document ID; followers require a real channel.
+  const ownChannel = doc(callerOne, 'callChannels/rogo_updates');
+  await assertSucceeds(setDoc(ownChannel, {
+    ownerUid: 'caller-one', name: 'RoGo Updates', handle: 'rogo_updates', description: 'Official updates',
+    imagePath: '', imageUrl: '', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(callerOne, 'callChannels/not_the_handle'), {
+    ownerUid: 'caller-one', name: 'Duplicate Handle', handle: 'rogo_updates', description: '',
+    imagePath: '', imageUrl: '', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(callerTwo, 'callChannels/missing_channel/followers/caller-two'), {
+    uid: 'caller-two', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(callerTwo, 'callChannels/rogo_updates/followers/caller-two'), {
+    uid: 'caller-two', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(callerOutsider, 'callChannels/rogo_updates')));
+  await assertFails(setDoc(doc(callerOutsider, 'callChannels/rogo_updates/followers/caller-two'), {
+    uid: 'caller-outsider', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(updateDoc(ownChannel, { name: 'RoGo News', updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(callerTwo, 'callChannels/rogo_updates'), { name: 'Hijacked', updatedAt: serverTimestamp() }));
+  const channelPost = doc(callerOne, 'callChannels/rogo_updates/posts/post-one');
+  await assertSucceeds(setDoc(channelPost, {
+    ownerUid: 'caller-one', text: 'First channel post', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(callerTwo, 'callChannels/rogo_updates/posts/forged-post'), {
+    ownerUid: 'caller-two', text: 'Unauthorized post', createdAt: serverTimestamp()
+  }));
+  await assertFails(deleteDoc(doc(callerTwo, 'callChannels/rogo_updates/posts/post-one')));
+  await assertSucceeds(deleteDoc(channelPost));
+  await assertFails(updateDoc(ownChannel, { handle: 'changed_handle', updatedAt: serverTimestamp() }));
+
   const callRoom = doc(callerOne, 'chatRooms/caller-one_caller-two');
   await assertSucceeds(setDoc(callRoom, {
     participants: ['caller-one', 'caller-two'], updatedAt: serverTimestamp()

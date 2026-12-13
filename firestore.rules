@@ -453,6 +453,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['ownerUid','name','handle','description','imagePath','imageUrl','createdAt','updatedAt'])
         && request.resource.data.keys().hasOnly(['ownerUid','name','handle','description','imagePath','imageUrl','createdAt','updatedAt'])
         && request.resource.data.ownerUid == request.auth.uid
+        && channelId == request.resource.data.handle
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
         && request.resource.data.handle is string && request.resource.data.handle.matches('^[a-z0-9_]{3,30}$')
         && request.resource.data.description is string && request.resource.data.description.size() <= 300
@@ -474,6 +475,8 @@ service cloud.firestore {
       match /followers/{followerUid} {
         allow read: if signedIn();
         allow create: if signedIn() && request.auth.uid == followerUid
+          && exists(/databases/$(database)/documents/callChannels/$(channelId))
+          && get(/databases/$(database)/documents/callChannels/$(channelId)).data.handle == channelId
           && request.resource.data.keys().hasOnly(['uid','createdAt'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt is timestamp;
