@@ -90,7 +90,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 </div>
 <p id="phoneSignupStatus" role="status" aria-live="polite"></p>
 </section>
-<section class="card chat-contact-card"><h1>Chats</h1><p class="muted">واٹس ایپ جیسے سادہ انداز میں دوست سے رابطہ کریں۔ فی الحال گفتگو شروع کرنے کے لیے منظور شدہ صارف کا RoGo شناختی نمبر درکار ہے۔ ہر گفتگو میں تازہ ترین 100 پیغامات دکھائے جاتے ہیں۔</p><label for="myUid">میرا RoGo شناختی نمبر</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="myUid" readonly placeholder="لاگ اِن کے بعد آپ کا شناختی نمبر یہاں آئے گا" aria-label="میرا RoGo شناختی نمبر"><button id="copyMyUid" type="button" disabled>اپنا شناختی نمبر کاپی کریں</button></div><p id="uidStatus" class="muted" role="status" aria-live="polite"></p><label for="peer">دوست کا RoGo شناختی نمبر</label><input id="peer" placeholder="صارف کا شناختی نمبر" autocomplete="off" aria-describedby="status"><button id="start">گفتگو کھولیں</button><p id="status" role="status" aria-live="polite"></p></section><section class="card" id="room" hidden><h2 id="roomTitle">گفتگو</h2><div id="messages" class="chatbox" role="log" aria-live="polite" aria-relevant="additions text" aria-label="گفتگو کے پیغامات"></div><textarea id="body" rows="2" maxlength="2000" placeholder="اپنا پیغام لکھیں" aria-label="پیغام لکھیں" aria-describedby="status"></textarea><label for="chatAttachment">تصویر، PDF، آڈیو یا ویڈیو منسلک کریں (زیادہ سے زیادہ 10 MB)</label><input id="chatAttachment" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,audio/mpeg,audio/mp4,audio/ogg,video/mp4,video/webm"><button id="send">پیغام بھیجیں</button><button id="block">صارف کو بلاک کریں</button><button id="unblock">بلاک ختم کریں</button><button id="report">رپورٹ کریں</button></section><section class="card" id="rogoChannels" style="border:2px solid #128c7e">
+<section class="card chat-contact-card"><h1>Chats</h1><p class="muted">واٹس ایپ جیسے سادہ انداز میں دوست سے رابطہ کریں۔ فی الحال گفتگو شروع کرنے کے لیے منظور شدہ صارف کا RoGo شناختی نمبر درکار ہے۔ ہر گفتگو میں تازہ ترین 100 پیغامات دکھائے جاتے ہیں۔</p><label for="myUid">میرا RoGo شناختی نمبر</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="myUid" readonly placeholder="لاگ اِن کے بعد آپ کا شناختی نمبر یہاں آئے گا" aria-label="میرا RoGo شناختی نمبر"><button id="copyMyUid" type="button" disabled>اپنا شناختی نمبر کاپی کریں</button></div><p id="uidStatus" class="muted" role="status" aria-live="polite"></p><label for="peer">دوست کا RoGo شناختی نمبر</label><input id="peer" placeholder="صارف کا شناختی نمبر" autocomplete="off" aria-describedby="status"><button id="start">گفتگو کھولیں</button><p id="status" role="status" aria-live="polite"></p></section><section class="card" id="room" hidden><h2 id="roomTitle">گفتگو</h2><div id="messages" class="chatbox" role="log" aria-live="polite" aria-relevant="additions text" aria-label="گفتگو کے پیغامات"></div><textarea id="body" rows="2" maxlength="2000" placeholder="اپنا پیغام لکھیں" aria-label="پیغام لکھیں" aria-describedby="status"></textarea><label for="chatAttachment">تصویر، PDF، آڈیو یا ویڈیو منسلک کریں (زیادہ سے زیادہ 10 MB)</label><input id="chatAttachment" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,audio/mpeg,audio/mp4,audio/ogg,audio/webm,video/mp4,video/webm"><button id="recordVoice" type="button">وائس نوٹ ریکارڈ کریں</button><span id="voiceRecordStatus" role="status" aria-live="polite"></span><button id="send">پیغام بھیجیں</button><button id="block">صارف کو بلاک کریں</button><button id="unblock">بلاک ختم کریں</button><button id="report">رپورٹ کریں</button></section><section class="card" id="rogoChannels" style="border:2px solid #128c7e">
 <h2 data-ur="RoGo Channels — اپنے چینلز" data-en="RoGo Channels">RoGo Channels</h2>
 <p data-ur="اپنا عوامی چینل بنائیں، پوسٹس شیئر کریں اور دوسرے چینلز کو فالو کریں۔" data-en="Create a public channel, share posts, and follow other channels.">اپنا عوامی چینل بنائیں، پوسٹس شیئر کریں اور دوسرے چینلز کو فالو کریں۔</p>
 <div class="card">
@@ -230,13 +230,34 @@ async function refreshCallProfile(user){if(!user){callProfileReady=false;$('phon
 onAuthStateChanged(auth,async u=>{if(unsub){unsub();unsub=null}me=u;peer=null;room=null;$('room').hidden=true;$('messages').replaceChildren();$('body').value='';$('peer').value='';await refreshCallProfile(u).catch(e=>{console.error('RoGo call profile load failed:',e);signupStatus('پروفائل لوڈ نہیں ہو سکی؛ دوبارہ کوشش کریں۔')});await loadRogoChannels().catch(()=>{});await loadBusinessHub().catch(e=>console.error('Business hub init failed',e))});
 $('copyMyUid').onclick=async()=>{const value=$('myUid').value;if(!value)return;try{await navigator.clipboard.writeText(value);$('uidStatus').textContent='آپ کا شناختی نمبر کاپی ہوگیا؛ دوست کو بھیج دیں۔'}catch{$('myUid').focus();$('myUid').select();$('uidStatus').textContent='شناختی نمبر منتخب کر دیا ہے؛ نقل کرنے کا بٹن دبائیں۔'}};
 $('start').onclick=async()=>{if(!me||!callProfileReady)return show('پہلے موبائل نمبر کی تصدیق کرکے پروفائل مکمل کریں۔');peer=$('peer').value.trim();if(!peer||peer===me.uid)return show('دوسرے صارف کا درست شناختی نمبر درج کریں۔');try{let p=await getDoc(doc(db,'callProfiles',peer));let peerName='';if(p.exists()&&p.data().status==='active'){peerName=p.data().name||'RoGo User'}else{p=await getDoc(doc(db,'profiles',peer));if(!p.exists()||p.data().status!=='approved')return show('یہ صارف دستیاب نہیں یا اس کا پروفائل منظور شدہ نہیں۔');peerName=p.data().name||'RoGo User'}const myBlock=await getDoc(doc(db,'userBlocks',me.uid+'_'+peer));const theirBlock=await getDoc(doc(db,'userBlocks',peer+'_'+me.uid));if(myBlock.exists()||theirBlock.exists())return show('اس صارف کے ساتھ گفتگو دستیاب نہیں؛ ممکن ہے کسی ایک طرف سے بلاک کیا گیا ہو۔');room=[me.uid,peer].sort().join('_');const participants=[me.uid,peer].sort();await setDoc(doc(db,'chatRooms',room),{participants,updatedAt:serverTimestamp()},{merge:true});$('room').hidden=false;$('roomTitle').textContent='گفتگو: '+peerName;$('messages').replaceChildren();if(unsub)unsub();$('send').disabled=false;unsub=onSnapshot(query(collection(db,'chatRooms',room,'messages'),orderBy('createdAt'),limitToLast(100)),s=>{$('messages').replaceChildren();s.forEach(d=>draw(d.data()))},e=>{console.error('RoGo chat listener failed:',e);show('پیغامات لوڈ نہیں ہو سکے؛ براہِ کرم دوبارہ کوشش کریں۔')});show('گفتگو کھل گئی۔')}catch(e){console.error('RoGo chat open failed:',e);show('گفتگو نہیں کھل سکی۔ براہِ کرم دوبارہ کوشش کریں۔')}};
+
+let voiceRecorder=null,voiceStream=null,recordedVoiceFile=null,voiceChunks=[];
+$('recordVoice').onclick=async()=>{
+ if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){$('voiceRecordStatus').textContent='اس براؤزر میں وائس ریکارڈنگ دستیاب نہیں۔';return}
+ if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();$('recordVoice').disabled=true;return}
+ try{
+  voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  voiceChunks=[];
+  const preferred=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':(MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')?'audio/ogg;codecs=opus':'');
+  voiceRecorder=new MediaRecorder(voiceStream,preferred?{mimeType:preferred}:{});
+  voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
+  voiceRecorder.onstop=()=>{
+   const type=voiceRecorder.mimeType||'audio/webm';
+   const blob=new Blob(voiceChunks,{type});
+   if(blob.size>10*1024*1024){recordedVoiceFile=null;$('voiceRecordStatus').textContent='وائس نوٹ 10 MB سے بڑا ہے؛ دوبارہ مختصر ریکارڈ کریں۔'}
+   else{recordedVoiceFile=new File([blob],'rogo-voice-note.'+(type.includes('ogg')?'ogg':'webm'),{type});$('chatAttachment').value='';$('voiceRecordStatus').textContent='وائس نوٹ تیار ہے؛ بھیجنے کے لیے پیغام بھیجیں دبائیں۔'}
+   voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;$('recordVoice').disabled=false;$('recordVoice').textContent='دوبارہ ریکارڈ کریں';
+  };
+  voiceRecorder.start();$('recordVoice').textContent='ریکارڈنگ روکیں';$('voiceRecordStatus').textContent='وائس نوٹ ریکارڈ ہو رہا ہے…';
+ }catch(e){console.error('Voice recording failed:',e);$('voiceRecordStatus').textContent='مائیکروفون کی اجازت نہیں ملی یا دستیاب نہیں۔';voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null}
+};
 $('send').onclick=async()=>{
  if(!room||!me||!peer)return;
- const text=$('body').value.trim(),file=$('chatAttachment').files?.[0]||null;
+ const text=$('body').value.trim(),file=$('chatAttachment').files?.[0]||recordedVoiceFile||null;
  if(!text&&!file){show('پیغام لکھیں یا فائل منتخب کریں۔');return}
  if(text.length>2000){show('پیغام 2000 حروف سے زیادہ نہیں ہو سکتا۔');return}
  if(file){
-  const allowed=['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','video/mp4','video/webm'];
+  const allowed=['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm'];
   if(!allowed.includes(file.type)||file.size<1||file.size>10*1024*1024){show('صرف منظور شدہ تصویر، PDF، آڈیو یا ویڈیو فائل 10 MB تک بھیج سکتے ہیں۔');return}
  }
  const activeRoom=room;$('send').disabled=true;$('chatAttachment').disabled=true;
@@ -249,7 +270,7 @@ $('send').onclick=async()=>{
    message.attachmentPath=path;message.attachmentName=safeName;message.attachmentType=file.type;message.attachmentSize=file.size;
   }
   await addDoc(collection(db,'chatRooms',activeRoom,'messages'),message);
-  if(room===activeRoom){$('body').value='';$('chatAttachment').value=''}
+  if(room===activeRoom){$('body').value='';$('chatAttachment').value='';recordedVoiceFile=null;$('voiceRecordStatus').textContent=''}
   show('پیغام بھیج دیا گیا۔');
  }catch(e){console.error('RoGo message send failed:',e);show('پیغام یا فائل نہیں بھیجی جا سکی؛ رابطہ اور اجازت چیک کریں۔')}
  finally{$('chatAttachment').disabled=false;$('send').disabled=!(room&&me&&peer)}
