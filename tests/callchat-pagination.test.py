@@ -98,6 +98,7 @@ checks = {
     "group roster does not fetch member profiles": "renderGroupRoster(data);currentMessages=[];" in chat,
     "group search is available in the UI": 'id="groupChatSearch"' in chat,
     "group search filters already-loaded groups without extra reads": "card.dataset.search=[data.name,...(data.memberUids||[])].join(' ').toLocaleLowerCase()" in chat and "groupChatSearch').addEventListener('input'" in chat,
+    "unanswered calls expire and stale incoming invitations are ignored": "callRingTimer=setTimeout" in chat and "Date.now()-createdAt>45000" in chat and "clearTimeout(callRingTimer)" in chat,
     "one-to-one audio and video call controls are present": 'id="startAudioCall"' in chat and 'id="startVideoCall"' in chat and 'id="endRogoCall"' in chat,
     "WebRTC uses secure browser media and peer connection APIs": "navigator.mediaDevices?.getUserMedia" in chat and "new RTCPeerConnection(rogoRtcConfig)" in chat and "window.isSecureContext" in chat,
     "call offers and answers use Firestore signaling": "createOffer()" in chat and "createAnswer()" in chat and "setRemoteDescription(new RTCSessionDescription(data.answer))" in chat and "callerCandidates" in chat and "receiverCandidates" in chat,
