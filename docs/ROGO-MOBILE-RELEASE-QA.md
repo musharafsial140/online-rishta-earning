@@ -48,13 +48,16 @@ This is a manual release checklist. Automated HTML checks can catch missing view
 ## RoGo Call & Chat
 - Verify Get Started appears first; the shared email/Gmail account gate must not appear on Call & Chat. Get Started opens phone signup, SMS verification must succeed before the profile form, and the app sections remain hidden until the profile is saved. Verify existing-user login. Account registration is phone-number based; no Gmail address or password is required for Call & Chat signup (the separate Business contact email remains optional).
 - Test message sending, bounded history loading, block/report controls, and conversation privacy using two accounts.
+- Test one-to-one audio and video calls using two physical Android phones on separate networks: permissions, ringing, accept, reject, 45-second unanswered expiry, two-way media, end-call cleanup, chat switching, block behavior, and app background/lock behavior. Record failures by carrier and browser; automated signaling/rules tests do not replace this test.
+- Current call transport uses STUN only. Until a TURN relay is configured and tested, calls may fail behind carrier-grade NAT, restrictive Wi-Fi, or firewall rules. Do not advertise calling as universally reliable.
+- Incoming call invitations are received only while the recipient has the relevant direct chat open. Background/closed-app incoming-call notifications via FCM are not implemented.
 - Verify long messages and narrow screens do not overflow.
 - Confirm the compact brand-credit footer appears at the bottom of the standalone Call & Chat page and remains visible when embedded in All-in-One; verify it reads: Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call & Chat.
 - Confirm the country selector displays the flag, calling code, and country name (for example, 🇵🇰 +92 Pakistan); Pakistan is the default.
 - Enter a Pakistani national-format number including its leading zero (for example, 03416994240) and confirm the app converts it to E.164 only when sending SMS.
 - After a successful SMS send, verify the resend control counts down for 30 seconds and the in-app OTP entry countdown runs for two minutes; expired code entry is cleared and disabled until a new code is requested.
 - Note: the two-minute cutoff is enforced by the app UI; Firebase controls the underlying SMS verification-code validity on its service.
-- Native audio/video calling and offline mesh are not active production features; do not present them as working.
+- Browser WebRTC audio/video calling is experimental and foreground-only; it is not yet production-ready. TURN relay, FCM background calls, and two-device QA are release blockers. Offline mesh is not implemented.
 
 ## Release gate
 Record device model, OS, browser version, account role, test date, and pass/fail for every scenario. Fix blocking issues before production. Keep PR #42 Draft and do not merge or deploy without the owner's explicit approval.
