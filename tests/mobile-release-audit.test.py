@@ -65,5 +65,31 @@ if "@media" not in styles:
 else:
     print("PASS: shared stylesheet includes responsive media queries")
 
+
+# Standalone PWA manifests must match each app's identity and entry point.
+import json
+manifest_checks = {
+    "Call & Chat": ("public/manifest-callchat.webmanifest", "RoGo Call & Chat", "/callchat.html", "#0759c7", "/icons/callchat.svg"),
+    "Video": ("public/manifest-video.webmanifest", "RoGo Video", "/video.html", None, "/icons/video.svg"),
+    "Earning": ("public/manifest-earning.webmanifest", "RoGo Earning", "/earning.html", None, "/icons/earning.svg"),
+    "Rishta": ("public/manifest-rishta.webmanifest", "RoGo Rishta", "/rishta.html", None, "/icons/rishta.svg"),
+}
+for app, (manifest_path, expected_name, expected_start, expected_theme, expected_icon) in manifest_checks.items():
+    data = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    page_name = app.lower().replace(" & ", "").replace(" ", "")
+    checks = {
+        "standalone app name": data.get("name") == expected_name,
+        "correct app entry point": data.get("start_url") == expected_start,
+        "standalone display mode": data.get("display") == "standalone",
+        "app-specific icon": any(icon.get("src") == expected_icon for icon in data.get("icons", [])),
+        "page links its own manifest": f'href="/manifest-{page_name}.webmanifest"' in PAGES[app].read_text(encoding="utf-8"),
+    }
+    if expected_theme:
+        checks["brand-matched theme color"] = data.get("theme_color") == expected_theme
+    for label, passed in checks.items():
+        print(("PASS" if passed else "FAIL") + f": {app} PWA — {label}")
+        if not passed:
+            failures.append(f"{app} PWA: {label}")
+
 if failures:
     raise SystemExit("RoGo mobile release audit failed: " + "; ".join(failures))
