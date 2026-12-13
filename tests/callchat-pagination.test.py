@@ -39,7 +39,7 @@ checks = {
     "group list reads are capped at 30": "where('memberUids','array-contains',me.uid),limit(30)" in chat,
     "direct message listeners ignore stale room snapshots and errors": "const activeRoom=room;unsub=onSnapshot(query(collection(db,'chatRooms',activeRoom,'messages')" in chat and "if(room!==activeRoom||roomType!=='direct')return;currentMessages=s.docs.map(d=>d.data())" in chat and "if(room!==activeRoom||roomType!=='direct')return;console.error('RoGo chat listener failed:'" in chat,
     "group message listeners ignore stale room snapshots and errors": "if(room!==id||roomType!=='group')return;currentMessages=snap.docs.map(d=>d.data())" in chat and "if(room!==id||roomType!=='group')return;console.error('Group messages failed:'" in chat,
-    "group message listener is capped at 100": "collection(db,'groupChats',room,'messages'),orderBy('createdAt'),limitToLast(100)" in chat,
+    "group message listener is capped at 100": "collection(db,'groupChats',id,'messages'),orderBy('createdAt'),limitToLast(100)" in chat,
     "group chat clearly rejects file attachments": "file&&roomType==='group'" in chat and "گروپ میں فی الحال صرف ٹیکسٹ پیغام" in chat,
     "group chat identifies each sender": "رکن: '+m.uid" in chat,
     "group conversation export identifies non-owner senders": "roomType==='group'?'رکن '+m.uid" in chat,
