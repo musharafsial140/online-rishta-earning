@@ -102,8 +102,8 @@ for label, passed in {
     "standalone install card exists": 'id="callchatInstallCard"' in callchat,
     "install button is wired to browser prompt": 'id="installStandaloneApp"' in callchat and "beforeinstallprompt" in callchat and "promptEvent.prompt()" in callchat,
     "embedded and already-installed modes hide install card": "if(embedded||installed){card.hidden=true;return}" in callchat,
-    "footer has no visible escaped newline prefix": r"\\n<footer" not in callchat,
-    "mobile QA list uses real line breaks": r"\\n- On Call & Chat" not in mobile_qa,
+    "footer has no visible escaped newline prefix": r"\n<footer" not in callchat,
+    "mobile QA list uses real line breaks": r"\n- On Call & Chat" not in mobile_qa,
 }.items():
     print(("PASS" if passed else "FAIL") + f": Call & Chat install — {label}")
     if not passed:
