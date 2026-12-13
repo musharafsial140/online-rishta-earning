@@ -28,7 +28,7 @@ Use a Trusted Web Activity (TWA) wrapper for the existing HTTPS PWA, rather than
 - Firebase Authentication preview domains may need explicit allowlisting; preview SMS success is not a substitute for production-domain testing.
 - The manual Android device QA matrix in ROGO-MOBILE-RELEASE-QA.md must be completed.
 - Real-money Earning deposits, wallet crediting, commissions and withdrawals are not production-ready. Do not represent these as enabled in a Play Store listing.
-- Native audio/video calling, offline mesh, video transcoding/CDN and other documented limitations must not be advertised as available features.
+- Experimental browser WebRTC calls use STUN only and are not production-reliable; TURN relay, FCM background-call notifications, and two-device QA remain incomplete. Native Android calling, offline mesh, video transcoding/CDN and other documented limitations must not be advertised as available features.
 
 ## Safety
 
