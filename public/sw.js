@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rogo-shell-v41';
+const CACHE_NAME = 'rogo-shell-v42';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -47,7 +47,13 @@ const APP_SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(async cache => {
+        // Cache shell files independently: one missing optional asset must not
+        // abort the entire service-worker install and leave the app on an old worker.
+        const results = await Promise.allSettled(APP_SHELL.map(path => cache.add(path)));
+        const failed = results.filter(result => result.status === 'rejected').length;
+        if (failed) console.warn('RoGo offline shell: ' + failed + ' asset(s) could not be cached.');
+      })
       .then(() => self.skipWaiting())
   );
 });
