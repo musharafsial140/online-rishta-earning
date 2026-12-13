@@ -54,6 +54,8 @@ checks = {
     "message composer shows live character count and grows with content": 'id="messageLength"' in chat and "function updateMessageLength()" in chat and "Math.min(field.scrollHeight,180)" in chat,
     "message length counter refreshes after send and chat close": "updateMessageLength()" in chat and "$('groupRosterList').replaceChildren()" in chat,
     "Enter sends chat message while Shift+Enter keeps newline": "event.key==='Enter'&&!event.shiftKey&&!event.isComposing" in chat and "$('send').click()" in chat,
+    "group roster has a copy-members action": 'id="copyGroupMembers"' in chat and "navigator.clipboard.writeText(ids.join('\\\\n'))" in chat,
+    "composer character counter has compact visual styling": "#messageLength{margin:2px 4px 10px" in chat,
     "group roster panel is present": 'id="groupRosterList"' in chat,
     "group roster uses existing member IDs and labels owner/current user": "function renderGroupRoster(data)" in chat and "uid===data.ownerUid?'گروپ مالک'" in chat and "uid===me?.uid?'آپ'" in chat,
     "group roster does not fetch member profiles": "renderGroupRoster(data);currentMessages=[];" in chat,
