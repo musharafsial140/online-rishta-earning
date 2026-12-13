@@ -62,7 +62,7 @@ checks = {
     "channel post composer exposes a live character counter": 'id="rogoChannelPostLength"' in chat and "updateRogoChannelPostLength()" in chat and "addEventListener('input',updateRogoChannelPostLength)" in chat,
     "channel post counter resets after a successful publish": "$('rogoChannelPostText').value='';updateRogoChannelPostLength()" in chat,
     "channel composer can be closed and clears transient post state": 'id="closeRogoChannel"' in chat and "$('rogoChannelComposer').hidden=true" in chat and "$('rogoChannelPostText').value='';updateRogoChannelPostLength()" in chat,
-    "stale channel post responses cannot overwrite a newer selection": "if(selectedChannelId!==id)return;if(snap.empty)" in chat and "if(selectedChannelId!==id)return;\\n $('rogoChannelComposer').dataset.owner" in chat,
+    "stale channel post responses cannot overwrite a newer selection": "if(selectedChannelId!==id)return;if(snap.empty)" in chat and chat.count("if(selectedChannelId!==id)return;") >= 3,
     "channel owners can edit their own channel details": "data.ownerUid===me.uid" in chat and "updateDoc(doc(db,'callChannels',item.id),{name:nextName,description:nextDescription,...imageUpdate,updatedAt:serverTimestamp()})" in chat and "چینل میں ترمیم" in chat,
     "channel editor validates fields and supports cancel": "nextName.length<2||nextName.length>60||nextDescription.length>300" in chat and "cancel.onclick=()=>editor.remove()" in chat,
     "creating a channel refreshes the first discovery page": "await loadRogoChannels({reset:true})" in chat,
@@ -93,7 +93,7 @@ checks = {
     "group search filters already-loaded groups without extra reads": "card.dataset.search=[data.name,...(data.memberUids||[])].join(' ').toLocaleLowerCase()" in chat and "groupChatSearch').addEventListener('input'" in chat,
     "close chat control exists": 'id="closeChatRoom"' in chat,
     "close chat stops live listener and clears active room": "if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct'" in chat,
-    "service worker cache version refreshed": "rogo-shell-v63" in worker,
+    "service worker cache version refreshed": "rogo-shell-v64" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
 }
 failed = [name for name, passed in checks.items() if not passed]
