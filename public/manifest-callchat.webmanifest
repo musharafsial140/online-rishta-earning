@@ -2,7 +2,7 @@
   "id": "/app-callchat",
   "name": "RoGo Call & Chat",
   "short_name": "CallChat",
-  "description": "RoGo Call & Chat — blue-themed messaging and community channels.",
+  "description": "RoGo Call & Chat — blue-themed messaging, community channels, and one-to-one audio/video calls.",
   "lang": "ur",
   "dir": "rtl",
   "start_url": "/callchat.html",
