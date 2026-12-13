@@ -108,7 +108,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <div class="card">
 <h3 data-ur="چینلز دریافت کریں" data-en="Discover channels">چینلز دریافت کریں</h3>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="rogoChannelSearch" type="search" maxlength="80" placeholder="چینل کا نام یا شناخت تلاش کریں" aria-label="چینل تلاش کریں"><button id="refreshRogoChannels" type="button" class="secondary" data-ur="چینلز تازہ کریں" data-en="Refresh channels">چینلز تازہ کریں</button></div><p id="rogoChannelSearchStatus" class="muted" role="status" aria-live="polite"></p><p id="rogoChannelNoResults" class="muted" hidden>کوئی چینل نہیں ملا۔ دوسرا نام یا شناخت تلاش کریں۔</p>
-<div id="rogoChannelList"><p data-ur="چینلز لوڈ ہو رہے ہیں…" data-en="Loading channels…">چینلز لوڈ ہو رہے ہیں…</p></div>
+<div id="rogoChannelList"><p data-ur="چینلز لوڈ ہو رہے ہیں…" data-en="Loading channels…">چینلز لوڈ ہو رہے ہیں…</p></div><button id="loadMoreRogoChannels" type="button" class="secondary" hidden>مزید چینلز دکھائیں</button><p id="rogoChannelPageStatus" class="muted" role="status" aria-live="polite"></p>
 </div>
 <div class="card" id="rogoChannelComposer" hidden>
 <h3 id="rogoChannelComposerTitle" data-ur="چینل پر نئی پوسٹ" data-en="New channel post">چینل پر نئی پوسٹ</h3>
@@ -133,16 +133,23 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <button id="addBusinessLabel" type="button">لیبل بنائیں</button><div id="businessLabels"></div>
 <p>پروڈکٹ تصاویر اور گفتگو کے ساتھ کسٹمر لیبل منسلک کرنے کا اگلا مرحلہ باقی ہے۔</p></section><section class="card" aria-labelledby="callchatTutorialTitle"><h2 id="callchatTutorialTitle">RoGo Call & Chat کی ویڈیوز</h2><p>اس ایپ کے استعمال، رپورٹ کرنے اور مدد حاصل کرنے کی ویڈیوز یہاں نظر آئیں گی۔</p><div class="help-guide-grid tutorial-video-grid" data-tutorial-scope="callchat"><p>ویڈیوز لوڈ ہو رہی ہیں…</p></div></section></main><script src="./country-codes.js"></script>
 <script type="module">
-import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,startAfter,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore(auth.app),storage=getStorage(auth.app),$=id=>document.getElementById(id);let me=null,peer=null,room=null,roomType='direct',unsub=null,currentMessages=[];
 function channelStatus(t){$('rogoChannelStatus').textContent=t}
 let selectedChannelId=null;
 function safeText(tag,value,cls=''){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value||'';return el}
-async function loadRogoChannels(){
- const list=$('rogoChannelList');list.replaceChildren();
+let rogoChannelCursor=null,rogoChannelHasMore=true,rogoChannelLoading=false,rogoChannelCount=0;
+async function loadRogoChannels({reset=false}={}){
+ if(rogoChannelLoading)return;
+ const list=$('rogoChannelList'),more=$('loadMoreRogoChannels');
+ if(reset){rogoChannelCursor=null;rogoChannelHasMore=true;rogoChannelCount=0;list.replaceChildren();more.hidden=true}
+ if(!rogoChannelHasMore){more.hidden=true;return}
+ rogoChannelLoading=true;more.disabled=true;more.textContent='لوڈ ہو رہا ہے…';
  try{
-  const snap=await getDocs(query(collection(db,'callChannels'),orderBy('createdAt','desc'),limit(40)));
-  if(snap.empty){list.append(safeText('p','ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔'));$('rogoChannelSearchStatus').textContent='ابھی کوئی چینل موجود نہیں۔';$('rogoChannelNoResults').hidden=true;return}
+  let channelQuery=query(collection(db,'callChannels'),orderBy('createdAt','desc'),limit(40));
+  if(rogoChannelCursor)channelQuery=query(collection(db,'callChannels'),orderBy('createdAt','desc'),startAfter(rogoChannelCursor),limit(40));
+  const snap=await getDocs(channelQuery);
+  if(snap.empty&&rogoChannelCount===0){list.append(safeText('p','ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔'));$('rogoChannelSearchStatus').textContent='ابھی کوئی چینل موجود نہیں۔';$('rogoChannelNoResults').hidden=true;rogoChannelHasMore=false;more.hidden=true;return}
   snap.forEach(item=>{
    const data=item.data(),card=document.createElement('article');card.className='card';card.style.margin='10px 0';card.dataset.search=[data.name,data.handle,data.description].join(' ').toLocaleLowerCase();
    card.append(safeText('h3',data.name||'RoGo Channel'));
@@ -152,19 +159,24 @@ async function loadRogoChannels(){
    const open=document.createElement('button');open.type='button';open.textContent='چینل دیکھیں';open.onclick=()=>openRogoChannel(item.id,data);actions.append(open);
    if(data.handle){const copyHandle=document.createElement('button');copyHandle.type='button';copyHandle.className='secondary';copyHandle.textContent='چینل شناخت کاپی کریں';copyHandle.onclick=async()=>{try{await navigator.clipboard.writeText('@'+data.handle);channelStatus('چینل کی شناخت کاپی ہوگئی۔')}catch(e){console.error('Channel handle copy failed:',e);channelStatus('شناخت کاپی نہیں ہو سکی؛ کلپ بورڈ اجازت چیک کریں۔')}};actions.append(copyHandle)}
    if(me&&data.ownerUid!==me.uid){const followRef=doc(db,'callChannels',item.id,'followers',me.uid),follow=document.createElement('button');follow.type='button';follow.textContent='فالو / اَن فالو';follow.setAttribute('aria-label','چینل فالو یا اَن فالو کریں');follow.onclick=async()=>{if(!me)return;follow.disabled=true;try{const existing=await getDoc(followRef);if(existing.exists()){await deleteDoc(followRef);channelStatus('چینل اَن فالو ہوگیا۔')}else{await setDoc(followRef,{uid:me.uid,createdAt:serverTimestamp()});channelStatus('چینل فالو ہوگیا۔')}}catch(e){console.error('Channel follow toggle failed:',e);channelStatus('فالو کی تبدیلی محفوظ نہیں ہو سکی۔')}finally{follow.disabled=false}};actions.append(follow)}
-   card.append(actions);list.append(card);
+   card.append(actions);list.append(card);rogoChannelCount++;
   });
+  if(!snap.empty)rogoChannelCursor=snap.docs[snap.docs.length-1];
+  rogoChannelHasMore=snap.size===40;more.hidden=!rogoChannelHasMore;more.disabled=false;more.textContent='مزید چینلز دکھائیں';
+  $('rogoChannelPageStatus').textContent='اب تک '+rogoChannelCount+' چینلز دکھائے گئے۔'+(rogoChannelHasMore?' مزید بھی دستیاب ہیں۔':' تمام دستیاب چینلز دکھا دیے گئے۔');
   filterRogoChannels();
- }catch(e){console.error('Channel list load failed:',e);list.textContent='چینلز لوڈ نہیں ہو سکے۔';$('rogoChannelNoResults').hidden=true}
+ }catch(e){console.error('Channel list load failed:',e);if(!rogoChannelCount)list.textContent='چینلز لوڈ نہیں ہو سکے۔';$('rogoChannelNoResults').hidden=true;more.hidden=rogoChannelCount===0;more.textContent='دوبارہ کوشش کریں'}
+ finally{rogoChannelLoading=false;more.disabled=false}
 }
+$('loadMoreRogoChannels').onclick=()=>loadRogoChannels();
 function filterRogoChannels(){
  const term=$('rogoChannelSearch').value.trim().toLocaleLowerCase(),cards=[...$('rogoChannelList').children];let visible=0;
  cards.forEach(card=>{const match=!term||(card.dataset.search||'').includes(term);card.hidden=!match;if(match)visible++});
- $('rogoChannelSearchStatus').textContent=term?visible+' چینل ملے۔':'تازہ ترین 40 چینلز دکھائے جا رہے ہیں۔';
+ $('rogoChannelSearchStatus').textContent=term?visible+' چینل ملے۔':'اب تک '+rogoChannelCount+' تازہ چینلز دکھائے جا رہے ہیں۔';
  $('rogoChannelNoResults').hidden=visible>0||cards.length===0;
 }
 $('rogoChannelSearch').addEventListener('input',filterRogoChannels);
-$('refreshRogoChannels').onclick=async()=>{const button=$('refreshRogoChannels');button.disabled=true;try{await loadRogoChannels();filterRogoChannels();channelStatus('چینلز کی فہرست تازہ ہوگئی۔')}finally{button.disabled=false}};
+$('refreshRogoChannels').onclick=async()=>{const button=$('refreshRogoChannels');button.disabled=true;try{await loadRogoChannels({reset:true});filterRogoChannels();channelStatus('چینلز کی فہرست تازہ ہوگئی۔')}finally{button.disabled=false}};
 async function openRogoChannel(id,data){
  selectedChannelId=id;$('rogoChannelComposer').hidden=false;$('rogoChannelComposerTitle').textContent=(data.name||'Channel')+' — پوسٹس';
  $('rogoChannelPosts').replaceChildren();
