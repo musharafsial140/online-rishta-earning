@@ -55,7 +55,7 @@ checks = {
     "channel discovery avoids one follower read per channel before user action": "حالت معلوم ہو رہی ہے" not in chat and "follow.onclick=async()=>{if(!me)return;follow.disabled=true;try{const existing=await getDoc(followRef)" in chat,
     "individual messages have accessible copy controls": "setAttribute('aria-label','پیغام کاپی کریں')" in chat,
     "channel follow control checks existing membership": "getDoc(followRef)" in chat,
-    "channel follow control supports unfollow": "deleteDoc(followRef)" in chat and "فالو ختم کریں" in chat,
+    "channel follow control supports unfollow": "if(existing.exists()){await deleteDoc(followRef)" in chat and "چینل اَن فالو ہوگیا۔" in chat,
     "channel discovery includes local name and handle search": "rogoChannelSearch" in chat and "card.dataset.search" in chat,
     "channel search filters rendered results without extra reads": "cards=[...$('rogoChannelList').children]" in chat and "card.hidden=!match" in chat,
     "report minimum matches Firestore rule": "wordCount<10" in chat and "کم از کم 10 الفاظ" in chat,
@@ -73,7 +73,7 @@ checks = {
     "group search filters already-loaded groups without extra reads": "card.dataset.search=[data.name,...(data.memberUids||[])].join(' ').toLocaleLowerCase()" in chat and "groupChatSearch').addEventListener('input'" in chat,
     "close chat control exists": 'id="closeChatRoom"' in chat,
     "close chat stops live listener and clears active room": "if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct'" in chat,
-    "service worker cache version refreshed": "rogo-shell-v55" in worker,
+    "service worker cache version refreshed": "rogo-shell-v57" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
 }
 failed = [name for name, passed in checks.items() if not passed]
