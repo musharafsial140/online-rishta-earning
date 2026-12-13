@@ -3,6 +3,7 @@ from pathlib import Path
 page = Path("public/callchat.html").read_text(encoding="utf-8")
 checks = {
     "country selector and search are present": 'id="phoneCountrySelect"' in page and 'id="phoneCountrySearch"' in page,
+    "country dropdown shows flags and dial codes without visible country names": "option.textContent=flag+' '+item.dialCode" in page and "option.setAttribute('aria-label',item.label)" in page,
     "SMS OTP input uses one-time-code autocomplete": 'id="phoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code"' in page,
     "SMS send and verify controls exist": 'id="sendPhoneCode"' in page and 'id="verifyPhoneCode"' in page,
     "Firebase phone auth uses reCAPTCHA": "new RecaptchaVerifier(auth,'recaptcha-container'" in page,
