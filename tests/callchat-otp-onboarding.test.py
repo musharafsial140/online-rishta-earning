@@ -27,7 +27,7 @@ checks = {
     "profile save requires verified phone or verified email": "if(!user||(!user.phoneNumber&&!user.emailVerified))" in page,
     "profile name is validated before save": "name.length<2||name.length>60" in page,
     "profile step is shown after OTP verification": "موبائل نمبر کی کامیابی سے تصدیق ہوگئی۔ پروفائل مکمل کریں۔" in page,
-    "resend SMS has a cooldown": "Date.now()+30000" in page,
+    "resend SMS has a working 30-second cooldown": "Date.now()+30000" in page and "resend.disabled=remaining>0" in page and "sendButton.onclick()" in page,
     "phone example preserves the leading zero": 'placeholder="03416994240"' in page,
     "national phone number drops its trunk zero only for E.164": ".replace(/^0+/, '')" in page and "return code+number" in page,
     "Pakistan is the default country flag and dial code": "options.find(item=>item.iso==='PK'&&item.dialCode==='+92')" in page,
