@@ -39,8 +39,11 @@
       choices.hidden = false;
       emailForm.hidden = false;
       phoneForm.hidden = true;
-      toggle.textContent = 'موبائل SIM سے اکاؤنٹ بنائیں';
-      if (hint) hint.textContent = 'Gmail / ای میل کا فارم کھلا ہے۔ اسی بٹن سے موبائل نمبر پر تبدیل کریں۔';
+      const lang = document.documentElement.lang === 'en' ? 'en' : 'ur';
+      toggle.textContent = lang === 'en' ? 'Switch to phone number' : 'موبائل نمبر سے اکاؤنٹ بنائیں';
+      if (hint) hint.textContent = lang === 'en'
+        ? 'The email form is open. Use this button to switch to phone number.'
+        : 'ای میل کا فارم کھلا ہے۔ اسی بٹن سے موبائل نمبر پر تبدیل کریں۔';
       if (status) status.textContent = '';
       choices.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, true);
