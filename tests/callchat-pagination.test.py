@@ -47,6 +47,7 @@ checks = {
     "channel post timeline displays timestamps and an empty state": "stamp.toLocaleString()" in chat and "اس چینل پر ابھی کوئی پوسٹ نہیں۔" in chat,
     "channel posts can be copied with clipboard error handling": "پوسٹ کاپی کریں" in chat and "navigator.clipboard.writeText(post.text||'')" in chat and "Channel post copy failed" in chat,
     "channel empty collection resets stale search status": "$('rogoChannelSearchStatus').textContent='ابھی کوئی چینل موجود نہیں۔'" in chat,
+    "channel handle can be copied for sharing": "چینل شناخت کاپی کریں" in chat and "navigator.clipboard.writeText('@'+data.handle)" in chat and "Channel handle copy failed" in chat,
     "channel discovery shows the newest 40 channels": "orderBy('createdAt','desc'),limit(40)" in chat,
     "channel timelines show the newest 30 posts": "orderBy('createdAt','desc'),limit(30)" in chat,
     "channel follow control checks existing membership": "getDoc(followRef)" in chat,
