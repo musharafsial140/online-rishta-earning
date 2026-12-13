@@ -1,6 +1,8 @@
 from pathlib import Path
 
 chat = Path("public/callchat.html").read_text(encoding="utf-8")
+storage = Path("storage.rules").read_text(encoding="utf-8")
+rules = Path("firestore.rules").read_text(encoding="utf-8")
 worker = Path("public/sw.js").read_text(encoding="utf-8")
 workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 
