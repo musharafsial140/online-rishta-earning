@@ -96,6 +96,7 @@ earning_welcome = Path("public/earning-welcome.html").read_text(encoding="utf-8"
 for label, passed in {
     "manifest is linked from the actual Earning start page": 'href="/manifest-earning.webmanifest"' in earning_welcome,
     "standalone install action exists on the Earning start page": 'id="installEarningWelcome"' in earning_welcome and "beforeinstallprompt" in earning_welcome,
+    "install controller is included in CI inline-module syntax checks": '<script type="module">(()=>{let installPrompt=null;' in earning_welcome,
     "install feedback is announced accessibly": 'id="earningWelcomeInstallStatus" role="status"' in earning_welcome,
 }.items():
     print(("PASS" if passed else "FAIL") + f": Earning welcome PWA — {label}")
