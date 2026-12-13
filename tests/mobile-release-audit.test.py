@@ -52,7 +52,7 @@ service_worker = Path("public/sw.js").read_text(encoding="utf-8")
 for label, passed in {
     "service-worker shell uses independent cache attempts": "Promise.allSettled(APP_SHELL.map(path => cache.add(path)))" in service_worker,
     "service-worker shell does not use all-or-nothing cache.addAll": "cache.addAll(APP_SHELL)" not in service_worker,
-    "service-worker cache version is explicit": "const CACHE_NAME = 'rogo-shell-v72';" in service_worker,
+    "service-worker cache version is explicit": "const CACHE_NAME = 'rogo-shell-v73';" in service_worker,
 }.items():
     print(("PASS" if passed else "FAIL") + f": offline reliability — {label}")
     if not passed:
