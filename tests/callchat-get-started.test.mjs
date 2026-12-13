@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const handlers = {};
+const handlers = [];
 const makeElement = (id) => ({
   id, hidden: false, textContent: '', dataset: {},
   scrollIntoView() { this.scrolled = true; }
@@ -17,30 +17,43 @@ const main = { children: [ids.callGetStarted, ids.callAuthChoices, ids.emailSign
 const document = {
   readyState: 'complete',
   documentElement: { dataset: {} },
-  addEventListener(type, handler, capture) { handlers[type] = { handler, capture }; },
+  addEventListener(type, handler, capture) { if (type === 'click') handlers.push({ handler, capture }); },
   querySelector(selector) { return selector === 'main.wrap' ? main : null; },
   getElementById(id) { return ids[id] || null; }
 };
 
 vm.runInNewContext(readFileSync('public/callchat-onboarding.js', 'utf8'), { document });
-assert.equal(typeof handlers.click?.handler, 'function', 'document click handler is installed');
-assert.equal(handlers.click.capture, true, 'handler captures mobile taps before other handlers');
+assert.equal(handlers.length, 2, 'welcome and method-switch capture handlers are installed');
+assert.ok(handlers.every(item => item.capture === true), 'handlers capture taps before other page handlers');
 
-let prevented = false;
-let stopped = false;
-handlers.click.handler({
-  target: { closest: selector => selector === '#callGetStartedButton' ? ids.callGetStartedButton : null },
-  preventDefault() { prevented = true; },
-  stopImmediatePropagation() { stopped = true; }
-});
+function tap(id) {
+  let prevented = false, stopped = false;
+  const event = {
+    target: { closest: selector => selector === '#' + id ? ids[id] : null },
+    preventDefault() { prevented = true; },
+    stopImmediatePropagation() { stopped = true; }
+  };
+  handlers.forEach(item => item.handler(event));
+  assert.equal(prevented, true, id + ' tap is handled');
+  assert.equal(stopped, true, id + ' tap prevents competing handlers');
+}
 
-assert.equal(prevented, true);
-assert.equal(stopped, true);
+tap('callGetStartedButton');
 assert.equal(ids.callGetStarted.hidden, true, 'welcome screen closes');
-assert.equal(ids.callAuthChoices.hidden, false, 'authentication choices open');
-assert.equal(ids.emailSignup.hidden, true, 'email form remains closed initially');
-assert.equal(ids.phoneSignup.hidden, true, 'phone form remains closed initially');
+assert.equal(ids.callAuthChoices.hidden, false, 'authentication switch opens');
+assert.equal(ids.emailSignup.hidden, false, 'email form opens by default');
+assert.equal(ids.phoneSignup.hidden, true, 'phone form starts closed');
 assert.equal(extra.hidden, true, 'other app sections remain locked');
+assert.equal(ids.toggleAuthMethod.textContent, 'موبائل SIM سے اکاؤنٹ بنائیں');
+assert.equal(ids.callAuthChoices.scrolled, true, 'authentication switch is brought into view');
+
+tap('toggleAuthMethod');
+assert.equal(ids.emailSignup.hidden, true, 'first switch closes email form');
+assert.equal(ids.phoneSignup.hidden, false, 'first switch opens phone form');
 assert.equal(ids.toggleAuthMethod.textContent, 'Gmail سے اکاؤنٹ بنائیں');
-assert.equal(ids.callAuthChoices.scrolled, true, 'choices are brought into view');
-console.log('PASS: Call & Chat Get Started tap opens authentication choices.');
+
+tap('toggleAuthMethod');
+assert.equal(ids.emailSignup.hidden, false, 'second switch reopens email form');
+assert.equal(ids.phoneSignup.hidden, true, 'second switch closes phone form');
+assert.equal(ids.toggleAuthMethod.textContent, 'موبائل SIM سے اکاؤنٹ بنائیں');
+console.log('PASS: Call & Chat starts on Gmail and one shared button switches to phone and back.');
