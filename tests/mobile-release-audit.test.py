@@ -91,6 +91,18 @@ for app, (manifest_path, expected_name, expected_start, expected_theme, expected
         if not passed:
             failures.append(f"{app} PWA: {label}")
 
+# Earning's manifest launches the welcome page, so that exact entry route must link the manifest and expose install guidance.
+earning_welcome = Path("public/earning-welcome.html").read_text(encoding="utf-8")
+for label, passed in {
+    "manifest is linked from the actual Earning start page": 'href="/manifest-earning.webmanifest"' in earning_welcome,
+    "standalone install action exists on the Earning start page": 'id="installEarningWelcome"' in earning_welcome and "beforeinstallprompt" in earning_welcome,
+    "install feedback is announced accessibly": 'id="earningWelcomeInstallStatus" role="status"' in earning_welcome,
+}.items():
+    print(("PASS" if passed else "FAIL") + f": Earning welcome PWA — {label}")
+    if not passed:
+        failures.append(f"Earning welcome PWA: {label}")
+
+
 # Standalone Call & Chat install affordance and rendered-source hygiene.
 callchat = Path("public/callchat.html").read_text(encoding="utf-8")
 mobile_qa = Path("docs/ROGO-MOBILE-RELEASE-QA.md").read_text(encoding="utf-8")
