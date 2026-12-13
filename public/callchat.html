@@ -237,7 +237,7 @@ async function openGroupChat(id,data){
   $('chatAttachment').disabled=true;$('recordVoice').disabled=true;
   $('block').disabled=true;$('unblock').disabled=true;$('report').disabled=true;
   $('send').disabled=false;
-  unsub=onSnapshot(query(collection(db,'groupChats',room,'messages'),orderBy('createdAt'),limitToLast(100)),snap=>{currentMessages=snap.docs.map(d=>d.data());renderMessageResults()},e=>{console.error('Group messages failed:',e);show('گروپ پیغامات لوڈ نہیں ہو سکے۔')});
+  unsub=onSnapshot(query(collection(db,'groupChats',id,'messages'),orderBy('createdAt'),limitToLast(100)),snap=>{if(room!==id||roomType!=='group')return;currentMessages=snap.docs.map(d=>d.data());renderMessageResults()},e=>{if(room!==id||roomType!=='group')return;console.error('Group messages failed:',e);show('گروپ پیغامات لوڈ نہیں ہو سکے۔')});
   show('گروپ چیٹ کھل گئی۔');
  }catch(e){console.error('Group open failed:',e);groupStatus('گروپ نہیں کھل سکا۔')}
 }
