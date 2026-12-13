@@ -63,13 +63,18 @@
       const showingEmail = !emailForm.hidden;
       emailForm.hidden = showingEmail;
       phoneForm.hidden = !showingEmail;
+      const lang = document.documentElement.lang === 'en' ? 'en' : 'ur';
       toggle.textContent = showingEmail
-        ? 'Gmail سے اکاؤنٹ بنائیں'
-        : 'موبائل SIM سے اکاؤنٹ بنائیں';
+        ? (lang === 'en' ? 'Switch to email' : 'ای میل سے اکاؤنٹ بنائیں')
+        : (lang === 'en' ? 'Switch to phone number' : 'موبائل نمبر سے اکاؤنٹ بنائیں');
       if (hint) {
         hint.textContent = showingEmail
-          ? 'موبائل نمبر کا فارم کھلا ہے۔ اسی بٹن سے Gmail پر تبدیل کریں۔'
-          : 'Gmail / ای میل کا فارم کھلا ہے۔ اسی بٹن سے موبائل نمبر پر تبدیل کریں۔';
+          ? (lang === 'en'
+            ? 'The phone number form is open. Use this button to switch to email.'
+            : 'موبائل نمبر کا فارم کھلا ہے۔ اسی بٹن سے ای میل پر تبدیل کریں۔')
+          : (lang === 'en'
+            ? 'The email form is open. Use this button to switch to phone number.'
+            : 'ای میل کا فارم کھلا ہے۔ اسی بٹن سے موبائل نمبر پر تبدیل کریں۔');
       }
       choices.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, true);
