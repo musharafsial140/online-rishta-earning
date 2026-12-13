@@ -3,6 +3,35 @@ service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com' && request.auth.token.get('email_verified', false) == true; }
+    match /chatAttachments/{roomId}/{uid}/{fileName} {
+      function roomData() {
+        return firestore.get(/databases/(default)/documents/chatRooms/$(roomId)).data;
+      }
+      function roomExists() {
+        return firestore.exists(/databases/(default)/documents/chatRooms/$(roomId));
+      }
+      function approved(uidValue) {
+        return (firestore.exists(/databases/(default)/documents/callProfiles/$(uidValue))
+            && firestore.get(/databases/(default)/documents/callProfiles/$(uidValue)).data.status == 'active')
+          || (firestore.exists(/databases/(default)/documents/profiles/$(uidValue))
+            && firestore.get(/databases/(default)/documents/profiles/$(uidValue)).data.status == 'approved');
+      }
+      function allowedMember() {
+        return signedIn() && roomExists()
+          && request.auth.uid in roomData().participants
+          && roomData().participants.size() == 2
+          && approved(roomData().participants[0]) && approved(roomData().participants[1])
+          && !firestore.exists(/databases/(default)/documents/userBlocks/$(roomData().participants[0] + '_' + roomData().participants[1]))
+          && !firestore.exists(/databases/(default)/documents/userBlocks/$(roomData().participants[1] + '_' + roomData().participants[0]));
+      }
+      allow create: if signedIn() && request.auth.uid == uid && allowedMember()
+        && uid in roomData().participants
+        && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','video/mp4','video/webm'];
+      allow read: if allowedMember();
+      allow update: if false;
+      allow delete: if signedIn() && request.auth.uid == uid && allowedMember();
+    }
     match /videoUploads/{postId}/{fileName} {
       function postExists() {
         return firestore.exists(/databases/(default)/documents/videoPosts/$(postId));
