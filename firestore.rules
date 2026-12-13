@@ -775,7 +775,7 @@ service cloud.firestore {
  }
 })
               && request.resource.data.attachmentName is string && request.resource.data.attachmentName.size() > 0 && request.resource.data.attachmentName.size() <= 100
-              && request.resource.data.attachmentType in ['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','video/mp4','video/webm']
+              && request.resource.data.attachmentType in ['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']
               && request.resource.data.attachmentSize is int && request.resource.data.attachmentSize > 0 && request.resource.data.attachmentSize <= 10 * 1024 * 1024));
         allow update, delete: if false;
       }
