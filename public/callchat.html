@@ -98,6 +98,8 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <h3 data-ur="نیا چینل بنائیں" data-en="Create a channel">نیا چینل بنائیں</h3>
 <label for="rogoChannelName" data-ur="چینل کا نام" data-en="Channel name">چینل کا نام</label>
 <input id="rogoChannelName" maxlength="60" placeholder="چینل کا نام">
+<label for="rogoChannelImage" data-ur="چینل کی تصویر (اختیاری، زیادہ سے زیادہ 2 MB)" data-en="Channel image (optional, max 2 MB)">چینل کی تصویر (اختیاری، زیادہ سے زیادہ 2 MB)</label>
+<input id="rogoChannelImage" type="file" accept="image/jpeg,image/png,image/webp">
 <label for="rogoChannelHandle" data-ur="چینل شناخت (مثلاً روگو_اپڈیٹس)" data-en="Channel handle (e.g. rogo_updates)">چینل شناخت</label>
 <input id="rogoChannelHandle" maxlength="30" placeholder="rogo_updates" dir="ltr">
 <label for="rogoChannelDescription" data-ur="تعارف (اختیاری)" data-en="Description (optional)">تعارف (اختیاری)</label>
@@ -154,6 +156,7 @@ async function loadRogoChannels({reset=false}={}){
   if(snap.empty&&rogoChannelCount===0){list.append(safeText('p','ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔'));$('rogoChannelSearchStatus').textContent='ابھی کوئی چینل موجود نہیں۔';$('rogoChannelNoResults').hidden=true;rogoChannelHasMore=false;more.hidden=true;return}
   snap.forEach(item=>{
    const data=item.data(),card=document.createElement('article');card.className='card';card.style.margin='10px 0';card.dataset.search=[data.name,data.handle,data.description].join(' ').toLocaleLowerCase();
+   if(data.imageUrl){const avatar=document.createElement('img');avatar.src=data.imageUrl;avatar.alt=(data.name||'')+' چینل کی تصویر';avatar.loading='lazy';avatar.decoding='async';avatar.style.cssText='width:64px;height:64px;object-fit:cover;border-radius:16px';card.append(avatar)}
    card.append(safeText('h3',data.name||'RoGo Channel'));
    if(data.handle)card.append(safeText('p','@'+data.handle,'muted'));
    if(data.description){const descriptionNode=safeText('p',data.description);descriptionNode.dataset.channelDescription='true';card.append(descriptionNode)}
@@ -192,7 +195,7 @@ $('rogoCreateChannel').onclick=async()=>{
  const name=$('rogoChannelName').value.trim(),handle=$('rogoChannelHandle').value.trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,''),description=$('rogoChannelDescription').value.trim();
  if(name.length<2||name.length>60||handle.length<3||handle.length>30){channelStatus('چینل کا نام 2 سے 60 اور شناخت 3 سے 30 حروف کی ہونی چاہیے۔');return}
  $('rogoCreateChannel').disabled=true;
- try{await setDoc(doc(db,'callChannels',handle),{ownerUid:me.uid,name,handle,description,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});$('rogoChannelName').value='';$('rogoChannelHandle').value='';$('rogoChannelDescription').value='';channelStatus('چینل کامیابی سے بن گیا۔');await loadRogoChannels({reset:true})}
+ try{const channelRef=doc(db,'callChannels',handle);const selectedImage=$('rogoChannelImage').files[0];if(selectedImage&&(!['image/jpeg','image/png','image/webp'].includes(selectedImage.type)||selectedImage.size===0||selectedImage.size>2*1024*1024)){channelStatus('تصویر JPG، PNG یا WebP ہو اور 2 MB سے کم ہو۔');return}await setDoc(channelRef,{ownerUid:me.uid,name,handle,description,imagePath:'',imageUrl:'',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});if(selectedImage){try{const imagePath='rogoChannelImages/'+me.uid+'/'+handle;const imageRef=storageRef(storage,imagePath);await uploadBytes(imageRef,selectedImage,{contentType:selectedImage.type});const imageUrl=await getDownloadURL(imageRef);await updateDoc(channelRef,{imagePath,imageUrl,updatedAt:serverTimestamp()})}catch(imageError){console.error('Channel image upload failed:',imageError);channelStatus('چینل بن گیا، مگر تصویر اپ لوڈ نہیں ہوئی۔ آپ چینل بعد میں تصویر کے بغیر استعمال کر سکتے ہیں۔')}}$('rogoChannelName').value='';$('rogoChannelHandle').value='';$('rogoChannelDescription').value='';$('rogoChannelImage').value='';if(!selectedImage)channelStatus('چینل کامیابی سے بن گیا۔');await loadRogoChannels({reset:true})}
  catch(e){console.error('Channel create failed:',e);channelStatus('چینل نہیں بن سکا؛ شناخت پہلے سے استعمال ہو سکتی ہے یا اجازت درکار ہے۔')}
  finally{$('rogoCreateChannel').disabled=false}
 };
