@@ -29,6 +29,22 @@ checks = {
     "compact brand credit footer appears at the bottom": 'class="rogo-brand-footer"' in page and "Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat" in page,
     "embedded Call & Chat keeps its brand footer": "document.querySelector('footer')?.remove()" not in page,
 }
+
+# Validate the actual global country-code data used by the dropdown.
+import json
+import re
+country_source = Path("public/country-codes.js").read_text(encoding="utf-8")
+match = re.search(r"window\\.ROGO_COUNTRY_CODES\\s*=\\s*(\\[.*\\]);?", country_source)
+if not match:
+    raise SystemExit("Country-code dataset is missing or malformed")
+countries = json.loads(match.group(1))
+checks.update({
+    "global country list contains at least 200 entries": len(countries) >= 200,
+    "Pakistan country data includes +92": any(row.get("iso") == "PK" and "+92" in row.get("codes", []) for row in countries),
+    "country ISO codes are unique": len({row.get("iso") for row in countries}) == len(countries),
+    "every country has a name, ISO code, and dial code": all(row.get("name") and re.fullmatch(r"[A-Z]{2}", row.get("iso", "")) and row.get("codes") and all(re.fullmatch(r"\\+[1-9][0-9]{0,5}", code) for code in row["codes"]) for row in countries),
+})
+
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + ": " + name)
