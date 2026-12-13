@@ -177,6 +177,8 @@ try {
     createdAt: serverTimestamp(), updatedAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(doc(callerTwo, 'groupChats/family-group')));
+  await assertSucceeds(updateDoc(groupRoom, { name: 'Updated Family Group', updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(callerTwo, 'groupChats/family-group'), { name: 'Hijacked Group Name', updatedAt: serverTimestamp() }));
   await assertFails(getDoc(doc(callerOutsider, 'groupChats/family-group')));
   const groupMessage = doc(callerOne, 'groupChats/family-group/messages/hello');
   await assertSucceeds(setDoc(groupMessage, {
