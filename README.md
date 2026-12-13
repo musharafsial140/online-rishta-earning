@@ -13,8 +13,8 @@ RoGo is a multi-service web app/PWA with four connected areas: Rishta, Earning, 
   - Referral attribution is not a commission system. Team bonuses and commission rates are not implemented or promised. Deposit receipt handling and wallet crediting are not production-ready. Withdrawal requests remain disabled.
 - **RoGo Video:** direct MP4/WebM uploads (up to 250 MB), browser-readable source metadata checks up to Full HD 1080p, upload progress, private pending moderation, approved playback/download, creator channels, subscriptions, Shorts/Long Video selection, likes, comments, and a paginated feed.
   - Server-side transcoding, adaptive bitrate/HLS, CDN processing, 4K, creator monetization, and advanced analytics are not implemented. Codec/device compatibility still requires real-device testing.
-- **RoGo Call & Chat:** browser-based messaging and safety/reporting controls, plus an onboarding guide and online/experimental-offline mode selector.
-  - Native Android calling, real audio/video calls, and offline Mesh transport are not implemented for production. Selecting a mode does not change the phone's Wi-Fi/mobile-data setting.
+- **RoGo Call & Chat:** browser-based messaging, safety/reporting controls, phone OTP onboarding, and experimental one-to-one WebRTC audio/video calling while both people keep the direct chat open.
+  - Calling currently uses a public STUN server only. TURN relay service, real two-device/network QA, background incoming-call notifications (FCM), and native Android calling integration are not complete. Calls may fail on restrictive mobile/carrier networks. Offline Mesh transport is not implemented; selecting an online/experimental-offline mode does not change the phone's Wi-Fi/mobile-data setting.
 - **All-in-One/PWA:** central dashboard, separate service entry pages, install manifests, and an offline app shell. Offline shell support does not mean all app services work without internet.
 
 ## Development and preview
