@@ -8,7 +8,7 @@ service firebase.storage {
       function channelData() { return firestore.get(/databases/(default)/documents/callChannels/$(channelId)).data; }
       allow create: if signedIn() && request.auth.uid == uid && channelExists()
         && channelData().ownerUid == uid && channelData().handle == channelId
-        && channelData().imagePath == '' && channelData().imageUrl == ''
+        && channelData().get('imagePath','') == '' && channelData().get('imageUrl','') == ''
         && request.resource.size > 0 && request.resource.size <= 2 * 1024 * 1024
         && request.resource.contentType in ['image/jpeg','image/png','image/webp'];
       allow read: if signedIn() && channelExists();
