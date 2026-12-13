@@ -142,7 +142,7 @@ async function loadRogoChannels(){
  const list=$('rogoChannelList');list.replaceChildren();
  try{
   const snap=await getDocs(query(collection(db,'callChannels'),orderBy('createdAt','desc'),limit(40)));
-  if(snap.empty){list.append(safeText('p','ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔'));return}
+  if(snap.empty){list.append(safeText('p','ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔'));$('rogoChannelSearchStatus').textContent='ابھی کوئی چینل موجود نہیں۔';$('rogoChannelNoResults').hidden=true;return}
   snap.forEach(item=>{
    const data=item.data(),card=document.createElement('article');card.className='card';card.style.margin='10px 0';card.dataset.search=[data.name,data.handle,data.description].join(' ').toLocaleLowerCase();
    card.append(safeText('h3',data.name||'RoGo Channel'));
@@ -167,7 +167,7 @@ $('refreshRogoChannels').onclick=async()=>{const button=$('refreshRogoChannels')
 async function openRogoChannel(id,data){
  selectedChannelId=id;$('rogoChannelComposer').hidden=false;$('rogoChannelComposerTitle').textContent=(data.name||'Channel')+' — پوسٹس';
  $('rogoChannelPosts').replaceChildren();
- try{const snap=await getDocs(query(collection(db,'callChannels',id,'posts'),orderBy('createdAt','desc'),limit(30)));if(snap.empty)$('rogoChannelPosts').append(safeText('p','اس چینل پر ابھی کوئی پوسٹ نہیں۔','muted'));snap.forEach(p=>{const data=p.data(),article=safeText('article',data.text||'','bubble'),stamp=data.createdAt?.toDate?.();if(stamp)article.append(safeText('small',stamp.toLocaleString(),'muted'));$('rogoChannelPosts').append(article)})}catch(e){console.error(e);$('rogoChannelPosts').textContent='پوسٹس لوڈ نہیں ہو سکیں۔'}
+ try{const snap=await getDocs(query(collection(db,'callChannels',id,'posts'),orderBy('createdAt','desc'),limit(30)));if(snap.empty)$('rogoChannelPosts').append(safeText('p','اس چینل پر ابھی کوئی پوسٹ نہیں۔','muted'));snap.forEach(p=>{const post=p.data(),article=document.createElement('article');article.className='bubble';article.append(safeText('p',post.text||''));const stamp=post.createdAt?.toDate?.();article.append(safeText('small',(post.ownerUid===data.ownerUid?'چینل ایڈمن':'رکن')+' · '+(stamp?stamp.toLocaleString():'وقت دستیاب نہیں'),'muted'));const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='پوسٹ کاپی کریں';copy.onclick=async()=>{try{await navigator.clipboard.writeText(post.text||'');channelStatus('پوسٹ کاپی ہوگئی۔')}catch(e){console.error('Channel post copy failed:',e);channelStatus('پوسٹ کاپی نہیں ہو سکی؛ کلپ بورڈ اجازت چیک کریں۔')}};article.append(copy);$('rogoChannelPosts').append(article)})}catch(e){console.error(e);$('rogoChannelPosts').textContent='پوسٹس لوڈ نہیں ہو سکیں۔'}
  $('rogoChannelComposer').dataset.owner=data.ownerUid||'';
  $('rogoPublishChannelPost').hidden=!me||data.ownerUid!==me.uid;
 }
