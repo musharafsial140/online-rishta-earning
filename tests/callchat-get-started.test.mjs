@@ -50,7 +50,7 @@ assert.equal(ids.callAuthChoices.scrolled, true, 'authentication switch is broug
 tap('toggleAuthMethod');
 assert.equal(ids.emailSignup.hidden, true, 'first switch closes email form');
 assert.equal(ids.phoneSignup.hidden, false, 'first switch opens phone form');
-assert.equal(ids.toggleAuthMethod.textContent, 'Gmail سے اکاؤنٹ بنائیں');
+assert.equal(ids.toggleAuthMethod.textContent, 'ای میل سے اکاؤنٹ بنائیں');
 
 tap('toggleAuthMethod');
 assert.equal(ids.emailSignup.hidden, false, 'second switch reopens email form');
