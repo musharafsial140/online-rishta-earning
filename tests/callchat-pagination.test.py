@@ -42,7 +42,7 @@ checks = {
     "channel discovery includes local name and handle search": "rogoChannelSearch" in chat and "card.dataset.search" in chat,
     "channel search filters rendered results without extra reads": "cards=[...$('rogoChannelList').children]" in chat and "card.hidden=!match" in chat,
     "report minimum matches Firestore rule": "wordCount<10" in chat and "کم از کم 10 الفاظ" in chat,
-    "send button remains disabled after sign-out or block during a pending send": "finally{$('send').disabled=!(room&&me&&peer)}" in chat,
+    "send button remains disabled after sign-out or block during a pending send": "finally{$('send').disabled=!(room&&me&&(roomType==='group'||peer))}" in chat,
 
     "service worker cache version refreshed": "rogo-shell-v44" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
