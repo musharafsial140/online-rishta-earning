@@ -542,8 +542,6 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
-      }
-    }
     match /userBlocks/{blockId} {
       allow create: if signedIn() && request.resource.data.keys().hasOnly(['owner','blocked','createdAt']) && request.resource.data.owner==request.auth.uid && request.resource.data.blocked is string && request.resource.data.blocked!=request.auth.uid && request.resource.data.createdAt is timestamp && blockId == request.auth.uid + '_' + request.resource.data.blocked;
       allow read: if signedIn() && resource.data.owner==request.auth.uid;
