@@ -276,10 +276,10 @@ $('exportConversation').onclick=()=>{
  a.href=url;a.download='rogo-chat-'+new Date().toISOString().slice(0,10)+'.txt';a.click();URL.revokeObjectURL(url);show('گفتگو کی موجودہ فہرست ٹیکسٹ فائل میں محفوظ کر دی گئی۔');
 };
 async function draw(m){
- const n=document.createElement('div');n.className='bubble'+(m.uid===me.uid?' mine':'');
- if(roomType==='group')n.append(safeText('small',m.uid===me.uid?'آپ':'رکن: '+m.uid,'muted'));
+ const mine=m.uid===me?.uid,n=document.createElement('div');n.className='bubble'+(mine?' mine':'');
+ n.append(safeText('small',mine?'آپ':(roomType==='group'?'رکن: '+m.uid:'دوسرا صارف'),'muted'));
  $('messages').append(n);
- if(m.text)n.append(safeText('p',m.text));
+ if(m.text){n.append(safeText('p',m.text));const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='پیغام کاپی کریں';copy.setAttribute('aria-label','پیغام کاپی کریں');copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);show('پیغام کاپی ہوگیا۔')}catch(e){console.error('Single message copy failed:',e);show('پیغام کاپی نہیں ہو سکا؛ کلپ بورڈ اجازت چیک کریں۔')}};n.append(copy)}
  if(m.attachmentPath){
   const label=safeText('p','درج شد: '+(m.attachmentName||'فائل'));
   n.append(label);
