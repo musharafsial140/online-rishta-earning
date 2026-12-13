@@ -112,7 +112,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 </div>
 <div class="card" id="rogoChannelComposer" hidden>
 <h3 id="rogoChannelComposerTitle" data-ur="چینل پر نئی پوسٹ" data-en="New channel post">چینل پر نئی پوسٹ</h3>
-<textarea id="rogoChannelPostText" rows="3" maxlength="5000" placeholder="اپنی پوسٹ لکھیں"></textarea>
+<textarea id="rogoChannelPostText" rows="3" maxlength="5000" placeholder="اپنی پوسٹ لکھیں" aria-describedby="rogoChannelPostLength"></textarea><p id="rogoChannelPostLength" class="muted" aria-live="polite">0 / 5000</p>
 <button id="rogoPublishChannelPost" type="button" data-ur="پوسٹ شائع کریں" data-en="Publish post">پوسٹ شائع کریں</button>
 <div id="rogoChannelPosts"></div>
 </div>
@@ -136,6 +136,8 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,startAfter,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore(auth.app),storage=getStorage(auth.app),$=id=>document.getElementById(id);let me=null,peer=null,room=null,roomType='direct',unsub=null,currentMessages=[];
 function channelStatus(t){$('rogoChannelStatus').textContent=t}
+function updateRogoChannelPostLength(){$('rogoChannelPostLength').textContent=$('rogoChannelPostText').value.length+' / 5000'}
+$('rogoChannelPostText').addEventListener('input',updateRogoChannelPostLength);
 let selectedChannelId=null;
 function safeText(tag,value,cls=''){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value||'';return el}
 let rogoChannelCursor=null,rogoChannelHasMore=true,rogoChannelLoading=false,rogoChannelCount=0;
@@ -198,7 +200,7 @@ $('rogoPublishChannelPost').onclick=async()=>{
  if(!me||!selectedChannelId||$('rogoChannelComposer').dataset.owner!==me.uid)return;
  const value=$('rogoChannelPostText').value.trim();if(!value||value.length>5000){channelStatus('پوسٹ 1 سے 5000 حروف کے درمیان لکھیں۔');return}
  $('rogoPublishChannelPost').disabled=true;
- try{await addDoc(collection(db,'callChannels',selectedChannelId,'posts'),{ownerUid:me.uid,text:value,createdAt:serverTimestamp()});$('rogoChannelPostText').value='';await openRogoChannel(selectedChannelId,{name:$('rogoChannelComposerTitle').textContent,ownerUid:me.uid})}
+ try{await addDoc(collection(db,'callChannels',selectedChannelId,'posts'),{ownerUid:me.uid,text:value,createdAt:serverTimestamp()});$('rogoChannelPostText').value='';updateRogoChannelPostLength();await openRogoChannel(selectedChannelId,{name:$('rogoChannelComposerTitle').textContent,ownerUid:me.uid})}
  catch(e){console.error('Channel post failed:',e);channelStatus('پوسٹ شائع نہیں ہو سکی۔')}
  finally{$('rogoPublishChannelPost').disabled=false}
 };
