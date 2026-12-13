@@ -172,7 +172,7 @@ for label, passed in {
     "Get Started controller uses document-level capture for mobile taps": "addEventListener('click'" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8") and "}, true);" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8"),
     "Get Started exposes an accessible status message": 'id="callGetStartedStatus" role="status"' in callchat,
     "app sections unlock only after profile readiness": "rogo-call-profile-ready" in callchat and "__rogoCallProfileReady" in callchat,
-    "country labels use validated name data, not undefined": "typeof country.name!=='string'" in callchat and "item.label.replace" in callchat,
+    "country labels use validated name data, not undefined": "typeof country.name!=='string'" in callchat and "item.name+' '+item.dialCode" in callchat,
     "standalone install button is visibly available": 'id="installStandaloneApp"' in callchat and 'id="callchatInstallCard"' in callchat,
 }.items():
     print(("PASS" if passed else "FAIL") + f": Call & Chat onboarding — {label}")
