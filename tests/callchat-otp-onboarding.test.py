@@ -1,7 +1,9 @@
 from pathlib import Path
 
 page = Path("public/callchat.html").read_text(encoding="utf-8")
+phone_signup = page.split('<section class="card" id="phoneSignup"', 1)[1].split("</section>", 1)[0]
 checks = {
+    "Call & Chat account signup does not ask for Gmail or password": 'type="email"' not in phone_signup and 'type="password"' not in phone_signup,
     "country selector and search are present": 'id="phoneCountrySelect"' in page and 'id="phoneCountrySearch"' in page,
     "country dropdown shows flags dial codes and country names": "option.textContent=flag+' '+item.dialCode+' '+item.name" in page and "option.setAttribute('aria-label',item.label)" in page,
     "SMS OTP input uses one-time-code autocomplete": 'id="phoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code"' in page,
