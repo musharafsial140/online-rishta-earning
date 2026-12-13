@@ -3,6 +3,18 @@ service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.get('email', '') == 'creationsm786@gmail.com' && request.auth.token.get('email_verified', false) == true; }
+    match /rogoChannelImages/{uid}/{channelId} {
+      function channelExists() { return firestore.exists(/databases/(default)/documents/callChannels/$(channelId)); }
+      function channelData() { return firestore.get(/databases/(default)/documents/callChannels/$(channelId)).data; }
+      allow create: if signedIn() && request.auth.uid == uid && channelExists()
+        && channelData().ownerUid == uid && channelData().handle == channelId
+        && channelData().imagePath == '' && channelData().imageUrl == ''
+        && request.resource.size > 0 && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg','image/png','image/webp'];
+      allow read: if signedIn() && channelExists();
+      allow update: if false;
+      allow delete: if signedIn() && request.auth.uid == uid && channelExists() && channelData().ownerUid == uid;
+    }
     match /chatAttachments/{roomId}/{uid}/{fileName} {
       function roomData() {
         return firestore.get(/databases/(default)/documents/chatRooms/$(roomId)).data;
