@@ -329,7 +329,7 @@ function renderPhoneCountries(filter=''){
     }
   }
   countrySelect.replaceChildren();
-  for(const item of options){const option=document.createElement('option');option.value=item.value;const flag=String.fromCodePoint(...item.iso.toUpperCase().split('').map(char=>127397+char.charCodeAt(0)));option.textContent=flag+' '+item.dialCode;option.setAttribute('aria-label',item.label);option.title=item.label;countrySelect.append(option)}
+  for(const item of options){const option=document.createElement('option');option.value=item.value;const flag=String.fromCodePoint(...item.iso.toUpperCase().split('').map(char=>127397+char.charCodeAt(0)));option.textContent=flag+' '+item.dialCode+' '+item.name;option.setAttribute('aria-label',item.label);option.title=item.label;countrySelect.append(option)}
   const pakistan=options.find(item=>item.iso==='PK'&&item.dialCode==='+92');
   const restored=options.find(item=>item.value===previous);
   const selected=restored||pakistan||options[0];
