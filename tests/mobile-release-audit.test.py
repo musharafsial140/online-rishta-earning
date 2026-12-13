@@ -52,7 +52,7 @@ service_worker = Path("public/sw.js").read_text(encoding="utf-8")
 for label, passed in {
     "service-worker shell uses independent cache attempts": "Promise.allSettled(APP_SHELL.map(path => cache.add(path)))" in service_worker,
     "service-worker shell does not use all-or-nothing cache.addAll": "cache.addAll(APP_SHELL)" not in service_worker,
-    "service-worker cache version is explicit": "const CACHE_NAME = 'rogo-shell-v71';" in service_worker,
+    "service-worker cache version is explicit": "const CACHE_NAME = 'rogo-shell-v72';" in service_worker,
 }.items():
     print(("PASS" if passed else "FAIL") + f": offline reliability — {label}")
     if not passed:
@@ -70,9 +70,9 @@ else:
 import json
 manifest_checks = {
     "Call & Chat": ("public/manifest-callchat.webmanifest", "RoGo Call & Chat", "/callchat.html", "#0759c7", "/icons/callchat.svg"),
-    "Video": ("public/manifest-video.webmanifest", "RoGo Video", "/video.html", None, "/icons/video.svg"),
-    "Earning": ("public/manifest-earning.webmanifest", "RoGo Earning", "/earning-welcome.html", None, "/icons/earning.svg"),
-    "Rishta": ("public/manifest-rishta.webmanifest", "RoGo Rishta", "/rishta.html", None, "/icons/rishta.svg"),
+    "Video": ("public/manifest-video.webmanifest", "RoGo Video", "/video.html", "#1769aa", "/icons/video.svg"),
+    "Earning": ("public/manifest-earning.webmanifest", "RoGo Earning", "/earning-welcome.html", "#c58a12", "/icons/earning.svg"),
+    "Rishta": ("public/manifest-rishta.webmanifest", "RoGo Rishta", "/rishta.html", "#e91e63", "/icons/rishta.svg"),
 }
 for app, (manifest_path, expected_name, expected_start, expected_theme, expected_icon) in manifest_checks.items():
     data = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
