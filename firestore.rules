@@ -586,7 +586,7 @@ service cloud.firestore {
           && request.resource.data.offer.sdp.size() <= 12000
           && request.resource.data.createdAt is timestamp
           && request.resource.data.updatedAt is timestamp;
-        allow read: if callRoomMember() && callParticipant(resource.data);
+        allow read: if callRoomMember();
         allow update: if callRoomMember()
           && callParticipant(resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','answer','updatedAt'])
@@ -615,7 +615,7 @@ service cloud.firestore {
           function callData() {
             return get(/databases/$(database)/documents/chatRooms/$(roomId)/calls/$(callId)).data;
           }
-          allow read: if callRoomMember() && callParticipant(callData());
+          allow read: if callRoomMember();
           allow create: if callRoomMember()
             && request.auth.uid == callData().callerUid
             && request.resource.data.keys().hasAll(['uid','candidate','sdpMid','sdpMLineIndex','createdAt'])
@@ -636,7 +636,7 @@ service cloud.firestore {
           function callData() {
             return get(/databases/$(database)/documents/chatRooms/$(roomId)/calls/$(callId)).data;
           }
-          allow read: if callRoomMember() && callParticipant(callData());
+          allow read: if callRoomMember();
           allow create: if callRoomMember()
             && request.auth.uid == callData().receiverUid
             && request.resource.data.keys().hasAll(['uid','candidate','sdpMid','sdpMLineIndex','createdAt'])
