@@ -52,6 +52,8 @@ checks = {
     "channel handle can be copied for sharing": "چینل شناخت کاپی کریں" in chat and "navigator.clipboard.writeText('@'+data.handle)" in chat and "Channel handle copy failed" in chat,
     "channel discovery shows the newest 40 channels": "orderBy('createdAt','desc'),limit(40)" in chat,
     "channel timelines show the newest 30 posts": "orderBy('createdAt','desc'),limit(30)" in chat,
+    "channel discovery avoids one follower read per channel before user action": "حالت معلوم ہو رہی ہے" not in chat and "follow.onclick=async()=>{if(!me)return;follow.disabled=true;try{const existing=await getDoc(followRef)" in chat,
+    "individual messages have accessible copy controls": "setAttribute('aria-label','پیغام کاپی کریں')" in chat,
     "channel follow control checks existing membership": "getDoc(followRef)" in chat,
     "channel follow control supports unfollow": "deleteDoc(followRef)" in chat and "فالو ختم کریں" in chat,
     "channel discovery includes local name and handle search": "rogoChannelSearch" in chat and "card.dataset.search" in chat,
