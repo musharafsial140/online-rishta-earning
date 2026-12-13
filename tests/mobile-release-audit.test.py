@@ -93,3 +93,18 @@ for app, (manifest_path, expected_name, expected_start, expected_theme, expected
 
 if failures:
     raise SystemExit("RoGo mobile release audit failed: " + "; ".join(failures))
+
+
+# Standalone Call & Chat install affordance and rendered-source hygiene.
+callchat = Path("public/callchat.html").read_text(encoding="utf-8")
+mobile_qa = Path("docs/ROGO-MOBILE-RELEASE-QA.md").read_text(encoding="utf-8")
+for label, passed in {
+    "standalone install card exists": 'id="callchatInstallCard"' in callchat,
+    "install button is wired to browser prompt": 'id="installStandaloneApp"' in callchat and "beforeinstallprompt" in callchat and "promptEvent.prompt()" in callchat,
+    "embedded and already-installed modes hide install card": "if(embedded||installed){card.hidden=true;return}" in callchat,
+    "footer has no visible escaped newline prefix": r"\\n<footer" not in callchat,
+    "mobile QA list uses real line breaks": r"\\n- On Call & Chat" not in mobile_qa,
+}.items():
+    print(("PASS" if passed else "FAIL") + f": Call & Chat install — {label}")
+    if not passed:
+        failures.append(f"Call & Chat install: {label}")
