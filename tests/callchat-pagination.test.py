@@ -100,7 +100,7 @@ checks = {
     "group search filters already-loaded groups without extra reads": "card.dataset.search=[data.name,...(data.memberUids||[])].join(' ').toLocaleLowerCase()" in chat and "groupChatSearch').addEventListener('input'" in chat,
     "close chat control exists": 'id="closeChatRoom"' in chat,
     "close chat stops live listener and clears active room": "if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct'" in chat,
-    "service worker cache version refreshed": "rogo-shell-v70" in worker,
+    "service worker cache version refreshed": "rogo-shell-v71" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
     "channels are created only after the signed-in user completes phone verification and profile": "if(!me||!callProfileReady)" in chat and "فون نمبر کی تصدیق اور پروفائل مکمل کریں" in chat,
     "each channel document is keyed by the user-chosen unique handle": "doc(db,'callChannels',handle)" in chat and "channelId == request.resource.data.handle" in rules,
