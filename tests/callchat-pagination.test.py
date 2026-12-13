@@ -27,6 +27,8 @@ checks = {
     "conversation export includes text and attachment names": "function conversationText()" in chat and "attachmentName" in chat and "rogo-chat-" in chat,
     "conversation copy uses the clipboard with error handling": "navigator.clipboard.writeText(conversationText())" in chat and "Conversation copy failed" in chat,
     "chat has a useful empty state and no-result state": "ابھی کوئی پیغام نہیں؛ گفتگو شروع کریں۔" in chat and "کوئی پیغام نہیں ملا۔" in chat,
+    "direct and group messages identify the sender": "roomType==='group'?'رکن: '+m.uid:'دوسرا صارف'" in chat and "mine?'آپ'" in chat,
+    "individual message bubbles have copy actions with clipboard error handling": "پیغام کاپی کریں" in chat and "navigator.clipboard.writeText(m.text)" in chat and "Single message copy failed" in chat,
     "message bubbles display the Firestore timestamp": "m.createdAt?.toDate" in chat and "toLocaleString()" in chat,
     "group chat supports member-only text messages": "groupChats',activeRoom,'messages" in chat and "roomType==='group'" in chat,
     "group chat validates members and caps membership at 20": "members.length>20" in chat and "INVALID_MEMBER" in chat,
