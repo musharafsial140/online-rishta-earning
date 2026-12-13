@@ -700,8 +700,8 @@ service cloud.firestore {
   match /businessProfiles/{uid} {
     allow read: if signedIn() && request.auth.uid == uid;
     allow create: if signedIn() && request.auth.uid == uid
-      && request.resource.data.keys().hasAll(['uid','name','category','description','address','hours','email','website','updatedAt'])
-      && request.resource.data.keys().hasOnly(['uid','name','category','description','address','hours','email','website','updatedAt'])
+      && request.resource.data.keys().hasAll(['uid','name','category','description','address','hours','email','website','greeting','away','awayEnabled','updatedAt'])
+      && request.resource.data.keys().hasOnly(['uid','name','category','description','address','hours','email','website','greeting','away','awayEnabled','updatedAt'])
       && request.resource.data.uid == request.auth.uid
       && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80
       && request.resource.data.category is string && request.resource.data.category.size() > 0 && request.resource.data.category.size() <= 60
@@ -711,6 +711,9 @@ service cloud.firestore {
       && request.resource.data.email is string && request.resource.data.email.size() <= 120
       && request.resource.data.website is string && request.resource.data.website.size() <= 200
       && (request.resource.data.website == '' || request.resource.data.website.matches('^https://.*'))
+      && request.resource.data.greeting is string && request.resource.data.greeting.size() <= 500
+      && request.resource.data.away is string && request.resource.data.away.size() <= 500
+      && request.resource.data.awayEnabled is bool
       && request.resource.data.updatedAt is timestamp;
     allow update: if signedIn() && request.auth.uid == uid
       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','category','description','address','hours','email','website','updatedAt'])
@@ -722,6 +725,9 @@ service cloud.firestore {
       && request.resource.data.email is string && request.resource.data.email.size() <= 120
       && request.resource.data.website is string && request.resource.data.website.size() <= 200
       && (request.resource.data.website == '' || request.resource.data.website.matches('^https://.*'))
+      && request.resource.data.greeting is string && request.resource.data.greeting.size() <= 500
+      && request.resource.data.away is string && request.resource.data.away.size() <= 500
+      && request.resource.data.awayEnabled is bool
       && request.resource.data.updatedAt is timestamp;
     allow delete: if signedIn() && request.auth.uid == uid;
     match /catalog/{itemId} {
@@ -738,6 +744,29 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp;
       allow update: if false;
       allow delete: if signedIn() && request.auth.uid == uid;
+    match /quickReplies/{replyId} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['ownerUid','shortcut','text','createdAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid','shortcut','text','createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.shortcut is string && request.resource.data.shortcut.matches('^/[a-z0-9_]{1,23}$')
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt is timestamp;
+      allow update: if false;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    match /labels/{labelId} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['ownerUid','name','createdAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid','name','createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 30
+        && request.resource.data.createdAt is timestamp;
+      allow update: if false;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
     }
   }
   match /{document=**}{allow read,write:if false;}
