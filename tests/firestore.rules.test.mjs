@@ -161,6 +161,11 @@ try {
     uid: 'caller-outsider', createdAt: serverTimestamp()
   }));
   await assertSucceeds(updateDoc(ownChannel, { name: 'RoGo News', updatedAt: serverTimestamp() }));
+  await assertFails(deleteDoc(ownChannel)); // No client-side cascade delete; protect nested posts/followers.
+  await assertFails(getDoc(doc(callerOne, 'callChannels/missing_channel/posts/orphan-post')));
+  await assertFails(getDoc(doc(callerOne, 'callChannels/missing_channel/followers/orphan-follower')));
+  await assertSucceeds(deleteDoc(doc(callerTwo, 'callChannels/rogo_updates/followers/caller-two')));
+
   await assertFails(updateDoc(doc(callerTwo, 'callChannels/rogo_updates'), { name: 'Hijacked', updatedAt: serverTimestamp() }));
   const channelPost = doc(callerOne, 'callChannels/rogo_updates/posts/post-one');
   await assertSucceeds(setDoc(channelPost, {
