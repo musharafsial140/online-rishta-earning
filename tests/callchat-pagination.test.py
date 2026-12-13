@@ -44,7 +44,7 @@ checks = {
     "attachment preview validates allowed MIME types and 10 MB size": "attachmentPreview" in chat and "allowed.includes(file.type)" in chat and "file.size>10*1024*1024" in chat,
     "attachment preview supports image thumbnails and remove action": "بھیجنے سے پہلے تصویر کا پیش منظر" in chat and "منسلکہ ہٹائیں" in chat,
     "attachment object URLs are revoked when cleared": "URL.revokeObjectURL(attachmentPreviewUrl)" in chat,
-    "channel list has a manual refresh action": 'id="refreshRogoChannels"' in chat and "loadRogoChannels();filterRogoChannels()" in chat,
+    "channel list has a manual refresh action": 'id="refreshRogoChannels"' in chat and "loadRogoChannels({reset:true});filterRogoChannels()" in chat,
     "channel search provides an explicit no-results state": 'id="rogoChannelNoResults"' in chat and "visible>0||cards.length===0" in chat,
     "channel post timeline displays timestamps and an empty state": "stamp.toLocaleString()" in chat and "اس چینل پر ابھی کوئی پوسٹ نہیں۔" in chat,
     "channel posts can be copied with clipboard error handling": "پوسٹ کاپی کریں" in chat and "navigator.clipboard.writeText(post.text||'')" in chat and "Channel post copy failed" in chat,
@@ -77,7 +77,7 @@ checks = {
     "group search filters already-loaded groups without extra reads": "card.dataset.search=[data.name,...(data.memberUids||[])].join(' ').toLocaleLowerCase()" in chat and "groupChatSearch').addEventListener('input'" in chat,
     "close chat control exists": 'id="closeChatRoom"' in chat,
     "close chat stops live listener and clears active room": "if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct'" in chat,
-    "service worker cache version refreshed": "rogo-shell-v57" in worker,
+    "service worker cache version refreshed": "rogo-shell-v58" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
 }
 failed = [name for name, passed in checks.items() if not passed]
