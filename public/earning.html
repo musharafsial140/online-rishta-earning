@@ -38,6 +38,8 @@ onAuthStateChanged(auth,u=>{current=u;if(!u){$('walletMsg').textContent='پہل�
  let promptEvent = null;
  const btn = document.getElementById('installStandaloneApp');
  const status = document.getElementById('standaloneInstallStatus');
+ const embedded = new URLSearchParams(location.search).get('embedded') === '1';
+ if (embedded && btn) { btn.hidden = true; btn.closest('.card')?.setAttribute('hidden', ''); }
  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
  if (isStandalone && btn && status) {
    btn.hidden = true;
