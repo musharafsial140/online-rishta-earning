@@ -91,10 +91,6 @@ for app, (manifest_path, expected_name, expected_start, expected_theme, expected
         if not passed:
             failures.append(f"{app} PWA: {label}")
 
-if failures:
-    raise SystemExit("RoGo mobile release audit failed: " + "; ".join(failures))
-
-
 # Standalone Call & Chat install affordance and rendered-source hygiene.
 callchat = Path("public/callchat.html").read_text(encoding="utf-8")
 mobile_qa = Path("docs/ROGO-MOBILE-RELEASE-QA.md").read_text(encoding="utf-8")
@@ -108,3 +104,20 @@ for label, passed in {
     print(("PASS" if passed else "FAIL") + f": Call & Chat install — {label}")
     if not passed:
         failures.append(f"Call & Chat install: {label}")
+
+
+# Every standalone app hides its own install affordance when embedded in the hub.
+rishta = Path("public/rishta.html").read_text(encoding="utf-8")
+earning = Path("public/earning.html").read_text(encoding="utf-8")
+video = Path("public/video.html").read_text(encoding="utf-8")
+for label, passed in {
+    "Rishta install button is hidden in embedded view": "get('embedded')==='1')$('installRishta').hidden=true" in rishta,
+    "Earning install card is hidden in embedded view": "embedded && btn) { btn.hidden = true; btn.closest('.card')?.setAttribute('hidden', '')" in earning,
+    "Video install card is hidden in embedded view": "embedded && btn) { btn.hidden = true; btn.closest('.card')?.setAttribute('hidden', '')" in video,
+}.items():
+    print(("PASS" if passed else "FAIL") + f": embedded install UI — {label}")
+    if not passed:
+        failures.append(f"embedded install UI: {label}")
+
+if failures:
+    raise SystemExit("RoGo mobile release audit failed: " + "; ".join(failures))
