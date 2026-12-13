@@ -1,0 +1,52 @@
+# RoGo Call & Chat — audio/video call release gate
+
+## Implemented in the Draft branch
+
+- One-to-one browser WebRTC audio and video call setup from an open direct chat.
+- Firestore offer/answer and ICE-candidate signaling with room-member security rules.
+- Incoming-call accept/reject, end-call cleanup, and a 45-second unanswered invitation timeout.
+- Media tracks and Firestore listeners are cleaned up when a call ends or the user leaves the conversation.
+- If outgoing call setup fails after an invitation document is created, the invitation is marked ended.
+- Automated CI checks cover JavaScript syntax, Firestore/Storage rules, and static call-flow regressions.
+
+## Known limitations — do not describe as production-ready
+
+- The current peer connection uses a public STUN server only. STUN does not relay media. Some mobile carriers, CGNAT, corporate Wi-Fi, and restrictive firewalls require TURN; calls can fail without it.
+- Calls are foreground-only. The receiving user must have the matching direct chat open to receive the Firestore invitation. FCM background/closed-app incoming-call notifications are not implemented.
+- No two-physical-device end-to-end call test has been recorded yet.
+- A passing emulator test validates signaling permissions and data rules, not microphone/camera behavior, carrier connectivity, or real media quality.
+- This is browser WebRTC, not a native Android calling implementation.
+
+## TURN service inputs required
+
+Choose a TURN provider (or operate a properly secured coturn service) and configure a backend endpoint that issues short-lived TURN credentials. Do not put a permanent TURN username/password or provider API secret in public JavaScript, Firestore-readable documents, Git, or chat.
+
+Before enabling TURN:
+1. Owner selects and pays for/authorizes a TURN provider or supplies their own coturn host.
+2. Backend secret is stored in Firebase/Google Cloud Secret Manager, not in the frontend.
+3. A callable/HTTPS backend endpoint authenticates the signed-in user and returns short-lived ICE server credentials.
+4. The client fetches the temporary ICE server list before creating RTCPeerConnection.
+5. Test audio and video in both directions on at least two phones using different mobile carriers and a restrictive Wi-Fi network.
+6. Review relay bandwidth, regional coverage, quotas, abuse controls, and expected monthly cost.
+
+## Background incoming-call inputs required
+
+FCM background calls need Firebase Cloud Messaging web configuration, a Web Push VAPID public key, a service-worker messaging handler, user-consented notification permission, device-token registration and revocation, and a trusted backend that sends notifications only after validating call-room membership. Notifications must not expose private message content. Android browser background behavior and battery restrictions must be tested. Do not send FCM server credentials to the browser.
+
+## Two-device acceptance matrix
+
+Record device model, Android version, browser, carrier/network, account IDs (never publish phone numbers), date, and result for:
+- Audio call: caller and receiver permissions, ring, accept, two-way sound, mute/device route if supported, hang up.
+- Video call: camera permission, local preview, remote video/audio, camera denial, hang up.
+- Reject, unanswered expiry, simultaneous calls, network loss/recovery, app background/lock, switch chat, block user, and sign out.
+- Repeat on mobile data from two different carriers and on Wi-Fi with restrictive NAT/firewall.
+
+## Android / Play release inputs
+
+- Owner-approved Android application ID/package name and publisher identity.
+- Final production domain and explicit production deployment approval.
+- Owner-held Android signing key, stored outside the repository.
+- Verified Digital Asset Links certificate fingerprint.
+- Physical-device QA and Play Console privacy/data-safety/content-rating review.
+
+Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or publish to Play Store without the owner's explicit approval.
