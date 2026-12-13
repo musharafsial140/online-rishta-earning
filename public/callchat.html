@@ -106,6 +106,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 </div>
 <div class="card">
 <h3 data-ur="چینلز دریافت کریں" data-en="Discover channels">چینلز دریافت کریں</h3>
+<input id="rogoChannelSearch" type="search" maxlength="80" placeholder="چینل کا نام یا شناخت تلاش کریں" aria-label="چینل تلاش کریں"><p id="rogoChannelSearchStatus" class="muted" role="status" aria-live="polite"></p>
 <div id="rogoChannelList"><p data-ur="چینلز لوڈ ہو رہے ہیں…" data-en="Loading channels…">چینلز لوڈ ہو رہے ہیں…</p></div>
 </div>
 <div class="card" id="rogoChannelComposer" hidden>
@@ -142,7 +143,7 @@ async function loadRogoChannels(){
   const snap=await getDocs(query(collection(db,'callChannels'),orderBy('createdAt','desc'),limit(40)));
   if(snap.empty){list.append(safeText('p','ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔'));return}
   snap.forEach(item=>{
-   const data=item.data(),card=document.createElement('article');card.className='card';card.style.margin='10px 0';
+   const data=item.data(),card=document.createElement('article');card.className='card';card.style.margin='10px 0';card.dataset.search=[data.name,data.handle,data.description].join(' ').toLocaleLowerCase();
    card.append(safeText('h3',data.name||'RoGo Channel'));
    if(data.handle)card.append(safeText('p','@'+data.handle,'muted'));
    if(data.description)card.append(safeText('p',data.description));
@@ -153,6 +154,12 @@ async function loadRogoChannels(){
   });
  }catch(e){console.error('Channel list load failed:',e);list.textContent='چینلز لوڈ نہیں ہو سکے۔'}
 }
+$('rogoChannelSearch').addEventListener('input',()=>{
+ const term=$('rogoChannelSearch').value.trim().toLocaleLowerCase(),cards=[...$('rogoChannelList').children];
+ let visible=0;
+ cards.forEach(card=>{const match=!term||(card.dataset.search||'').includes(term);card.hidden=!match;if(match)visible++});
+ $('rogoChannelSearchStatus').textContent=term?visible+' چینل ملے۔':'تازہ ترین 40 چینلز دکھائے جا رہے ہیں۔';
+});
 async function openRogoChannel(id,data){
  selectedChannelId=id;$('rogoChannelComposer').hidden=false;$('rogoChannelComposerTitle').textContent=(data.name||'Channel')+' — پوسٹس';
  $('rogoChannelPosts').replaceChildren();
