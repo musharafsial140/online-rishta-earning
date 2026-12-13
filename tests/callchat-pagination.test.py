@@ -32,6 +32,7 @@ checks = {
     "group chat validates members and caps membership at 20": "members.length>20" in chat and "INVALID_MEMBER" in chat,
     "group chat lists only the signed-in user's memberships": "where('memberUids','array-contains',me.uid)" in chat,
     "group chat identifies each sender": "رکن: '+m.uid" in chat,
+    "group chat static controls are bilingual": 'data-en="Group chats"' in chat and 'data-en="Create group"' in chat and "Files and voice notes are not available in groups yet." in chat,
     "attachment preview validates allowed MIME types and 10 MB size": "attachmentPreview" in chat and "allowed.includes(file.type)" in chat and "file.size>10*1024*1024" in chat,
     "attachment preview supports image thumbnails and remove action": "بھیجنے سے پہلے تصویر کا پیش منظر" in chat and "منسلکہ ہٹائیں" in chat,
     "attachment object URLs are revoked when cleared": "URL.revokeObjectURL(attachmentPreviewUrl)" in chat,
