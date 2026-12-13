@@ -53,8 +53,8 @@
     for (const country of options) {
       const option = document.createElement('option');
       option.value = country.name;
-      option.textContent = flagEmoji(key) + ' ' + country.name;
-      option.dataset.iso = key;
+      option.textContent = flagEmoji(country.iso) + ' ' + country.name;
+      option.dataset.iso = country.iso;
       fragment.append(option);
     }
     select.replaceChildren(fragment);
