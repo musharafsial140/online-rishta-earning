@@ -55,5 +55,5 @@ assert.equal(ids.toggleAuthMethod.textContent, 'ای میل سے اکاؤنٹ ب
 tap('toggleAuthMethod');
 assert.equal(ids.emailSignup.hidden, false, 'second switch reopens email form');
 assert.equal(ids.phoneSignup.hidden, true, 'second switch closes phone form');
-assert.equal(ids.toggleAuthMethod.textContent, 'موبائل SIM سے اکاؤنٹ بنائیں');
+assert.equal(ids.toggleAuthMethod.textContent, 'موبائل نمبر سے اکاؤنٹ بنائیں');
 console.log('PASS: Call & Chat starts on Gmail and one shared button switches to phone and back.');
