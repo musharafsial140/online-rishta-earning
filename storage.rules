@@ -27,7 +27,7 @@ service firebase.storage {
       allow create: if signedIn() && request.auth.uid == uid && allowedMember()
         && uid in roomData().participants
         && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
-        && request.resource.contentType in ['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','video/mp4','video/webm'];
+        && request.resource.contentType in ['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm'];
       allow read: if allowedMember();
       allow update: if false;
       allow delete: if signedIn() && request.auth.uid == uid && allowedMember();
