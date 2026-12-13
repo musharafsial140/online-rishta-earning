@@ -7,6 +7,11 @@ import { getMessaging, getToken, deleteToken, isSupported } from 'https://www.gs
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+// Call & Chat owns its phone-first OTP onboarding; do not inject the shared email/Gmail account gate there.
+if (document.body.classList.contains('rogo-callchat-page')) {
+  // Its page module handles phone verification, profile setup, and notification preferences.
+} else {
 const css = document.createElement('style');
 css.textContent = '#rogoAccountGate{margin:16px auto;padding:18px;border:1px solid #cbd5e1;border-radius:18px;background:#fff;max-width:900px}#rogoAccountGate .rg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}#rogoAccountGate input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin:5px 0}#rogoAccountGate button{padding:10px 14px;border:0;border-radius:10px;background:#137b38;color:white;font-weight:700;margin:5px;cursor:pointer}#rogoAccountGate button:disabled{opacity:.5}#rogoAccountGate [role=status]{min-height:22px}';
 css.textContent += `
@@ -75,3 +80,5 @@ $('rgPushOff').onclick=async()=>{
  }catch(e){$('rgPushStatus').textContent='نوٹیفیکیشن بند نہیں ہو سکے: '+e.code;}await refreshDeviceNotice(auth.currentUser)
 };
 auth.onAuthStateChanged(user=>{ $('rgForms').hidden=!!user;$('rgSigned').hidden=!user;if(user)$('rgIdentity').textContent=user.email||user.phoneNumber||user.uid;void refreshDeviceNotice(user);});
+
+}
