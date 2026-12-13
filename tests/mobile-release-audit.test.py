@@ -71,7 +71,7 @@ import json
 manifest_checks = {
     "Call & Chat": ("public/manifest-callchat.webmanifest", "RoGo Call & Chat", "/callchat.html", "#0759c7", "/icons/callchat.svg"),
     "Video": ("public/manifest-video.webmanifest", "RoGo Video", "/video.html", None, "/icons/video.svg"),
-    "Earning": ("public/manifest-earning.webmanifest", "RoGo Earning", "/earning.html", None, "/icons/earning.svg"),
+    "Earning": ("public/manifest-earning.webmanifest", "RoGo Earning", "/earning-welcome.html", None, "/icons/earning.svg"),
     "Rishta": ("public/manifest-rishta.webmanifest", "RoGo Rishta", "/rishta.html", None, "/icons/rishta.svg"),
 }
 for app, (manifest_path, expected_name, expected_start, expected_theme, expected_icon) in manifest_checks.items():
