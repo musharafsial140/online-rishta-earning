@@ -131,6 +131,9 @@ jobs:
       - name: Audit mobile readiness across all RoGo apps
         run: python3 tests/mobile-release-audit.test.py
 
+      - name: Test Call & Chat Get Started interaction
+        run: node tests/callchat-get-started.test.mjs
+
       - name: Audit complete Urdu and English language switching
         run: python3 tests/rogo-language-audit.test.py
 
@@ -171,6 +174,7 @@ jobs:
 
       - name: Check application module syntax
         run: |
+          node --check public/callchat-onboarding.js
           node --check public/app.js
           node --check public/auth-gate.js
           node --check public/earning-entry.js
