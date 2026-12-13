@@ -58,7 +58,7 @@ assert "flagEmoji(country.iso)" in onboarding
 assert "flagEmoji(key)" not in onboarding
 assert "countrySearch" in onboarding
 assert 'id="showAccountPanel"' in rishta
-assert '<section class="card" id="account" hidden>' in rishta
+assert '<section class="card rogo-auth-card" id="account" hidden>' in rishta
 assert "updateLocationRequirements()" in rishta
 assert "southAsia=['PK','IN'].includes(iso)" in rishta
 assert "provinceOptions" in rishta and "districtOptions" in rishta and "cityOptions" in rishta
