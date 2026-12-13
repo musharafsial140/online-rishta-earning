@@ -44,7 +44,7 @@ assert.equal(ids.callAuthChoices.hidden, false, 'authentication switch opens');
 assert.equal(ids.emailSignup.hidden, false, 'email form opens by default');
 assert.equal(ids.phoneSignup.hidden, true, 'phone form starts closed');
 assert.equal(extra.hidden, true, 'other app sections remain locked');
-assert.equal(ids.toggleAuthMethod.textContent, 'موبائل SIM سے اکاؤنٹ بنائیں');
+assert.equal(ids.toggleAuthMethod.textContent, 'موبائل نمبر سے اکاؤنٹ بنائیں');
 assert.equal(ids.callAuthChoices.scrolled, true, 'authentication switch is brought into view');
 
 tap('toggleAuthMethod');
