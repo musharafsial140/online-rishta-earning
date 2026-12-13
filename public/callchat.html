@@ -273,7 +273,7 @@ $('send').onclick=async()=>{
   if(room===activeRoom){$('body').value='';$('chatAttachment').value='';recordedVoiceFile=null;$('voiceRecordStatus').textContent=''}
   show('پیغام بھیج دیا گیا۔');
  }catch(e){console.error('RoGo message send failed:',e);show('پیغام یا فائل نہیں بھیجی جا سکی؛ رابطہ اور اجازت چیک کریں۔')}
- finally{$('chatAttachment').disabled=false;$('send').disabled=!(room&&me&&peer)}
+ finally{$('send').disabled=!(room&&me&&peer);$('chatAttachment').disabled=false}
 };
 $('block').onclick=async()=>{if(!me||!peer)return;try{await setDoc(doc(db,'userBlocks',me.uid+'_'+peer),{owner:me.uid,blocked:peer,createdAt:serverTimestamp()});if(unsub){unsub();unsub=null}room=null;$('messages').replaceChildren();$('body').value='';$('send').disabled=true;$('room').hidden=true;show('صارف بلاک کر دیا گیا؛ اب اس گفتگو میں پیغامات نہیں بھیجے جا سکتے۔')}catch(e){console.error('RoGo block failed:',e);show('صارف بلاک نہیں ہو سکا؛ دوبارہ کوشش کریں۔')}};
 $('unblock').onclick=async()=>{if(!me||!peer)return;try{await deleteDoc(doc(db,'userBlocks',me.uid+'_'+peer));show('آپ کی طرف سے بلاک ختم کر دیا گیا۔')}catch(e){console.error('RoGo unblock failed:',e);show('بلاک ختم نہیں ہو سکا؛ دوبارہ کوشش کریں۔')}};
