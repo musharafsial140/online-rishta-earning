@@ -5,8 +5,7 @@
     if (document.documentElement.dataset.rogoGetStartedGuard === '1') return;
     document.documentElement.dataset.rogoGetStartedGuard = '1';
 
-    // Capture the tap before page-level handlers. This keeps the first screen
-    // responsive even if an unrelated Firebase module fails to initialize.
+    // Capture the welcome tap before page-level handlers or Firebase code.
     document.addEventListener('click', (event) => {
       const button = event.target && event.target.closest
         ? event.target.closest('#callGetStartedButton')
@@ -31,15 +30,46 @@
       }
 
       Array.from(main.children).forEach((section) => {
-        if (section !== welcome && section !== phoneForm) section.hidden = true;
+        if (section !== welcome && section !== choices && section !== emailForm && section !== phoneForm) {
+          section.hidden = true;
+        }
       });
       welcome.hidden = true;
-      phoneForm.hidden = true;
-      emailForm.hidden = true;
       choices.hidden = false;
-      toggle.textContent = 'Gmail سے اکاؤنٹ بنائیں';
-      if (hint) hint.textContent = 'ایک ہی بٹن دبائیں؛ اگلی بار یہی بٹن موبائل اور Gmail کے درمیان تبدیل ہوگا۔';
+      emailForm.hidden = false;
+      phoneForm.hidden = true;
+      toggle.textContent = 'موبائل SIM سے اکاؤنٹ بنائیں';
+      if (hint) hint.textContent = 'Gmail / ای میل کا فارم کھلا ہے۔ اسی بٹن سے موبائل نمبر پر تبدیل کریں۔';
       if (status) status.textContent = '';
+      choices.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, true);
+
+    // One shared switch alternates between the two registration methods.
+    document.addEventListener('click', (event) => {
+      const toggle = event.target && event.target.closest
+        ? event.target.closest('#toggleAuthMethod')
+        : null;
+      if (!toggle) return;
+
+      const choices = document.getElementById('callAuthChoices');
+      const emailForm = document.getElementById('emailSignup');
+      const phoneForm = document.getElementById('phoneSignup');
+      const hint = document.getElementById('authMethodHint');
+      if (!choices || !emailForm || !phoneForm) return;
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const showingEmail = !emailForm.hidden;
+      emailForm.hidden = showingEmail;
+      phoneForm.hidden = !showingEmail;
+      toggle.textContent = showingEmail
+        ? 'Gmail سے اکاؤنٹ بنائیں'
+        : 'موبائل SIM سے اکاؤنٹ بنائیں';
+      if (hint) {
+        hint.textContent = showingEmail
+          ? 'موبائل نمبر کا فارم کھلا ہے۔ اسی بٹن سے Gmail پر تبدیل کریں۔'
+          : 'Gmail / ای میل کا فارم کھلا ہے۔ اسی بٹن سے موبائل نمبر پر تبدیل کریں۔';
+      }
       choices.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, true);
   }
