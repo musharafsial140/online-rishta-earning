@@ -51,11 +51,14 @@ checks = {
     "report minimum matches Firestore rule": "wordCount<10" in chat and "کم از کم 10 الفاظ" in chat,
     "send button remains disabled after sign-out or block during a pending send": "finally{$('send').disabled=!(room&&me&&(roomType==='group'||peer))}" in chat,
 
+    "group roster panel is present": 'id="groupRosterList"' in chat,
+    "group roster uses existing member IDs and labels owner/current user": "function renderGroupRoster(data)" in chat and "uid===data.ownerUid?'گروپ مالک'" in chat and "uid===me?.uid?'آپ'" in chat,
+    "group roster does not fetch member profiles": "renderGroupRoster(data);currentMessages=[];" in chat,
     "group search is available in the UI": 'id="groupChatSearch"' in chat,
     "group search filters already-loaded groups without extra reads": "card.dataset.search=[data.name,...(data.memberUids||[])].join(' ').toLocaleLowerCase()" in chat and "groupChatSearch').addEventListener('input'" in chat,
     "close chat control exists": 'id="closeChatRoom"' in chat,
     "close chat stops live listener and clears active room": "if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct'" in chat,
-    "service worker cache version refreshed": "rogo-shell-v49" in worker,
+    "service worker cache version refreshed": "rogo-shell-v50" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
 }
 failed = [name for name, passed in checks.items() if not passed]
