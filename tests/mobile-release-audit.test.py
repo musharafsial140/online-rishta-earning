@@ -158,3 +158,18 @@ for manifest_path in ["public/manifest.webmanifest", *[item[0] for item in manif
 
 if failures:
     raise SystemExit("RoGo mobile release audit failed: " + "; ".join(failures))
+
+
+# Call & Chat must start with its own Get Started -> phone OTP -> profile flow, not the shared Gmail gate.
+callchat_auth_gate = Path("public/auth-gate.js").read_text(encoding="utf-8")
+for label, passed in {
+    "shared email/Gmail gate is skipped on Call & Chat": "if (document.body.classList.contains('rogo-callchat-page'))" in callchat_auth_gate,
+    "Call & Chat begins with Get Started": 'id="callGetStartedButton"' in callchat and 'id="callGetStarted"' in callchat,
+    "phone signup starts hidden until Get Started": 'id="phoneSignup" hidden' in callchat,
+    "app sections unlock only after profile readiness": "rogo-call-profile-ready" in callchat and "__rogoCallProfileReady" in callchat,
+    "country labels use validated name data, not undefined": "typeof country.name!=='string'" in callchat and "item.label.replace" in callchat,
+    "standalone install button is visibly available": 'id="installStandaloneApp"' in callchat and 'id="callchatInstallCard"' in callchat,
+}.items():
+    print(("PASS" if passed else "FAIL") + f": Call & Chat onboarding — {label}")
+    if not passed:
+        failures.append(f"Call & Chat onboarding: {label}")
