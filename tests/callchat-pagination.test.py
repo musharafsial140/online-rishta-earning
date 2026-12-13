@@ -12,7 +12,7 @@ checks = {
     "OTP is bound to the exact number that received the SMS": "pendingPhoneE164" in chat and "getFullPhone()!==pendingPhoneE164" in chat,
     "SMS resend has a 30-second cooldown": "phoneResendUntil=Date.now()+30000" in chat and "دوبارہ تصدیقی پیغام بھیجیں" in chat,
     "global country calling-code dataset is loaded": 'src="./country-codes.js"' in chat and "ROGO_COUNTRY_CODES" in chat,
-    "global country selector is searchable by country or dial code": "phoneCountrySearch" in chat and "renderPhoneCountries(countrySearch.value)" in chat,
+    "country flag and calling code share one compact selector beside one number field": 'id="phoneCountrySelect"' in chat and 'id="phoneNumber"' in chat and "option.textContent=flag+' '+item.dialCode" in chat and "phoneCountrySearch" not in chat,
     "Pakistan remains the default calling code": "item.iso==='PK'&&item.dialCode==='+92'" in chat,
     "country calling codes support E.164 length limits": "number.length<6||code.length-1+number.length>15" in chat,
     "country data contains broad global coverage": Path("public/country-codes.js").exists() and "Pakistan" in Path("public/country-codes.js").read_text(encoding="utf-8") and "United States" in Path("public/country-codes.js").read_text(encoding="utf-8"),
