@@ -17,6 +17,8 @@ checks = {
     "profile step is shown after OTP verification": "موبائل نمبر کی کامیابی سے تصدیق ہوگئی۔ پروفائل مکمل کریں۔" in page,
     "resend SMS has a cooldown": "Date.now()+30000" in page,
     "phone example preserves the leading zero": 'placeholder="03416994240"' in page,
+    "national phone number drops its trunk zero only for E.164": ".replace(/^0+/, '')" in page and "return code+number" in page,
+    "Pakistan is the default country flag and dial code": "options.find(item=>item.iso==='PK'&&item.dialCode==='+92')" in page,
     "OTP expiry countdown is displayed": 'id="phoneOtpExpiry" role="status" aria-live="polite"' in page and "Date.now()+120000" in page,
     "expired OTP is cleared and cannot be submitted": '$("phoneOtp").value="";$("verifyPhoneCode").disabled=true' in page and "phoneConfirmation=null" in page,
     "OTP expiry timer is cleared after successful verification": "clearPhoneOtpExpiry();resetPhoneCaptcha()" in page,
