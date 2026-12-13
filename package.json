@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "deploy": "firebase deploy --only hosting,firestore:rules",
-    "deploy:hosting": "firebase deploy --only hosting"
+    "deploy": "firebase deploy --only hosting,firestore:rules,firestore:indexes,storage",
+    "deploy:hosting": "firebase deploy --only hosting",
+    "deploy:security": "firebase deploy --only firestore:rules,firestore:indexes,storage"
   },
   "devDependencies": {
     "firebase-tools": "^15.0.0"

@@ -1,10 +1,620 @@
-<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoGo Call & Chat</title><link rel="stylesheet" href="styles.css"><style>.chatbox{height:48vh;overflow:auto;border:1px solid #ddd;border-radius:14px;padding:12px;background:#f8fafc}.bubble{padding:10px 14px;border-radius:14px;background:#e6eefc;margin:8px 0;max-width:85%;overflow-wrap:anywhere}.mine{background:#d8f5e2;margin-right:auto}.muted{color:#666}input,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}</style></head><body><header class="site-header"><div class="wrap header-inner"><h2>RoGo Call & Chat</h2><a href="index.html">ہوم</a></div></header><main class="wrap"><section class="card"><h1>محفوظ پیغام رسانی</h1><p class="muted">دوسرے صارف سے اس کا RoGo UID لے کر گفتگو شروع کریں۔ بلاک/رپورٹ کے لیے نیچے سہولت موجود ہے۔</p><label>دوسرے صارف کا RoGo UID</label><input id="peer" placeholder="صارف کا UID"><button id="start">گفتگو کھولیں</button><p id="status"></p></section><section class="card" id="room" hidden><h2 id="roomTitle">گفتگو</h2><div id="messages" class="chatbox"></div><textarea id="body" rows="2" maxlength="2000" placeholder="اپنا پیغام لکھیں"></textarea><button id="send">پیغام بھیجیں</button><button id="block">صارف کو بلاک کریں</button><button id="unblock">بلاک ختم کریں</button><button id="report">رپورٹ کریں</button></section></main><script type="module">
-import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,orderBy,serverTimestamp,onSnapshot,deleteDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore(auth.app),$=id=>document.getElementById(id);let me=null,peer=null,room=null,unsub=null;
-function show(t){$('status').textContent=t}function draw(m){const n=document.createElement('div');n.className='bubble'+(m.uid===me.uid?' mine':'');n.textContent=m.text;$('messages').append(n);$('messages').scrollTop=$('messages').scrollHeight}
-onAuthStateChanged(auth,u=>{me=u;if(!u)show('گفتگو کے لیے پہلے ہوم پیج سے لاگ اِن کریں۔')});
-$('start').onclick=async()=>{if(!me)return show('پہلے لاگ اِن کریں۔');peer=$('peer').value.trim();if(!peer||peer===me.uid)return show('دوسرے صارف کا درست UID درج کریں۔');try{const p=await getDoc(doc(db,'profiles',peer));if(!p.exists()||p.data().status!=='approved')return show('یہ صارف دستیاب نہیں یا اس کا پروفائل منظور شدہ نہیں۔');room=[me.uid,peer].sort().join('_');await setDoc(doc(db,'chatRooms',room),{participants:[me.uid,peer],updatedAt:serverTimestamp()},{merge:true});$('room').hidden=false;$('roomTitle').textContent='گفتگو: '+p.data().name;$('messages').replaceChildren();if(unsub)unsub();unsub=onSnapshot(query(collection(db,'chatRooms',room,'messages'),orderBy('createdAt')),s=>{$('messages').replaceChildren();s.forEach(d=>draw(d.data()))},e=>show(e.message));show('گفتگو کھل گئی۔')}catch(e){show('گفتگو نہیں کھل سکی: '+e.message)}};
-$('send').onclick=async()=>{if(!room||!me)return;const text=$('body').value.trim();if(!text)return;try{await addDoc(collection(db,'chatRooms',room,'messages'),{uid:me.uid,text,createdAt:serverTimestamp()});$('body').value=''}catch(e){show('پیغام نہیں بھیجا جا سکا: '+e.message)}};
-$('block').onclick=async()=>{if(!me||!peer)return;try{await setDoc(doc(db,'userBlocks',me.uid+'_'+peer),{owner:me.uid,blocked:peer,createdAt:serverTimestamp()});if(unsub){unsub();unsub=null}$('room').hidden=true;show('صارف بلاک کر دیا گیا؛ اب اس گفتگو میں پیغامات نہیں بھیجے جا سکتے۔')}catch(e){show(e.message)}};
-$('unblock').onclick=async()=>{if(!me||!peer)return;try{await deleteDoc(doc(db,'userBlocks',me.uid+'_'+peer));show('آپ کی طرف سے بلاک ختم کر دیا گیا۔')}catch(e){show(e.message)}};
-$('report').onclick=async()=>{if(!me||!peer)return;try{await addDoc(collection(db,'reports'),{uid:me.uid,module:'callchat',subject:'Call & Chat user report',message:'Reported RoGo UID: '+peer,status:'open',adminReply:'',createdAt:serverTimestamp()});show('رپورٹ ایڈمن کو بھیج دی گئی۔')}catch(e){show(e.message)}};
-</script></body></html>
+<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0759c7"><title data-ur="RoGo Call & Chat" data-en="RoGo Call & Chat">RoGo Call & Chat</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="/manifest-callchat.webmanifest"><style>.chat-contact-card{border-radius:20px;background:#f7fbf8}.chat-contact-card h1{color:#075e54}.chatbox{height:48vh;overflow:auto;border:1px solid #ddd;border-radius:14px;padding:12px;background:#f8fafc}.bubble{padding:10px 14px;border-radius:14px;background:#e6eefc;margin:8px 0;max-width:85%;overflow-wrap:anywhere}.mine{background:#d8f5e2;margin-right:auto}.muted{color:#666}input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}#phoneCountrySearch,#phoneCountrySelect{direction:ltr;text-align:left}:root{color-scheme:light;--rogo-blue:#0759c7;--rogo-blue-dark:#073b83;--rogo-blue-soft:#eaf3ff;--rogo-blue-line:#b8d4fb;--rogo-ink:#14243a}
+body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260px,#f7faff 100%);color:var(--rogo-ink)}
+.rogo-callchat-page .site-header{background:linear-gradient(120deg,#063b83,#0878e8);color:#fff;box-shadow:0 8px 26px #063b8326}
+.rogo-callchat-page .site-header a,.rogo-callchat-page .site-header h2{color:#fff}
+.rogo-callchat-page .card{background:#fff;border:1px solid var(--rogo-blue-line);border-radius:20px;box-shadow:0 8px 24px #164d8910;padding:clamp(14px,3vw,22px);margin:14px 0}
+.rogo-callchat-page h1,.rogo-callchat-page h2,.rogo-callchat-page h3{color:var(--rogo-blue-dark);line-height:1.35}
+.rogo-callchat-page button,.rogo-callchat-page .button{background:linear-gradient(120deg,#0759c7,#1685f8);border:1px solid #0759c7;border-radius:12px;color:#fff;padding:11px 18px;font-weight:700;box-shadow:0 4px 12px #0759c726}
+.rogo-callchat-page button:disabled{background:#a9b9ce;border-color:#a9b9ce;box-shadow:none}
+.rogo-callchat-page input,.rogo-callchat-page textarea,.rogo-callchat-page select{border:1px solid #b8cce5;border-radius:12px;background:#fbfdff;color:#14243a}
+.rogo-callchat-page input:focus,.rogo-callchat-page textarea:focus,.rogo-callchat-page select:focus{outline:3px solid #1685f833;border-color:#1685f8}
+.rogo-callchat-page .chatbox{background:#f1f6ff;border-color:#c6daf4}
+.rogo-callchat-page .bubble{background:#e2efff;border:1px solid #c6dcfa;color:#173b68;border-radius:16px}
+.rogo-callchat-page .mine{background:#d5e8ff;border-color:#b5d4fb}
+.rogo-callchat-page #rogoKycPanel{background:linear-gradient(135deg,#f4f8ff,#eaf2ff);border:2px solid #8db9f2!important}
+.rogo-callchat-page #rogoChannels{border:2px solid #8db9f2!important;background:linear-gradient(180deg,#fafdff,#fff)}
+.rogo-callchat-page #rogoConnectionMode button[aria-pressed=true]{background:linear-gradient(120deg,#063b83,#0878e8);outline:3px solid #1685f833}
+.rogo-callchat-page .muted{color:#52657d}
+.rogo-callchat-page #messageLength{margin:2px 4px 10px;text-align:left;direction:ltr;font-size:12px;color:#52657d;font-variant-numeric:tabular-nums}
+@media(min-width:760px){.rogo-callchat-page main.wrap{max-width:900px}.rogo-callchat-page #rogoChannels{padding:24px}}
+
+/* RoGo Call & Chat WhatsApp-inspired onboarding */
+#callProfileStep{border:1px solid #c8dcf6;border-radius:18px;background:linear-gradient(145deg,#f8fbff,#edf5ff);padding:16px;margin-top:14px}
+#callProfileStep .call-wizard-head{background:#fff;border:1px solid #d8e6f8;border-radius:15px;padding:14px;margin:0 0 14px}
+#callProfileStep .call-wizard-progress{height:7px;background:#e0ebf9;border-radius:20px;overflow:hidden;margin:10px 0}
+#callProfileStep .call-wizard-progress span{display:block;height:100%;width:33.33%;background:linear-gradient(90deg,#0759c7,#32a2ff);transition:width .2s}
+#callProfileStep .call-wizard-dots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#callProfileStep .call-wizard-dots span{font-size:12px;text-align:center;padding:7px 3px;border-radius:9px;background:#edf3fb;color:#375578}
+#callProfileStep .call-wizard-dots span[aria-current=step]{background:#0759c7;color:#fff;font-weight:700}
+#callProfileStep .call-wizard-pane[hidden]{display:none!important}
+#callProfileStep .call-avatar-preview{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:12px auto;background:linear-gradient(135deg,#0759c7,#36a4ff);color:white;font-size:30px;font-weight:800;box-shadow:0 6px 18px #0759c733}
+#callProfileStep .call-profile-preview{border:1px solid #d5e4f7;background:#fff;border-radius:15px;padding:14px;margin:12px 0;text-align:center}
+#callProfileStep .call-wizard-actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+#callProfileStep .call-wizard-actions .secondary{background:#fff;color:#0759c7;border:1px solid #9bbce8}
+</style><link rel="apple-touch-icon" href="/icons/callchat.svg"></head><body class="rogo-callchat-page"><header class="site-header"><div class="wrap header-inner"><h2>RoGo Call & Chat</h2><a href="index.html">ہوم</a></div></header><main class="wrap">
+<section class="card" id="callGetStarted" style="border:2px solid #0759c7;background:linear-gradient(145deg,#fff,#edf5ff);text-align:center;padding:28px 18px">
+  <img src="/icons/callchat.svg" alt="RoGo Call & Chat" width="104" height="104" style="display:block;margin:0 auto 12px">
+  <h1>RoGo Call & Chat</h1>
+  <p>خوش آمدید! شروع کرنے کے لیے Get Started دبائیں، پھر ایک ہی بٹن سے Gmail یا موبائل نمبر کا طریقہ منتخب کریں۔</p>
+  <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">Get Started — شروع کریں</button>
+  <p id="callGetStartedStatus" role="status" aria-live="polite"></p>
+  <p class="muted">Gmail اور موبائل نمبر میں سے ایک طریقہ منتخب کرنے کے لیے نیچے والا بٹن دبائیں۔</p>
+<section class="card" id="callchatInstallCard" style="margin:16px 0"><h3>RoGo Call & Chat — فون میں انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp">RoGo Call انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section>
+</section>
+<section class="card" id="callAuthChoices" hidden style="border:2px solid #0759c7;text-align:center">
+  <h2 data-ur="اکاؤنٹ بنانے کا طریقہ" data-en="How to Create an Account">اکاؤنٹ بنانے کا طریقہ</h2>
+  <p id="authMethodHint" data-ur="Gmail یا ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔" data-en="Create an account or log in with Gmail or email.">Gmail یا ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔</p>
+  <button type="button" id="toggleAuthMethod" data-ur="موبائل نمبر سے اکاؤنٹ بنائیں" data-en="Create account with phone number" style="min-width:240px">موبائل نمبر سے اکاؤنٹ بنائیں</button>
+</section>
+<section class="card" id="emailSignup" hidden style="border:2px solid #0759c7">
+  <h2 data-ur="ای میل سے لاگ اِن یا نیا اکاؤنٹ بنائیں" data-en="Log in or sign up with email">ای میل سے لاگ اِن یا نیا اکاؤنٹ بنائیں</h2>
+  <p data-ur="اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کی تصدیق کے لیے آپ کو ای میل پر ایک لنک بھیجا جائے گا۔" data-en="Enter your email address and password. A verification link will be sent to your email for a new account.">اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کی تصدیق کے لیے آپ کو ای میل پر ایک لنک بھیجا جائے گا۔</p>
+  <label for="callEmail" data-ur="ای میل پتہ" data-en="Email address">ای میل پتہ</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
+  <label for="callEmailPassword" data-ur="پاس ورڈ" data-en="Password">پاس ورڈ</label><input id="callEmailPassword" type="password" autocomplete="current-password" minlength="6" maxlength="128">
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="callEmailCreate" data-ur="نیا اکاؤنٹ بنائیں" data-en="Create account">نیا اکاؤنٹ بنائیں</button>
+    <button type="button" id="callEmailLogin" data-ur="لاگ اِن کریں" data-en="Log in">لاگ اِن کریں</button>
+    <button type="button" id="callEmailVerified" hidden>میں نے ای میل تصدیق کر دی</button>
+  </div>
+  <p id="callEmailStatus" role="status" aria-live="polite"></p>
+  
+</section>
+<section class="card" id="rogoKycPanel" style="border:2px solid #287bd1">
+<h2 data-ur="شناخت کی تصدیق" data-en="Identity Verification (KYC)">شناخت کی تصدیق (KYC)</h2>
+<p data-ur="یہ سہولت جلد دستیاب ہوگی۔ شناخت کی تصدیق فی الحال مکمل طور پر بند ہے۔ آپ شناختی کارڈ، چہرے کی تصویر یا ویڈیو جمع کرائے بغیر روگو اکاؤنٹ بنا اور استعمال کر سکتے ہیں۔" data-en="Coming soon. KYC is fully locked for now. You can create and use your RoGo account without submitting an identity card, face scan, or video.">جلد دستیاب ہوگا۔ KYC فی الحال مکمل طور پر لاک ہے۔ آپ شناختی کارڈ، چہرے کی تصویر یا ویڈیو جمع کرائے بغیر RoGo اکاؤنٹ بنا اور استعمال کر سکتے ہیں۔</p>
+<button type="button" disabled aria-disabled="true" data-ur="شناخت کی تصدیق فی الحال بند ہے" data-en="KYC is locked for now">KYC فی الحال بند ہے</button>
+<p role="status" data-ur="شناخت کی تصدیق بعد میں آپ کی واضح اجازت سے فعال ہوگی۔ ابھی کوئی شناختی دستاویز اپلوڈ یا جمع نہیں ہوگی۔ فعال ہونے پر صرف مجاز منتظمین تصدیق دیکھ سکیں گے۔" data-en="KYC will be enabled later only with your explicit consent. No identity document can be uploaded or submitted now. When enabled, only authorized administrators can review verification records.">KYC بعد میں آپ کی واضح اجازت سے فعال ہوگا۔ ابھی کوئی شناختی دستاویز اپلوڈ یا جمع نہیں ہوگی۔ فعال ہونے پر صرف مجاز منتظمین تصدیق دیکھ سکیں گے۔</p>
+</section>
+<section class="card" id="rogoCallCompanion" style="border:2px solid #287bd1">
+  <h2 data-ur="روگو کال اور چیٹ — بغیر انٹرنیٹ رابطے کا نیٹ ورک" data-en="RoGo Call — Offline Network">RoGo Call & Chat — میش نیٹ ورک</h2>
+  <p data-ur="روگو میں فی الحال انٹرنیٹ کے ذریعے پیغامات بھیجیں۔ آواز اور ویڈیو کالیں اور بغیر انٹرنیٹ رابطے کا نیٹ ورک ابھی فعال نہیں؛ الگ اینڈرائیڈ ایپ مستقبل کا تجرباتی منصوبہ ہے۔" data-en="Use RoGo text messaging over the internet. Audio/video calls and offline Mesh are not active; a separate Android app is only a future experimental plan.">RoGo میں فی الحال انٹرنیٹ کے ذریعے پیغام رسانی استعمال کریں۔ آڈیو/ویڈیو کال اور آف لائن میش نیٹ ورک ابھی فعال نہیں؛ اضافی Android ایپ مستقبل کی آزمائشی منصوبہ بندی ہے۔</p>
+  <p class="muted" data-ur="آف لائن کال ہر فاصلے پر یقینی نہیں؛ یہ آس پاس موجود فعال ڈیوائسز، ریڈیو رینج اور نیٹ ورک کی دستیابی پر منحصر ہوگی۔" data-en="Offline calls cannot be guaranteed at every distance; they depend on nearby participating devices, radio range, and network availability.">آف لائن کال ہر فاصلے پر یقینی نہیں؛ یہ آس پاس موجود فعال ڈیوائسز، ریڈیو رینج اور نیٹ ورک کی دستیابی پر منحصر ہوگی۔</p>
+  <div class="card" style="margin-top:12px">
+    <h3 data-ur="روگو کال اور چیٹ انسٹال کریں" data-en="Install the RoGo Call app">RoGo Call & Chat انسٹال کریں</h3>
+    <p data-ur="ایپ گوگل پلے پر شائع ہونے کے بعد یہ بٹن اس کے اصل صفحے پر لے جائے گا۔ ابھی اس ایپ کا پلے اسٹور ربط موجود نہیں، اس لیے کوئی جعلی یا غیر متعلقہ ربط نہیں دیا جا رہا۔" data-en="Once the app is published on Google Play, this button will open its official listing. There is no Play Store listing yet, so we are not using a fake or unrelated link.">Google Play پر ایپ شائع ہونے کے بعد یہ بٹن براہِ راست اس کے اصل صفحے پر لے جائے گا۔ ابھی اس ایپ کا Play Store لنک موجود نہیں، اس لیے جعلی یا غیر متعلقہ لنک نہیں دیا جا رہا۔</p>
+    <a id="rogoPlayStoreLink" class="button" href="#" hidden rel="noopener">Google Play سے انسٹال کریں</a>
+    <button id="rogoPlayStoreUnavailable" type="button" disabled data-ur="گوگل پلے پر جلد دستیاب ہوگی" data-en="Coming soon to Google Play">Play Store پر جلد دستیاب ہوگی</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 data-ur="مختصر استعمال کا طریقہ" data-en="Quick getting-started guide">مختصر استعمال کا طریقہ</h3>
+    <p data-ur="زبان منتخب کریں، پھر مرحلہ وار طریقہ پڑھیں۔ اصل مختصر ویڈیو ایپ کی ریلیز سے پہلے شامل کی جائے گی۔" data-en="Choose a language and follow the steps. The short tutorial video will be added before the app release.">زبان منتخب کریں، پھر مرحلہ وار طریقہ پڑھیں۔ اصل مختصر ویڈیو ایپ کی ریلیز سے پہلے شامل کی جائے گی۔</p>
+    <ol id="callGuideSteps">
+      <li data-ur="روگو کال اور چیٹ صرف گوگل پلے کے اصل صفحے سے انسٹال کریں۔" data-en="Install RoGo Call only from its official Google Play listing.">RoGo Call & Chat صرف Google Play کے اصل صفحے سے انسٹال کریں۔</li>
+      <li data-ur="ایپ کھولیں اور بنیادی تعارف دیکھیں۔" data-en="Open the app and watch the short introduction.">ایپ کھولیں اور بنیادی تعارف دیکھیں۔</li>
+      <li data-ur="قریب موجود آلات کی اجازت صرف تب دیں جب آپ میش نیٹ ورک استعمال کرنا چاہیں۔" data-en="Allow Nearby Devices only if you want to try the Mesh feature.">قریب موجود آلات کی اجازت صرف تب دیں جب آپ میش نیٹ ورک استعمال کرنا چاہیں۔</li>
+      <li data-ur="میش نیٹ ورک میں حصہ لینا اختیاری ہوگا؛ اجازت نہ دینے پر عام انٹرنیٹ پیغام رسانی دستیاب رہے گی۔" data-en="Joining the Mesh network is optional. Regular internet messaging remains available if you decline.">میش نیٹ ورک میں حصہ لینا اختیاری ہوگا؛ اجازت نہ دینے پر عام انٹرنیٹ پیغام رسانی دستیاب رہے گی۔</li>
+    </ol>
+  </div>
+</section>
+
+<section class="card" id="rogoConnectionMode" style="border:2px solid #287bd1">
+  <h2 data-ur="روگو کال اور چیٹ — رابطے کا طریقہ" data-en="RoGo Call — Connection mode">RoGo Call & Chat — رابطے کا طریقہ</h2>
+  <p data-ur="روگو کال اور چیٹ کا بنیادی استعمال مفت ہوگا۔ انٹرنیٹ پر پیغامات بھیجنے کے لیے وائی فائی یا موبائل ڈیٹا درکار ہے؛ موبائل کمپنی کے ڈیٹا اخراجات الگ ہو سکتے ہیں۔" data-en="RoGo Call & Chat is free for basic use. Internet messaging needs Wi-Fi or mobile data; your carrier may charge for data.">RoGo Call & Chat بنیادی استعمال کے لیے مفت ہوگی۔ انٹرنیٹ پر پیغام بھیجنے کے لیے Wi-Fi یا موبائل ڈیٹا چاہیے؛ نیٹ ورک کمپنی کے ڈیٹا چارجز الگ ہو سکتے ہیں۔</p>
+  <p class="muted" data-ur="یہ موڈ کا انتخاب ہے؛ فون کا موبائل ڈیٹا یا Wi-Fi خود بند یا چالو نہیں کرتا۔" data-en="This selects the RoGo connection mode; it does not switch the phone’s mobile data or Wi-Fi on or off.">یہ موڈ کا انتخاب ہے؛ فون کا موبائل ڈیٹا یا Wi-Fi خود بند یا چالو نہیں کرتا۔</p>
+  <div role="group" aria-label="رابطے کا طریقہ" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="rogoOnlineMode" aria-pressed="true" data-ur="انٹرنیٹ / Wi-Fi" data-en="Internet / Wi-Fi">انٹرنیٹ / Wi-Fi</button>
+    <button type="button" id="rogoOfflineMode" aria-pressed="false" data-ur="آف لائن میش نیٹ ورک" data-en="Offline Mesh">آف لائن میش نیٹ ورک</button>
+  </div>
+  <p id="rogoNetworkStatus" role="status" aria-live="polite" data-ur="کنکشن کی حالت معلوم کی جا رہی ہے…" data-en="Checking connection status…">کنکشن کی حالت معلوم کی جا رہی ہے…</p>
+  <p id="rogoModeExplanation" class="muted" data-ur="آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ آڈیو/ویڈیو کال فی الحال دستیاب نہیں۔" data-en="Online messaging requires mobile data or Wi-Fi. Audio/video calling is not currently available.">آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ آڈیو/ویڈیو کال فی الحال دستیاب نہیں۔</p>
+</section>
+<section class="card" id="phoneSignup" hidden style="border:2px solid #128c7e">
+<h2>مرحلہ 1 — موبائل نمبر کی تصدیق</h2>
+<p>اپنا ملک منتخب کریں، موبائل نمبر درج کریں، SMS کوڈ حاصل کریں اور Verify Number دبائیں۔ تصدیق کے بعد ہی پروفائل رجسٹریشن کھلے گی۔</p>
+<a class="button" href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">تعارف ▶</a>
+<div id="phoneStep">
+<label for="phoneCountrySearch">ملک تلاش کریں</label><input id="phoneCountrySearch" type="search" placeholder="ملک کا نام یا فون کوڈ لکھیں" autocomplete="off" aria-controls="phoneCountrySelect"><label for="phoneCountrySelect">ملک منتخب کریں</label><select id="phoneCountrySelect" autocomplete="country-name" aria-label="ملک اور فون کوڈ منتخب کریں"></select><p id="phoneCountrySelected" role="status" aria-live="polite" style="direction:ltr;text-align:left;font-weight:700;color:#0759c7;margin:4px 0 10px">🇵🇰 +92 Pakistan</p><label for="phoneCountryCode">منتخب ملک کا فون کوڈ</label><input id="phoneCountryCode" type="text" value="+92" inputmode="tel" maxlength="8" autocomplete="tel-country-code" readonly>
+<label for="phoneNumber">موبائل نمبر</label><input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="03416994240">
+<div id="recaptcha-container"></div>
+<button id="sendPhoneCode" type="button">تصدیقی پیغام بھیجیں</button>
+<label for="phoneOtp">پیغام میں موصول ہونے والا یک وقتی تصدیقی کوڈ</label><input id="phoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 ہندسوں کا کوڈ"><p id="phoneOtpExpiry" role="status" aria-live="polite"></p>
+<button id="verifyPhoneCode" type="button" disabled>نمبر کی تصدیق کریں</button>
+</div>
+<div id="callProfileStep" hidden>
+<h3>اپنی پروفائل بنائیں</h3>
+<label for="callDisplayName">آپ کا نام</label><input id="callDisplayName" maxlength="60" autocomplete="name" placeholder="اپنا نام لکھیں">
+<label for="callAbout">اپنے بارے میں (اختیاری)</label><input id="callAbout" maxlength="120" placeholder="اپنے بارے میں مختصر تعارف">
+<button id="saveCallProfile" type="button">رجسٹریشن مکمل کریں</button>
+</div>
+<p id="phoneSignupStatus" role="status" aria-live="polite"></p>
+</section>
+<section class="card" id="groupChatPanel"><h2 data-ur="گروپ چیٹ" data-en="Group chats">گروپ چیٹ</h2><p class="muted" data-ur="زیادہ سے زیادہ 20 افراد کے ساتھ ٹیکسٹ گروپ بنائیں۔ شامل کیے گئے RoGo IDs والے اراکین گروپ دیکھ اور پیغام بھیج سکیں گے۔ گروپ میں فی الحال فائل اور وائس نوٹ دستیاب نہیں۔" data-en="Create a text group with up to 20 people. Members added by RoGo ID can view the group and send messages. Files and voice notes are not available in groups yet.">زیادہ سے زیادہ 20 افراد کے ساتھ ٹیکسٹ گروپ بنائیں۔ شامل کیے گئے RoGo IDs والے اراکین گروپ دیکھ اور پیغام بھیج سکیں گے۔ گروپ میں فی الحال فائل اور وائس نوٹ دستیاب نہیں۔</p><label for="groupChatName" data-ur="گروپ کا نام" data-en="Group name">گروپ کا نام</label><input id="groupChatName" maxlength="60" placeholder="مثلاً فیملی گروپ"><label for="groupChatMembers" data-ur="اراکین کے RoGo IDs (ہر لائن یا کوما سے الگ)" data-en="Member RoGo IDs (one per line or comma-separated)">اراکین کے RoGo IDs (ہر لائن یا کوما سے الگ)</label><textarea id="groupChatMembers" rows="3" maxlength="2000" placeholder="دوست کا RoGo ID"></textarea><button id="createGroupChat" type="button" data-ur="گروپ بنائیں" data-en="Create group">گروپ بنائیں</button><p id="groupChatStatus" role="status" aria-live="polite"></p><h3 data-ur="میرے گروپس" data-en="My groups">میرے گروپس</h3><label for="groupChatSearch" data-ur="گروپ تلاش کریں" data-en="Search groups">گروپ تلاش کریں</label><input id="groupChatSearch" type="search" maxlength="80" placeholder="گروپ کا نام یا رکن کا UID"><div id="groupChatList"><p class="muted">لاگ اِن کے بعد گروپس نظر آئیں گے۔</p></div></section><section class="card chat-contact-card"><h1>Chats</h1><p class="muted">واٹس ایپ جیسے سادہ انداز میں دوست سے رابطہ کریں۔ فی الحال گفتگو شروع کرنے کے لیے منظور شدہ صارف کا RoGo شناختی نمبر درکار ہے۔ ہر گفتگو میں تازہ ترین 100 پیغامات دکھائے جاتے ہیں۔</p><label for="myUid">میرا RoGo شناختی نمبر</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="myUid" readonly placeholder="لاگ اِن کے بعد آپ کا شناختی نمبر یہاں آئے گا" aria-label="میرا RoGo شناختی نمبر"><button id="copyMyUid" type="button" disabled>اپنا شناختی نمبر کاپی کریں</button></div><p id="uidStatus" class="muted" role="status" aria-live="polite"></p><label for="peer">دوست کا RoGo شناختی نمبر</label><input id="peer" placeholder="صارف کا شناختی نمبر" autocomplete="off" aria-describedby="status"><button id="start">گفتگو کھولیں</button><p id="status" role="status" aria-live="polite"></p></section><section class="card" id="room" hidden><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2 id="roomTitle">گفتگو</h2><button id="closeChatRoom" type="button" class="secondary" data-ur="چیٹ بند کریں" data-en="Close chat">چیٹ بند کریں</button></div><div id="groupManage" hidden><label for="groupRename" data-ur="گروپ کا نیا نام" data-en="New group name">گروپ کا نیا نام</label><input id="groupRename" maxlength="60" aria-label="گروپ کا نیا نام"><button id="renameGroup" type="button" data-ur="گروپ کا نام تبدیل کریں" data-en="Rename group">گروپ کا نام تبدیل کریں</button><p id="groupManageStatus" role="status" aria-live="polite"></p></div><section id="groupRoster" class="bubble" hidden aria-label="Group members"><strong data-ur="گروپ کے اراکین" data-en="Group members">گروپ کے اراکین</strong><button id="copyGroupMembers" type="button" data-ur="اراکین کے IDs کاپی کریں" data-en="Copy member IDs">اراکین کے IDs کاپی کریں</button><ul id="groupRosterList"></ul></section><div id="messages" class="chatbox" role="log" aria-live="polite" aria-relevant="additions text" aria-label="گفتگو کے پیغامات"></div><div class="chat-tools" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:8px 0"><input id="messageSearch" type="search" maxlength="100" placeholder="اس گفتگو میں پیغام تلاش کریں" aria-label="پیغام تلاش کریں"><button id="copyConversation" type="button">چیٹ کاپی</button><button id="exportConversation" type="button">چیٹ محفوظ کریں</button></div><p id="messageSearchStatus" class="muted" role="status" aria-live="polite">تازہ ترین 100 پیغامات دکھائے جاتے ہیں۔</p><textarea id="body" rows="2" maxlength="2000" placeholder="اپنا پیغام لکھیں" aria-label="پیغام لکھیں" aria-describedby="status"></textarea><p id="messageLength" class="muted" role="status" aria-live="polite">0 / 2000</p><label for="chatAttachment">تصویر، PDF، آڈیو یا ویڈیو منسلک کریں (زیادہ سے زیادہ 10 MB)</label><input id="chatAttachment" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,audio/mpeg,audio/mp4,audio/ogg,audio/webm,video/mp4,video/webm"><div id="attachmentPreview" class="bubble" hidden aria-live="polite"></div><button id="recordVoice" type="button">وائس نوٹ ریکارڈ کریں</button><span id="voiceRecordStatus" role="status" aria-live="polite"></span><button id="send">پیغام بھیجیں</button><button id="block">صارف کو بلاک کریں</button><button id="unblock">بلاک ختم کریں</button><button id="report">رپورٹ کریں</button></section><section class="card" id="rogoChannels" style="border:2px solid #128c7e">
+<h2 data-ur="RoGo Channels — اپنے چینلز" data-en="RoGo Channels">RoGo Channels</h2>
+<p data-ur="اپنا عوامی چینل بنائیں، پوسٹس شیئر کریں اور دوسرے چینلز کو فالو کریں۔" data-en="Create a public channel, share posts, and follow other channels.">اپنا عوامی چینل بنائیں، پوسٹس شیئر کریں اور دوسرے چینلز کو فالو کریں۔</p>
+<div class="card">
+<h3 data-ur="نیا چینل بنائیں" data-en="Create a channel">نیا چینل بنائیں</h3>
+<label for="rogoChannelName" data-ur="چینل کا نام" data-en="Channel name">چینل کا نام</label>
+<input id="rogoChannelName" maxlength="60" placeholder="چینل کا نام">
+<label for="rogoChannelImage" data-ur="چینل کی تصویر (اختیاری، زیادہ سے زیادہ 2 MB)" data-en="Channel image (optional, max 2 MB)">چینل کی تصویر (اختیاری، زیادہ سے زیادہ 2 MB)</label>
+<input id="rogoChannelImage" type="file" accept="image/jpeg,image/png,image/webp">
+<label for="rogoChannelHandle" data-ur="چینل شناخت (مثلاً روگو_اپڈیٹس)" data-en="Channel handle (e.g. rogo_updates)">چینل شناخت</label>
+<input id="rogoChannelHandle" maxlength="30" placeholder="rogo_updates" dir="ltr">
+<label for="rogoChannelDescription" data-ur="تعارف (اختیاری)" data-en="Description (optional)">تعارف (اختیاری)</label>
+<textarea id="rogoChannelDescription" rows="2" maxlength="300"></textarea>
+<button id="rogoCreateChannel" type="button" data-ur="چینل بنائیں" data-en="Create channel">چینل بنائیں</button>
+<p id="rogoChannelStatus" role="status" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3 data-ur="چینلز دریافت کریں" data-en="Discover channels">چینلز دریافت کریں</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="rogoChannelSearch" type="search" maxlength="80" placeholder="چینل کا نام یا شناخت تلاش کریں" aria-label="چینل تلاش کریں"><button id="refreshRogoChannels" type="button" class="secondary" data-ur="چینلز تازہ کریں" data-en="Refresh channels">چینلز تازہ کریں</button></div><p id="rogoChannelSearchStatus" class="muted" role="status" aria-live="polite"></p><p id="rogoChannelNoResults" class="muted" hidden>کوئی چینل نہیں ملا۔ دوسرا نام یا شناخت تلاش کریں۔</p>
+<div id="rogoChannelList"><p data-ur="چینلز لوڈ ہو رہے ہیں…" data-en="Loading channels…">چینلز لوڈ ہو رہے ہیں…</p></div><button id="loadMoreRogoChannels" type="button" class="secondary" hidden>مزید چینلز دکھائیں</button><p id="rogoChannelPageStatus" class="muted" role="status" aria-live="polite"></p>
+</div>
+<div class="card" id="rogoChannelComposer" hidden>
+<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><h3 id="rogoChannelComposerTitle" data-ur="چینل پر نئی پوسٹ" data-en="New channel post">چینل پر نئی پوسٹ</h3><button id="closeRogoChannel" type="button" class="secondary" data-ur="چینل بند کریں" data-en="Close channel">چینل بند کریں</button></div>
+<textarea id="rogoChannelPostText" rows="3" maxlength="5000" placeholder="اپنی پوسٹ لکھیں" aria-describedby="rogoChannelPostLength"></textarea><p id="rogoChannelPostLength" class="muted" aria-live="polite">0 / 5000</p>
+<button id="rogoPublishChannelPost" type="button" data-ur="پوسٹ شائع کریں" data-en="Publish post">پوسٹ شائع کریں</button>
+<div id="rogoChannelPosts"></div>
+</div>
+</section>
+<section class="card" id="rogoBusinessHub"><h2>RoGo Business — کاروباری ڈیش بورڈ</h2><p>اپنا کاروباری تعارف اور مصنوعات کا کیٹلاگ بنائیں۔ موبائل ڈیٹا چارجز لاگو ہو سکتے ہیں۔</p><p id="businessAuthNote">پہلے فون نمبر کی تصدیق اور پروفائل مکمل کریں۔</p><h3>کاروباری پروفائل</h3><label for="bizName">کاروبار کا نام</label><input id="bizName" maxlength="80"><label for="bizCategory">کاروبار کی قسم</label><input id="bizCategory" maxlength="60"><label for="bizDescription">تفصیل</label><textarea id="bizDescription" maxlength="500"></textarea><label for="bizAddress">پتہ</label><input id="bizAddress" maxlength="160"><label for="bizHours">اوقاتِ کار</label><input id="bizHours" maxlength="100"><label for="bizEmail">ای میل (اختیاری)</label><input id="bizEmail" type="email" maxlength="120"><label for="bizWebsite">ویب سائٹ HTTPS (اختیاری)</label><input id="bizWebsite" type="url" maxlength="200"><button id="saveBusinessProfile" type="button">پروفائل محفوظ کریں</button><p id="businessStatus" role="status"></p><hr><h3>مصنوعات کا کیٹلاگ</h3><label for="bizItemName">پروڈکٹ کا نام</label><input id="bizItemName" maxlength="100"><label for="bizItemPrice">قیمت (PKR)</label><input id="bizItemPrice" type="number" min="0" max="100000000"><label for="bizItemDescription">تفصیل</label><textarea id="bizItemDescription" maxlength="500"></textarea><label for="bizItemCode">آئٹم کوڈ</label><input id="bizItemCode" maxlength="40"><label for="bizItemStock">اسٹاک</label><input id="bizItemStock" type="number" min="0" max="1000000"><button id="addBusinessItem" type="button">کیٹلاگ میں شامل کریں</button><div id="businessCatalogList"></div>
+<hr><h3>خودکار پیغامات کی ترتیبات</h3>
+<label for="bizGreeting">خوش آمدید پیغام</label><textarea id="bizGreeting" maxlength="500"></textarea>
+<label for="bizAway">غیر موجودگی کا پیغام</label><textarea id="bizAway" maxlength="500"></textarea>
+<label><input id="bizAwayEnabled" type="checkbox"> غیر موجودگی پیغام فعال کریں</label>
+<button id="saveBusinessMessages" type="button">پیغامات کی ترتیبات محفوظ کریں</button>
+<p class="muted">یہ پیغامات محفوظ شدہ ٹیمپلیٹس ہیں؛ ایپ بند ہونے پر خودکار ارسال کے لیے سرور سائیڈ سروس ابھی درکار ہے۔</p>
+<hr><h3>فوری جوابات (Quick Replies)</h3>
+<label for="bizQuickShortcut">شارٹ کٹ (مثلاً /price)</label><input id="bizQuickShortcut" maxlength="24">
+<label for="bizQuickText">فوری جواب</label><textarea id="bizQuickText" maxlength="500"></textarea>
+<button id="addBusinessQuickReply" type="button">فوری جواب شامل کریں</button><div id="businessQuickReplies"></div>
+<hr><h3>کسٹمر لیبلز</h3>
+<label for="bizLabelName">لیبل کا نام</label><input id="bizLabelName" maxlength="30">
+<button id="addBusinessLabel" type="button">لیبل بنائیں</button><div id="businessLabels"></div>
+<p>پروڈکٹ تصاویر اور گفتگو کے ساتھ کسٹمر لیبل منسلک کرنے کا اگلا مرحلہ باقی ہے۔</p></section><section class="card" aria-labelledby="callchatTutorialTitle"><h2 id="callchatTutorialTitle">RoGo Call & Chat کی ویڈیوز</h2><p>اس ایپ کے استعمال، رپورٹ کرنے اور مدد حاصل کرنے کی ویڈیوز یہاں نظر آئیں گی۔</p><div class="help-guide-grid tutorial-video-grid" data-tutorial-scope="callchat"><p>ویڈیوز لوڈ ہو رہی ہیں…</p></div></section></main><script src="./country-codes.js"></script>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,reload}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,startAfter,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore(auth.app),storage=getStorage(auth.app),$=id=>document.getElementById(id);let me=null,peer=null,room=null,roomType='direct',unsub=null,currentMessages=[];
+function channelStatus(t){$('rogoChannelStatus').textContent=t}
+function updateRogoChannelPostLength(){$('rogoChannelPostLength').textContent=$('rogoChannelPostText').value.length+' / 5000'}
+$('rogoChannelPostText').addEventListener('input',updateRogoChannelPostLength);
+let selectedChannelId=null;
+function safeText(tag,value,cls=''){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value||'';return el}
+let rogoChannelCursor=null,rogoChannelHasMore=true,rogoChannelLoading=false,rogoChannelCount=0;
+async function loadRogoChannels({reset=false}={}){
+ if(rogoChannelLoading)return;
+ const list=$('rogoChannelList'),more=$('loadMoreRogoChannels');
+ if(reset){rogoChannelCursor=null;rogoChannelHasMore=true;rogoChannelCount=0;list.replaceChildren();more.hidden=true}
+ if(!rogoChannelHasMore){more.hidden=true;return}
+ rogoChannelLoading=true;more.disabled=true;more.textContent='لوڈ ہو رہا ہے…';
+ try{
+  let channelQuery=query(collection(db,'callChannels'),orderBy('createdAt','desc'),limit(40));
+  if(rogoChannelCursor)channelQuery=query(collection(db,'callChannels'),orderBy('createdAt','desc'),startAfter(rogoChannelCursor),limit(40));
+  const snap=await getDocs(channelQuery);
+  if(snap.empty&&rogoChannelCount===0){list.append(safeText('p','ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔'));$('rogoChannelSearchStatus').textContent='ابھی کوئی چینل موجود نہیں۔';$('rogoChannelNoResults').hidden=true;rogoChannelHasMore=false;more.hidden=true;return}
+  snap.forEach(item=>{
+   const data=item.data(),card=document.createElement('article');card.className='card';card.style.margin='10px 0';card.dataset.search=[data.name,data.handle,data.description].join(' ').toLocaleLowerCase();
+   if(data.imageUrl){const avatar=document.createElement('img');avatar.src=data.imageUrl;avatar.alt=(data.name||'')+' چینل کی تصویر';avatar.dataset.channelAvatar='true';avatar.loading='lazy';avatar.decoding='async';avatar.style.cssText='width:64px;height:64px;object-fit:cover;border-radius:16px';card.append(avatar)}
+   card.append(safeText('h3',data.name||'RoGo Channel'));
+   if(data.handle)card.append(safeText('p','@'+data.handle,'muted'));
+   if(data.description){const descriptionNode=safeText('p',data.description);descriptionNode.dataset.channelDescription='true';card.append(descriptionNode)}
+   const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='8px';actions.style.flexWrap='wrap';
+   const open=document.createElement('button');open.type='button';open.textContent='چینل دیکھیں';open.onclick=()=>openRogoChannel(item.id,data);actions.append(open);
+   if(data.handle){const copyHandle=document.createElement('button');copyHandle.type='button';copyHandle.className='secondary';copyHandle.textContent='چینل شناخت کاپی کریں';copyHandle.onclick=async()=>{try{await navigator.clipboard.writeText('@'+data.handle);channelStatus('چینل کی شناخت کاپی ہوگئی۔')}catch(e){console.error('Channel handle copy failed:',e);channelStatus('شناخت کاپی نہیں ہو سکی؛ کلپ بورڈ اجازت چیک کریں۔')}};actions.append(copyHandle)}
+   if(me&&data.ownerUid===me.uid){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='چینل میں ترمیم';edit.onclick=()=>{if(card.querySelector('[data-channel-editor]'))return;const editor=document.createElement('div');editor.dataset.channelEditor='true';editor.className='card';const nameLabel=safeText('label','چینل کا نام');const nameInput=document.createElement('input');nameInput.maxLength=60;nameInput.value=data.name||'';const descLabel=safeText('label','تعارف');const descInput=document.createElement('textarea');descInput.maxLength=300;descInput.rows=2;descInput.value=data.description||'';const imageLabel=safeText('label','چینل کی تصویر تبدیل کریں (اختیاری، 2 MB تک)');const imageInput=document.createElement('input');imageInput.type='file';imageInput.accept='image/jpeg,image/png,image/webp';const save=document.createElement('button');save.type='button';save.textContent='تبدیلی محفوظ کریں';const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='منسوخ';cancel.onclick=()=>editor.remove();save.onclick=async()=>{const nextName=nameInput.value.trim(),nextDescription=descInput.value.trim();const nextImage=imageInput.files[0];if(nextName.length<2||nextName.length>60||nextDescription.length>300){channelStatus('نام 2 سے 60 اور تعارف 300 حروف تک رکھیں۔');return}if(nextImage&&(!['image/jpeg','image/png','image/webp'].includes(nextImage.type)||nextImage.size===0||nextImage.size>2*1024*1024)){channelStatus('تصویر JPG، PNG یا WebP ہو اور 2 MB سے کم ہو۔');return}save.disabled=true;try{let imageUpdate={};if(nextImage){const imagePath='rogoChannelImages/'+me.uid+'/'+data.handle,imageRef=storageRef(storage,imagePath);await uploadBytes(imageRef,nextImage,{contentType:nextImage.type});imageUpdate={imagePath,imageUrl:await getDownloadURL(imageRef)}}await updateDoc(doc(db,'callChannels',item.id),{name:nextName,description:nextDescription,...imageUpdate,updatedAt:serverTimestamp()});data.name=nextName;data.description=nextDescription;Object.assign(data,imageUpdate);if(data.imageUrl){let avatar=card.querySelector('[data-channel-avatar]');if(!avatar){avatar=document.createElement('img');avatar.dataset.channelAvatar='true';avatar.alt=(data.name||'')+' چینل کی تصویر';avatar.loading='lazy';avatar.decoding='async';avatar.style.cssText='width:64px;height:64px;object-fit:cover;border-radius:16px';card.insertBefore(avatar,card.firstChild)}avatar.src=data.imageUrl}card.querySelector('h3').textContent=nextName;const oldDescription=card.querySelector('[data-channel-description]');if(oldDescription)oldDescription.remove();if(nextDescription){const descriptionNode=safeText('p',nextDescription);descriptionNode.dataset.channelDescription='true';card.insertBefore(descriptionNode,actions)}editor.remove();channelStatus('چینل کی معلومات اپ ڈیٹ ہوگئیں۔')}catch(e){console.error('Channel edit failed:',e);channelStatus('چینل کی معلومات محفوظ نہیں ہو سکیں۔')}finally{save.disabled=false}};editor.append(nameLabel,nameInput,descLabel,descInput,imageLabel,imageInput,save,cancel);card.append(editor)};actions.append(edit)}
+   if(me&&data.ownerUid!==me.uid){const followRef=doc(db,'callChannels',item.id,'followers',me.uid),follow=document.createElement('button');follow.type='button';follow.textContent='فالو / اَن فالو';follow.setAttribute('aria-label','چینل فالو یا اَن فالو کریں');follow.onclick=async()=>{if(!me)return;follow.disabled=true;try{const existing=await getDoc(followRef);if(existing.exists()){await deleteDoc(followRef);channelStatus('چینل اَن فالو ہوگیا۔')}else{await setDoc(followRef,{uid:me.uid,createdAt:serverTimestamp()});channelStatus('چینل فالو ہوگیا۔')}}catch(e){console.error('Channel follow toggle failed:',e);channelStatus('فالو کی تبدیلی محفوظ نہیں ہو سکی۔')}finally{follow.disabled=false}};actions.append(follow)}
+   card.append(actions);list.append(card);rogoChannelCount++;
+  });
+  if(!snap.empty)rogoChannelCursor=snap.docs[snap.docs.length-1];
+  rogoChannelHasMore=snap.size===40;more.hidden=!rogoChannelHasMore;more.disabled=false;more.textContent='مزید چینلز دکھائیں';
+  $('rogoChannelPageStatus').textContent='اب تک '+rogoChannelCount+' چینلز دکھائے گئے۔'+(rogoChannelHasMore?' مزید بھی دستیاب ہیں۔':' تمام دستیاب چینلز دکھا دیے گئے۔');
+  filterRogoChannels();
+ }catch(e){console.error('Channel list load failed:',e);if(!rogoChannelCount)list.textContent='چینلز لوڈ نہیں ہو سکے۔';$('rogoChannelNoResults').hidden=true;more.hidden=rogoChannelCount===0;more.textContent='دوبارہ کوشش کریں'}
+ finally{rogoChannelLoading=false;more.disabled=false}
+}
+$('loadMoreRogoChannels').onclick=()=>loadRogoChannels();
+function filterRogoChannels(){
+ const term=$('rogoChannelSearch').value.trim().toLocaleLowerCase(),cards=[...$('rogoChannelList').children];let visible=0;
+ cards.forEach(card=>{const match=!term||(card.dataset.search||'').includes(term);card.hidden=!match;if(match)visible++});
+ $('rogoChannelSearchStatus').textContent=term?visible+' چینل ملے۔':'اب تک '+rogoChannelCount+' تازہ چینلز دکھائے جا رہے ہیں۔';
+ $('rogoChannelNoResults').hidden=visible>0||cards.length===0;
+}
+$('rogoChannelSearch').addEventListener('input',filterRogoChannels);
+$('refreshRogoChannels').onclick=async()=>{const button=$('refreshRogoChannels');button.disabled=true;try{await loadRogoChannels({reset:true});filterRogoChannels();channelStatus('چینلز کی فہرست تازہ ہوگئی۔')}finally{button.disabled=false}};
+async function openRogoChannel(id,data){
+ selectedChannelId=id;$('rogoChannelComposer').hidden=false;$('rogoChannelComposerTitle').textContent=(data.name||'Channel')+' — پوسٹس';
+ $('rogoChannelPosts').replaceChildren();
+ try{const snap=await getDocs(query(collection(db,'callChannels',id,'posts'),orderBy('createdAt','desc'),limit(30)));if(selectedChannelId!==id)return;if(snap.empty)$('rogoChannelPosts').append(safeText('p','اس چینل پر ابھی کوئی پوسٹ نہیں۔','muted'));snap.forEach(p=>{const post=p.data(),article=document.createElement('article');article.className='bubble';article.append(safeText('p',post.text||''));const stamp=post.createdAt?.toDate?.();article.append(safeText('small',(post.ownerUid===data.ownerUid?'چینل ایڈمن':'رکن')+' · '+(stamp?stamp.toLocaleString():'وقت دستیاب نہیں'),'muted'));const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='پوسٹ کاپی کریں';copy.onclick=async()=>{try{await navigator.clipboard.writeText(post.text||'');channelStatus('پوسٹ کاپی ہوگئی۔')}catch(e){console.error('Channel post copy failed:',e);channelStatus('پوسٹ کاپی نہیں ہو سکی؛ کلپ بورڈ اجازت چیک کریں۔')}};article.append(copy);if(me&&data.ownerUid===me.uid&&post.ownerUid===me.uid){const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='اپنی پوسٹ حذف کریں';remove.setAttribute('aria-label','اپنی چینل پوسٹ حذف کریں');remove.onclick=async()=>{if(!confirm('کیا آپ واقعی یہ پوسٹ حذف کرنا چاہتے ہیں؟'))return;remove.disabled=true;try{await deleteDoc(doc(db,'callChannels',id,'posts',p.id));article.remove();if(!$('rogoChannelPosts').children.length)$('rogoChannelPosts').append(safeText('p','اس چینل پر ابھی کوئی پوسٹ نہیں۔','muted'));channelStatus('آپ کی پوسٹ حذف ہوگئی۔')}catch(e){console.error('Channel post delete failed:',e);channelStatus('پوسٹ حذف نہیں ہو سکی۔')}finally{remove.disabled=false}};article.append(remove)}$('rogoChannelPosts').append(article)})}catch(e){if(selectedChannelId!==id)return;console.error(e);$('rogoChannelPosts').textContent='پوسٹس لوڈ نہیں ہو سکیں۔'}
+ if(selectedChannelId!==id)return;
+ $('rogoChannelComposer').dataset.owner=data.ownerUid||'';
+ $('rogoPublishChannelPost').hidden=!me||data.ownerUid!==me.uid;
+}
+$('closeRogoChannel').onclick=()=>{selectedChannelId=null;$('rogoChannelComposer').hidden=true;$('rogoChannelComposer').dataset.owner='';$('rogoChannelPostText').value='';updateRogoChannelPostLength();$('rogoChannelPosts').replaceChildren();$('rogoPublishChannelPost').hidden=true;channelStatus('چینل بند ہوگیا۔')};
+$('rogoCreateChannel').onclick=async()=>{
+ if(!me||!callProfileReady){channelStatus('پہلے فون نمبر کی تصدیق اور پروفائل مکمل کریں۔');return}
+ const name=$('rogoChannelName').value.trim(),handle=$('rogoChannelHandle').value.trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,''),description=$('rogoChannelDescription').value.trim();
+ if(name.length<2||name.length>60||handle.length<3||handle.length>30){channelStatus('چینل کا نام 2 سے 60 اور شناخت 3 سے 30 حروف کی ہونی چاہیے۔');return}
+ $('rogoCreateChannel').disabled=true;
+ try{const channelRef=doc(db,'callChannels',handle);const selectedImage=$('rogoChannelImage').files[0];if(selectedImage&&(!['image/jpeg','image/png','image/webp'].includes(selectedImage.type)||selectedImage.size===0||selectedImage.size>2*1024*1024)){channelStatus('تصویر JPG، PNG یا WebP ہو اور 2 MB سے کم ہو۔');return}await setDoc(channelRef,{ownerUid:me.uid,name,handle,description,imagePath:'',imageUrl:'',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});if(selectedImage){try{const imagePath='rogoChannelImages/'+me.uid+'/'+handle;const imageRef=storageRef(storage,imagePath);await uploadBytes(imageRef,selectedImage,{contentType:selectedImage.type});const imageUrl=await getDownloadURL(imageRef);await updateDoc(channelRef,{imagePath,imageUrl,updatedAt:serverTimestamp()})}catch(imageError){console.error('Channel image upload failed:',imageError);channelStatus('چینل بن گیا، مگر تصویر اپ لوڈ نہیں ہوئی۔ آپ چینل بعد میں تصویر کے بغیر استعمال کر سکتے ہیں۔')}}$('rogoChannelName').value='';$('rogoChannelHandle').value='';$('rogoChannelDescription').value='';$('rogoChannelImage').value='';if(!selectedImage)channelStatus('چینل کامیابی سے بن گیا۔');await loadRogoChannels({reset:true})}
+ catch(e){console.error('Channel create failed:',e);channelStatus('چینل نہیں بن سکا؛ شناخت پہلے سے استعمال ہو سکتی ہے یا اجازت درکار ہے۔')}
+ finally{$('rogoCreateChannel').disabled=false}
+};
+$('rogoPublishChannelPost').onclick=async()=>{
+ if(!me||!selectedChannelId||$('rogoChannelComposer').dataset.owner!==me.uid)return;
+ const value=$('rogoChannelPostText').value.trim();if(!value||value.length>5000){channelStatus('پوسٹ 1 سے 5000 حروف کے درمیان لکھیں۔');return}
+ $('rogoPublishChannelPost').disabled=true;
+ try{await addDoc(collection(db,'callChannels',selectedChannelId,'posts'),{ownerUid:me.uid,text:value,createdAt:serverTimestamp()});$('rogoChannelPostText').value='';updateRogoChannelPostLength();await openRogoChannel(selectedChannelId,{name:$('rogoChannelComposerTitle').textContent,ownerUid:me.uid})}
+ catch(e){console.error('Channel post failed:',e);channelStatus('پوسٹ شائع نہیں ہو سکی۔')}
+ finally{$('rogoPublishChannelPost').disabled=false}
+};
+function groupStatus(t){$('groupChatStatus').textContent=t}
+async function loadGroupChats(){
+ const list=$('groupChatList');list.replaceChildren();
+ if(!me||!callProfileReady){list.append(safeText('p','گروپس دیکھنے کے لیے فون کی تصدیق اور پروفائل مکمل کریں۔','muted'));$('createGroupChat').disabled=true;return}
+ $('createGroupChat').disabled=false;
+ try{
+  const snap=await getDocs(query(collection(db,'groupChats'),where('memberUids','array-contains',me.uid),limit(30)));
+  if(snap.empty){list.append(safeText('p','ابھی آپ کسی گروپ میں شامل نہیں۔','muted'));return}
+  const groups=snap.docs.slice().sort((a,b)=>(b.data().createdAt?.toMillis?.()||0)-(a.data().createdAt?.toMillis?.()||0));
+  groups.forEach(item=>{const data=item.data(),card=document.createElement('article');card.className='bubble';card.dataset.search=[data.name,...(data.memberUids||[])].join(' ').toLocaleLowerCase();card.append(safeText('strong',data.name||'RoGo Group'),safeText('p',(data.memberUids?.length||0)+' اراکین','muted'));const open=document.createElement('button');open.type='button';open.textContent='گروپ کھولیں';open.onclick=()=>openGroupChat(item.id,data);card.append(open);list.append(card)});
+ }catch(e){console.error('Group list failed:',e);groupStatus('گروپس لوڈ نہیں ہو سکے۔')}
+}
+$('groupChatSearch').addEventListener('input',()=>{const term=$('groupChatSearch').value.trim().toLocaleLowerCase();[...$('groupChatList').children].forEach(card=>{card.hidden=!!term&&!String(card.dataset.search||'').includes(term)})});
+$('copyGroupMembers').onclick=async()=>{const ids=[...$('groupRosterList').children].map(item=>item.textContent.split(' — ')[0]).filter(Boolean);if(!ids.length)return show('کاپی کرنے کے لیے اراکین موجود نہیں۔');try{await navigator.clipboard.writeText(ids.join('\n'));show('گروپ کے اراکین کے IDs کاپی ہوگئے۔')}catch(e){console.error('Group member copy failed:',e);show('IDs کاپی نہیں ہو سکے؛ براؤزر کی کلپ بورڈ اجازت چیک کریں۔')}};
+function renderGroupRoster(data){
+ const list=$('groupRosterList');list.replaceChildren();const members=Array.isArray(data.memberUids)?data.memberUids:[];
+ members.forEach(uid=>{const li=document.createElement('li');const label=uid===data.ownerUid?'گروپ مالک':(uid===me?.uid?'آپ':'رکن');li.textContent=uid+' — '+label;list.append(li)});
+ $('groupRoster').hidden=false;
+}
+async function openGroupChat(id,data){
+ if(!me||!callProfileReady||!Array.isArray(data.memberUids)||!data.memberUids.includes(me.uid))return groupStatus('یہ گروپ آپ کے لیے دستیاب نہیں۔');
+ try{
+  if(unsub){unsub();unsub=null}
+  room=id;roomType='group';peer=null;$('groupManage').hidden=data.ownerUid!==me.uid;$('groupRename').value=data.name||'';renderGroupRoster(data);currentMessages=[];$('messageSearch').value='';$('messages').replaceChildren();
+  $('room').hidden=false;$('roomTitle').textContent='گروپ: '+(data.name||'RoGo Group');
+  $('chatAttachment').disabled=true;$('recordVoice').disabled=true;
+  $('block').disabled=true;$('unblock').disabled=true;$('report').disabled=true;
+  $('send').disabled=false;
+  unsub=onSnapshot(query(collection(db,'groupChats',id,'messages'),orderBy('createdAt'),limitToLast(100)),snap=>{if(room!==id||roomType!=='group')return;currentMessages=snap.docs.map(d=>d.data());renderMessageResults()},e=>{if(room!==id||roomType!=='group')return;console.error('Group messages failed:',e);show('گروپ پیغامات لوڈ نہیں ہو سکے۔')});
+  show('گروپ چیٹ کھل گئی۔');
+ }catch(e){console.error('Group open failed:',e);groupStatus('گروپ نہیں کھل سکا۔')}
+}
+$('renameGroup').onclick=async()=>{
+ if(!me||roomType!=='group'||!room)return;
+ const name=$('groupRename').value.trim();if(name.length<2||name.length>60){$('groupManageStatus').textContent='گروپ نام 2 سے 60 حروف کا ہونا چاہیے۔';return}
+ $('renameGroup').disabled=true;
+ try{await updateDoc(doc(db,'groupChats',room),{name,updatedAt:serverTimestamp()});$('roomTitle').textContent='گروپ: '+name;$('groupManageStatus').textContent='گروپ کا نام تبدیل ہوگیا۔';await loadGroupChats()}
+ catch(e){console.error('Group rename failed:',e);$('groupManageStatus').textContent='صرف گروپ کا مالک نام تبدیل کر سکتا ہے۔'}
+ finally{$('renameGroup').disabled=false}
+};
+$('createGroupChat').onclick=async()=>{
+ if(!me||!callProfileReady)return groupStatus('پہلے فون کی تصدیق اور پروفائل مکمل کریں۔');
+ const name=$('groupChatName').value.trim(),entered=$('groupChatMembers').value.split(/[\n,;]+/).map(v=>v.trim()).filter(Boolean);
+ const members=[...new Set([me.uid,...entered])];
+ if(name.length<2||name.length>60)return groupStatus('گروپ نام 2 سے 60 حروف کا ہونا چاہیے۔');
+ if(members.length<2||members.length>20||entered.some(v=>v===me.uid))return groupStatus('اپنے علاوہ 1 سے 19 منفرد RoGo IDs درج کریں۔');
+ $('createGroupChat').disabled=true;
+ try{
+  for(const uid of members.filter(v=>v!==me.uid)){
+   let profile=await getDoc(doc(db,'callProfiles',uid));
+   if(!profile.exists()||profile.data().status!=='active'){profile=await getDoc(doc(db,'profiles',uid));if(!profile.exists()||profile.data().status!=='approved')throw new Error('INVALID_MEMBER')}
+  }
+  const created=await addDoc(collection(db,'groupChats'),{ownerUid:me.uid,name,memberUids:members,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  $('groupChatName').value='';$('groupChatMembers').value='';groupStatus('گروپ بن گیا۔');await loadGroupChats();await openGroupChat(created.id,{name,memberUids:members});
+ }catch(e){console.error('Group create failed:',e);groupStatus(e.message==='INVALID_MEMBER'?'ایک یا زیادہ RoGo IDs منظور شدہ صارفین کے نہیں ہیں۔':'گروپ نہیں بن سکا؛ IDs اور اجازت چیک کریں۔')}
+ finally{$('createGroupChat').disabled=false}
+}
+$('closeChatRoom').onclick=()=>{if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct';currentMessages=[];$('messages').replaceChildren();$('body').value='';updateMessageLength();$('chatAttachment').value='';clearAttachmentPreview();recordedVoiceFile=null;$('voiceRecordStatus').textContent='';$('groupRoster').hidden=true;$('groupRosterList').replaceChildren();$('groupManage').hidden=true;$('room').hidden=true;$('chatAttachment').disabled=false;$('recordVoice').disabled=false;$('block').disabled=false;$('unblock').disabled=false;$('report').disabled=false;$('send').disabled=true;$('messageSearch').value='';show('گفتگو بند ہوگئی۔')};
+function show(t){$('status').textContent=t}
+function renderMessageResults(){
+ const term=$('messageSearch').value.trim().toLocaleLowerCase();
+ const filtered=currentMessages.filter(m=>!term||[m.text,m.attachmentName,m.senderUid].some(v=>String(v||'').toLocaleLowerCase().includes(term)));
+ $('messages').replaceChildren();
+ if(!filtered.length){const empty=safeText('p',term?'کوئی پیغام نہیں ملا۔':'ابھی کوئی پیغام نہیں؛ گفتگو شروع کریں۔');empty.className='muted';$('messages').append(empty)}
+ filtered.forEach(m=>draw(m));
+ $('messageSearchStatus').textContent=term?filtered.length+' نتائج، کل '+currentMessages.length+' تازہ پیغامات میں۔':'تازہ ترین '+currentMessages.length+' پیغامات دکھائے جا رہے ہیں۔';
+}
+$('messageSearch').addEventListener('input',renderMessageResults);
+function conversationText(){
+ return currentMessages.map(m=>{
+  const stamp=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString():'';
+  const sender=m.uid===me?.uid?'آپ':(roomType==='group'?'رکن '+m.uid:'دوسرا صارف');
+  const body=sender+ (stamp?' ['+stamp+']':'')+': '+(m.text||'');
+  return m.attachmentName?body+' [منسلکہ: '+m.attachmentName+']':body;
+ }).join('\n');
+}
+$('copyConversation').onclick=async()=>{
+ if(!currentMessages.length)return show('محفوظ کرنے کے لیے کوئی پیغام موجود نہیں۔');
+ try{await navigator.clipboard.writeText(conversationText());show('موجودہ گفتگو کلپ بورڈ پر کاپی ہوگئی۔')}
+ catch(e){console.error('Conversation copy failed:',e);show('کاپی نہیں ہو سکی؛ براؤزر کی کلپ بورڈ اجازت چیک کریں۔')}
+};
+$('exportConversation').onclick=()=>{
+ if(!currentMessages.length)return show('محفوظ کرنے کے لیے کوئی پیغام موجود نہیں۔');
+ const blob=new Blob([conversationText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='rogo-chat-'+new Date().toISOString().slice(0,10)+'.txt';a.click();URL.revokeObjectURL(url);show('گفتگو کی موجودہ فہرست ٹیکسٹ فائل میں محفوظ کر دی گئی۔');
+};
+async function draw(m){
+ const mine=m.uid===me?.uid,n=document.createElement('div');n.className='bubble'+(mine?' mine':'');
+ n.append(safeText('small',mine?'آپ':(roomType==='group'?'رکن: '+m.uid:'دوسرا صارف'),'muted'));
+ $('messages').append(n);
+ if(m.text){n.append(safeText('p',m.text));const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='پیغام کاپی کریں';copy.setAttribute('aria-label','پیغام کاپی کریں');copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);show('پیغام کاپی ہوگیا۔')}catch(e){console.error('Single message copy failed:',e);show('پیغام کاپی نہیں ہو سکا؛ کلپ بورڈ اجازت چیک کریں۔')}};n.append(copy)}
+ if(m.attachmentPath){
+  const label=safeText('p','درج شد: '+(m.attachmentName||'فائل'));
+  n.append(label);
+  try{
+   const url=await getDownloadURL(storageRef(storage,m.attachmentPath));
+   if((m.attachmentType||'').startsWith('image/')){const img=document.createElement('img');img.src=url;img.alt=m.attachmentName||'منسلک تصویر';img.loading='lazy';img.style.maxWidth='100%';img.style.maxHeight='320px';img.style.borderRadius='12px';n.append(img)}
+   const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='فائل کھولیں / ڈاؤن لوڈ کریں';n.append(link);
+  }catch(e){console.error('Attachment access failed:',e);n.append(safeText('p','یہ منسلکہ دستیاب نہیں۔'))}
+ }
+ if(m.createdAt?.toDate){const stamp=safeText('small',m.createdAt.toDate().toLocaleString());stamp.className='muted';n.append(stamp)}
+ $('messages').scrollTop=$('messages').scrollHeight;
+}
+let phoneConfirmation=null,phoneVerifier=null,phoneWasLinked=false,callProfileReady=false,pendingPhoneE164='';
+function signupStatus(message){$('phoneSignupStatus').textContent=message}
+const countryRows=Array.isArray(window.ROGO_COUNTRY_CODES)?window.ROGO_COUNTRY_CODES:[];
+const countrySelect=$('phoneCountrySelect'),countrySearch=$('phoneCountrySearch');
+function renderPhoneCountries(filter=''){
+  const term=filter.trim().toLocaleLowerCase();
+  const previous=countrySelect.value;
+  const options=[];
+  for(const country of countryRows){
+    if(!country||typeof country.name!=='string'||typeof country.iso!=='string'||!Array.isArray(country.codes)) continue;
+    for(const dialCode of country.codes){
+      if(typeof dialCode!=='string'||!/^\+[0-9]{1,7}$/.test(dialCode)) continue;
+      const label=country.name+' ('+dialCode+')';
+      if(!term||country.name.toLocaleLowerCase().includes(term)||country.iso.toLowerCase()===term||dialCode.includes(term)||label.toLocaleLowerCase().includes(term)){
+        options.push({value:country.iso+'|'+dialCode,label,iso:country.iso,dialCode});
+      }
+    }
+  }
+  countrySelect.replaceChildren();
+  for(const item of options){const option=document.createElement('option');option.value=item.value;const flag=String.fromCodePoint(...item.iso.toUpperCase().split('').map(char=>127397+char.charCodeAt(0)));option.textContent=flag+' '+item.dialCode+' '+item.label.replace(/ \([^)]*\)$/,'');option.setAttribute('aria-label',item.label);option.title=item.label;countrySelect.append(option)}
+  const pakistan=options.find(item=>item.iso==='PK'&&item.dialCode==='+92');
+  const restored=options.find(item=>item.value===previous);
+  const selected=restored||pakistan||options[0];
+  if(selected){countrySelect.value=selected.value;$('phoneCountryCode').value=selected.dialCode}
+  else $('phoneCountryCode').value='';
+  countrySelect.disabled=options.length===0||$('phoneCountryCode').disabled;
+  const selectedLabel=$('phoneCountrySelected');
+  if(selectedLabel) selectedLabel.textContent=countrySelect.selectedOptions[0]?.textContent||'ملک منتخب کریں';
+}
+renderPhoneCountries();
+countrySearch.addEventListener('input',()=>renderPhoneCountries(countrySearch.value));
+countrySelect.addEventListener('change',()=>{ $('phoneCountryCode').value=countrySelect.value.split('|').pop()||''; const selectedLabel=$('phoneCountrySelected'); if(selectedLabel) selectedLabel.textContent=countrySelect.selectedOptions[0]?.textContent||'ملک منتخب کریں'; });
+let phoneResendUntil=0,phoneResendTimer=null,phoneOtpExpiresAt=0,phoneOtpExpiryTimer=null;function startPhoneOtpExpiry(){phoneOtpExpiresAt=Date.now()+120000;if(phoneOtpExpiryTimer)clearInterval(phoneOtpExpiryTimer);const tick=()=>{const remaining=Math.max(0,Math.ceil((phoneOtpExpiresAt-Date.now())/1000));const label=$("phoneOtpExpiry");if(remaining){label.textContent=`کوڈ کی مدت: ${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,"0")}`;return}clearInterval(phoneOtpExpiryTimer);phoneOtpExpiryTimer=null;phoneConfirmation=null;$("phoneOtp").value="";$("verifyPhoneCode").disabled=true;label.textContent="تصدیقی کوڈ کی مدت ختم ہوگئی؛ نیا کوڈ منگوائیں۔";signupStatus("کوڈ 2 منٹ بعد ختم ہوگیا؛ دوبارہ تصدیقی پیغام بھیجیں۔")};tick();phoneOtpExpiryTimer=setInterval(tick,250)}function clearPhoneOtpExpiry(){if(phoneOtpExpiryTimer)clearInterval(phoneOtpExpiryTimer);phoneOtpExpiryTimer=null;phoneOtpExpiresAt=0;$("phoneOtpExpiry").textContent=""}function startPhoneResendCooldown(){phoneResendUntil=Date.now()+30000;if(phoneResendTimer)clearInterval(phoneResendTimer);const button=$('sendPhoneCode');const tick=()=>{const remaining=Math.max(0,Math.ceil((phoneResendUntil-Date.now())/1000));button.disabled=remaining>0;button.textContent=remaining>0?`دوبارہ تصدیقی پیغام بھیجیں (${remaining})`:'دوبارہ تصدیقی پیغام بھیجیں';if(!remaining){clearInterval(phoneResendTimer);phoneResendTimer=null}};tick();phoneResendTimer=setInterval(tick,250)}
+function resetPhoneCaptcha(){if(phoneVerifier){phoneVerifier.clear();phoneVerifier=null}}
+function getFullPhone(){const code=$('phoneCountryCode').value.trim(),number=$('phoneNumber').value.replace(/[^0-9]/g,'').replace(/^0+/, '');if(!/^\+[1-9][0-9]{0,6}$/.test(code)||number.length<6||code.length-1+number.length>15)throw new Error('ملک کا درست کوڈ اور 15 ہندسوں تک کا موبائل نمبر درج کریں۔');return code+number}
+$('sendPhoneCode').onclick=async()=>{try{const fullPhone=getFullPhone();pendingPhoneE164=fullPhone;$('sendPhoneCode').disabled=true;signupStatus('موبائل نمبر کی تصدیق کی تیاری ہو رہی ہے…');resetPhoneCaptcha();phoneVerifier=new RecaptchaVerifier(auth,'recaptcha-container',{size:'normal'});await phoneVerifier.render();phoneWasLinked=!!(auth.currentUser&&!auth.currentUser.phoneNumber);phoneConfirmation=phoneWasLinked?await linkWithPhoneNumber(auth.currentUser,fullPhone,phoneVerifier):await signInWithPhoneNumber(auth,fullPhone,phoneVerifier);$('verifyPhoneCode').disabled=false;signupStatus('تصدیقی پیغام بھیج دیا گیا ہے؛ موصول ہونے والا یک وقتی کوڈ درج کریں۔');startPhoneResendCooldown();startPhoneOtpExpiry()}catch(e){console.error('RoGo phone verification send failed:',e);signupStatus(e.message||'تصدیقی پیغام نہیں بھیجا جا سکا؛ نمبر اور انٹرنیٹ چیک کریں۔');resetPhoneCaptcha()}finally{if(Date.now()>=phoneResendUntil)$('sendPhoneCode').disabled=false}};
+$('verifyPhoneCode').onclick=async()=>{const otp=$('phoneOtp').value.trim();if(!phoneConfirmation||!/^\d{6}$/.test(otp)){signupStatus('پیغام میں موصول ہونے والا 6 ہندسوں کا یک وقتی کوڈ درج کریں۔');return}$('verifyPhoneCode').disabled=true;try{if(getFullPhone()!==pendingPhoneE164)throw new Error('SMS بھیجنے کے بعد نمبر تبدیل ہوا ہے؛ نئے نمبر کے لیے دوبارہ تصدیقی پیغام بھیجیں۔');await phoneConfirmation.confirm(otp);phoneConfirmation=null;clearPhoneOtpExpiry();resetPhoneCaptcha();$('phoneCountryCode').disabled=true;$('phoneCountrySelect').disabled=true;$('phoneCountrySearch').disabled=true;$('phoneNumber').disabled=true;$('sendPhoneCode').disabled=true;signupStatus('موبائل نمبر کی کامیابی سے تصدیق ہوگئی۔ پروفائل مکمل کریں۔')}catch(e){console.error('RoGo phone OTP verification failed:',e);signupStatus(e.message||'یک وقتی کوڈ درست نہیں یا اس کی مدت ختم ہوگئی ہے؛ دوبارہ کوشش کریں۔')}finally{$('verifyPhoneCode').disabled=false}};
+$('saveCallProfile').onclick=async()=>{const user=auth.currentUser,name=$('callDisplayName').value.trim(),about=$('callAbout').value.trim();if(!user||(!user.phoneNumber&&!user.emailVerified)){signupStatus('پہلے موبائل نمبر یا تصدیق شدہ ای میل سے لاگ اِن کریں۔');return}if(name.length<2||name.length>60){signupStatus('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔');return}$('saveCallProfile').disabled=true;try{if(user.phoneNumber)await setDoc(doc(db,'userPrivate',user.uid),{phoneE164:user.phoneNumber,phoneCountryCode:$('phoneCountryCode').value.trim(),updatedAt:serverTimestamp()},{merge:true});await setDoc(doc(db,'callProfiles',user.uid),{uid:user.uid,name,about,photoUrl:'',status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});signupStatus('اندراج مکمل ہوگیا؛ اب RoGo Call & Chat استعمال کریں۔');await refreshCallProfile(user)}catch(e){console.error('RoGo call profile save failed:',e);signupStatus('پروفائل محفوظ نہیں ہو سکی؛ دوبارہ کوشش کریں۔')}finally{$('saveCallProfile').disabled=false}};
+async function refreshCallProfile(user){if(!user){callProfileReady=false;$('callAuthChoices').hidden=false;$('emailSignup').hidden=false;$('phoneSignup').hidden=true;$('phoneStep').hidden=false;$('callProfileStep').hidden=true;$('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return}if(!user.phoneNumber&&!user.emailVerified){callProfileReady=false;$('phoneSignup').hidden=true;$('callProfileStep').hidden=true;$('emailSignup').hidden=false;$('callEmailVerified').hidden=false;$('callEmailStatus').textContent='اپنے ای میل کے Inbox میں تصدیقی لنک کھولیں، پھر تصدیق مکمل ہونے کا بٹن دبائیں۔';$('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return}const profile=await getDoc(doc(db,'callProfiles',user.uid));$('emailSignup').hidden=true;$('phoneSignup').hidden=false;$('phoneStep').hidden=true;$('callProfileStep').hidden=profile.exists();if(profile.exists()){callProfileReady=true;window.__rogoCallProfileReady=true;window.dispatchEvent(new Event('rogo-call-profile-ready'));$('phoneSignup').hidden=true;$('myUid').value=user.uid;$('copyMyUid').disabled=false;$('send').disabled=true;show('آپ کی RoGo Call & Chat پروفائل تیار ہے۔ دوست کا شناختی نمبر درج کریں۔')}else{callProfileReady=false;$('callDisplayName').value=user.displayName||'';signupStatus(user.phoneNumber?'نمبر کی تصدیق ہوگئی؛ اب اپنا نام درج کریں۔':'ای میل کی تصدیق ہوگئی؛ اب اپنا نام درج کریں۔')}} 
+onAuthStateChanged(auth,async u=>{if(unsub){unsub();unsub=null}me=u;peer=null;room=null;roomType='direct';$('room').hidden=true;$('messages').replaceChildren();$('body').value='';$('peer').value='';await refreshCallProfile(u).catch(e=>{console.error('RoGo call profile load failed:',e);signupStatus('پروفائل لوڈ نہیں ہو سکی؛ دوبارہ کوشش کریں۔')});await loadRogoChannels().catch(()=>{});await loadGroupChats().catch(()=>{});await loadBusinessHub().catch(e=>console.error('Business hub init failed',e))});
+$('copyMyUid').onclick=async()=>{const value=$('myUid').value;if(!value)return;try{await navigator.clipboard.writeText(value);$('uidStatus').textContent='آپ کا شناختی نمبر کاپی ہوگیا؛ دوست کو بھیج دیں۔'}catch{$('myUid').focus();$('myUid').select();$('uidStatus').textContent='شناختی نمبر منتخب کر دیا ہے؛ نقل کرنے کا بٹن دبائیں۔'}};
+$('start').onclick=async()=>{if(!me||!callProfileReady)return show('پہلے Gmail یا موبائل نمبر سے لاگ اِن کرکے پروفائل مکمل کریں۔');peer=$('peer').value.trim();if(!peer||peer===me.uid)return show('دوسرے صارف کا درست شناختی نمبر درج کریں۔');try{let p=await getDoc(doc(db,'callProfiles',peer));let peerName='';if(p.exists()&&p.data().status==='active'){peerName=p.data().name||'RoGo User'}else{p=await getDoc(doc(db,'profiles',peer));if(!p.exists()||p.data().status!=='approved')return show('یہ صارف دستیاب نہیں یا اس کا پروفائل منظور شدہ نہیں۔');peerName=p.data().name||'RoGo User'}const myBlock=await getDoc(doc(db,'userBlocks',me.uid+'_'+peer));const theirBlock=await getDoc(doc(db,'userBlocks',peer+'_'+me.uid));if(myBlock.exists()||theirBlock.exists())return show('اس صارف کے ساتھ گفتگو دستیاب نہیں؛ ممکن ہے کسی ایک طرف سے بلاک کیا گیا ہو۔');room=[me.uid,peer].sort().join('_');roomType='direct';const participants=[me.uid,peer].sort();await setDoc(doc(db,'chatRooms',room),{participants,updatedAt:serverTimestamp()},{merge:true});$('room').hidden=false;$('roomTitle').textContent='گفتگو: '+peerName;$('groupManage').hidden=true;$('groupRoster').hidden=true;$('groupRosterList').replaceChildren();$('chatAttachment').disabled=false;$('recordVoice').disabled=false;$('block').disabled=false;$('unblock').disabled=false;$('report').disabled=false;$('messages').replaceChildren();if(unsub)unsub();currentMessages=[];$('messageSearch').value='';$('send').disabled=false;const activeRoom=room;unsub=onSnapshot(query(collection(db,'chatRooms',activeRoom,'messages'),orderBy('createdAt'),limitToLast(100)),s=>{if(room!==activeRoom||roomType!=='direct')return;currentMessages=s.docs.map(d=>d.data());renderMessageResults()},e=>{if(room!==activeRoom||roomType!=='direct')return;console.error('RoGo chat listener failed:',e);show('پیغامات لوڈ نہیں ہو سکے؛ براہِ کرم دوبارہ کوشش کریں۔')});show('گفتگو کھل گئی۔')}catch(e){console.error('RoGo chat open failed:',e);show('گفتگو نہیں کھل سکی۔ براہِ کرم دوبارہ کوشش کریں۔')}};
+
+let voiceRecorder=null,voiceStream=null,recordedVoiceFile=null,voiceChunks=[],attachmentPreviewUrl=null;
+function clearAttachmentPreview(){
+ if(attachmentPreviewUrl){URL.revokeObjectURL(attachmentPreviewUrl);attachmentPreviewUrl=null}
+ $('attachmentPreview').replaceChildren();$('attachmentPreview').hidden=true;
+}
+$('chatAttachment').addEventListener('change',()=>{
+ clearAttachmentPreview();
+ const file=$('chatAttachment').files?.[0];if(!file)return;
+ const allowed=['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm'];
+ if(!allowed.includes(file.type)||file.size<1||file.size>10*1024*1024){$('chatAttachment').value='';show('صرف منظور شدہ تصویر، PDF، آڈیو یا ویڈیو فائل 10 MB تک بھیج سکتے ہیں۔');return}
+ const panel=$('attachmentPreview');panel.hidden=false;
+ panel.append(safeText('p',file.name+' — '+(file.size/1024/1024).toFixed(2)+' MB'));
+ attachmentPreviewUrl=URL.createObjectURL(file);
+ if(file.type.startsWith('image/')){const img=document.createElement('img');img.src=attachmentPreviewUrl;img.alt='بھیجنے سے پہلے تصویر کا پیش منظر';img.style.maxWidth='100%';img.style.maxHeight='180px';img.style.borderRadius='10px';panel.append(img)}
+ else panel.append(safeText('p',file.type));
+ const remove=document.createElement('button');remove.type='button';remove.textContent='منسلکہ ہٹائیں';remove.onclick=()=>{$('chatAttachment').value='';clearAttachmentPreview()};panel.append(remove);
+});
+$('recordVoice').onclick=async()=>{
+ if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){$('voiceRecordStatus').textContent='اس براؤزر میں وائس ریکارڈنگ دستیاب نہیں۔';return}
+ if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();$('recordVoice').disabled=true;return}
+ try{
+  voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  voiceChunks=[];
+  const preferred=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':(MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')?'audio/ogg;codecs=opus':'');
+  voiceRecorder=new MediaRecorder(voiceStream,preferred?{mimeType:preferred}:{});
+  voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
+  voiceRecorder.onstop=()=>{
+   const type=(voiceRecorder.mimeType||'audio/webm').split(';')[0];
+   const blob=new Blob(voiceChunks,{type});
+   if(blob.size>10*1024*1024){recordedVoiceFile=null;$('voiceRecordStatus').textContent='وائس نوٹ 10 MB سے بڑا ہے؛ دوبارہ مختصر ریکارڈ کریں۔'}
+   else{recordedVoiceFile=new File([blob],'rogo-voice-note.'+(type.includes('ogg')?'ogg':'webm'),{type});$('chatAttachment').value='';$('voiceRecordStatus').textContent='وائس نوٹ تیار ہے؛ بھیجنے کے لیے پیغام بھیجیں دبائیں۔'}
+   voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;$('recordVoice').disabled=false;$('recordVoice').textContent='دوبارہ ریکارڈ کریں';
+  };
+  voiceRecorder.start();$('recordVoice').textContent='ریکارڈنگ روکیں';$('voiceRecordStatus').textContent='وائس نوٹ ریکارڈ ہو رہا ہے…';
+ }catch(e){console.error('Voice recording failed:',e);$('voiceRecordStatus').textContent='مائیکروفون کی اجازت نہیں ملی یا دستیاب نہیں۔';voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null}
+};
+$('send').onclick=async()=>{
+ if(!room||!me||(roomType==='direct'&&!peer))return;
+ const text=$('body').value.trim(),file=$('chatAttachment').files?.[0]||recordedVoiceFile||null;
+ if(!text&&!file){show('پیغام لکھیں یا فائل منتخب کریں۔');return}
+ if(text.length>2000){show('پیغام 2000 حروف سے زیادہ نہیں ہو سکتا۔');return}
+ if(file&&roomType==='group'){show('گروپ میں فی الحال صرف ٹیکسٹ پیغام بھیج سکتے ہیں۔');return}
+ if(file){
+  const allowed=['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm'];
+  if(!allowed.includes(file.type)||file.size<1||file.size>10*1024*1024){show('صرف منظور شدہ تصویر، PDF، آڈیو یا ویڈیو فائل 10 MB تک بھیج سکتے ہیں۔');return}
+ }
+ const activeRoom=room;$('send').disabled=true;$('chatAttachment').disabled=true;
+ try{
+  const message={uid:me.uid,text,createdAt:serverTimestamp()};
+  if(file){
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'attachment';
+   const path='chatAttachments/'+activeRoom+'/'+me.uid+'/'+Date.now()+'_'+safeName;
+   await uploadBytes(storageRef(storage,path),file,{contentType:file.type,customMetadata:{ownerUid:me.uid,roomId:activeRoom}});
+   message.attachmentPath=path;message.attachmentName=safeName;message.attachmentType=file.type;message.attachmentSize=file.size;
+  }
+  await addDoc(roomType==='group'?collection(db,'groupChats',activeRoom,'messages'):collection(db,'chatRooms',activeRoom,'messages'),message);
+  if(room===activeRoom){$('body').value='';updateMessageLength();$('chatAttachment').value='';clearAttachmentPreview();recordedVoiceFile=null;$('voiceRecordStatus').textContent=''}
+  show('پیغام بھیج دیا گیا۔');
+ }catch(e){console.error('RoGo message send failed:',e);show('پیغام یا فائل نہیں بھیجی جا سکی؛ رابطہ اور اجازت چیک کریں۔')}
+ finally{$('send').disabled=!(room&&me&&(roomType==='group'||peer))}if(roomType==='direct')$('chatAttachment').disabled=false
+};
+$('block').onclick=async()=>{if(!me||!peer)return;try{await setDoc(doc(db,'userBlocks',me.uid+'_'+peer),{owner:me.uid,blocked:peer,createdAt:serverTimestamp()});if(unsub){unsub();unsub=null}room=null;$('messages').replaceChildren();$('body').value='';$('send').disabled=true;$('room').hidden=true;show('صارف بلاک کر دیا گیا؛ اب اس گفتگو میں پیغامات نہیں بھیجے جا سکتے۔')}catch(e){console.error('RoGo block failed:',e);show('صارف بلاک نہیں ہو سکا؛ دوبارہ کوشش کریں۔')}};
+$('unblock').onclick=async()=>{if(!me||!peer)return;try{await deleteDoc(doc(db,'userBlocks',me.uid+'_'+peer));show('آپ کی طرف سے بلاک ختم کر دیا گیا۔')}catch(e){console.error('RoGo unblock failed:',e);show('بلاک ختم نہیں ہو سکا؛ دوبارہ کوشش کریں۔')}};
+function updateMessageLength(){const field=$('body');$('messageLength').textContent=field.value.length+' / 2000';field.style.height='auto';field.style.height=Math.min(field.scrollHeight,180)+'px';field.style.overflowY=field.scrollHeight>180?'auto':'hidden'}$('body').addEventListener('input',updateMessageLength);updateMessageLength();
+$('body').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();$('send').click()}});
+$('report').onclick=async()=>{if(!me||!peer)return;const reason=prompt('رپورٹ کی وجہ کم از کم 10 الفاظ میں لکھیں (زیادہ سے زیادہ 1500 حروف):');if(reason===null)return;const message=reason.trim().split(/\s+/).filter(Boolean).join(' ');const wordCount=message?message.split(' ').length:0;if(wordCount<10||message.length>1500)return show('رپورٹ کم از کم 10 الفاظ اور زیادہ سے زیادہ 1500 حروف میں لکھیں۔ ابھی '+wordCount+' الفاظ ہیں۔');$('report').disabled=true;try{await addDoc(collection(db,'reports'),{uid:me.uid,module:'callchat',reportedUid:peer,subject:'Call & Chat user report',message,status:'open',adminReply:'',createdAt:serverTimestamp()});show('رپورٹ ایڈمن کو بھیج دی گئی۔')}catch(e){console.error('RoGo chat report failed:',e);show('رپورٹ جمع نہیں ہو سکی؛ دوبارہ کوشش کریں۔')}finally{$('report').disabled=false}};
+async function loadBusinessHub(){
+const note=$('businessAuthNote');if(!me||!callProfileReady){note.textContent='کاروباری سہولت کے لیے پہلے فون کی تصدیق اور پروفائل مکمل کریں۔';$('saveBusinessProfile').disabled=true;$('addBusinessItem').disabled=true;return}
+note.textContent='کاروباری ڈیش بورڈ تیار ہے۔';$('saveBusinessProfile').disabled=false;$('addBusinessItem').disabled=false;
+try{const p=await getDoc(doc(db,'businessProfiles',me.uid));if(p.exists()){const d=p.data();$('bizName').value=d.name||'';$('bizCategory').value=d.category||'';$('bizDescription').value=d.description||'';$('bizAddress').value=d.address||'';$('bizHours').value=d.hours||'';$('bizEmail').value=d.email||'';$('bizWebsite').value=d.website||'';$('bizGreeting').value=d.greeting||'';$('bizAway').value=d.away||'';$('bizAwayEnabled').checked=d.awayEnabled===true}await Promise.all([loadBusinessCatalog(),loadBusinessQuickReplies(),loadBusinessLabels()])}catch(e){console.error(e);$('businessStatus').textContent='کاروباری معلومات لوڈ نہیں ہو سکیں۔'}}
+async function loadBusinessCatalog(){const list=$('businessCatalogList');list.replaceChildren();if(!me)return;try{const snap=await getDocs(query(collection(db,'businessProfiles',me.uid,'catalog'),orderBy('createdAt','desc'),limitToLast(50)));if(snap.empty){list.textContent='کیٹلاگ خالی ہے۔';return}snap.forEach(d=>{const v=d.data(),card=document.createElement('article');card.className='bubble';card.append(safeText('strong',v.name),safeText('p','قیمت: PKR '+Number(v.price).toLocaleString('en-PK')));if(v.description)card.append(safeText('p',v.description));if(v.itemCode)card.append(safeText('small','کوڈ: '+v.itemCode));if(Number.isInteger(v.stock))card.append(safeText('small','اسٹاک: '+v.stock));list.append(card)})}catch(e){console.error(e);list.textContent='کیٹلاگ لوڈ نہیں ہو سکا۔'}}
+$('saveBusinessProfile').onclick=async()=>{if(!me||!callProfileReady)return $('businessStatus').textContent='پہلے فون کی تصدیق کریں۔';const d={uid:me.uid,name:$('bizName').value.trim(),category:$('bizCategory').value.trim(),description:$('bizDescription').value.trim(),address:$('bizAddress').value.trim(),hours:$('bizHours').value.trim(),email:$('bizEmail').value.trim(),website:$('bizWebsite').value.trim(),greeting:$('bizGreeting').value.trim(),away:$('bizAway').value.trim(),awayEnabled:$('bizAwayEnabled').checked,updatedAt:serverTimestamp()};if(d.name.length<2||!d.category||d.category.length>60||d.description.length>500||d.address.length>160||d.hours.length>100||d.email.length>120||d.website.length>200||(d.website&&!/^https:\/\//i.test(d.website)))return $('businessStatus').textContent='معلومات درست درج کریں؛ ویب سائٹ HTTPS ہونی چاہیے۔';$('saveBusinessProfile').disabled=true;try{await setDoc(doc(db,'businessProfiles',me.uid),d,{merge:true});$('businessStatus').textContent='کاروباری پروفائل محفوظ ہوگیا۔'}catch(e){console.error(e);$('businessStatus').textContent='پروفائل محفوظ نہیں ہو سکی۔'}finally{$('saveBusinessProfile').disabled=false}};
+
+async function loadBusinessQuickReplies(){const list=$('businessQuickReplies');list.replaceChildren();if(!me)return;try{const snap=await getDocs(query(collection(db,'businessProfiles',me.uid,'quickReplies'),orderBy('createdAt','desc'),limitToLast(40)));if(snap.empty){list.textContent='ابھی کوئی فوری جواب نہیں۔';return}snap.forEach(item=>{const d=item.data(),row=document.createElement('div');row.className='bubble';row.append(safeText('strong',d.shortcut),safeText('p',d.text));const del=document.createElement('button');del.type='button';del.textContent='حذف کریں';del.onclick=async()=>{del.disabled=true;try{await deleteDoc(doc(db,'businessProfiles',me.uid,'quickReplies',item.id));await loadBusinessQuickReplies()}catch(e){console.error(e);del.disabled=false;$('businessStatus').textContent='فوری جواب حذف نہیں ہو سکا۔'}};row.append(del);list.append(row)})}catch(e){console.error(e);list.textContent='فوری جوابات لوڈ نہیں ہو سکے۔'}}
+async function loadBusinessLabels(){const list=$('businessLabels');list.replaceChildren();if(!me)return;try{const snap=await getDocs(query(collection(db,'businessProfiles',me.uid,'labels'),orderBy('createdAt','desc'),limitToLast(30)));if(snap.empty){list.textContent='ابھی کوئی لیبل نہیں۔';return}snap.forEach(item=>{const d=item.data(),row=document.createElement('div');row.className='bubble';row.append(safeText('strong',d.name));const del=document.createElement('button');del.type='button';del.textContent='حذف کریں';del.onclick=async()=>{del.disabled=true;try{await deleteDoc(doc(db,'businessProfiles',me.uid,'labels',item.id));await loadBusinessLabels()}catch(e){console.error(e);del.disabled=false;$('businessStatus').textContent='لیبل حذف نہیں ہو سکا۔'}};row.append(del);list.append(row)})}catch(e){console.error(e);list.textContent='لیبلز لوڈ نہیں ہو سکے۔'}}
+$('saveBusinessMessages').onclick=async()=>{if(!me||!callProfileReady)return;const greeting=$('bizGreeting').value.trim(),away=$('bizAway').value.trim(),awayEnabled=$('bizAwayEnabled').checked;if(greeting.length>500||away.length>500)return $('businessStatus').textContent='پیغام 500 حروف سے زیادہ نہیں ہو سکتا۔';$('saveBusinessMessages').disabled=true;try{await setDoc(doc(db,'businessProfiles',me.uid),{greeting,away,awayEnabled,updatedAt:serverTimestamp()},{merge:true});$('businessStatus').textContent='پیغامات کی ترتیبات محفوظ ہوگئیں۔'}catch(e){console.error(e);$('businessStatus').textContent='ترتیبات محفوظ نہیں ہو سکیں۔'}finally{$('saveBusinessMessages').disabled=false}};
+$('addBusinessQuickReply').onclick=async()=>{if(!me||!callProfileReady)return;const shortcut=$('bizQuickShortcut').value.trim().toLowerCase(),textValue=$('bizQuickText').value.trim();if(!/^\/[a-z0-9_]{1,23}$/.test(shortcut)||textValue.length<1||textValue.length>500)return $('businessStatus').textContent='شارٹ کٹ / سے شروع ہو اور جواب 1 سے 500 حروف کا ہو۔';$('addBusinessQuickReply').disabled=true;try{await addDoc(collection(db,'businessProfiles',me.uid,'quickReplies'),{ownerUid:me.uid,shortcut,text:textValue,createdAt:serverTimestamp()});$('bizQuickShortcut').value='';$('bizQuickText').value='';await loadBusinessQuickReplies();$('businessStatus').textContent='فوری جواب شامل ہوگیا۔'}catch(e){console.error(e);$('businessStatus').textContent='فوری جواب شامل نہیں ہو سکا۔'}finally{$('addBusinessQuickReply').disabled=false}};
+$('addBusinessLabel').onclick=async()=>{if(!me||!callProfileReady)return;const name=$('bizLabelName').value.trim();if(name.length<2||name.length>30)return $('businessStatus').textContent='لیبل 2 سے 30 حروف کا ہونا چاہیے۔';$('addBusinessLabel').disabled=true;try{await addDoc(collection(db,'businessProfiles',me.uid,'labels'),{ownerUid:me.uid,name,createdAt:serverTimestamp()});$('bizLabelName').value='';await loadBusinessLabels();$('businessStatus').textContent='کسٹمر لیبل بن گیا۔'}catch(e){console.error(e);$('businessStatus').textContent='لیبل نہیں بن سکا۔'}finally{$('addBusinessLabel').disabled=false}};
+$('addBusinessItem').onclick=async()=>{if(!me||!callProfileReady)return $('businessStatus').textContent='پہلے فون کی تصدیق کریں۔';const name=$('bizItemName').value.trim(),price=Number($('bizItemPrice').value),description=$('bizItemDescription').value.trim(),itemCode=$('bizItemCode').value.trim(),raw=$('bizItemStock').value.trim(),stock=raw===''?null:Number(raw);if(name.length<2||name.length>100||!Number.isSafeInteger(price)||price<0||price>100000000||description.length>500||itemCode.length>40||(stock!==null&&(!Number.isSafeInteger(stock)||stock<0||stock>1000000)))return $('businessStatus').textContent='پروڈکٹ کی معلومات درست درج کریں۔';$('addBusinessItem').disabled=true;try{await addDoc(collection(db,'businessProfiles',me.uid,'catalog'),{ownerUid:me.uid,name,price,description,itemCode,stock,createdAt:serverTimestamp()});$('bizItemName').value='';$('bizItemPrice').value='';$('bizItemDescription').value='';$('bizItemCode').value='';$('bizItemStock').value='';$('businessStatus').textContent='پروڈکٹ کیٹلاگ میں شامل ہوگئی۔';await loadBusinessCatalog()}catch(e){console.error(e);$('businessStatus').textContent='پروڈکٹ شامل نہیں ہو سکی۔'}finally{$('addBusinessItem').disabled=false}};
+</script><script>if(new URLSearchParams(location.search).get('embedded')==='1'){document.querySelector('header')?.remove();document.body.classList.add('embedded-app','embedded-callchat')}</script>
+<script>
+(() => {
+  const playStoreUrl = ""; // Set only after the official RoGo Call listing is published.
+  const link = document.getElementById("rogoPlayStoreLink");
+  const unavailable = document.getElementById("rogoPlayStoreUnavailable");
+  if (playStoreUrl) {
+    try {
+      const parsed = new URL(playStoreUrl);
+      if (parsed.protocol === "https:" && parsed.hostname === "play.google.com") {
+        link.href = parsed.href;
+        link.hidden = false;
+        unavailable.hidden = true;
+      }
+    } catch (_) {}
+  }
+
+
+})();
+</script>
+
+<script>
+(() => {
+ const onlineBtn=document.getElementById("rogoOnlineMode");
+ const offlineBtn=document.getElementById("rogoOfflineMode");
+ const status=document.getElementById("rogoNetworkStatus");
+ const explanation=document.getElementById("rogoModeExplanation");
+ let mode="online";
+ const currentLanguage=()=>document.documentElement.lang==="en"?"en":"ur";
+ function refreshNetwork(){
+   const connected=navigator.onLine;
+   status.textContent=currentLanguage()==="ur"
+     ? (connected ? "نیٹ ورک اسٹیٹس: ڈیوائس آن لائن دکھائی دے رہی ہے۔ یہ انٹرنیٹ کی مکمل تصدیق نہیں۔" : "نیٹ ورک اسٹیٹس: ڈیوائس آف لائن دکھائی دے رہی ہے۔")
+     : (connected ? "Network status: device appears online. This does not fully verify internet access." : "Network status: device appears offline.");
+ }
+ function choose(next){
+   mode=next;
+   onlineBtn.setAttribute("aria-pressed",String(mode==="online"));
+   offlineBtn.setAttribute("aria-pressed",String(mode==="offline"));
+   explanation.textContent=currentLanguage()==="ur"
+    ? (mode==="online" ? "آن لائن موڈ: کال اور چیٹ کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ ڈیٹا چارجز آپ کے نیٹ ورک پیکج کے مطابق ہوں گے۔" : "آف لائن میش نیٹ ورک موڈ ابھی تجرباتی/زیرِ تیاری ہے۔ کال یا پیغام صرف مناسب فعال میش نیٹ ورک کے آلات کی دستیابی میں ممکن ہو سکتا ہے؛ دور دراز کال کی ضمانت نہیں۔")
+    : (mode==="online" ? "Online mode: calls and chat need mobile data or Wi-Fi. Carrier data charges may apply." : "Offline Mesh is experimental and not yet active. Calls or messages may work only when suitable participating Mesh devices are available; long-distance calls are not guaranteed.");
+   refreshNetwork();
+ }
+ onlineBtn.addEventListener("click",()=>choose("online"));
+ offlineBtn.addEventListener("click",()=>choose("offline"));
+ document.addEventListener("rogo:languagechange",()=>choose(mode));
+ window.addEventListener("online",refreshNetwork);
+ window.addEventListener("offline",refreshNetwork);
+ refreshNetwork();
+})();
+</script>
+<script type="module" src="tutorials.js"></script>  <script src="language.js" defer></script>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.getElementById('callProfileStep');
+ if(!root||root.dataset.wizardReady==='1')return;
+ const name=root.querySelector('#callDisplayName'),about=root.querySelector('#callAbout'),save=root.querySelector('#saveCallProfile');
+ if(!name||!about||!save)return;
+ root.dataset.wizardReady='1';
+ const panes=[...Array(3)].map((_,i)=>{const p=document.createElement('section');p.className='call-wizard-pane';p.dataset.step=String(i);return p});
+ const head=document.createElement('div');head.className='call-wizard-head';
+ const heading=document.createElement('strong');heading.textContent='مرحلہ 1 از 3 — اپنا نام';head.append(heading);
+ const progress=document.createElement('div');progress.className='call-wizard-progress';progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','پروفائل کی پیش رفت');progress.setAttribute('aria-valuemin','1');progress.setAttribute('aria-valuemax','3');progress.setAttribute('aria-valuenow','1');
+ const bar=document.createElement('span');progress.append(bar);head.append(progress);
+ const dots=document.createElement('div');dots.className='call-wizard-dots';
+ ['نام','تعارف','تصدیق'].forEach((v,i)=>{const d=document.createElement('span');d.textContent=(i+1)+'. '+v;dots.append(d)});head.append(dots);
+ root.insertBefore(head,root.firstChild);
+ const nameLabel=root.querySelector('label[for="callDisplayName"]');
+ const aboutLabel=root.querySelector('label[for="callAbout"]');
+ const nameWrap=document.createElement('div');nameWrap.append(nameLabel,name);
+ const aboutWrap=document.createElement('div');aboutWrap.append(aboutLabel,about);
+ const avatar=document.createElement('div');avatar.className='call-avatar-preview';avatar.setAttribute('aria-hidden','true');
+ const preview=document.createElement('div');preview.className='call-profile-preview';preview.append(avatar);
+ const previewName=document.createElement('strong');previewName.textContent='آپ کا نام';preview.append(previewName);
+ const previewAbout=document.createElement('p');previewAbout.className='muted';previewAbout.textContent='اپنا تعارف شامل کریں (اختیاری)';preview.append(previewAbout);
+ panes[0].append(nameWrap);
+ const nameHint=document.createElement('p');nameHint.className='muted';nameHint.textContent='یہ نام آپ کے دوستوں کو چیٹ میں نظر آئے گا۔ کم از کم 2 اور زیادہ سے زیادہ 60 حروف۔';panes[0].append(nameHint);
+ panes[1].append(aboutWrap);
+ const aboutHint=document.createElement('p');aboutHint.className='muted';aboutHint.textContent='یہ خانہ اختیاری ہے۔ آپ بعد میں بھی تعارف تبدیل کر سکیں گے۔';panes[1].append(aboutHint);
+ panes[2].append(preview);
+ const finalHint=document.createElement('p');finalHint.className='muted';finalHint.textContent='موبائل نمبر کی تصدیق مکمل ہے۔ اپنا نام اور تعارف چیک کرکے رجسٹریشن مکمل کریں۔';panes[2].append(finalHint);
+ const actions=document.createElement('div');actions.className='call-wizard-actions';
+ const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← پچھلا';
+ const next=document.createElement('button');next.type='button';next.textContent='اگلا →';
+ actions.append(back,next);panes.forEach(p=>{p.append(actions.cloneNode(true));root.insertBefore(p,save)});
+ panes[2].append(save);save.textContent='رجسٹریشن مکمل کریں';
+ let step=0;
+ function updatePreview(){const v=name.value.trim();avatar.textContent=v?v.slice(0,1).toLocaleUpperCase():'R';previewName.textContent=v||'آپ کا نام';previewAbout.textContent=about.value.trim()||'تعارف شامل نہیں کیا گیا';}
+ function render(){panes.forEach((p,i)=>p.hidden=i!==step);heading.textContent=['مرحلہ 1 از 3 — اپنا نام','مرحلہ 2 از 3 — مختصر تعارف','مرحلہ 3 از 3 — پروفائل کی تصدیق'][step];bar.style.width=((step+1)/3*100)+'%';progress.setAttribute('aria-valuenow',String(step+1));[...dots.children].forEach((d,i)=>i===step?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));panes.forEach((p,i)=>{const a=p.querySelector('.call-wizard-actions');if(!a)return;const b=a.querySelector('button:first-child'),n=a.querySelector('button:last-child');b.hidden=i===0;n.hidden=i===2;n.textContent=i===1?'پروفائل چیک کریں →':'اگلا →';});save.hidden=step!==2;updatePreview();}
+ function validName(){const v=name.value.trim();if(v.length<2||v.length>60){name.setCustomValidity('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا ہونا چاہیے۔');name.reportValidity();name.focus();return false}name.setCustomValidity('');return true}
+ panes.forEach(p=>p.querySelector('.call-wizard-actions').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b===p.querySelector('button:first-child'))step=Math.max(0,step-1);else if(step===0){if(!validName())return;step=1}else if(step===1){if(!validName())return;step=2}render();heading.scrollIntoView({behavior:'smooth',block:'center'})}));
+ name.addEventListener('input',()=>{name.setCustomValidity('');updatePreview()});about.addEventListener('input',updatePreview);
+ render();
+});
+</script>
+<script src="language.js" defer></script>
+<script>
+(()=> {
+ const card=document.getElementById('callchatInstallCard');
+ const btn=document.getElementById('installStandaloneApp');
+ const status=document.getElementById('standaloneInstallStatus');
+ if(!card||!btn||!status)return;
+ const embedded=new URLSearchParams(location.search).get('embedded')==='1';
+ const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ let promptEvent=null;
+ if(embedded||installed){card.hidden=true;return}
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();promptEvent=event;btn.hidden=false;
+ });
+ btn.addEventListener('click',async()=>{
+  if(!promptEvent){status.textContent='Chrome مینو سے Install app یا Add to Home Screen منتخب کریں۔';return}
+  btn.disabled=true;
+  try{
+   await promptEvent.prompt();
+   const choice=await promptEvent.userChoice;
+   status.textContent=choice.outcome==='accepted'?'RoGo Call & Chat کی انسٹالیشن شروع ہوگئی۔':'انسٹالیشن منسوخ ہوگئی۔';
+  }catch(error){status.textContent='انسٹالیشن شروع نہیں ہو سکی؛ Chrome مینو سے Add to Home Screen منتخب کریں۔'}
+  promptEvent=null;btn.disabled=false;
+ });
+ window.addEventListener('appinstalled',()=>{status.textContent='RoGo Call & Chat انسٹال ہو گئی۔';card.hidden=true});
+})();
+</script>
+
+<footer class="rogo-brand-footer" aria-label="RoGo Call and Chat credit"><small>Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat</small></footer>
+<style>.rogo-brand-footer{margin:24px auto 12px;padding:12px 10px;text-align:center;color:#64748b;font-size:11px;line-height:1.7;border-top:1px solid #dbe5f0;max-width:1100px}.rogo-brand-footer small{font-size:inherit;display:block}.embedded-callchat .rogo-brand-footer{margin-bottom:8px}</style>
+<script>
+(()=>{
+ const main=document.querySelector('main.wrap');
+ const welcome=document.getElementById('callGetStarted');
+ const start=document.getElementById('callGetStartedButton');
+ const signup=document.getElementById('phoneSignup');
+ if(!main||!welcome||!start||!signup)return;
+ let started=false;
+ const appSections=[...main.children].filter(node=>node!==welcome&&node!==signup);
+ const lockApp=()=>appSections.forEach(node=>node.hidden=true);
+ const unlockApp=()=>{appSections.forEach(node=>node.hidden=false);signup.hidden=true;};
+ lockApp();signup.hidden=true;
+ const choices=document.getElementById('callAuthChoices'),emailForm=document.getElementById('emailSignup'),toggle=document.getElementById('toggleAuthMethod'),hint=document.getElementById('authMethodHint');
+ let authMethod='none';
+ const showChoices=()=>{choices.hidden=false;emailForm.hidden=true;signup.hidden=true;authMethod='none';toggle.textContent='Gmail سے اکاؤنٹ بنائیں';hint.textContent='ایک ہی بٹن دبائیں؛ اگلی بار یہی بٹن موبائل اور Gmail کے درمیان تبدیل ہوگا۔';choices.scrollIntoView({behavior:'smooth',block:'start'})};
+ // Get Started is handled by callchat-onboarding.js in capture phase.
+ // The shared Gmail/phone switch is handled only by callchat-onboarding.js.
+
+ document.getElementById('callEmailCreate').addEventListener('click',async()=>{const email=document.getElementById('callEmail').value.trim(),password=document.getElementById('callEmailPassword').value,status=document.getElementById('callEmailStatus');if(!email||password.length<6){status.textContent='درست ای میل اور کم از کم 6 حروف کا پاس ورڈ درج کریں۔';return}try{const credential=await createUserWithEmailAndPassword(auth,email,password);await sendEmailVerification(credential.user);status.textContent='تصدیقی لنک آپ کے ای میل پر بھیج دیا گیا ہے۔ Inbox کھول کر لنک پر کلک کریں، پھر تصدیق مکمل کرنے کا بٹن دبائیں۔';document.getElementById('callEmailVerified').hidden=false}catch(error){status.textContent=error.code==='auth/email-already-in-use'?'یہ ای میل پہلے سے رجسٹرڈ ہے؛ لاگ اِن کریں۔':'اکاؤنٹ نہیں بن سکا: '+error.code}});
+ document.getElementById('callEmailLogin').addEventListener('click',async()=>{const email=document.getElementById('callEmail').value.trim(),password=document.getElementById('callEmailPassword').value,status=document.getElementById('callEmailStatus');if(!email||!password){status.textContent='ای میل اور پاس ورڈ درج کریں۔';return}try{const credential=await signInWithEmailAndPassword(auth,email,password);if(!credential.user.emailVerified){await sendEmailVerification(credential.user);status.textContent='پہلے ای میل کی تصدیق کریں؛ نیا تصدیقی لنک بھیج دیا گیا ہے۔';document.getElementById('callEmailVerified').hidden=false}else{status.textContent='لاگ اِن کامیاب؛ پروفائل چیک ہو رہی ہے۔';await refreshCallProfile(credential.user)}}catch(error){status.textContent='لاگ اِن نہیں ہو سکا: '+error.code}});
+ document.getElementById('callEmailVerified').addEventListener('click',async()=>{const user=auth.currentUser,status=document.getElementById('callEmailStatus');if(!user){status.textContent='پہلے لاگ اِن کریں۔';return}try{await reload(user);if(!auth.currentUser.emailVerified){status.textContent='ای میل ابھی تصدیق شدہ نہیں دکھائی دے رہی؛ Inbox میں تصدیقی لنک کھولیں۔';return}status.textContent='ای میل کی تصدیق ہوگئی؛ پروفائل کھل رہی ہے۔';await refreshCallProfile(auth.currentUser)}catch(error){status.textContent='تصدیق چیک نہیں ہو سکی: '+error.code}});
+ window.addEventListener('rogo-call-profile-ready',()=>{if(window.__rogoCallStarted)unlockApp()});
+ const card=document.getElementById('callchatInstallCard');
+ if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
+})();
+</script>
+<script src="callchat-onboarding.js?v=2" defer></script>
+</body></html>

@@ -1,0 +1,29 @@
+{
+  "id": "/app-callchat",
+  "name": "RoGo Call & Chat",
+  "short_name": "CallChat",
+  "description": "RoGo Call & Chat — blue-themed messaging and community channels.",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "/callchat.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eaf3ff",
+  "theme_color": "#0759c7",
+  "icons": [
+    {
+      "src": "/icons/callchat.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "communication",
+    "social"
+  ]
+}

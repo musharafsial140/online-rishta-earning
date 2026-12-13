@@ -1,0 +1,25 @@
+{
+  "id": "/rishta.html",
+  "name": "RoGo Rishta",
+  "short_name": "Rishta",
+  "description": "RoGo Rishta — محفوظ رشتہ پروفائلز",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "/rishta.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff0f5",
+  "theme_color": "#e91e63",
+  "icons": [
+    {
+      "src": "/icons/rishta.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}

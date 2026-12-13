@@ -1,1 +1,52 @@
-{"name": "Online Rishta & Earning", "short_name": "RishtaEarn", "start_url": "/", "display": "standalone", "theme_color": "#14213d"}
+{
+  "id": "/",
+  "name": "RoGo App",
+  "short_name": "RoGo",
+  "description": "RoGo — رشتہ بھی، اعتماد بھی، کمائی بھی",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fb",
+  "theme_color": "#101522",
+  "categories": [
+    "social",
+    "communication",
+    "lifestyle"
+  ],
+  "shortcuts": [
+    {
+      "name": "RoGo Rishta",
+      "short_name": "Rishta",
+      "url": "/rishta.html"
+    },
+    {
+      "name": "RoGo Earning",
+      "short_name": "Earning",
+      "url": "/earning.html"
+    },
+    {
+      "name": "RoGo Video",
+      "short_name": "Video",
+      "url": "/video.html"
+    },
+    {
+      "name": "RoGo Call & Chat",
+      "short_name": "Call & Chat",
+      "url": "/callchat.html"
+    }
+  ],
+  "icons": [
+    {
+      "src": "/icons/rogo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}
