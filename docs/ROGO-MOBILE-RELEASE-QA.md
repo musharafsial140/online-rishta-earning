@@ -20,7 +20,8 @@ This is a manual release checklist. Automated HTML checks can catch missing view
 - Check that buttons and inputs are reachable with the on-screen keyboard open; no action is hidden behind the keyboard.
 - Verify text is readable at default and enlarged system font sizes.
 - Confirm status/error messages are visible and announced, and that controls can be reached by keyboard.
-- Install the All-in-One PWA and each standalone app (Rishta, Earning, Video, Call & Chat) separately where the browser supports it; launch each from the home screen, then update/reopen after a service-worker version change.\n- On Call & Chat, verify the standalone install card opens the browser install prompt when available, gives Chrome menu guidance when no prompt is available, and is hidden inside the All-in-One embedded view or after installation.
+- Install the All-in-One PWA and each standalone app (Rishta, Earning, Video, Call & Chat) separately where the browser supports it; launch each from the home screen, then update/reopen after a service-worker version change.
+- On Call & Chat, verify the standalone install card opens the browser install prompt when available, gives Chrome menu guidance when no prompt is available, and is hidden inside the All-in-One embedded view or after installation.
 - Test slow network, offline navigation, and reconnect behavior. Offline shell availability must not be presented as offline account/chat functionality.
 
 ## RoGo Rishta
