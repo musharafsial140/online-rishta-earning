@@ -170,6 +170,34 @@ try {
     uid: 'caller-two', text: 'Message after block', createdAt: serverTimestamp()
   }));
 
+  // Group chats are readable/writable only by listed members; membership is immutable after creation.
+  const groupRoom = doc(callerOne, 'groupChats/family-group');
+  await assertSucceeds(setDoc(groupRoom, {
+    ownerUid: 'caller-one', name: 'Family Group', memberUids: ['caller-one', 'caller-two'],
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(callerTwo, 'groupChats/family-group')));
+  await assertFails(getDoc(doc(callerOutsider, 'groupChats/family-group')));
+  const groupMessage = doc(callerOne, 'groupChats/family-group/messages/hello');
+  await assertSucceeds(setDoc(groupMessage, {
+    uid: 'caller-one', text: 'Hello group', createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(callerTwo, 'groupChats/family-group/messages/hello')));
+  await assertFails(getDoc(doc(callerOutsider, 'groupChats/family-group/messages/hello')));
+  await assertFails(setDoc(doc(callerOutsider, 'groupChats/family-group/messages/forged'), {
+    uid: 'caller-one', text: 'Forged sender', createdAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(groupRoom, { memberUids: ['caller-one', 'caller-outsider'] }));
+  await assertFails(updateDoc(groupMessage, { text: 'Edited group message' }));
+  await assertFails(setDoc(doc(callerOne, 'groupChats/no-owner-membership'), {
+    ownerUid: 'caller-one', name: 'Invalid Group', memberUids: ['caller-two', 'caller-outsider'],
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(callerOne, 'groupChats/too-many-members'), {
+    ownerUid: 'caller-one', name: 'Invalid Group', memberUids: Array.from({length:21},(_,i)=>'member-'+i).concat('caller-one'),
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+
   // Native RoGo video uploads remain private until upload completion and admin approval.
   const nativeVideo = {
     uid: 'pending-owner', title: 'Test RoGo upload', caption: 'Short test clip',
