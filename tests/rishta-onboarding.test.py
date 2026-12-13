@@ -91,3 +91,10 @@ assert "sendEmailVerification" in rishta_script
 assert "await sendEmailVerification(credential.user)" in rishta_script
 assert "await reload(currentUser)" in rishta_script
 assert "!currentUser.emailVerified" in rishta_script
+
+# Phone OTP must link to the same email account, never replace it with phone-only sign-in.
+assert "linkWithPhoneNumber" in rishta_script
+assert "new RecaptchaVerifier(auth,'rishtaPhoneRecaptcha'" in rishta_script
+assert "rishtaPhoneConfirmation.confirm(code)" in rishta_script
+assert "phoneOtpControls" in rishta_script and "verifyPhoneOtp" in rishta_script
+assert "signInWithPhoneNumber" not in rishta_script
