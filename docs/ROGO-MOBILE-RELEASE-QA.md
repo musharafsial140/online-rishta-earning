@@ -46,7 +46,7 @@ This is a manual release checklist. Automated HTML checks can catch missing view
 - Live streaming, transcoding, CDN delivery and monetization are not release-ready unless separately implemented and tested.
 
 ## RoGo Call & Chat
-- Verify SMS verification, then the new-user profile form, then existing-user login. Account registration is phone-number based; no Gmail address or password is required for Call & Chat signup (the separate Business contact email remains optional).
+- Verify Get Started appears first; the shared email/Gmail account gate must not appear on Call & Chat. Get Started opens phone signup, SMS verification must succeed before the profile form, and the app sections remain hidden until the profile is saved. Verify existing-user login. Account registration is phone-number based; no Gmail address or password is required for Call & Chat signup (the separate Business contact email remains optional).
 - Test message sending, bounded history loading, block/report controls, and conversation privacy using two accounts.
 - Verify long messages and narrow screens do not overflow.
 - Confirm the compact brand-credit footer appears at the bottom of the standalone Call & Chat page and remains visible when embedded in All-in-One; verify it reads: Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call & Chat.
