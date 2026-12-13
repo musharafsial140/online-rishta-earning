@@ -198,7 +198,7 @@ async function loadGroupChats(){
  }catch(e){console.error('Group list failed:',e);groupStatus('گروپس لوڈ نہیں ہو سکے۔')}
 }
 $('groupChatSearch').addEventListener('input',()=>{const term=$('groupChatSearch').value.trim().toLocaleLowerCase();[...$('groupChatList').children].forEach(card=>{card.hidden=!!term&&!String(card.dataset.search||'').includes(term)})});
-$('copyGroupMembers').onclick=async()=>{const ids=[...$('groupRosterList').children].map(item=>item.textContent.split(' — ')[0]).filter(Boolean);if(!ids.length)return show('کاپی کرنے کے لیے اراکین موجود نہیں۔');try{await navigator.clipboard.writeText(ids.join('\\n'));show('گروپ کے اراکین کے IDs کاپی ہوگئے۔')}catch(e){console.error('Group member copy failed:',e);show('IDs کاپی نہیں ہو سکے؛ براؤزر کی کلپ بورڈ اجازت چیک کریں۔')}};
+$('copyGroupMembers').onclick=async()=>{const ids=[...$('groupRosterList').children].map(item=>item.textContent.split(' — ')[0]).filter(Boolean);if(!ids.length)return show('کاپی کرنے کے لیے اراکین موجود نہیں۔');try{await navigator.clipboard.writeText(ids.join('\n'));show('گروپ کے اراکین کے IDs کاپی ہوگئے۔')}catch(e){console.error('Group member copy failed:',e);show('IDs کاپی نہیں ہو سکے؛ براؤزر کی کلپ بورڈ اجازت چیک کریں۔')}};
 function renderGroupRoster(data){
  const list=$('groupRosterList');list.replaceChildren();const members=Array.isArray(data.memberUids)?data.memberUids:[];
  members.forEach(uid=>{const li=document.createElement('li');const label=uid===data.ownerUid?'گروپ مالک':(uid===me?.uid?'آپ':'رکن');li.textContent=uid+' — '+label;list.append(li)});
