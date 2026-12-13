@@ -45,7 +45,8 @@ assert "id=\"country\"" in rishta and "id=\"city\"" in rishta
 # Worldwide profile country selector must load the shared country metadata before onboarding.
 assert 'src="country-codes.js"' in rishta
 assert "populateCountryOptions()" in onboarding
-assert "flagEmoji(key)" in onboarding
+assert "flagEmoji(country.iso)" in onboarding
+assert "flagEmoji(key)" not in onboarding
 assert "countrySearch" in onboarding
 assert 'id="showAccountPanel"' in rishta
 assert '<section class="card" id="account" hidden>' in rishta
@@ -53,7 +54,8 @@ assert "Andhra Pradesh" in rishta and "گلگت بلتستان" in rishta
 assert "آپ بغیر لاگ اِن بھی رشتے دیکھ سکتے ہیں" in rishta
 assert "pakistan-admin-divisions.json" in rishta
 
-assert "flagEmoji(key)" in onboarding
+assert "flagEmoji(country.iso)" in onboarding
+assert "flagEmoji(key)" not in onboarding
 assert "countrySearch" in onboarding
 assert 'id="showAccountPanel"' in rishta
 assert '<section class="card" id="account" hidden>' in rishta
@@ -65,7 +67,8 @@ assert "آپ بغیر لاگ اِن بھی رشتے دیکھ سکتے ہیں" in
 
 assert "window.ROGO_COUNTRY_CODES" in onboarding
 assert "select.replaceChildren(fragment)" in onboarding
-assert "flagEmoji(key)" in onboarding and "countrySearch" in onboarding, "Profile country list must use searchable flags without phone-code clutter"
+assert "flagEmoji(country.iso)" in onboarding
+assert "flagEmoji(key)" not in onboarding and "countrySearch" in onboarding, "Profile country list must use searchable flags without phone-code clutter"
 assert "manuallyEditedLocationFields" in onboarding
 assert "if (!applyingAddress) manuallyEditedLocationFields.add(id)" in onboarding
 assert "!manuallyEditedLocationFields.has(id)" in onboarding
