@@ -16,6 +16,10 @@ checks = {
     "profile name is validated before save": "name.length<2||name.length>60" in page,
     "profile step is shown after OTP verification": "موبائل نمبر کی کامیابی سے تصدیق ہوگئی۔ پروفائل مکمل کریں۔" in page,
     "resend SMS has a cooldown": "Date.now()+30000" in page,
+    "phone example preserves the leading zero": 'placeholder="03416994240"' in page,
+    "OTP expiry countdown is displayed": 'id="phoneOtpExpiry" role="status" aria-live="polite"' in page and "Date.now()+120000" in page,
+    "expired OTP is cleared and cannot be submitted": '$("phoneOtp").value="";$("verifyPhoneCode").disabled=true' in page and "phoneConfirmation=null" in page,
+    "OTP expiry timer is cleared after successful verification": "clearPhoneOtpExpiry();resetPhoneCaptcha()" in page,
     "OTP status is accessible": 'id="phoneSignupStatus" role="status" aria-live="polite"' in page,
 }
 failed = [name for name, ok in checks.items() if not ok]
