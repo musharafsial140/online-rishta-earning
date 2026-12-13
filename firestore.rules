@@ -450,17 +450,25 @@ service cloud.firestore {
     match /callChannels/{channelId} {
       allow read: if signedIn();
       allow create: if signedIn()
-        && request.resource.data.keys().hasAll(['ownerUid','name','handle','description','createdAt','updatedAt'])
-        && request.resource.data.keys().hasOnly(['ownerUid','name','handle','description','createdAt','updatedAt'])
+        && request.resource.data.keys().hasAll(['ownerUid','name','handle','description','imagePath','imageUrl','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid','name','handle','description','imagePath','imageUrl','createdAt','updatedAt'])
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
         && request.resource.data.handle is string && request.resource.data.handle.matches('^[a-z0-9_]{3,30}$')
         && request.resource.data.description is string && request.resource.data.description.size() <= 300
+        && request.resource.data.imagePath is string && request.resource.data.imagePath.size() <= 200
+        && request.resource.data.imagePath in ['', 'rogoChannelImages/' + request.auth.uid + '/' + request.resource.data.handle]
+        && request.resource.data.imageUrl is string && request.resource.data.imageUrl.size() <= 2048
+        && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*'))
         && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
       allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','imagePath','imageUrl','updatedAt'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
         && request.resource.data.description is string && request.resource.data.description.size() <= 300
+        && request.resource.data.imagePath is string && request.resource.data.imagePath.size() <= 200
+        && request.resource.data.imagePath in ['', 'rogoChannelImages/' + request.auth.uid + '/' + resource.data.handle]
+        && request.resource.data.imageUrl is string && request.resource.data.imageUrl.size() <= 2048
+        && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*'))
         && request.resource.data.updatedAt is timestamp;
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
       match /followers/{followerUid} {
