@@ -103,6 +103,12 @@ checks = {
     "service worker cache version refreshed": "rogo-shell-v66" in worker,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
 }
+    "channels are created only after the signed-in user completes phone verification and profile": "if(!me||!callProfileReady)" in chat and "فون نمبر کی تصدیق اور پروفائل مکمل کریں" in chat,
+    "each channel document is keyed by the user-chosen unique handle": "doc(db,'callChannels',handle)" in chat and "channelId == request.resource.data.handle" in rules,
+    "channel ownership is assigned from the authenticated account": "ownerUid:me.uid,name,handle,description" in chat and "channelData().ownerUid == uid" in storage,
+    "channel discovery reads real user-created Firestore channels only": "query(collection(db,'callChannels'),orderBy('createdAt','desc'),limit(40))" in chat and "snap.forEach(item=>" in chat,
+    "empty discovery invites the user to create the first channel instead of showing samples": "ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔" in chat,
+    "channel creation does not inject demo or seeded channel records": "setDoc(channelRef,{ownerUid:me.uid,name,handle,description" in chat and "seedChannels" not in chat and "demoChannels" not in chat,
 failed = [name for name, passed in checks.items() if not passed]
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + ": " + name)
