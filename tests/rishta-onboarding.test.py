@@ -49,7 +49,7 @@ assert "flagEmoji(country.iso)" in onboarding
 assert "flagEmoji(key)" not in onboarding
 assert "countrySearch" in onboarding
 assert 'id="showAccountPanel"' in rishta
-assert '<section class="card" id="account" hidden>' in rishta
+assert '<section class="card rogo-auth-card" id="account" hidden>' in rishta
 assert "Andhra Pradesh" in rishta and "گلگت بلتستان" in rishta
 assert "آپ بغیر لاگ اِن بھی رشتے دیکھ سکتے ہیں" in rishta
 assert "pakistan-admin-divisions.json" in rishta
