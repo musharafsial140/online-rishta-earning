@@ -23,6 +23,7 @@ This is a manual release checklist. Automated HTML checks can catch missing view
 - Install the All-in-One PWA and each standalone app (Rishta, Earning, Video, Call & Chat) separately where the browser supports it; launch each from the home screen, then update/reopen after a service-worker version change.
 - When opening each app inside the All-in-One dashboard, confirm its standalone install control/card is hidden; when opening the app directly, confirm its install control remains available until installed.
 - On Call & Chat, verify the standalone install card opens the browser install prompt when available, gives Chrome menu guidance when no prompt is available, and is hidden inside the All-in-One embedded view or after installation.
+- On Earning, open the actual manifest start page (`/earning-welcome.html`) directly; verify its own Earning manifest is linked, the install button gives the browser prompt when available, Chrome menu guidance otherwise, and installed-state feedback after installation.
 - Test slow network, offline navigation, and reconnect behavior. Offline shell availability must not be presented as offline account/chat functionality.
 
 ## RoGo Rishta
