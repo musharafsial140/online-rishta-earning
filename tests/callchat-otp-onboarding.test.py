@@ -12,7 +12,7 @@ checks = {
     "Call & Chat hides app panels until onboarding completes": "appSections.forEach(node=>node.hidden=true)" in page and "__rogoCallProfileReady" in page,
     "Call & Chat toggles between the two methods using one button": "addEventListener('click'" in onboarding and "const showingEmail = !emailForm.hidden" in onboarding,
     "Call & Chat account signup does not ask for Gmail or password": 'type="email"' not in phone_signup and 'type="password"' not in phone_signup,
-    "country dial-code filter accepts plus-prefixed numbers": "!/^\\+[0-9]{1,7}$/.test(dialCode)" in page,
+    "country dial-code validation accepts plus-prefixed numbers": "!/^[+][0-9]{1,7}$/.test(dialCode)" in page,
     "one country selector and one phone number field are present without a separate search box": 'id="phoneCountrySelect"' in page and 'id="phoneNumber"' in page and 'id="phoneCountrySearch"' not in page,
     "country dropdown shows flags and dial codes with accessible country names": "option.textContent=flag+' '+item.dialCode" in page and "option.setAttribute('aria-label',item.name+' '+item.dialCode)" in page,
     "phone country code is stored once without a duplicate visible code field": 'id="phoneCountryCode" type="hidden" value="+92" maxlength="8"' in page and 'id="phoneCountrySelected"' not in page,
