@@ -10,7 +10,7 @@ checks = {
     "phone OTP registration flow exists": "signInWithPhoneNumber" in chat and "RecaptchaVerifier" in chat and "confirm(otp)" in chat,
     "Call profile is saved only after verified phone auth": "callProfiles" in chat and "user.phoneNumber" in chat,
     "OTP is bound to the exact number that received the SMS": "pendingPhoneE164" in chat and "getFullPhone()!==pendingPhoneE164" in chat,
-    "SMS resend has a 30-second cooldown": "phoneResendUntil=Date.now()+30000" in chat and "دوبارہ تصدیقی پیغام بھیجیں" in chat,
+    "SMS resend has a 30-second cooldown and a working enabled resend control": "phoneResendUntil=Date.now()+30000" in chat and "resend.disabled=remaining>0" in chat and "sendButton.onclick()" in chat and "Date.now()<phoneResendUntil" in chat,
     "global country calling-code dataset is loaded": 'src="./country-codes.js"' in chat and "ROGO_COUNTRY_CODES" in chat,
     "country flag and calling code share one compact selector beside one number field": 'id="phoneCountrySelect"' in chat and 'id="phoneNumber"' in chat and "option.textContent=flag+' '+item.dialCode" in chat and "phoneCountrySearch" not in chat,
     "Pakistan remains the default calling code": "item.iso==='PK'&&item.dialCode==='+92'" in chat,
