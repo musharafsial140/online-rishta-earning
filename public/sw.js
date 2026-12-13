@@ -1,1 +1,77 @@
-self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>self.clients.claim());
+const CACHE_NAME = 'rogo-shell-v10';
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/design-preview.html',
+  '/rishta.html',
+  '/manifest-rishta.webmanifest',
+  '/icons/rishta.svg',
+  '/manifest.webmanifest',
+  '/manifest-earning.webmanifest',
+  '/manifest-video.webmanifest',
+  '/manifest-callchat.webmanifest',
+  '/icons/rogo.svg',
+  '/icons/earning.svg',
+  '/icons/video.svg',
+  '/icons/callchat.svg',
+  '/styles.css',
+  '/app.js',
+  '/firebase-config.js',
+  '/earning.html',
+  '/video.html',
+  '/video-studio.js',
+  '/callchat.html',
+  '/search.html',
+  '/blue-tick.html',
+  '/promotion.html'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(url.pathname, copy));
+        }
+        return response;
+      }).catch(async () => {
+        // Embedded app pages may include ?embedded=1; use the path-only shell key.
+        return (await caches.match(url.pathname)) || (await caches.match('/index.html')) || (await caches.match('/'));
+      })
+    );
+    return;
+  }
+
+  if (['style', 'script'].includes(request.destination)) {
+    event.respondWith(
+      caches.match(request).then(cached => cached || fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }))
+    );
+  }
+});

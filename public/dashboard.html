@@ -17,7 +17,7 @@
 </head>
 <body>
   <header><div class="wrap"><h2>RoGo — ایڈمن پینل</h2><a class="btn" href="blue-tick-admin.html">Blue Tick درخواستیں</a><a class="btn" href="index.html">ہوم</a></div></header>
-  <main class="wrap"><nav class="card actions"><a class="btn" href="earning-admin.html">RoGo Earning Admin</a><a class="btn" href="deposit-admin.html">Deposit Approvals</a><a class="btn" href="video-admin.html">RoGo Video Review</a><a class="btn" href="creator-admin.html">Creator Applications</a></nav>
+  <main class="wrap"><nav class="card actions"><a class="btn" href="tutorial-admin.html">ویڈیو مینجمنٹ</a><a class="btn" href="earning-admin.html">RoGo Earning Admin</a><a class="btn" href="deposit-admin.html">Deposit Approvals</a><a class="btn" href="video-admin.html">RoGo Video Review</a><a class="btn" href="creator-admin.html">Creator Applications</a><a class="btn" href="promotion-admin.html">مشہوری اور اشتہار کی سیٹنگ</a></nav>
     <section class="card">
       <h3>ایڈمن لاگ اِن</h3>
       <p class="admin-note">اہم: یہ موجودہ ای میل پر مبنی ابتدائی ایڈمن چیک ہے، مکمل production-grade تحفظ نہیں۔ عوامی لانچ سے پہلے Firebase Custom Claims اور محفوظ backend لازمی بنائیں۔</p>
@@ -34,13 +34,27 @@
       </div>
       <p id="msg" role="status" aria-live="polite">صرف مجاز ایڈمن لاگ اِن کر سکتا ہے۔</p>
     </section>
+    <section class="card">
+      <h3>صارف کو نوٹیفیکیشن بھیجیں</h3>
+      <p>یہ اطلاع صرف درج کیے گئے صارف کے RoGo اکاؤنٹ میں دکھائی دے گی۔</p>
+      <div class="admin-form">
+        <label for="notifyUid">صارف UID</label><input id="notifyUid" maxlength="128" autocomplete="off" placeholder="صارف کا UID">
+        <label for="notifyTitle">عنوان</label><input id="notifyTitle" maxlength="100" placeholder="مثلاً آپ کی درخواست منظور ہو گئی">
+        <label for="notifyBody">تفصیل</label><textarea id="notifyBody" rows="3" maxlength="500"></textarea>
+        <label for="notifyKind">نوٹیفیکیشن کی قسم</label><select id="notifyKind"><option value="alert">سرخ — مسئلہ / اہم اطلاع</option><option value="good">آسمانی نیلا — اچھی خبر / کامیابی</option></select>
+        <button id="sendNotification" type="button">نوٹیفیکیشن بھیجیں</button>
+        <p id="notifyMsg" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+    <section class="card"><h3>RoGo Live Support چیٹس</h3><p>صارفین کے براہِ راست پیغامات اور سپورٹ جوابات۔</p><button id="refreshSupportChats" type="button" hidden>Live Chats دوبارہ لوڈ کریں</button><div id="supportChatQueue" class="grid"></div></section>
     <section>
       <h3>منظوری کے منتظر پروفائلز</h3>
-      <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
+      <div id="items" class="grid"></div><h3>منظور شدہ پروفائلز کا انتظام</h3><p>کسی پروفائل کو حذف کرنے سے پہلے اس کی تفصیلات ضرور دیکھیں۔ حذف مستقل ہوگا۔</p><div id="approvedItems" class="grid"></div><h3>رجسٹریشن فہرستوں کی منظوری <span id="lookupSuggestionCount">(0)</span></h3><p>نئی ذات، اڈا اور چک/گاؤں کی تجاویز یہاں سے منظور یا مسترد کریں۔ منظور ہونے پر وہ مستقل فہرست میں شامل ہوں گی۔</p><p id="lookupSuggestionNotice" class="status-message" role="status" aria-live="polite"></p><button id="refreshLookupSuggestions" type="button" hidden>تجاویز دوبارہ لوڈ کریں</button><div id="lookupSuggestionQueue" class="grid"></div><h3>صارفین کی شکایات</h3><p>تمام ماڈیولز کی شکایات یہاں نظر آئیں گی۔</p><div class="report-queues">
         <section class="card"><h3>RoGo Rishta <span id="count-rishta">(0)</span></h3><div id="queue-rishta" class="grid"></div></section>
         <section class="card"><h3>RoGo Earning <span id="count-earning">(0)</span></h3><div id="queue-earning" class="grid"></div></section>
         <section class="card"><h3>RoGo Video <span id="count-video">(0)</span></h3><div id="queue-video" class="grid"></div></section>
         <section class="card"><h3>RoGo Call &amp; Chat <span id="count-callchat">(0)</span></h3><div id="queue-callchat" class="grid"></div></section>
+        <section class="card"><h3>RoGo Ads <span id="count-ads">(0)</span></h3><div id="queue-ads" class="grid"></div></section>
         <section class="card"><h3>عام مسئلہ / General <span id="count-general">(0)</span></h3><div id="queue-general" class="grid"></div></section>
       </div>
     </section>
@@ -48,7 +62,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-    import { getFirestore, collection, getDocs, query, where, doc, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+    import { getFirestore, collection, getDocs, query, where, doc, updateDoc, deleteDoc, addDoc, setDoc, serverTimestamp, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
     import { firebaseConfig } from './firebase-config.js';
 
     const app = initializeApp(firebaseConfig);
@@ -57,19 +71,46 @@
     const $ = id => document.getElementById(id);
     const ADMIN_EMAIL = 'creationsm786@gmail.com';
     let loading = false;
+    let stopLookupSuggestions = null;
+    let lookupSuggestionsInitialized = false;
 
     function message(text) { $('msg').textContent = text; }
+
+    $('sendNotification').addEventListener('click', async () => {
+      const admin = auth.currentUser;
+      const uid = $('notifyUid').value.trim();
+      const title = $('notifyTitle').value.trim();
+      const body = $('notifyBody').value.trim();
+      const kind = $('notifyKind').value;
+      if (!admin || admin.email !== ADMIN_EMAIL || !admin.emailVerified) return $('notifyMsg').textContent = 'صرف مجاز ایڈمن یہ کام کر سکتا ہے۔';
+      if (!uid || uid.length > 128 || !title || title.length > 100 || body.length > 500) return $('notifyMsg').textContent = 'صارف UID اور درست عنوان درج کریں؛ تفصیل 500 حروف تک ہو سکتی ہے۔';
+      const button = $('sendNotification');
+      button.disabled = true;
+      $('notifyMsg').textContent = 'نوٹیفیکیشن بھیجا جا رہا ہے…';
+      try {
+        await addDoc(collection(db, 'notifications'), {
+          uid, title, body, kind, read: false, createdAt: serverTimestamp()
+        });
+        $('notifyMsg').textContent = 'نوٹیفیکیشن صارف کے RoGo ان باکس میں بھیج دیا گیا۔';
+        $('notifyTitle').value = '';
+        $('notifyBody').value = '';
+      } catch (error) {
+        $('notifyMsg').textContent = 'نوٹیفیکیشن نہیں بھیجا جا سکا: ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
     function clearItems() { $('items').replaceChildren(); }
 
     function clearReports() {
-      ['rishta','earning','video','callchat','general'].forEach(key => {
+      ['rishta','earning','video','callchat','ads','general'].forEach(key => {
         $('queue-' + key).replaceChildren();
         $('count-' + key).textContent = '(0)';
       });
     }
 
     async function loadApproved() {
-      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL || !auth.currentUser.emailVerified) {
         $('approvedItems').replaceChildren();
         return;
       }
@@ -88,7 +129,8 @@
           addText(card, 'h3', profile.name);
           addText(card, 'p', 'UID: ' + profileDoc.id);
           addText(card, 'p', 'عمر: ' + (profile.age ?? '—') + ' | جنس: ' + (profile.gender ?? '—'));
-          addText(card, 'p', 'شہر: ' + (profile.city ?? '—'));
+          addText(card, 'p', 'شہر / تحصیل: ' + (profile.city ?? '—'));
+          addText(card, 'p', 'اڈا: ' + (profile.adda ?? '—') + ' | چک / گاؤں: ' + (profile.chak ?? '—'));
           addText(card, 'p', 'تعلیم: ' + (profile.education ?? '—'));
           addText(card, 'p', 'پیشہ: ' + (profile.profession ?? '—'));
           const remove = document.createElement('button');
@@ -118,8 +160,70 @@
       }
     }
 
+
+    async function loadSupportChats() {
+      const target = $('supportChatQueue');
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL || !auth.currentUser.emailVerified) { target.replaceChildren(); return; }
+      $('refreshSupportChats').disabled = true;
+      target.replaceChildren();
+      try {
+        const chats = await getDocs(collection(db,'supportChats'));
+        if (chats.empty) { addText(target,'p','ابھی کوئی Live Chat موصول نہیں ہوئی۔'); return; }
+        for (const chatDoc of chats.docs) {
+          const chat = chatDoc.data(), card = document.createElement('article');
+          card.className = 'profile card';
+          addText(card,'h3','RoGo Live Chat — '+(chat.module || 'general'));
+          addText(card,'p','صارف UID: '+chat.uid+' | حالت: '+chat.status);
+          const messages = await getDocs(collection(db,'supportChats',chatDoc.id,'messages'));
+          messages.docs.map(x=>x.data()).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)).forEach(m=>addText(card,'p',(m.uid===chat.uid?'صارف: ':'سپورٹ: ')+m.text));
+          const field=document.createElement('textarea');field.maxLength=1500;field.rows=2;field.placeholder='صارف کو جواب لکھیں';card.append(field);
+          const send=document.createElement('button');send.type='button';send.textContent='جواب بھیجیں';
+          send.addEventListener('click',async()=>{const value=field.value.trim();if(!value)return;send.disabled=true;try{await addDoc(collection(db,'supportChats',chatDoc.id,'messages'),{uid:auth.currentUser.uid,text:value,createdAt:serverTimestamp()});await updateDoc(doc(db,'supportChats',chatDoc.id),{lastMessage:value.slice(0,300),updatedAt:serverTimestamp()});field.value='';message('Live Chat جواب بھیج دیا گیا۔');}catch(e){message('جواب نہیں بھیجا جا سکا: '+e.message);}finally{send.disabled=false;}});
+          card.append(send);target.append(card);
+        }
+      } catch(error) { addText(target,'p','Live Chats لوڈ نہیں ہو سکیں: '+error.message); }
+      finally { $('refreshSupportChats').disabled=false; }
+    }
+
+    async function loadLookupSuggestions() {
+      const target=$('lookupSuggestionQueue');
+      if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL || !auth.currentUser.emailVerified){target.replaceChildren();return;}
+      $('refreshLookupSuggestions').disabled=true;target.replaceChildren();
+      try {
+        const snap=await getDocs(query(collection(db,'lookupSuggestions'),where('status','==','pending')));
+        $('lookupSuggestionCount').textContent='('+snap.size+')';
+        if(snap.empty){addText(target,'p','کوئی نئی تجویز منظوری کے انتظار میں نہیں۔');return;}
+        for(const item of snap.docs){
+          const data=item.data(),card=document.createElement('article');card.className='profile card';
+          const labels={castes:'ذات / برادری',addas:'اڈا',villages:'چک / گاؤں'};
+          addText(card,'h3',(labels[data.kind]||data.kind)+' — '+data.value);
+          addText(card,'p','تجویز دینے والا UID: '+data.uid);
+          const scope=[data.district,data.city,data.adda].filter(Boolean).join('، ');
+          if(scope)addText(card,'p','متعلقہ علاقہ: '+scope);
+          const actions=document.createElement('div');actions.className='actions';
+          for(const decision of ['approved','rejected']){
+            const button=document.createElement('button');button.type='button';button.textContent=decision==='approved'?'منظور کریں':'مسترد کریں';
+            button.addEventListener('click',async()=>{
+              button.disabled=true;
+              try{
+                if(decision==='approved'){
+                  const normalized=String(data.normalized||data.value).toLocaleLowerCase();
+                  const scopedKey=[normalized,data.district||'',data.city||'',data.adda||''].join('|').toLocaleLowerCase();const itemId=encodeURIComponent(scopedKey).replace(/%/g,'_').slice(0,140);
+                  await setDoc(doc(db,'lookupOptions',data.kind,'items',itemId),{value:data.value,normalized,...(data.district?{district:data.district}:{}),...(data.city?{city:data.city}:{}),...(data.adda?{adda:data.adda}:{}),createdAt:serverTimestamp()},{merge:true});
+                }
+                await updateDoc(doc(db,'lookupSuggestions',item.id),{status:decision,reviewedAt:serverTimestamp()});
+                card.remove();const remaining=Math.max(0,Number(($('lookupSuggestionCount').textContent.match(/\d+/)||['0'])[0])-1);$('lookupSuggestionCount').textContent='('+remaining+')';message(decision==='approved'?'تجویز منظور کرکے مستقل فہرست میں شامل کر دی گئی۔':'تجویز مسترد کر دی گئی۔');
+              }catch(error){button.disabled=false;message('تجویز اپ ڈیٹ نہیں ہو سکی: '+error.message);}
+            });actions.append(button);
+          }
+          card.append(actions);target.append(card);
+        }
+      }catch(error){addText(target,'p','تجاویز لوڈ نہیں ہو سکیں: '+error.message);}
+      finally{$('refreshLookupSuggestions').disabled=false;}
+    }
+
     async function loadReports() {
-      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL || !auth.currentUser.emailVerified) {
         clearReports();
         return;
       }
@@ -133,17 +237,40 @@
           return;
         }
         message('کل ' + snapshot.size + ' شکایات موصول ہوئی ہیں۔');
-        const counts = {rishta:0,earning:0,video:0,callchat:0,general:0};
+        const counts = {rishta:0,earning:0,video:0,callchat:0,ads:0,general:0};
         snapshot.forEach(reportDoc => {
           const report = reportDoc.data();
           const card = document.createElement('article');
           card.className = 'profile card';
-          const modules = {rishta:'RoGo Rishta',earning:'RoGo Earning',video:'RoGo Video',callchat:'RoGo Call & Chat',general:'عام مسئلہ'};
+          const modules = {rishta:'RoGo Rishta',earning:'RoGo Earning',video:'RoGo Video',callchat:'RoGo Call & Chat',ads:'RoGo Ads',general:'عام مسئلہ'};
           const moduleKey = Object.prototype.hasOwnProperty.call(counts, report.module) ? report.module : 'general';
           counts[moduleKey]++;
           addText(card, 'h3', modules[report.module] || report.module);
+          addText(card, 'p', 'مرحلہ: ' + (report.stage || '—'));
+          addText(card, 'p', 'قسم: ' + (report.category || '—'));
           addText(card, 'p', 'موضوع: ' + report.subject);
           addText(card, 'p', 'تفصیل: ' + report.message);
+          if (report.videoAttachment && typeof report.videoAttachment.url === 'string' && report.videoAttachment.url.startsWith('https://')) { const video=document.createElement('video'); video.controls=true; video.preload='metadata'; video.src=report.videoAttachment.url; video.style.maxWidth='100%'; video.style.maxHeight='320px'; card.append(video); } if (Array.isArray(report.attachments) && report.attachments.length) {
+            addText(card, 'h4', 'صارف کے بھیجے ہوئے اسکرین شاٹس (' + Math.min(report.attachments.length, 3) + ')');
+            report.attachments.slice(0, 3).forEach((attachment, index) => {
+              let safeUrl = '';
+              try { const parsed = new URL(attachment.url); if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) safeUrl = parsed.href; } catch {}
+              if (!safeUrl) return;
+              const link = document.createElement('a');
+              link.href = safeUrl;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.textContent = 'اسکرین شاٹ ' + (index + 1) + ' کھولیں';
+              card.append(link);
+              const image = document.createElement('img');
+              image.src = safeUrl;
+              image.alt = 'صارف کی رپورٹ کا اسکرین شاٹ ' + (index + 1);
+              image.loading = 'lazy';
+              image.referrerPolicy = 'no-referrer';
+              card.append(image);
+            });
+          }
+          if (report.contactWhatsApp) addText(card, 'p', 'نجی رابطہ WhatsApp: ' + report.contactWhatsApp);
           addText(card, 'p', 'صارف UID: ' + report.uid);
           addText(card, 'p', 'حالت: ' + report.status);
           addText(card, 'label', 'ایڈمن جواب');
@@ -167,11 +294,20 @@
           save.addEventListener('click', async () => {
             save.disabled = true;
             try {
+              const replyText = reply.value.trim();
               await updateDoc(doc(db, 'reports', reportDoc.id), {
-                adminReply: reply.value.trim(),
+                adminReply: replyText,
                 status: status.value
               });
-              message('شکایت کا جواب اور حالت محفوظ ہو گئے۔');
+              await addDoc(collection(db, 'notifications'), {
+                uid: report.uid,
+                title: status.value === 'resolved' ? 'آپ کی شکایت حل کر دی گئی' : 'آپ کی شکایت پر اپ ڈیٹ موجود ہے',
+                body: replyText || ('شکایت کی نئی حالت: ' + ({open:'نئی',in_progress:'جاری',resolved:'حل شدہ',rejected:'مسترد'}[status.value] || status.value)),
+                kind: status.value === 'resolved' ? 'good' : 'alert',
+                read: false,
+                createdAt: serverTimestamp()
+              });
+              message('شکایت کا جواب محفوظ اور صارف کو RoGo نوٹیفیکیشن بھیج دیا گیا۔');
             } catch (error) {
               message('شکایت اپ ڈیٹ نہیں ہو سکی: ' + error.message);
             } finally {
@@ -202,7 +338,7 @@
 
     async function loadPending() {
       if (loading) return;
-      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) {
+      if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL || !auth.currentUser.emailVerified) {
         clearItems();
         message('ایڈمن اکاؤنٹ سے لاگ اِن کریں۔');
         return;
@@ -228,14 +364,6 @@
           addText(card, 'p', 'تعلیم: ' + (profile.education ?? '—'));
           addText(card, 'p', 'پیشہ: ' + (profile.profession ?? '—'));
           addText(card, 'p', 'تعارف: ' + (profile.about ?? '—'));
-          if (typeof profile.photoUrl === 'string' && profile.photoUrl.startsWith('https://')) {
-            const photo = document.createElement('img');
-            photo.src = profile.photoUrl;
-            photo.alt = 'پروفائل تصویر';
-            photo.loading = 'lazy';
-            photo.referrerPolicy = 'no-referrer';
-            card.append(photo);
-          }
           const actions = document.createElement('div');
           actions.className = 'actions';
           for (const status of ['approved', 'rejected']) {
@@ -299,20 +427,42 @@
       message('آپ لاگ آؤٹ ہو گئے ہیں۔');
     });
     $('refresh').addEventListener('click', loadPending);
-    $('refreshReports').addEventListener('click', loadReports);\n    $('refreshApproved').addEventListener('click', loadApproved);
+    $('refreshReports').addEventListener('click', loadReports);
+    $('refreshLookupSuggestions').addEventListener('click', loadLookupSuggestions);
+    $('refreshSupportChats')?.addEventListener('click', loadSupportChats);
+    $('refreshApproved').addEventListener('click', loadApproved);
 
     onAuthStateChanged(auth, user => {
-      const isAdmin = !!user && user.email === ADMIN_EMAIL;
+      const isAdmin = !!user && user.email === ADMIN_EMAIL && user.emailVerified;
       $('logout').hidden = !isAdmin;
       $('refresh').hidden = !isAdmin;
-      $('refreshReports').hidden = !isAdmin;\n      $('refreshApproved').hidden = !isAdmin;
+      $('refreshReports').hidden = !isAdmin;
+      $('refreshSupportChats').hidden = !isAdmin;
+      $('refreshApproved').hidden = !isAdmin;
+      $('refreshLookupSuggestions').hidden = !isAdmin;
       $('login').disabled = isAdmin;
-      if (isAdmin) { loadPending(); loadReports(); loadApproved(); }
+      if (stopLookupSuggestions) { stopLookupSuggestions(); stopLookupSuggestions = null; }
+      lookupSuggestionsInitialized = false;
+      $('lookupSuggestionNotice').textContent = '';
+      if (isAdmin) {
+        loadPending(); loadReports(); loadApproved(); loadSupportChats();
+        stopLookupSuggestions = onSnapshot(
+          query(collection(db,'lookupSuggestions'),where('status','==','pending')),
+          snapshot => {
+            const added = lookupSuggestionsInitialized ? snapshot.docChanges().filter(change => change.type === 'added').length : 0;
+            lookupSuggestionsInitialized = true;
+            if (added > 0) $('lookupSuggestionNotice').textContent = '🔔 نئی تجاویز موصول ہوئیں: ' + added + '۔ نیچے فہرست سے منظور یا مسترد کریں۔';
+            void loadLookupSuggestions();
+          },
+          error => { console.warn('Lookup suggestion notifications unavailable:', error); message('نئی فہرستوں کی تجاویز کا نوٹیفیکیشن لوڈ نہیں ہو سکا۔'); }
+        );
+      }
       else {
         clearItems();
         message(user ? 'یہ اکاؤنٹ ایڈمن نہیں ہے۔' : 'ایڈمن ای میل اور پاس ورڈ سے لاگ اِن کریں۔');
       }
     });
   </script>
+  <script src="language.js" defer></script>
 </body>
 </html>

@@ -7,16 +7,30 @@
   <meta name="description" content="RoGo App — رشتہ بھی، اعتماد بھی، کمائی بھی">
   <title>RoGo App | رشتہ بھی، اعتماد بھی، کمائی بھی</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/rogo.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">مرکزی مواد پر جائیں</a>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="index.html" aria-label="RoGo home"><span class="brand-mark">R</span><span><strong>RoGo</strong><small>ONE APP · FOUR SERVICES</small></span></a>
-      <button id="languageToggle" class="language-toggle" type="button" aria-label="Switch language">English</button>
+      <div class="header-actions"><button id="notificationBell" class="notification-bell" type="button" aria-label="RoGo notifications" aria-expanded="false">🔔 <span id="notificationCount" hidden role="status" aria-live="polite" aria-atomic="true"></span></button><button id="installApp" class="install-app-button" type="button" hidden>ایپ انسٹال کریں</button><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch language">English</button><button id="dateToggle" class="date-toggle" type="button" aria-controls="rogoTimeCard" aria-expanded="false">تاریخ</button></div>
     </div>
   </header>
 
-  <main class="wrap">
+  <section class="wrap card rogo-time-card" id="rogoTimeCard" aria-label="Date, time and prayer times" hidden>
+    <div class="rogo-time-top"><div><span class="eyebrow" id="clockModeLabel">مقامی وقت</span><div class="rogo-clock" id="rogoClock" aria-live="off">--:--:--</div><div class="rogo-date" id="rogoDate">تاریخ لوڈ ہو رہی ہے…</div><div class="rogo-hijri" id="rogoHijri"></div></div><div class="rogo-location"><span id="rogoLocation">بورےوالا، پاکستان</span><button type="button" class="button-outline" id="changePrayerLocation">مقام تبدیل کریں</button></div></div>
+    <div class="rogo-prayer-area"><div class="rogo-prayer-heading"><h3 id="prayerHeading">آج کے نماز کے اوقات</h3><span id="prayerMethod">University of Islamic Sciences, Karachi</span></div><div class="rogo-prayer-grid" id="rogoPrayerTimes"><span>نماز کے اوقات لوڈ ہو رہے ہیں…</span></div><p class="rogo-time-note" id="rogoTimeNote">اوقات منتخب مقام کے حساب سے ہیں؛ مقامی مسجد کے اعلان سے چند منٹ فرق ہو سکتا ہے۔</p></div>
+  </section>
+
+  <section class="card notification-settings" id="notificationSettings"><h3>موبائل نوٹیفیکیشن سیٹنگ</h3><p>موبائل پر RoGo اطلاع حاصل کرنے کے لیے اجازت دیں۔ اسے کسی بھی وقت بند کیا جا سکتا ہے۔</p><button id="enablePush" type="button">موبائل نوٹیفیکیشن آن کریں</button><button id="disablePush" class="button-outline" type="button" hidden>موبائل نوٹیفیکیشن بند کریں</button><p id="pushStatus" class="status-message" role="status" aria-live="polite">موبائل نوٹیفیکیشن ابھی فعال نہیں۔</p></section>
+
+  <section id="notificationPanel" class="notification-panel card" hidden aria-label="RoGo نوٹیفیکیشن" aria-live="polite"><div class="section-heading"><h2>RoGo نوٹیفیکیشن</h2><button id="closeNotifications" type="button" class="button-outline" aria-label="نوٹیفیکیشن پینل بند کریں">بند کریں</button></div><div id="notificationList" role="list" aria-label="اطلاعات کی فہرست">لاگ اِن ہونے کے بعد نوٹیفیکیشن یہاں آئیں گے۔</div></section>
+
+  <main class="wrap" id="mainContent" tabindex="-1">
     <section class="hero">
       <div class="eyebrow" data-ur="پاکستان کے لیے ایک پلیٹ فارم" data-en="ONE PLATFORM FOR PAKISTAN">پاکستان کے لیے ایک پلیٹ فارم</div>
       <h1 data-ur="رشتہ بھی، اعتماد بھی، کمائی بھی" data-en="Relationships, Trust, and Earnings">رشتہ بھی، اعتماد بھی، کمائی بھی</h1>
@@ -24,7 +38,29 @@
       <div class="hero-rule"></div>
     </section>
 
-    <section class="services" aria-labelledby="servicesTitle">
+    <section class="card" style="text-align:center;margin:0 auto 24px"><h2>چاروں RoGo ایپس کا نیا ڈیزائن دیکھیں</h2><p>Rishta، Earning، Video اور Call &amp; Chat کا ابتدائی پری ویو</p><a class="btn" href="design-preview.html">ڈیزائن پری ویو کھولیں ↗</a></section>
+
+    <section class="card help-center" id="helpCenter" aria-labelledby="helpCenterTitle">
+      <div class="section-heading">
+        <div><span class="eyebrow">ROGO HELP CENTER</span><h2 id="helpCenterTitle">طریقہ استعمال سیکھیں</h2><p>اکاؤنٹ بنانے سے لے کر RoGo کی ہر سروس استعمال کرنے تک رہنمائی یہاں ملے گی۔</p></div>
+      </div>
+      <button type="button" id="toggleHelpGuides" aria-expanded="false" aria-controls="helpGuideList">تمام طریقہ کار اور ویڈیوز دیکھیں</button>
+      <div id="helpGuideList" class="help-guide-list" hidden>
+        <p class="notice">ہر موضوع کی ویڈیو کا لنک متعلقہ YouTube ویڈیو تیار ہونے کے بعد شامل کیا جائے گا۔ موضوع منتخب کرکے اس کی رہنمائی دیکھیں۔</p>
+        <div class="help-guide-grid">
+          <article class="help-guide-card"><span class="eyebrow">GETTING STARTED</span><h3>اکاؤنٹ بنانے کا طریقہ</h3><p>نیا اکاؤنٹ کیسے بنائیں، لاگ اِن کیسے کریں اور اکاؤنٹ کی بنیادی سیٹنگ کیسے مکمل کریں۔</p><button type="button" class="guide-video-link" disabled>ویڈیو لنک بعد میں شامل ہوگا</button></article>
+          <article class="help-guide-card"><span class="eyebrow">MY PROFILE</span><h3>پروفائل بنانے اور مکمل کرنے کا طریقہ</h3><p>نام، تصویر، تعارف اور ضروری معلومات کیسے درج کریں، پروفائل منظوری کیسے حاصل کرے۔</p><button type="button" class="guide-video-link" disabled>ویڈیو لنک بعد میں شامل ہوگا</button></article>
+          <article class="help-guide-card"><span class="eyebrow">ROGO RISHTA</span><h3>RoGo Rishta استعمال کرنے کا طریقہ</h3><p>رشتہ پروفائل، منظور شدہ پروفائلز کی تلاش، فلٹرز اور رابطے کی سہولت کیسے استعمال کریں۔</p><button type="button" class="guide-video-link" disabled>ویڈیو لنک بعد میں شامل ہوگا</button></article>
+          <article class="help-guide-card"><span class="eyebrow">ROGO EARNING</span><h3>RoGo Earning استعمال کرنے کا طریقہ</h3><p>اکاؤنٹ، دعوتی لنک، ٹیم بنانا، نیٹ ورک دیکھنا اور دستیاب earning معلومات سمجھنے کا طریقہ۔</p><button type="button" class="guide-video-link" disabled>ویڈیو لنک بعد میں شامل ہوگا</button></article>
+          <article class="help-guide-card"><span class="eyebrow">ROGO VIDEO</span><h3>RoGo Video استعمال کرنے کا طریقہ</h3><p>ویڈیوز دیکھنے، ویڈیو لنک جمع کروانے اور اپنی درخواست کی حالت معلوم کرنے کا طریقہ۔</p><button type="button" class="guide-video-link" disabled>ویڈیو لنک بعد میں شامل ہوگا</button></article>
+          <article class="help-guide-card"><span class="eyebrow">ROGO CALL & CHAT</span><h3>RoGo Call &amp; Chat استعمال کرنے کا طریقہ</h3><p>چیٹ، پیغام رسانی، کال کی دستیاب سہولتیں اور کنکشن موڈ سمجھنے کا طریقہ۔</p><button type="button" class="guide-video-link" disabled>ویڈیو لنک بعد میں شامل ہوگا</button></article>
+          <article class="help-guide-card"><span class="eyebrow">REPORT & SUPPORT</span><h3>رپورٹ، شکایت اور مدد لینے کا طریقہ</h3><p>مسئلہ رپورٹ کیسے کریں، ٹریکنگ نمبر سے جواب کیسے دیکھیں اور RoGo ٹیم سے مدد کیسے لیں۔</p><button type="button" class="guide-video-link" disabled>ویڈیو لنک بعد میں شامل ہوگا</button></article>
+          <article class="help-guide-card"><span class="eyebrow">ACCOUNT & SAFETY</span><h3>اکاؤنٹ اور حفاظت کی سیٹنگ</h3><p>لاگ اِن، لاگ آؤٹ، ذاتی معلومات کی حفاظت اور محفوظ استعمال کی بنیادی رہنمائی۔</p><button type="button" class="guide-video-link" disabled>ویڈیو لنک بعد میں شامل ہوگا</button></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="services" id="services" aria-labelledby="servicesTitle">
       <div class="section-heading">
         <div><span class="eyebrow" data-ur="ہماری سروسز" data-en="OUR SERVICES">ہماری سروسز</span><h2 id="servicesTitle" data-ur="RoGo کی چار سہولتیں" data-en="Four services. One RoGo.">RoGo کی چار سہولتیں</h2></div>
         <span class="service-count">01 — 04</span>
@@ -34,99 +70,227 @@
           <div class="service-top"><span class="service-icon">♡</span><span class="service-number">01</span></div>
           <h3>RoGo Rishta App</h3>
           <p data-ur="اپنا رشتہ پروفائل بنائیں اور صرف منظور شدہ پروفائلز دیکھیں۔" data-en="Create your marriage profile and explore approved profiles.">اپنا رشتہ پروفائل بنائیں اور صرف منظور شدہ پروفائلز دیکھیں۔</p>
-          <a class="service-link" href="#profile" data-ur="رشتہ شروع کریں ↗" data-en="Get started ↗">رشتہ شروع کریں ↗</a>
+          <a class="service-link" href="rishta.html" data-open-app="rishta" data-ur="رشتہ شروع کریں ↗" data-en="Get started ↗">رشتہ شروع کریں ↗</a>
         </article>
         <article class="service-card earning-card">
           <div class="service-top"><span class="service-icon">↗</span><span class="service-number">02</span></div>
           <h3>RoGo Earning App</h3>
           <p data-ur="کمائی، ممبرشپ اور ادائیگیوں سے متعلق معلومات۔" data-en="Information about earning, membership and payments.">کمائی، ممبرشپ اور ادائیگیوں سے متعلق معلومات۔</p>
-          <a class="service-link" href="earning.html" data-ur="تفصیل دیکھیں ↗" data-en="Explore ↗">تفصیل دیکھیں ↗</a>
+          <a class="service-link" href="earning.html" data-open-app="earning" data-ur="تفصیل دیکھیں ↗" data-en="Explore ↗">تفصیل دیکھیں ↗</a>
         </article>
         <article class="service-card video-card">
           <div class="service-top"><span class="service-icon">▶</span><span class="service-number">03</span></div>
           <h3>RoGo Video</h3>
           <p data-ur="ویڈیوز دیکھنے اور شیئر کرنے کی سروس — تیاری کے مرحلے میں۔" data-en="A place to watch and share videos — coming soon.">ویڈیوز دیکھنے اور شیئر کرنے کی سروس — تیاری کے مرحلے میں۔</p>
-          <a class="service-link" href="video.html" data-ur="ویڈیو دیکھیں اور شیئر کریں ↗" data-en="Watch and share videos ↗">ویڈیو دیکھیں اور شیئر کریں ↗</a>
+          <a class="service-link" href="video.html" data-open-app="video" data-ur="ویڈیو دیکھیں اور شیئر کریں ↗" data-en="Watch and share videos ↗">ویڈیو دیکھیں اور شیئر کریں ↗</a>
         </article>
         <article class="service-card chat-card">
           <div class="service-top"><span class="service-icon">⌁</span><span class="service-number">04</span></div>
           <h3>RoGo Call &amp; Chat</h3>
-          <p data-ur="محفوظ پیغام رسانی اور صارف رپورٹنگ کی سہولت۔" data-en="Private messaging and user reporting.">پیغام، آڈیو اور ویڈیو کال کی سہولت — تیاری کے مرحلے میں۔</p>
-          <a class="service-link" href="callchat.html" data-ur="چیٹ شروع کریں ↗" data-en="Open chat ↗">چیٹ شروع کریں ↗</a>
+          <p data-ur="انٹرنیٹ کے ذریعے پیغام رسانی، بلاک اور رپورٹ؛ آڈیو/ویڈیو کال ابھی فعال نہیں۔" data-en="Internet messaging, block and report; audio/video calling is not active yet.">انٹرنیٹ کے ذریعے پیغام رسانی، بلاک اور رپورٹ؛ آڈیو/ویڈیو کال ابھی فعال نہیں۔</p>
+          <a class="service-link" href="callchat.html" data-open-app="callchat" data-ur="پیغام رسانی کھولیں ↗" data-en="Open messaging ↗">پیغام رسانی کھولیں ↗</a>
         </article>
       </div>
     </section>
 
-    <section class="card account-card" id="account">
-      <div class="section-heading"><div><span class="eyebrow" data-ur="محفوظ رسائی" data-en="SECURE ACCESS">محفوظ رسائی</span><h2 data-ur="اکاؤنٹ بنائیں یا لاگ اِن کریں" data-en="Create an account or log in">اکاؤنٹ بنائیں یا لاگ اِن کریں</h2></div></div>
-      <div class="account-fields">
-        <div><label for="email" data-ur="ای میل" data-en="Email">ای میل</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
-        <div><label for="password" data-ur="پاس ورڈ" data-en="Password">پاس ورڈ</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+
+    <section class="card" style="text-align:center;margin:24px auto"><h2>اپنی پروفائل یا کاروبار کی مشہوری کریں</h2><p>آسان پلان منتخب کریں اور ایڈمن کو درخواست بھیجیں۔</p><a class="btn" href="promotion.html">مشہوری کے پلان دیکھیں</a></section>
+
+    <section class="card install-center" id="installCenter">
+      <div class="section-heading"><div><span class="eyebrow">ROGO INSTALL CENTER</span><h2>RoGo ایپس انسٹال کریں</h2><p>ایک مرکزی ایپ انسٹال کریں یا اپنی مطلوبہ سروس الگ کھولیں۔</p></div></div>
+      <div class="service-grid">
+        <article class="service-card"><span class="service-icon">R</span><h3>RoGo All-in-One</h3><p>تمام سروسز ایک ہی ایپ میں۔</p><button type="button" id="installAllInOne">موبائل ایپ انسٹال کریں</button><p id="installCenterStatus" class="status-message" role="status">اگر انسٹال بٹن دستیاب نہ ہو تو براؤزر کے مینو سے Add to Home Screen منتخب کریں۔</p></article>
+        <article class="service-card"><span class="service-icon">♡</span><h3>RoGo Rishta</h3><p>اپنا الگ رشتہ پروفائل بنائیں اور منظور شدہ رشتے تلاش کریں۔</p><a class="service-link" href="rishta.html">RoGo Rishta کھولیں ↗</a></article>
+        <article class="service-card"><span class="service-icon">↗</span><h3>RoGo Earning</h3><p>الگ صفحہ کھولیں؛ وہاں سے موبائل پر انسٹال کریں۔</p><a class="service-link" href="earning.html">RoGo Earning کھولیں ↗</a></article>
+        <article class="service-card"><span class="service-icon">▶</span><h3>RoGo Video</h3><p>الگ صفحہ کھولیں؛ وہاں سے موبائل پر انسٹال کریں۔</p><a class="service-link" href="video.html">RoGo Video کھولیں ↗</a></article>
+        <article class="service-card"><span class="service-icon">⌁</span><h3>RoGo Call &amp; Chat</h3><p>الگ صفحہ کھولیں؛ وہاں سے موبائل پر انسٹال کریں۔</p><a class="service-link" href="callchat.html">RoGo Call &amp; Chat کھولیں ↗</a></article>
       </div>
-      <div class="actions"><button id="signup" data-ur="اکاؤنٹ بنائیں" data-en="Sign up">اکاؤنٹ بنائیں</button><button id="login" class="button-outline" data-ur="لاگ اِن" data-en="Log in">لاگ اِن</button><button id="logout" class="button-quiet" data-ur="لاگ آؤٹ" data-en="Log out">لاگ آؤٹ</button></div>
-      <p id="authMsg" class="status-message" role="status">براہِ کرم لاگ اِن کریں۔</p>
+      <div class="notice"><strong>Windows کمپیوٹر:</strong> Windows انسٹالر کی تیاری اگلے مرحلے میں ہے۔ مکمل EXE تیار ہونے سے پہلے کوئی جعلی ڈاؤن لوڈ بٹن نہیں دکھایا جائے گا۔</div>
     </section>
 
-    <section class="card" id="profile">
+    <section id="appToolbar" class="app-toolbar" hidden aria-live="polite"><div><span class="eyebrow">ROGO WORKSPACE</span><h2 id="activeAppTitle">RoGo</h2></div><button id="backToDashboard" class="button-outline" type="button">← مرکزی ڈیش بورڈ</button></section>
+    <section id="earningWorkspace" class="app-workspace" hidden><iframe title="RoGo Earning" src="earning.html?embedded=1" loading="lazy"></iframe></section>
+    <section id="videoWorkspace" class="app-workspace" hidden><iframe title="RoGo Video" src="video.html?embedded=1" loading="lazy"></iframe></section>
+    <section id="callchatWorkspace" class="app-workspace" hidden><iframe title="RoGo Call and Chat" src="callchat.html?embedded=1" loading="lazy"></iframe></section>
+
+    <section class="account-screen" id="account" hidden aria-labelledby="accountTitle">
+      <div class="account-brand-row"><a class="account-brand" href="index.html"><span class="account-brand-mark">R</span><span><strong>RoGo</strong><small>سب کچھ ایک ہی ایپ میں</small></span></a><span class="account-secure"><span aria-hidden="true">✦</span> محفوظ اکاؤنٹ</span></div>
+      <div class="account-layout">
+        <aside class="account-welcome">
+          <span class="account-kicker">WELCOME TO ROGO</span>
+          <h1>خوش آمدید!</h1>
+          <p>ایک اکاؤنٹ، چار سہولتیں۔ اپنا RoGo سفر آج ہی شروع کریں۔</p>
+          <div class="account-service-pills"><span>♡ رشتہ</span><span>✧ ارننگ</span><span>▶ ویڈیو</span><span>⌁ چیٹ</span></div>
+          <div class="account-promo">
+            <span>ROGO INTRODUCTION</span><strong>RoGo کو جانیں</strong>
+            <p>رجسٹریشن سے پہلے ہماری مختصر تشہیری ویڈیو دیکھیں۔</p>
+            <a href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">▶ تعارفی ویڈیو دیکھیں</a>
+          </div>
+        </aside>
+        <div class="account-form-panel">
+          <span class="account-kicker">YOUR ROGO ACCOUNT</span>
+          <h2 id="accountTitle">اکاؤنٹ بنائیں یا لاگ اِن کریں</h2>
+          <p class="account-subtitle">اپنی ای میل اور پاس ورڈ کے ذریعے محفوظ رسائی حاصل کریں۔</p>
+          <div class="account-fields">
+            <div class="account-field"><label for="phoneNumber">موبائل نمبر (اختیاری)</label><div class="rogo-phone-wrap"><div class="rogo-select-arrow rogo-country-picker">
+                <select id="phoneCountryCode" class="rogo-country-code" aria-label="ملک اور کنٹری کوڈ" hidden><option value="+92" selected>پاکستان (+92)</option></select>
+                <button type="button" id="phoneCountryTrigger" class="rogo-country-trigger" aria-label="ملک اور کنٹری کوڈ منتخب کریں" aria-expanded="false" aria-controls="phoneCountryMenu"><span id="phoneCountryFlag" class="rogo-country-current-flag">🇵🇰</span><strong id="phoneCountryDial">+92</strong><span aria-hidden="true">⌄</span></button>
+                <div id="phoneCountryMenu" class="rogo-country-menu" hidden>
+                  <input id="phoneCountrySearch" type="search" class="rogo-country-search" placeholder="ملک تلاش کریں / Search country" autocomplete="off" aria-label="ملک تلاش کریں">
+                  <div id="phoneCountryOptions" class="rogo-country-options" role="listbox" aria-label="تمام ممالک"></div>
+                </div>
+              </div><div class="rogo-number-wrap"><input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" placeholder="مثلاً 3001234567" aria-label="موبائل نمبر"><div id="phoneNetworkPicker" class="rogo-network-select-wrap"><select id="phoneNetworkSelect" aria-label="پاکستانی موبائل نیٹ ورک منتخب کریں"><option value="">SIM کمپنی</option><option value="Jazz">🔴 Jazz</option><option value="Zong">🟢 Zong</option><option value="Telenor">🔵 Telenor</option><option value="Ufone">🟣 Ufone</option><option value="SCOM">🟠 SCOM</option><option value="Onic">🟡 Onic</option></select><span aria-hidden="true">⌄</span></div></div></div><small>ملک کے تیر سے تمام ممالک اور کنٹری کوڈ منتخب کریں، اور نمبر کے ساتھ والے تیر سے پاکستانی SIM کمپنی منتخب کریں۔</small></div>
+            <div class="account-field"><label for="email">ای میل ایڈریس</label><input id="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="authMsg" placeholder="name@example.com"></div>
+            <div class="account-field"><label for="password">پاس ورڈ</label><div class="rogo-password-wrap"><input id="password" type="password" autocomplete="current-password" minlength="6" maxlength="15" required aria-describedby="authMsg" placeholder="6 سے 15 حروف کا پاس ورڈ" title="پاس ورڈ 6 سے 15 حروف کا ہونا چاہیے"><button type="button" id="togglePassword" class="rogo-eye-button" aria-label="پاس ورڈ دکھانے کے لیے کلک کریں" aria-controls="password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a15 15 0 01-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 004-.8"/></svg></button></div></div>
+          </div>
+          <button type="button" id="resetPassword" class="account-reset">پاس ورڈ بھول گئے؟</button>
+          <div class="account-actions"><button id="signup" type="button">نیا اکاؤنٹ بنائیں</button><button id="login" type="button" class="account-login-button">لاگ اِن کریں</button><button id="logout" type="button" class="button-quiet">لاگ آؤٹ</button></div>
+          <p class="account-security-note">🔒 آپ کا پاس ورڈ محفوظ طریقے سے Firebase Authentication کے ذریعے استعمال ہوتا ہے۔</p>
+          <p id="authMsg" class="status-message" role="status" aria-live="polite">شروع کرنے کے لیے اپنی ای میل اور پاس ورڈ درج کریں۔</p>
+          <p class="account-help-link"><a href="#helpCenter">اکاؤنٹ بنانے کا طریقہ سیکھیں ↓</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="profile" hidden>
       <div class="section-heading"><div><span class="eyebrow">ROGO RISHTA</span><h2 data-ur="اپنا رشتہ پروفائل بنائیں" data-en="Create your Rishta profile">اپنا رشتہ پروفائل بنائیں</h2><p data-ur="صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔ منظوری تک پروفائل دوسروں سے پوشیدہ رہے گا۔" data-en="For adults aged 18+. Your profile stays hidden until an admin approves it.">صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔ منظوری تک پروفائل دوسروں سے پوشیدہ رہے گا۔</p></div></div>
       <div class="form-grid">
-        <div><label for="name" data-ur="نام" data-en="Name">نام</label><input id="name"></div>
-        <div><label for="gender" data-ur="جنس" data-en="Gender">جنس</label><select id="gender"><option value="" data-ur="منتخب کریں" data-en="Select">منتخب کریں</option><option value="male" data-ur="مرد" data-en="Male">مرد</option><option value="female" data-ur="عورت" data-en="Female">عورت</option><option value="khawaja_sira" data-ur="خواجہ سرا" data-en="Transgender">خواجہ سرا</option></select></div>
-        <div><label for="age" data-ur="عمر" data-en="Age">عمر</label><input id="age" type="number" min="18" max="100"></div>
-        <div><label for="city" data-ur="شہر" data-en="City">شہر</label><input id="city"></div>
-        <div><label for="education" data-ur="تعلیم" data-en="Education">تعلیم</label><input id="education"></div>
-        <div><label for="profession" data-ur="پیشہ" data-en="Profession">پیشہ</label><input id="profession"></div>
+        <div><label for="name" data-ur="نام *" data-en="Name *">نام *</label><input id="name" type="text" autocomplete="name" maxlength="80" required></div>
+        <div><label for="gender" data-ur="جنس *" data-en="Gender *">جنس *</label><select id="gender" required><option value="" data-ur="منتخب کریں" data-en="Select">منتخب کریں</option><option value="male" data-ur="مرد" data-en="Male">مرد</option><option value="female" data-ur="عورت" data-en="Female">عورت</option><option value="khawaja_sira" data-ur="خواجہ سرا" data-en="Transgender">خواجہ سرا</option></select></div>
+        <div><label for="age" data-ur="عمر *" data-en="Age *">عمر *</label><select id="age" required><option value="">عمر منتخب کریں</option><option value="18">18 سال</option><option value="19">19 سال</option><option value="20">20 سال</option><option value="21">21 سال</option><option value="22">22 سال</option><option value="23">23 سال</option><option value="24">24 سال</option><option value="25">25 سال</option><option value="26">26 سال</option><option value="27">27 سال</option><option value="28">28 سال</option><option value="29">29 سال</option><option value="30">30 سال</option><option value="31">31 سال</option><option value="32">32 سال</option><option value="33">33 سال</option><option value="34">34 سال</option><option value="35">35 سال</option><option value="36">36 سال</option><option value="37">37 سال</option><option value="38">38 سال</option><option value="39">39 سال</option><option value="40">40 سال</option><option value="41">41 سال</option><option value="42">42 سال</option><option value="43">43 سال</option><option value="44">44 سال</option><option value="45">45 سال</option><option value="46">46 سال</option><option value="47">47 سال</option><option value="48">48 سال</option><option value="49">49 سال</option><option value="50">50 سال</option><option value="51">51 سال</option><option value="52">52 سال</option><option value="53">53 سال</option><option value="54">54 سال</option><option value="55">55 سال</option><option value="56">56 سال</option><option value="57">57 سال</option><option value="58">58 سال</option><option value="59">59 سال</option><option value="60">60 سال</option><option value="61">61 سال</option><option value="62">62 سال</option><option value="63">63 سال</option><option value="64">64 سال</option><option value="65">65 سال</option><option value="66">66 سال</option><option value="67">67 سال</option><option value="68">68 سال</option><option value="69">69 سال</option><option value="70">70 سال</option><option value="71">71 سال</option><option value="72">72 سال</option><option value="73">73 سال</option><option value="74">74 سال</option><option value="75">75 سال</option><option value="76">76 سال</option><option value="77">77 سال</option><option value="78">78 سال</option><option value="79">79 سال</option><option value="80">80 سال</option><option value="81">81 سال</option><option value="82">82 سال</option><option value="83">83 سال</option><option value="84">84 سال</option><option value="85">85 سال</option><option value="86">86 سال</option><option value="87">87 سال</option><option value="88">88 سال</option><option value="89">89 سال</option><option value="90">90 سال</option><option value="91">91 سال</option><option value="92">92 سال</option><option value="93">93 سال</option><option value="94">94 سال</option><option value="95">95 سال</option><option value="96">96 سال</option><option value="97">97 سال</option><option value="98">98 سال</option><option value="99">99 سال</option><option value="100">100 سال</option><option value="101">101 سال</option><option value="102">102 سال</option><option value="103">103 سال</option><option value="104">104 سال</option><option value="105">105 سال</option><option value="106">106 سال</option><option value="107">107 سال</option><option value="108">108 سال</option><option value="109">109 سال</option><option value="110">110 سال</option><option value="111">111 سال</option><option value="112">112 سال</option><option value="113">113 سال</option><option value="114">114 سال</option><option value="115">115 سال</option><option value="116">116 سال</option><option value="117">117 سال</option><option value="118">118 سال</option><option value="119">119 سال</option><option value="120">120 سال</option><option value="121">121 سال</option><option value="122">122 سال</option><option value="123">123 سال</option><option value="124">124 سال</option><option value="125">125 سال</option><option value="126">126 سال</option><option value="127">127 سال</option><option value="128">128 سال</option><option value="129">129 سال</option><option value="130">130 سال</option></select></div>
+        <div><label for="province">صوبہ (اختیاری)</label><select id="province"><option value="">منتخب کریں</option><option>پنجاب</option><option>سندھ</option><option>خیبر پختونخوا</option><option>بلوچستان</option><option>اسلام آباد</option><option>گلگت بلتستان</option><option>آزاد کشمیر</option></select></div><div><label for="district">ضلع (اختیاری)</label><select id="district" disabled><option value="">پہلے صوبہ منتخب کریں</option></select></div><div><label for="tehsil">تحصیل (اختیاری)</label><input id="tehsil" maxlength="80" placeholder="مثلاً بورےوالا"></div><div><label for="city" data-ur="شہر / قصبہ *" data-en="City / Town *">شہر / قصبہ *</label><input id="city" type="text" maxlength="80" list="cityOptions" required placeholder="شہر منتخب کریں یا نام لکھیں"><datalist id="cityOptions"></datalist></div><div><label for="chak" data-ur="چک / گاؤں (اختیاری)" data-en="Chak / Village (optional)">چک / گاؤں (اختیاری)</label><input id="chak" type="text" maxlength="80" placeholder="مثلاً چک 140 ای بی"></div>
+        <div><label for="education" data-ur="تعلیم *" data-en="Education *">تعلیم *</label><select id="education" required><option value="">تعلیم منتخب کریں</option><option>غیر تعلیم یافتہ</option><option>پرائمری</option><option>مڈل</option><option>میٹرک</option><option>او لیول</option><option>ایف اے</option><option>ایف ایس سی</option><option>آئی کام</option><option>آئی سی ایس</option><option>اے لیول</option><option>ڈی اے ای</option><option>بی اے</option><option>بی ایس سی</option><option>بی کام</option><option>بی بی اے</option><option>بی ایس</option><option>ایل ایل بی</option><option>ایم بی بی ایس</option><option>ایم اے</option><option>ایم ایس سی</option><option>ایم کام</option><option>ایم بی اے</option><option>ایم فل</option><option>پی ایچ ڈی</option><option>حافظ قرآن</option><option>درس نظامی</option><option>سرٹیفکیٹ</option><option>ڈپلومہ</option><option>دیگر</option></select></div><div><label for="educationDetail">ڈگری / سرٹیفکیٹ / کورس کی تفصیل (اختیاری)</label><input id="educationDetail" maxlength="120" list="certificateOptions" placeholder="فہرست سے منتخب کریں یا خود لکھیں"><datalist id="certificateOptions"><option value="DIT"><option value="CIT"><option value="Office Automation"><option value="Computer Applications"><option value="NAVTTC سرٹیفکیٹ"><option value="TEVTA سرٹیفکیٹ"><option value="کمپیوٹر آپریٹر"><option value="Graphic Design"><option value="Web Development"><option value="Digital Marketing"><option value="Freelancing"><option value="Electrician"><option value="Plumbing"><option value="HVAC"><option value="Solar Technician"><option value="AutoCAD"><option value="IELTS"><option value="Spoken English"><option value="First Aid"><option value="Nursing Assistant"><option value="Tailoring"><option value="Beautician"><option value="Agriculture"><option value="Livestock"><option value="دیگر"></datalist></div>
+        <div><label for="caste">ذات / برادری</label><div class="rogo-select-arrow"><select id="caste"><option value="">ذات منتخب کریں</option><option value="جٹ">جٹ</option><option value="راجپوت">راجپوت</option><option value="آرائیں">آرائیں</option><option value="گجر">گجر</option><option value="اعوان">اعوان</option><option value="شیخ">شیخ</option><option value="مغل">مغل</option><option value="سید">سید</option><option value="قریشی">قریشی</option><option value="ملک">ملک</option><option value="چوہدری">چوہدری</option><option value="کاکڑ">کاکڑ</option><option value="پٹھان">پٹھان</option><option value="بلوچ">بلوچ</option><option value="کشمیری">کشمیری</option><option value="عباسی">عباسی</option><option value="انصاری">انصاری</option><option value="دیگر">دیگر</option></select><span aria-hidden="true">⌄</span></div><input id="casteCustom" maxlength="80" placeholder="فہرست میں نہ ہو تو اپنی ذات لکھیں"></div><div><label for="profession" data-ur="پیشہ *" data-en="Profession *">پیشہ *</label><input id="profession" type="text" maxlength="100" required></div>
       </div>
-      <label for="about" data-ur="اپنے بارے میں" data-en="About you">اپنے بارے میں</label><textarea id="about" rows="4"></textarea>
+      <label for="about" data-ur="اپنے بارے میں" data-en="About you">اپنے بارے میں</label><textarea id="about" rows="4" maxlength="500"></textarea>
       <button id="submitProfile" data-ur="منظوری کے لیے جمع کریں" data-en="Submit for review">منظوری کے لیے جمع کریں</button>
       <p id="profileMsg" class="status-message" role="status"></p>
       <div class="notice" data-ur="یاد دہانی: پروفائل پہلے ایڈمن کی منظوری سے گزرے گا۔ زیرِ التوا یا مسترد شدہ پروفائل کسی دوسرے صارف کو نظر نہیں آئے گا۔" data-en="Note: Every profile is reviewed by an admin first. Pending or rejected profiles are hidden from other users.">یاد دہانی: پروفائل پہلے ایڈمن کی منظوری سے گزرے گا۔ زیرِ التوا یا مسترد شدہ پروفائل کسی دوسرے صارف کو نظر نہیں آئے گا۔ تصویر اپ لوڈ فی الحال دستیاب نہیں۔</div>
     </section>
 
 
-    <section class="card" id="report">
+    <section class="card" id="report" hidden>
       <div class="section-heading"><div><span class="eyebrow">ROGO SUPPORT</span><h2 data-ur="مسئلہ یا شکایت درج کریں" data-en="Report a problem">مسئلہ یا شکایت درج کریں</h2><p data-ur="اپنی سروس منتخب کریں اور مسئلہ واضح لکھیں۔ شکایت صرف آپ اور ایڈمن دیکھ سکیں گے۔" data-en="Choose a service and describe the issue. Only you and the admin can view your report.">اپنی سروس منتخب کریں اور مسئلہ واضح لکھیں۔ شکایت صرف آپ اور ایڈمن دیکھ سکیں گے۔</p></div></div>
       <label for="reportModule" data-ur="متعلقہ سروس" data-en="Service">متعلقہ سروس</label>
       <select id="reportModule">
-        <option value="rishta">RoGo Rishta</option><option value="earning">RoGo Earning</option><option value="video">RoGo Video</option><option value="callchat">RoGo Call &amp; Chat</option><option value="general">عام مسئلہ / General</option>
+        <option value="rishta">RoGo Rishta</option><option value="video">RoGo Video</option><option value="callchat">RoGo Call &amp; Chat</option><option value="earning">RoGo Earning</option><option value="ads">RoGo Ads</option><option value="general">Other / عام مسئلہ</option>
       </select>
-      <label for="reportSubject" data-ur="موضوع" data-en="Subject">موضوع</label><input id="reportSubject" maxlength="100">
-      <label for="reportMessage" data-ur="تفصیل" data-en="Details">تفصیل</label><textarea id="reportMessage" rows="4" maxlength="1500"></textarea>
+      <label for="reportStage">مسئلہ کس مرحلے پر آیا؟</label><select id="reportStage"><option value="">مرحلہ منتخب کریں</option></select><label for="reportCategory">مسئلے کی قسم</label><select id="reportCategory"><option value="">قسم منتخب کریں</option></select>
+      <label for="reportSubject" data-ur="موضوع" data-en="Subject">موضوع</label><input id="reportSubject" maxlength="100" required aria-describedby="reportMsg">
+      <label for="reportMessage" data-ur="تفصیل (کم از کم 10 الفاظ)" data-en="Details (at least 10 words)">تفصیل (کم از کم 10 الفاظ)</label><textarea id="reportMessage" rows="5" maxlength="1500" required aria-describedby="reportMsg" placeholder="مسئلہ کب پیش آیا، آپ نے کیا کیا، اور کیا نتیجہ آیا؟ واضح لکھیں۔"></textarea>
+      <div class="report-photo-guide"><strong>📷 اسکرین شاٹ کے ساتھ رپورٹ بھیجنے کا طریقہ</strong><p>پہلے مسئلے کی تفصیل لکھیں، پھر نیچے سے اسکرین شاٹ منتخب کریں۔ صرف JPG، PNG یا WEBP تصاویر قبول ہوں گی۔ اسکرین شاٹ اختیاری ہے؛ لگانا ہو تو 1 سے 3 تصاویر منتخب کریں۔ ہر تصویر زیادہ سے زیادہ 5 MB ہو۔ آخر میں “رپورٹ جمع کریں” دبائیں۔</p></div>
+      <label for="reportScreenshots">اسکرین شاٹس (زیادہ سے زیادہ 3)</label><input id="reportScreenshots" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="reportScreenshotHelp reportMsg"><p id="reportScreenshotHelp" class="photo-help">0 یا 1 سے 3 تصاویر؛ ہر تصویر 5 MB تک۔</p><div id="reportScreenshotPreview" class="report-screenshot-preview" aria-live="polite"></div>
+      <p class="photo-help">تفصیل کم از کم 10 الفاظ اور زیادہ سے زیادہ 1500 حروف ہونی چاہیے۔ مسئلے کی قسم منتخب کرنے کے بعد رپورٹ جمع کریں پر کلک کریں۔</p>
+      <label for="reportWhatsApp">آپ کا WhatsApp نمبر (اختیاری، صرف RoGo رابطہ ٹیم کو دکھے گا)</label><input id="reportWhatsApp" type="tel" maxlength="20" autocomplete="tel">
+      <p>آپ کا نمبر عوامی پروفائل یا دوسرے صارفین کو نہیں دکھایا جائے گا۔</p>
+      <div class="actions"><button type="button" id="contactTeam">RoGo رابطہ ٹیم</button><button type="button" id="rogoChat">RoGo چیٹ</button></div><div class="rogo-live-support card" id="rogoLiveSupport" hidden><h3>RoGo Live Support</h3><p>اپنا سوال بھیجیں؛ مجاز سپورٹ ٹیم کا جواب اسی چیٹ میں آئے گا۔</p><div id="rogoLiveMessages" class="rogo-live-messages" role="log" aria-live="polite">چیٹ کھولنے کے لیے RoGo چیٹ دبائیں۔</div><label for="rogoLiveMessage">پیغام</label><textarea id="rogoLiveMessage" rows="3" maxlength="1500" placeholder="اپنا پیغام لکھیں"></textarea><button type="button" id="sendRogoLiveMessage">پیغام بھیجیں</button><p id="rogoLiveStatus" class="status-message" role="status"></p></div>
       <button id="submitReport" data-ur="شکایت جمع کریں" data-en="Submit report">شکایت جمع کریں</button>
       <p id="reportMsg" class="status-message" role="status"></p>
       <hr>
       <h3 data-ur="اپنی شکایت کا جواب دیکھیں" data-en="Check your complaint reply">اپنی شکایت کا جواب دیکھیں</h3>
       <p data-ur="اپنا ٹریکنگ نمبر درج کریں۔ اسی اکاؤنٹ میں لاگ اِن ہونا ضروری ہے جس سے شکایت جمع کی تھی۔" data-en="Enter your tracking number. You must be logged in to the account used to submit the report.">اپنا ٹریکنگ نمبر درج کریں۔ اسی اکاؤنٹ میں لاگ اِن ہونا ضروری ہے جس سے شکایت جمع کی تھی۔</p>
       <label for="trackingNumber" data-ur="ٹریکنگ نمبر" data-en="Tracking number">ٹریکنگ نمبر</label>
-      <input id="trackingNumber" maxlength="100" autocomplete="off">
+      <input id="trackingNumber" maxlength="100" autocomplete="off" required aria-describedby="trackingResult">
       <button id="checkReport" type="button" data-ur="جواب اور حالت دیکھیں" data-en="Check reply and status">جواب اور حالت دیکھیں</button>
       <div id="trackingResult" class="status-message" role="status" aria-live="polite"></div>
     </section>
-\n    <section class="feature-grid">
+
+    <section class="feature-grid" hidden>
       <article class="card feature-card" id="earning"><span class="eyebrow">ROGO EARNING</span><h2 data-ur="کمائی کی معلومات" data-en="Earning information">کمائی کی معلومات</h2><p data-ur="والٹ، حقیقی ادائیگیاں اور کیش آؤٹ ابھی فعال نہیں ہیں۔ ان فیچرز کو محفوظ ادائیگی کے نظام کے ساتھ الگ مرحلے میں بنایا جائے گا۔" data-en="Wallet, real payments and cash-out are not active yet. These features will be built in a separate phase with secure payment handling.">والٹ، حقیقی ادائیگیاں اور کیش آؤٹ ابھی فعال نہیں ہیں۔ ان فیچرز کو محفوظ ادائیگی کے نظام کے ساتھ الگ مرحلے میں بنایا جائے گا۔</p></article>
       <article class="card feature-card" id="video"><span class="eyebrow">ROGO VIDEO</span><h2 data-ur="ویڈیو سروس" data-en="Video service">ویڈیو سروس</h2><p data-ur="ویڈیو دیکھنے اور اپ لوڈ کرنے کا حصہ ابھی تیاری میں ہے۔" data-en="Video viewing and upload are still in development.">ویڈیو دیکھنے اور اپ لوڈ کرنے کا حصہ ابھی تیاری میں ہے۔</p></article>
       <article class="card feature-card" id="callchat"><span class="eyebrow">ROGO CALL &amp; CHAT</span><h2 data-ur="کال اور چیٹ" data-en="Call & Chat">کال اور چیٹ</h2><p data-ur="میسجنگ، آڈیو کال اور ویڈیو کال ابھی فعال نہیں ہیں۔" data-en="Messaging, audio calls and video calls are not active yet.">میسجنگ، آڈیو کال اور ویڈیو کال ابھی فعال نہیں ہیں۔</p></article>
     </section>
 
-    <section class="card links-card"><a class="btn" href="blue-tick.html">Blue Tick درخواست</a><a class="btn" href="search.html" data-ur="منظور شدہ رشتے تلاش کریں" data-en="Search approved profiles">منظور شدہ رشتے تلاش کریں</a><a class="btn button-outline" href="#report" data-ur="شکایت درج کریں" data-en="Report a problem">شکایت درج کریں</a><a class="btn button-outline" href="dashboard.html" data-ur="ایڈمن پینل" data-en="Admin dashboard">ایڈمن پینل</a></section>
+    <section class="card links-card" id="rishtaLinks" hidden><a class="btn" href="search.html" data-ur="منظور شدہ رشتے تلاش کریں" data-en="Search approved profiles">منظور شدہ رشتے تلاش کریں</a><a class="btn button-outline" href="#report" data-ur="شکایت درج کریں" data-en="Report a problem">شکایت درج کریں</a><a class="btn button-outline" href="dashboard.html" data-ur="ایڈمن پینل" data-en="Admin dashboard">ایڈمن پینل</a></section>
   </main>
+
+<section class="wrap card" id="rogoPromotions"><h2>نمایاں پروفائلز اور اشتہارات</h2><p>ایڈمن کی منظوری اور ادائیگی کے بعد دکھائے جاتے ہیں۔</p><div id="promotionFeed">لوڈ ہو رہا ہے…</div></section>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getFirestore,collection,getDocs,query,where}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';
+const app=initializeApp(firebaseConfig),db=getFirestore(app),root=document.getElementById('promotionFeed');
+try{const s=await getDocs(query(collection(db,'publicPromotions'),where('status','==','active')));root.replaceChildren();if(!s.size)root.textContent='ابھی کوئی نمایاں پروفائل یا اشتہار نہیں۔';s.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0)).forEach(d=>{const x=d.data(),card=document.createElement('article');card.className='card';const h=document.createElement('h3');h.textContent=x.type==='ad'?'اشتہار':'نمایاں پروفائل';card.append(h);const p=document.createElement('p');p.textContent=x.details||'';card.append(p);(Array.isArray(x.media)?x.media:[]).forEach(m=>{let mediaUrl;try{const parsed=new URL(m.url);if(parsed.protocol!=='https:'||parsed.username||parsed.password)return;mediaUrl=parsed.href}catch{return}if(m.type==='image/jpeg'||m.type==='image/png'||m.type==='image/webp'){const el=document.createElement('img');el.src=mediaUrl;el.alt='مشہوری کی تصویر';el.loading='lazy';el.decoding='async';el.style.maxWidth='100%';el.style.maxHeight='320px';card.append(el)}else if(['audio/mpeg','audio/mp4','audio/ogg','audio/wav'].includes(m.type)){const el=document.createElement('audio');el.controls=true;el.preload='none';el.src=mediaUrl;card.append(el)}else if(['video/mp4','video/webm','video/ogg'].includes(m.type)){const el=document.createElement('video');el.controls=true;el.playsInline=true;el.preload='metadata';el.src=mediaUrl;el.style.maxWidth='100%';card.append(el)}});root.append(card)})}catch(e){console.error('RoGo promotion feed load failed:',e);root.textContent='مشہوری فیڈ ابھی دستیاب نہیں؛ دوبارہ کوشش کریں۔'}
+</script>
   <footer><div class="wrap"><strong>RoGo App</strong><p data-ur="رشتہ بھی، اعتماد بھی، کمائی بھی" data-en="Rishta bhi, Aitmaad bhi, Kamai bhi">رشتہ بھی، اعتماد بھی، کمائی بھی</p><small>© RoGo App</small></div></footer>
+
+
 
   <script>
     (() => {
-      const button = document.getElementById('languageToggle');
-      let language = 'ur';
-      button.addEventListener('click', () => {
-        language = language === 'ur' ? 'en' : 'ur';
-        document.documentElement.lang = language;
-        document.documentElement.dir = language === 'ur' ? 'rtl' : 'ltr';
-        document.querySelectorAll('[data-ur][data-en]').forEach(node => {
-          node.textContent = node.dataset[language];
-        });
-        button.textContent = language === 'ur' ? 'English' : 'اردو';
+      const panels = ['account','profile','report','rishtaLinks','earningWorkspace','videoWorkspace','callchatWorkspace'];
+      const titles = {rishta:'RoGo Rishta',earning:'RoGo Earning',video:'RoGo Video',callchat:'RoGo Call & Chat'};
+      const $ = id => document.getElementById(id);
+      function openApp(app) {
+        $('services').hidden = Boolean(app);
+        $('appToolbar').hidden = !app;
+        panels.forEach(id => { $(id).hidden = true; });
+        document.body.classList.toggle('rishta-active', app === 'rishta');
+        if (!app) return;
+        $('activeAppTitle').textContent = titles[app];
+        $('account').hidden = false;
+        if (app === 'rishta') {
+          ['profile','report','rishtaLinks'].forEach(id => { $(id).hidden = false; });
+        } else {
+          $(app + 'Workspace').hidden = false;
+        }
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+      document.querySelectorAll('[data-open-app]').forEach(link => link.addEventListener('click', event => {
+        event.preventDefault(); openApp(link.dataset.openApp);
+      }));
+      $('backToDashboard').addEventListener('click', () => openApp(null));
+      window.addEventListener('message', event => {
+        if (event.origin !== window.location.origin || event.data?.type !== 'rogo-back-dashboard') return;
+        openApp(null);
       });
     })();
   </script>
+  <script>
+    (() => {
+      const installButton = document.getElementById('installApp');
+      let installPrompt = null;
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.hidden = false;
+      });
+      installButton.addEventListener('click', async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        installButton.hidden = true;
+      });
+      window.addEventListener('appinstalled', () => {
+        installPrompt = null;
+        installButton.hidden = true;
+        installButton.textContent = 'ایپ انسٹال ہوگئی';
+      });
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(error => console.warn('RoGo offline setup unavailable:', error)));
+      }
+    })();
+  </script>
+<script>
+    (() => {
+      const headerButton = document.getElementById('installApp');
+      const centerButton = document.getElementById('installAllInOne');
+      const status = document.getElementById('installCenterStatus');
+      centerButton?.addEventListener('click', () => {
+        if (!headerButton || headerButton.hidden) {
+          status.textContent = 'اس وقت براہِ راست انسٹال پرامپٹ دستیاب نہیں۔ Chrome مینو کھولیں اور Install app یا Add to Home Screen منتخب کریں۔';
+          return;
+        }
+        headerButton.click();
+      });
+      window.addEventListener('appinstalled', () => {
+        if (status) status.textContent = 'RoGo All-in-One اس ڈیوائس پر انسٹال ہو گئی۔';
+      });
+    })();
+  </script>
+  <script type="module" src="tutorials.js"></script>
   <script type="module" src="app.js"></script>
+  <script src="clock-widget.js" defer></script>
+  <script src="language.js" defer></script>
+<script type="module" src="invite-bonus.js"></script>
 </body>
 </html>

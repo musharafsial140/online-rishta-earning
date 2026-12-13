@@ -1,10 +1,166 @@
-<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoGo Call & Chat</title><link rel="stylesheet" href="styles.css"><style>.chatbox{height:48vh;overflow:auto;border:1px solid #ddd;border-radius:14px;padding:12px;background:#f8fafc}.bubble{padding:10px 14px;border-radius:14px;background:#e6eefc;margin:8px 0;max-width:85%;overflow-wrap:anywhere}.mine{background:#d8f5e2;margin-right:auto}.muted{color:#666}input,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}</style></head><body><header class="site-header"><div class="wrap header-inner"><h2>RoGo Call & Chat</h2><a href="index.html">ہوم</a></div></header><main class="wrap"><section class="card"><h1>محفوظ پیغام رسانی</h1><p class="muted">دوسرے صارف سے اس کا RoGo UID لے کر گفتگو شروع کریں۔ بلاک/رپورٹ کے لیے نیچے سہولت موجود ہے۔</p><label>دوسرے صارف کا RoGo UID</label><input id="peer" placeholder="صارف کا UID"><button id="start">گفتگو کھولیں</button><p id="status"></p></section><section class="card" id="room" hidden><h2 id="roomTitle">گفتگو</h2><div id="messages" class="chatbox"></div><textarea id="body" rows="2" maxlength="2000" placeholder="اپنا پیغام لکھیں"></textarea><button id="send">پیغام بھیجیں</button><button id="block">صارف کو بلاک کریں</button><button id="unblock">بلاک ختم کریں</button><button id="report">رپورٹ کریں</button></section></main><script type="module">
+<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101522"><title>RoGo Call & Chat</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="/manifest-callchat.webmanifest"><style>.chatbox{height:48vh;overflow:auto;border:1px solid #ddd;border-radius:14px;padding:12px;background:#f8fafc}.bubble{padding:10px 14px;border-radius:14px;background:#e6eefc;margin:8px 0;max-width:85%;overflow-wrap:anywhere}.mine{background:#d8f5e2;margin-right:auto}.muted{color:#666}input,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}</style><link rel="apple-touch-icon" href="/icons/callchat.svg"></head><body class="rogo-callchat-page"><section class="card" style="margin:16px 0"><h3>RoGo Call & Chat کو الگ انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp">CallChat ایپ انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section><header class="site-header"><div class="wrap header-inner"><h2>RoGo Call & Chat</h2><a href="index.html">ہوم</a></div></header><main class="wrap">
+<section class="card" id="rogoCallCompanion" style="border:2px solid #287bd1">
+  <h2 data-ur="RoGo Call — آف لائن نیٹ ورک" data-en="RoGo Call — Offline Network">RoGo Call — آف لائن نیٹ ورک</h2>
+  <p data-ur="RoGo میں فی الحال انٹرنیٹ کے ذریعے پیغام رسانی استعمال کریں۔ آڈیو/ویڈیو کال اور آف لائن Mesh ابھی فعال نہیں؛ اضافی Android ایپ مستقبل کی آزمائشی منصوبہ بندی ہے۔" data-en="Use RoGo text messaging over the internet. Audio/video calls and offline Mesh are not active; a separate Android app is only a future experimental plan.">RoGo میں فی الحال انٹرنیٹ کے ذریعے پیغام رسانی استعمال کریں۔ آڈیو/ویڈیو کال اور آف لائن Mesh ابھی فعال نہیں؛ اضافی Android ایپ مستقبل کی آزمائشی منصوبہ بندی ہے۔</p>
+  <p class="muted" data-ur="آف لائن کال ہر فاصلے پر یقینی نہیں؛ یہ آس پاس موجود فعال ڈیوائسز، ریڈیو رینج اور نیٹ ورک کی دستیابی پر منحصر ہوگی۔" data-en="Offline calls cannot be guaranteed at every distance; they depend on nearby participating devices, radio range, and network availability.">آف لائن کال ہر فاصلے پر یقینی نہیں؛ یہ آس پاس موجود فعال ڈیوائسز، ریڈیو رینج اور نیٹ ورک کی دستیابی پر منحصر ہوگی۔</p>
+  <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="callGuideEnglish" aria-pressed="false">English</button>
+    <button type="button" id="callGuideUrdu" aria-pressed="true">اردو</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 data-ur="RoGo Call ایپ انسٹال کریں" data-en="Install the RoGo Call app">RoGo Call ایپ انسٹال کریں</h3>
+    <p data-ur="Google Play پر ایپ شائع ہونے کے بعد یہ بٹن براہِ راست اس کے اصل صفحے پر لے جائے گا۔ ابھی اس ایپ کا Play Store لنک موجود نہیں، اس لیے جعلی یا غیر متعلقہ لنک نہیں دیا جا رہا۔" data-en="Once the app is published on Google Play, this button will open its official listing. There is no Play Store listing yet, so we are not using a fake or unrelated link.">Google Play پر ایپ شائع ہونے کے بعد یہ بٹن براہِ راست اس کے اصل صفحے پر لے جائے گا۔ ابھی اس ایپ کا Play Store لنک موجود نہیں، اس لیے جعلی یا غیر متعلقہ لنک نہیں دیا جا رہا۔</p>
+    <a id="rogoPlayStoreLink" class="button" href="#" hidden rel="noopener">Google Play سے انسٹال کریں</a>
+    <button id="rogoPlayStoreUnavailable" type="button" disabled data-ur="Play Store پر جلد دستیاب ہوگی" data-en="Coming soon to Google Play">Play Store پر جلد دستیاب ہوگی</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 data-ur="مختصر استعمال کا طریقہ" data-en="Quick getting-started guide">مختصر استعمال کا طریقہ</h3>
+    <p data-ur="زبان منتخب کریں، پھر مرحلہ وار طریقہ پڑھیں۔ اصل مختصر ویڈیو ایپ کی ریلیز سے پہلے شامل کی جائے گی۔" data-en="Choose a language and follow the steps. The short tutorial video will be added before the app release.">زبان منتخب کریں، پھر مرحلہ وار طریقہ پڑھیں۔ اصل مختصر ویڈیو ایپ کی ریلیز سے پہلے شامل کی جائے گی۔</p>
+    <ol id="callGuideSteps">
+      <li>RoGo Call ایپ صرف Google Play کے اصل صفحے سے انسٹال کریں۔</li>
+      <li>ایپ کھولیں اور بنیادی تعارف دیکھیں۔</li>
+      <li>Nearby devices کی اجازت صرف تب دیں جب آپ Mesh سہولت استعمال کرنا چاہیں۔</li>
+      <li>Mesh میں حصہ لینا اختیاری ہوگا؛ اجازت نہ دینے پر عام انٹرنیٹ کال اور چیٹ دستیاب رہے گی۔</li>
+    </ol>
+  </div>
+</section>
+
+<section class="card" id="rogoConnectionMode" style="border:2px solid #287bd1">
+  <h2 data-ur="RoGo Call — رابطے کا طریقہ" data-en="RoGo Call — Connection mode">RoGo Call — رابطے کا طریقہ</h2>
+  <p class="muted" data-ur="یہ موڈ کا انتخاب ہے؛ فون کا موبائل ڈیٹا یا Wi-Fi خود بند یا چالو نہیں کرتا۔" data-en="This selects the RoGo connection mode; it does not switch the phone’s mobile data or Wi-Fi on or off.">یہ موڈ کا انتخاب ہے؛ فون کا موبائل ڈیٹا یا Wi-Fi خود بند یا چالو نہیں کرتا۔</p>
+  <div role="group" aria-label="رابطے کا طریقہ" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="rogoOnlineMode" aria-pressed="true" data-ur="انٹرنیٹ / Wi-Fi" data-en="Internet / Wi-Fi">انٹرنیٹ / Wi-Fi</button>
+    <button type="button" id="rogoOfflineMode" aria-pressed="false" data-ur="آف لائن Mesh" data-en="Offline Mesh">آف لائن Mesh</button>
+  </div>
+  <p id="rogoNetworkStatus" role="status" aria-live="polite" data-ur="کنکشن کی حالت معلوم کی جا رہی ہے…" data-en="Checking connection status…">کنکشن کی حالت معلوم کی جا رہی ہے…</p>
+  <p id="rogoModeExplanation" class="muted" data-ur="آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ آڈیو/ویڈیو کال فی الحال دستیاب نہیں۔" data-en="Online messaging requires mobile data or Wi-Fi. Audio/video calling is not currently available.">آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ آڈیو/ویڈیو کال فی الحال دستیاب نہیں۔</p>
+</section>
+<section class="card"><h1>محفوظ پیغام رسانی</h1><p class="muted">اپنا UID دوست کو بھیجیں، یا دوست کا UID درج کرکے گفتگو شروع کریں۔ بلاک/رپورٹ کی سہولت بھی موجود ہے۔</p><label for="myUid">میرا RoGo UID</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="myUid" readonly placeholder="لاگ اِن کے بعد آپ کا UID یہاں آئے گا" aria-label="میرا RoGo UID"><button id="copyMyUid" type="button" disabled>اپنا UID کاپی کریں</button></div><p id="uidStatus" class="muted" role="status" aria-live="polite"></p><label for="peer">دوست کا RoGo UID</label><input id="peer" placeholder="صارف کا UID" autocomplete="off" aria-describedby="status"><button id="start">گفتگو کھولیں</button><p id="status" role="status" aria-live="polite"></p></section><section class="card" id="room" hidden><h2 id="roomTitle">گفتگو</h2><div id="messages" class="chatbox" role="log" aria-live="polite" aria-relevant="additions text" aria-label="گفتگو کے پیغامات"></div><textarea id="body" rows="2" maxlength="2000" placeholder="اپنا پیغام لکھیں" aria-label="پیغام لکھیں" aria-describedby="status"></textarea><button id="send">پیغام بھیجیں</button><button id="block">صارف کو بلاک کریں</button><button id="unblock">بلاک ختم کریں</button><button id="report">رپورٹ کریں</button></section><section class="card" aria-labelledby="callchatTutorialTitle"><h2 id="callchatTutorialTitle">RoGo Call & Chat کی ویڈیوز</h2><p>اس ایپ کے استعمال، رپورٹ کرنے اور مدد حاصل کرنے کی ویڈیوز یہاں نظر آئیں گی۔</p><div class="help-guide-grid tutorial-video-grid" data-tutorial-scope="callchat"><p>ویڈیوز لوڈ ہو رہی ہیں…</p></div></section></main><script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,orderBy,serverTimestamp,onSnapshot,deleteDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{firebaseConfig}from'./firebase-config.js';const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore(auth.app),$=id=>document.getElementById(id);let me=null,peer=null,room=null,unsub=null;
 function show(t){$('status').textContent=t}function draw(m){const n=document.createElement('div');n.className='bubble'+(m.uid===me.uid?' mine':'');n.textContent=m.text;$('messages').append(n);$('messages').scrollTop=$('messages').scrollHeight}
-onAuthStateChanged(auth,u=>{me=u;if(!u)show('گفتگو کے لیے پہلے ہوم پیج سے لاگ اِن کریں۔')});
-$('start').onclick=async()=>{if(!me)return show('پہلے لاگ اِن کریں۔');peer=$('peer').value.trim();if(!peer||peer===me.uid)return show('دوسرے صارف کا درست UID درج کریں۔');try{const p=await getDoc(doc(db,'profiles',peer));if(!p.exists()||p.data().status!=='approved')return show('یہ صارف دستیاب نہیں یا اس کا پروفائل منظور شدہ نہیں۔');room=[me.uid,peer].sort().join('_');await setDoc(doc(db,'chatRooms',room),{participants:[me.uid,peer],updatedAt:serverTimestamp()},{merge:true});$('room').hidden=false;$('roomTitle').textContent='گفتگو: '+p.data().name;$('messages').replaceChildren();if(unsub)unsub();unsub=onSnapshot(query(collection(db,'chatRooms',room,'messages'),orderBy('createdAt')),s=>{$('messages').replaceChildren();s.forEach(d=>draw(d.data()))},e=>show(e.message));show('گفتگو کھل گئی۔')}catch(e){show('گفتگو نہیں کھل سکی: '+e.message)}};
-$('send').onclick=async()=>{if(!room||!me)return;const text=$('body').value.trim();if(!text)return;try{await addDoc(collection(db,'chatRooms',room,'messages'),{uid:me.uid,text,createdAt:serverTimestamp()});$('body').value=''}catch(e){show('پیغام نہیں بھیجا جا سکا: '+e.message)}};
-$('block').onclick=async()=>{if(!me||!peer)return;try{await setDoc(doc(db,'userBlocks',me.uid+'_'+peer),{owner:me.uid,blocked:peer,createdAt:serverTimestamp()});if(unsub){unsub();unsub=null}$('room').hidden=true;show('صارف بلاک کر دیا گیا؛ اب اس گفتگو میں پیغامات نہیں بھیجے جا سکتے۔')}catch(e){show(e.message)}};
-$('unblock').onclick=async()=>{if(!me||!peer)return;try{await deleteDoc(doc(db,'userBlocks',me.uid+'_'+peer));show('آپ کی طرف سے بلاک ختم کر دیا گیا۔')}catch(e){show(e.message)}};
-$('report').onclick=async()=>{if(!me||!peer)return;try{await addDoc(collection(db,'reports'),{uid:me.uid,module:'callchat',subject:'Call & Chat user report',message:'Reported RoGo UID: '+peer,status:'open',adminReply:'',createdAt:serverTimestamp()});show('رپورٹ ایڈمن کو بھیج دی گئی۔')}catch(e){show(e.message)}};
-</script></body></html>
+onAuthStateChanged(auth,u=>{if(unsub){unsub();unsub=null}me=u;peer=null;room=null;$('room').hidden=true;$('messages').replaceChildren();$('body').value='';$('peer').value='';if(!u){$('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;show('گفتگو کے لیے پہلے ہوم پیج سے لاگ اِن کریں۔')}else{$('myUid').value=u.uid;$('copyMyUid').disabled=false;$('send').disabled=true;show('اپنا UID دوست کو بھیجیں، یا دوست کا UID درج کریں۔')}});
+$('copyMyUid').onclick=async()=>{const value=$('myUid').value;if(!value)return;try{await navigator.clipboard.writeText(value);$('uidStatus').textContent='آپ کا UID کاپی ہو گیا؛ دوست کو بھیج دیں۔'}catch{$('myUid').focus();$('myUid').select();$('uidStatus').textContent='UID منتخب کر دیا ہے؛ Copy دبائیں۔'}};
+$('start').onclick=async()=>{if(!me)return show('پہلے لاگ اِن کریں۔');peer=$('peer').value.trim();if(!peer||peer===me.uid)return show('دوسرے صارف کا درست UID درج کریں۔');try{const p=await getDoc(doc(db,'profiles',peer));if(!p.exists()||p.data().status!=='approved')return show('یہ صارف دستیاب نہیں یا اس کا پروفائل منظور شدہ نہیں۔');const myBlock=await getDoc(doc(db,'userBlocks',me.uid+'_'+peer));const theirBlock=await getDoc(doc(db,'userBlocks',peer+'_'+me.uid));if(myBlock.exists()||theirBlock.exists())return show('اس صارف کے ساتھ گفتگو دستیاب نہیں؛ ممکن ہے کسی ایک طرف سے بلاک کیا گیا ہو۔');room=[me.uid,peer].sort().join('_');const participants=[me.uid,peer].sort();await setDoc(doc(db,'chatRooms',room),{participants,updatedAt:serverTimestamp()},{merge:true});$('room').hidden=false;$('roomTitle').textContent='گفتگو: '+p.data().name;$('messages').replaceChildren();if(unsub)unsub();$('send').disabled=false;unsub=onSnapshot(query(collection(db,'chatRooms',room,'messages'),orderBy('createdAt')),s=>{$('messages').replaceChildren();s.forEach(d=>draw(d.data()))},e=>{console.error('RoGo chat listener failed:',e);show('پیغامات لوڈ نہیں ہو سکے؛ براہِ کرم دوبارہ کوشش کریں۔')});show('گفتگو کھل گئی۔')}catch(e){console.error('RoGo chat open failed:',e);show('گفتگو نہیں کھل سکی۔ براہِ کرم دوبارہ کوشش کریں۔')}};
+$('send').onclick=async()=>{if(!room||!me||!peer)return;const text=$('body').value.trim();if(!text){show('پیغام لکھ کر بھیجیں۔');return}if(text.length>2000){show('پیغام 2000 حروف سے زیادہ نہیں ہو سکتا۔');return}const activeRoom=room;$('send').disabled=true;try{await addDoc(collection(db,'chatRooms',activeRoom,'messages'),{uid:me.uid,text,createdAt:serverTimestamp()});if(room===activeRoom)$('body').value=''}catch(e){console.error('RoGo message send failed:',e);show('پیغام نہیں بھیجا جا سکا۔ ممکن ہے گفتگو بلاک ہو یا رابطہ منقطع ہو۔')}finally{$('send').disabled=false}};
+$('block').onclick=async()=>{if(!me||!peer)return;try{await setDoc(doc(db,'userBlocks',me.uid+'_'+peer),{owner:me.uid,blocked:peer,createdAt:serverTimestamp()});if(unsub){unsub();unsub=null}room=null;$('messages').replaceChildren();$('body').value='';$('send').disabled=true;$('room').hidden=true;show('صارف بلاک کر دیا گیا؛ اب اس گفتگو میں پیغامات نہیں بھیجے جا سکتے۔')}catch(e){console.error('RoGo block failed:',e);show('صارف بلاک نہیں ہو سکا؛ دوبارہ کوشش کریں۔')}};
+$('unblock').onclick=async()=>{if(!me||!peer)return;try{await deleteDoc(doc(db,'userBlocks',me.uid+'_'+peer));show('آپ کی طرف سے بلاک ختم کر دیا گیا۔')}catch(e){console.error('RoGo unblock failed:',e);show('بلاک ختم نہیں ہو سکا؛ دوبارہ کوشش کریں۔')}};
+$('body').addEventListener('keydown',event=>{if(event.key==='Enter'&&event.ctrlKey){event.preventDefault();$('send').click()}});
+$('report').onclick=async()=>{if(!me||!peer)return;const reason=prompt('رپورٹ کی وجہ کم از کم 100 الفاظ میں لکھیں (زیادہ سے زیادہ 1500 حروف):');if(reason===null)return;const message=reason.trim().split(/\s+/).filter(Boolean).join(' ');const wordCount=message?message.split(' ').length:0;if(wordCount<100||message.length>1500)return show('رپورٹ کم از کم 100 الفاظ اور زیادہ سے زیادہ 1500 حروف میں لکھیں۔ ابھی '+wordCount+' الفاظ ہیں۔');$('report').disabled=true;try{await addDoc(collection(db,'reports'),{uid:me.uid,module:'callchat',reportedUid:peer,subject:'Call & Chat user report',message,status:'open',adminReply:'',createdAt:serverTimestamp()});show('رپورٹ ایڈمن کو بھیج دی گئی۔')}catch(e){console.error('RoGo chat report failed:',e);show('رپورٹ جمع نہیں ہو سکی؛ دوبارہ کوشش کریں۔')}finally{$('report').disabled=false}};
+</script><script>if(new URLSearchParams(location.search).get('embedded')==='1'){document.querySelector('header')?.remove();document.querySelector('footer')?.remove();document.body.classList.add('embedded-app','embedded-callchat')}</script><script>
+(() => {
+ let promptEvent = null;
+ const btn = document.getElementById('installStandaloneApp');
+ const status = document.getElementById('standaloneInstallStatus');
+ const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+ if (isStandalone && btn && status) {
+   btn.hidden = true;
+   status.textContent = 'RoGo Call & Chat اس ڈیوائس پر انسٹال ہے۔';
+ }
+ window.addEventListener('beforeinstallprompt', event => {
+   event.preventDefault(); promptEvent = event;
+   if (btn && !isStandalone) btn.hidden = false;
+ });
+ btn?.addEventListener('click', async () => {
+   if (!promptEvent) { if(status) status.textContent = 'Chrome مینو سے Install app یا Add to Home Screen منتخب کریں۔'; return; }
+   promptEvent.prompt();
+   const choice = await promptEvent.userChoice;
+   if (status) status.textContent = choice.outcome === 'accepted' ? 'انسٹالیشن شروع ہوگئی۔' : 'انسٹالیشن منسوخ ہوگئی۔';
+   promptEvent = null;
+ });
+ window.addEventListener('appinstalled', () => {
+   if (status) status.textContent = 'RoGo Call & Chat انسٹال ہو گئی۔';
+   if (btn) btn.hidden = true;
+ });
+ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+})();
+</script>
+<script>
+(() => {
+  const playStoreUrl = ""; // Set only after the official RoGo Call listing is published.
+  const link = document.getElementById("rogoPlayStoreLink");
+  const unavailable = document.getElementById("rogoPlayStoreUnavailable");
+  if (playStoreUrl) {
+    try {
+      const parsed = new URL(playStoreUrl);
+      if (parsed.protocol === "https:" && parsed.hostname === "play.google.com") {
+        link.href = parsed.href;
+        link.hidden = false;
+        unavailable.hidden = true;
+      }
+    } catch (_) {}
+  }
+
+  const steps = {
+    ur: [
+      "RoGo Call ایپ صرف Google Play کے اصل صفحے سے انسٹال کریں۔",
+      "ایپ کھولیں اور بنیادی تعارف دیکھیں۔",
+      "Nearby devices کی اجازت صرف تب دیں جب آپ Mesh سہولت استعمال کرنا چاہیں۔",
+      "Mesh میں حصہ لینا اختیاری ہوگا؛ اجازت نہ دینے پر عام انٹرنیٹ کال اور چیٹ دستیاب رہے گی۔"
+    ],
+    en: [
+      "Install RoGo Call only from its official Google Play listing.",
+      "Open the app and watch the short introduction.",
+      "Allow Nearby Devices only if you want to try the Mesh feature.",
+      "Joining the Mesh network is optional. Regular internet calls and chat remain available if you decline."
+    ]
+  };
+  const en = document.getElementById("callGuideEnglish");
+  const ur = document.getElementById("callGuideUrdu");
+  const list = document.getElementById("callGuideSteps");
+  function setGuideLanguage(language) {
+    document.querySelectorAll("[data-en][data-ur]").forEach(element => {
+      element.textContent = element.dataset[language];
+    });
+    list.replaceChildren(...steps[language].map(text => {
+      const item = document.createElement("li");
+      item.textContent = text;
+      return item;
+    }));
+    en.setAttribute("aria-pressed", String(language === "en"));
+    ur.setAttribute("aria-pressed", String(language === "ur"));
+    en.classList.toggle("button-outline", language !== "en");
+    ur.classList.toggle("button-outline", language !== "ur");
+    document.getElementById("rogoCallCompanion").dir = language === "ur" ? "rtl" : "ltr";
+    document.getElementById("rogoCallCompanion").lang = language;
+  }
+  en.addEventListener("click", () => setGuideLanguage("en"));
+  ur.addEventListener("click", () => setGuideLanguage("ur"));
+  setGuideLanguage("ur");
+})();
+</script>
+
+<script>
+(() => {
+ const onlineBtn=document.getElementById("rogoOnlineMode");
+ const offlineBtn=document.getElementById("rogoOfflineMode");
+ const status=document.getElementById("rogoNetworkStatus");
+ const explanation=document.getElementById("rogoModeExplanation");
+ let mode="online";
+ let language="ur";
+ function refreshNetwork(){
+   const connected=navigator.onLine;
+   status.textContent=language==="ur"
+     ? (connected ? "نیٹ ورک اسٹیٹس: ڈیوائس آن لائن دکھائی دے رہی ہے۔ یہ انٹرنیٹ کی مکمل تصدیق نہیں۔" : "نیٹ ورک اسٹیٹس: ڈیوائس آف لائن دکھائی دے رہی ہے۔")
+     : (connected ? "Network status: device appears online. This does not fully verify internet access." : "Network status: device appears offline.");
+ }
+ function choose(next){
+   mode=next;
+   onlineBtn.setAttribute("aria-pressed",String(mode==="online"));
+   offlineBtn.setAttribute("aria-pressed",String(mode==="offline"));
+   explanation.textContent=language==="ur"
+    ? (mode==="online" ? "آن لائن موڈ: کال اور چیٹ کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ ڈیٹا چارجز آپ کے نیٹ ورک پیکج کے مطابق ہوں گے۔" : "آف لائن Mesh موڈ ابھی تجرباتی/زیرِ تیاری ہے۔ کال یا پیغام صرف مناسب فعال Mesh ڈیوائسز کی دستیابی میں ممکن ہو سکتا ہے؛ دور دراز کال کی ضمانت نہیں۔")
+    : (mode==="online" ? "Online mode: calls and chat need mobile data or Wi-Fi. Carrier data charges may apply." : "Offline Mesh is experimental and not yet active. Calls or messages may work only when suitable participating Mesh devices are available; long-distance calls are not guaranteed.");
+   refreshNetwork();
+ }
+ onlineBtn.addEventListener("click",()=>choose("online"));
+ offlineBtn.addEventListener("click",()=>choose("offline"));
+ document.getElementById("callGuideEnglish").addEventListener("click",()=>{language="en";choose(mode);});
+ document.getElementById("callGuideUrdu").addEventListener("click",()=>{language="ur";choose(mode);});
+ window.addEventListener("online",refreshNetwork);
+ window.addEventListener("offline",refreshNetwork);
+ refreshNetwork();
+})();
+</script>
+<script type="module" src="tutorials.js"></script>  <script src="language.js" defer></script>
+<script type="module" src="invite-bonus.js"></script>
+</body></html>
