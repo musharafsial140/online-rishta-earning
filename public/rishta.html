@@ -21,27 +21,49 @@
 #profilePanel .required-star{color:#c43d86!important}
 @media(max-width:520px){#profilePanel .rishta-step-dots span{font-size:10px;padding:6px 2px}}
 </style>
-</head>
+<style id="rogo-auth-choice-styles">
+.rogo-auth-card .auth-intro{line-height:1.8;color:#76556a}
+.rogo-auth-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.rogo-auth-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:112px;padding:12px 8px;border:1px solid #ead1df;border-radius:15px;background:#fff;color:#68405a;cursor:pointer}
+.rogo-auth-choice>span{font-size:25px}.rogo-auth-choice small{font-size:11px;line-height:1.4}
+.rogo-auth-choice.is-active{border:2px solid #c23c80;background:#fff0f7;color:#98245e;box-shadow:0 5px 16px #a62c6418}
+.rogo-auth-form{padding:16px;border:1px solid #f0dce7;border-radius:16px;background:#fffafd}
+.rogo-auth-form[hidden],[hidden]{display:none!important}
+@media(max-width:420px){.rogo-auth-choices{gap:6px}.rogo-auth-choice{min-height:104px;padding:8px 4px}.rogo-auth-choice strong{font-size:12px}.rogo-auth-choice small{font-size:10px}}
+</style></head>
 <body class="rogo-rishta-page">
 <header class="site-header"><div class="wrap header-inner"><a class="brand" href="rishta.html"><span class="brand-mark">♡</span><span><strong data-no-translate>RoGo Rishta App</strong><small>SAFE MATCHING · ADULTS 18+</small></span></a><div class="header-actions"><button id="installRishta" type="button" hidden>ایپ انسٹال کریں</button><a class="btn button-outline" href="index.html">مرکزی RoGo</a></div></div></header>
 <main class="wrap">
 <section class="hero"><div class="eyebrow" data-no-translate>RoGo Rishta App</div><h1>رشتہ بھی، اعتماد بھی</h1><p>اپنا پروفائل بنائیں، منظوری کے بعد رشتے تلاش کریں۔ صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔</p><button id="showAccountPanel" type="button">پروفائل بنائیں / لاگ اِن</button></section>
-<section class="card" id="account" hidden><h2>اکاؤنٹ بنائیں یا لاگ اِن کریں</h2>
-<div class="notice rogo-promo-ad" aria-label="RoGo کی تشہیری ویڈیو"><strong>RoGo ایپ کی تشہیری ویڈیو</strong><p>RoGo کی چاروں سروسز اور All-in-One ایپ کا تعارف دیکھیں۔</p><a class="button" href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">تعارف ▶</a></div>
-<label for="phoneNumber">موبائل نمبر (اختیاری)</label>
-<div class="rogo-phone-wrap">
-  <div class="rogo-select-arrow rogo-country-picker">
-    <select id="phoneCountryCode" class="rogo-country-code" aria-label="ملک اور کنٹری کوڈ" hidden><option value="+92" selected>پاکستان (+92)</option></select>
-    <button type="button" id="phoneCountryTrigger" class="rogo-country-trigger" aria-label="ملک اور کنٹری کوڈ منتخب کریں" aria-expanded="false" aria-controls="phoneCountryMenu"><span id="phoneCountryFlag" class="rogo-country-current-flag">🇵🇰</span><strong id="phoneCountryDial">+92</strong><span aria-hidden="true">⌄</span></button>
-    <div id="phoneCountryMenu" class="rogo-country-menu" hidden><input id="phoneCountrySearch" type="search" class="rogo-country-search" placeholder="ملک تلاش کریں / Search country" autocomplete="off" aria-label="ملک تلاش کریں"><div id="phoneCountryOptions" class="rogo-country-options" role="listbox" aria-label="تمام ممالک"></div></div>
-  </div>
-  <div class="rogo-number-wrap"><input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" placeholder="موبائل نمبر" aria-label="موبائل نمبر">
-  </div>
+<section class="card rogo-auth-card" id="account" hidden>
+<h2>RoGo Rishta میں شامل ہوں</h2>
+<p class="auth-intro">اپنا اکاؤنٹ بنانے کا طریقہ منتخب کریں۔ آپ کی معلومات محفوظ رہیں گی۔</p>
+<div class="rogo-auth-choices" role="group" aria-label="رجسٹریشن کا طریقہ">
+<button type="button" class="rogo-auth-choice is-active" id="chooseEmail" aria-pressed="true"><span aria-hidden="true">✉️</span><strong>Gmail / ای میل</strong><small>ای میل سے اکاؤنٹ بنائیں</small></button>
+<button type="button" class="rogo-auth-choice" id="choosePhone" aria-pressed="false"><span aria-hidden="true">📱</span><strong>موبائل نمبر</strong><small>SMS کوڈ سے تصدیق</small></button>
+<button type="button" class="rogo-auth-choice" id="chooseForm" aria-pressed="false"><span aria-hidden="true">📝</span><strong>رجسٹریشن فارم</strong><small>سادہ فارم کے ذریعے آگے بڑھیں</small></button>
 </div>
- <label for="email">ای میل ایڈریس *</label><input id="email" type="email" autocomplete="email" required maxlength="254">
+<div class="rogo-auth-form" id="rogoAuthForm">
+<div id="emailAuthFields">
+<label for="email">ای میل ایڈریس *</label><input id="email" type="email" autocomplete="email" required maxlength="254">
 <div class="password-field"><label for="password">پاس ورڈ *</label><div class="password-input-wrap"><input id="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128"><button id="togglePassword" type="button" class="password-eye" aria-label="پاس ورڈ دکھائیں" aria-controls="password" aria-pressed="false">👁️</button></div></div>
-<button id="resetPassword" type="button" class="account-reset">پاس ورڈ بھول گئے؟</button>
-<div class="actions"><button id="signup">اکاؤنٹ بنائیں</button><button id="login" class="button-outline">لاگ اِن</button><button id="logout" class="button-quiet" hidden>لاگ آؤٹ</button></div><p id="authMsg" class="status-message" role="status">پروفائل بنانے اور محفوظ سہولیات کے لیے لاگ اِن کریں۔</p><p id="installMsg" class="status-message" role="status">RoGo Rishta کو موبائل پر الگ ایپ کے طور پر انسٹال کیا جا سکتا ہے۔</p></section>
+</div>
+<div id="phoneAuthFields" hidden>
+<label for="phoneNumber">موبائل نمبر *</label>
+<div class="rogo-phone-wrap">
+<div class="rogo-select-arrow rogo-country-picker">
+<select id="phoneCountryCode" class="rogo-country-code" aria-label="ملک اور کنٹری کوڈ" hidden><option value="+92" selected>پاکستان (+92)</option></select>
+<button type="button" id="phoneCountryTrigger" class="rogo-country-trigger" aria-label="ملک اور کنٹری کوڈ منتخب کریں" aria-expanded="false" aria-controls="phoneCountryMenu"><span id="phoneCountryFlag" class="rogo-country-current-flag">🇵🇰</span><strong id="phoneCountryDial">+92</strong><span aria-hidden="true">⌄</span></button>
+<div id="phoneCountryMenu" class="rogo-country-menu" hidden><input id="phoneCountrySearch" type="search" class="rogo-country-search" placeholder="ملک تلاش کریں / Search country" autocomplete="off" aria-label="ملک تلاش کریں"><div id="phoneCountryOptions" class="rogo-country-options" role="listbox" aria-label="تمام ممالک"></div></div>
+</div><div class="rogo-number-wrap"><input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" placeholder="موبائل نمبر" aria-label="موبائل نمبر"></div></div>
+<p class="status-message">SMS تصدیق اگلے مرحلے میں فعال ہوگی۔</p>
+</div>
+<div id="simpleFormNote" hidden class="notice">سادہ رجسٹریشن میں بھی اکاؤنٹ کی حفاظت کے لیے ای میل تصدیق ضروری ہے۔</div>
+<div class="actions"><button id="signup">اکاؤنٹ بنائیں</button><button id="login" class="button-outline">لاگ اِن</button><button id="resetPassword" type="button" class="account-reset">پاس ورڈ بھول گئے؟</button><button id="logout" class="button-quiet" hidden>لاگ آؤٹ</button></div>
+<p id="authMsg" class="status-message" role="status" aria-live="polite">رجسٹریشن کے بعد ای میل پر تصدیقی لنک بھیجا جائے گا۔</p>
+<div class="notice rogo-promo-ad" aria-label="RoGo کی تشہیری ویڈیو"><strong>RoGo ایپ کی تشہیری ویڈیو</strong><p>RoGo کی چاروں سروسز اور All-in-One ایپ کا تعارف دیکھیں۔</p><a class="button" href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">تعارف ▶</a></div>
+<p id="installMsg" class="status-message" role="status">RoGo Rishta کو موبائل پر الگ ایپ کے طور پر انسٹال کیا جا سکتا ہے۔</p>
+</section>
 <section class="card" id="profilePanel" hidden><h2>اپنا رشتہ پروفائل</h2><p id="profileState" class="status-message">اپنی معلومات درج کریں۔ پروفائل منظوری تک دوسروں سے پوشیدہ رہے گا۔</p>
 <div class="form-grid">
 <div><label for="name">نام *</label><input id="name" maxlength="80" autocomplete="name" required aria-describedby="profileMsg"></div>
