@@ -391,7 +391,7 @@ async function draw(m){
 let phoneConfirmation=null,phoneVerifier=null,phoneWasLinked=false,callProfileReady=false,pendingPhoneE164='';
 function signupStatus(message){$('phoneSignupStatus').textContent=message}
 const countryRows=Array.isArray(window.ROGO_COUNTRY_CODES)?window.ROGO_COUNTRY_CODES:[];
-const countrySelect=$('phoneCountrySelect'),countrySearch=$('phoneCountrySearch');
+const countrySelect=$('phoneCountrySelect');
 function renderPhoneCountries(){
   const previous=countrySelect.value;
   const options=[];
