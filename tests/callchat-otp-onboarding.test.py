@@ -7,6 +7,7 @@ checks = {
     "Call & Chat hides app panels until onboarding completes": "appSections.forEach(node=>node.hidden=true)" in page and "__rogoCallProfileReady" in page,
     "Call & Chat skips shared email account gate": "rogo-callchat-page" in Path("public/auth-gate.js").read_text(encoding="utf-8"),
     "Call & Chat account signup does not ask for Gmail or password": 'type="email"' not in phone_signup and 'type="password"' not in phone_signup,
+    "country dial-code filter accepts plus-prefixed numbers": "!/^\\+[0-9]{1,7}$/.test(dialCode)" in page,
     "country selector and search are present": 'id="phoneCountrySelect"' in page and 'id="phoneCountrySearch"' in page,
     "country dropdown shows flags dial codes and country names": "option.textContent=flag+' '+item.dialCode+' '+item.label.replace(/ \\([^)]*\\)$/,'')" in page and "option.setAttribute('aria-label',item.label)" in page,
     "selected country remains fully visible below native dropdown": 'id="phoneCountrySelected" role="status" aria-live="polite"' in page and "countrySelect.selectedOptions[0]?.textContent" in page,
