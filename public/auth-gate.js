@@ -9,6 +9,13 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const css = document.createElement('style');
 css.textContent = '#rogoAccountGate{margin:16px auto;padding:18px;border:1px solid #cbd5e1;border-radius:18px;background:#fff;max-width:900px}#rogoAccountGate .rg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}#rogoAccountGate input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin:5px 0}#rogoAccountGate button{padding:10px 14px;border:0;border-radius:10px;background:#137b38;color:white;font-weight:700;margin:5px;cursor:pointer}#rogoAccountGate button:disabled{opacity:.5}#rogoAccountGate [role=status]{min-height:22px}';
+css.textContent += `
+.rogo-callchat-page #rogoAccountGate{border-color:#b8d4fb;background:linear-gradient(145deg,#fff,#f3f8ff);box-shadow:0 10px 28px #0759c718}
+.rogo-callchat-page #rogoAccountGate h2,.rogo-callchat-page #rogoAccountGate h3{color:#073b83}
+.rogo-callchat-page #rogoAccountGate button{background:linear-gradient(120deg,#0759c7,#1685f8);border:1px solid #0759c7;border-radius:12px;box-shadow:0 4px 12px #0759c726}
+.rogo-callchat-page #rogoAccountGate input{border-color:#b8cce5;border-radius:12px;background:#fbfdff}
+.rogo-callchat-page #rogoAccountGate input:focus{outline:3px solid #1685f833;border-color:#1685f8}
+`;
 document.head.append(css);
 const gate=document.createElement('section');gate.id='rogoAccountGate';gate.innerHTML=`
 <h2>RoGo Account</h2><p>Use one RoGo account across Rishta, Earning, Video and Call &amp; Chat.</p>
