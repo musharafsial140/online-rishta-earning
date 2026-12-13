@@ -482,5 +482,26 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <script src="language.js" defer></script>
+<script>
+/* Registration method selector: one shared form surface, with clear phone-OTP readiness state. */
+(()=>{
+ const choices=[['chooseEmail','email'],['choosePhone','phone'],['chooseForm','form']];
+ const emailFields=document.getElementById('emailAuthFields'),phoneFields=document.getElementById('phoneAuthFields'),simpleNote=document.getElementById('simpleFormNote');
+ const signup=document.getElementById('signup'),login=document.getElementById('login'),reset=document.getElementById('resetPassword'),status=document.getElementById('authMsg');
+ if(!emailFields||!phoneFields||!simpleNote)return;
+ let mode='email';
+ function select(next){
+  mode=next;
+  for(const [id,value] of choices){const button=document.getElementById(id);if(!button)continue;const active=value===next;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));}
+  emailFields.hidden=next==='phone';phoneFields.hidden=next!=='phone';simpleNote.hidden=next!=='form';
+  const phoneMode=next==='phone';
+  signup.disabled=phoneMode;login.disabled=phoneMode;reset.disabled=phoneMode;
+  if(phoneMode){status.textContent='موبائل نمبر کے ذریعے رجسٹریشن کے لیے Firebase SMS OTP اور فون ویریفکیشن کو موجودہ ای میل ویریفکیشن پالیسی کے ساتھ جوڑنا باقی ہے۔ اس لیے ابھی غلط یا غیر مصدقہ اکاؤنٹ نہیں بنایا جائے گا۔';}
+  else {status.textContent=next==='form'?'سادہ فارم منتخب ہے۔ اپنا ای میل اور پاس ورڈ درج کریں۔':'Gmail / ای میل کے ذریعے اکاؤنٹ بنائیں یا لاگ اِن کریں۔';}
+ }
+ for(const [id,value] of choices)document.getElementById(id)?.addEventListener('click',()=>select(value));
+ select('email');
+})();
+</script>
 <script type="module" src="rishta-device-notifications.js"></script>
 </body></html>
