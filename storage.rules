@@ -12,7 +12,11 @@ service firebase.storage {
         && request.resource.size > 0 && request.resource.size <= 2 * 1024 * 1024
         && request.resource.contentType in ['image/jpeg','image/png','image/webp'];
       allow read: if signedIn() && channelExists();
-      allow update: if false;
+      allow update: if signedIn() && request.auth.uid == uid && channelExists()
+        && channelData().ownerUid == uid && channelData().handle == channelId
+        && channelData().imagePath == 'rogoChannelImages/' + uid + '/' + channelId
+        && request.resource.size > 0 && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg','image/png','image/webp'];
       allow delete: if signedIn() && request.auth.uid == uid && channelExists() && channelData().ownerUid == uid;
     }
     match /chatAttachments/{roomId}/{uid}/{fileName} {
