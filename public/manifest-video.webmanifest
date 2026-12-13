@@ -8,8 +8,8 @@
   "start_url": "/video.html",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f8fb",
-  "theme_color": "#101522",
+  "background_color": "#edf5ff",
+  "theme_color": "#1769aa",
   "icons": [
     {
       "src": "/icons/video.svg",
