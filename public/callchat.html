@@ -189,6 +189,7 @@ function renderMessageResults(){
  const term=$('messageSearch').value.trim().toLocaleLowerCase();
  const filtered=currentMessages.filter(m=>!term||[m.text,m.attachmentName].some(v=>String(v||'').toLocaleLowerCase().includes(term)));
  $('messages').replaceChildren();
+ if(!filtered.length){const empty=safeText('p',term?'کوئی پیغام نہیں ملا۔':'ابھی کوئی پیغام نہیں؛ گفتگو شروع کریں۔');empty.className='muted';$('messages').append(empty)}
  filtered.forEach(m=>draw(m));
  $('messageSearchStatus').textContent=term?filtered.length+' نتائج، کل '+currentMessages.length+' تازہ پیغامات میں۔':'تازہ ترین '+currentMessages.length+' پیغامات دکھائے جا رہے ہیں۔';
 }
@@ -212,6 +213,7 @@ $('exportConversation').onclick=()=>{
 };
 async function draw(m){
  const n=document.createElement('div');n.className='bubble'+(m.uid===me.uid?' mine':'');
+ $('messages').append(n);
  if(m.text)n.append(safeText('p',m.text));
  if(m.attachmentPath){
   const label=safeText('p','درج شد: '+(m.attachmentName||'فائل'));
@@ -222,7 +224,8 @@ async function draw(m){
    const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='فائل کھولیں / ڈاؤن لوڈ کریں';n.append(link);
   }catch(e){console.error('Attachment access failed:',e);n.append(safeText('p','یہ منسلکہ دستیاب نہیں۔'))}
  }
- $('messages').append(n);$('messages').scrollTop=$('messages').scrollHeight;
+ if(m.createdAt?.toDate){const stamp=safeText('small',m.createdAt.toDate().toLocaleString());stamp.className='muted';n.append(stamp)}
+ $('messages').scrollTop=$('messages').scrollHeight;
 }
 let phoneConfirmation=null,phoneVerifier=null,phoneWasLinked=false,callProfileReady=false,pendingPhoneE164='';
 function signupStatus(message){$('phoneSignupStatus').textContent=message}
