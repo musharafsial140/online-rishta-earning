@@ -23,6 +23,7 @@ checks = {
     "expired OTP is cleared and cannot be submitted": '$("phoneOtp").value="";$("verifyPhoneCode").disabled=true' in page and "phoneConfirmation=null" in page,
     "OTP expiry timer is cleared after successful verification": "clearPhoneOtpExpiry();resetPhoneCaptcha()" in page,
     "OTP status is accessible": 'id="phoneSignupStatus" role="status" aria-live="polite"' in page,
+    "message search includes sender RoGo IDs": "[m.text,m.attachmentName,m.senderUid]" in page,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
