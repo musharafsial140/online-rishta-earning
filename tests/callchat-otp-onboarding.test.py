@@ -4,6 +4,10 @@ page = Path("public/callchat.html").read_text(encoding="utf-8")
 phone_signup = page.split('<section class="card" id="phoneSignup"', 1)[1].split("</section>", 1)[0]
 checks = {
     "Call & Chat begins with Get Started": 'id="callGetStartedButton"' in page and 'id="callGetStarted"' in page,
+    "Call & Chat offers exactly two selected auth paths": 'id="chooseEmailAuth"' in page and 'id="choosePhoneAuth"' in page,
+    "Gmail path requires Firebase email verification": "sendEmailVerification(credential.user)" in page and "reload(user)" in page and "user.emailVerified" in page,
+    "Gmail and phone paths share one profile form": "async function refreshCallProfile(user)" in page and "callProfileStep" in page,
+    "Call & Chat does not inject a duplicate shared account gate": "rogo-callchat-page" in Path("public/auth-gate.js").read_text(encoding="utf-8"),
     "Call & Chat hides app panels until onboarding completes": "appSections.forEach(node=>node.hidden=true)" in page and "__rogoCallProfileReady" in page,
     "Call & Chat skips shared email account gate": "rogo-callchat-page" in Path("public/auth-gate.js").read_text(encoding="utf-8"),
     "Call & Chat account signup does not ask for Gmail or password": 'type="email"' not in phone_signup and 'type="password"' not in phone_signup,
