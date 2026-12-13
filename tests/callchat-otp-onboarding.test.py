@@ -6,6 +6,7 @@ checks = {
     "Call & Chat account signup does not ask for Gmail or password": 'type="email"' not in phone_signup and 'type="password"' not in phone_signup,
     "country selector and search are present": 'id="phoneCountrySelect"' in page and 'id="phoneCountrySearch"' in page,
     "country dropdown shows flags dial codes and country names": "option.textContent=flag+' '+item.dialCode+' '+item.name" in page and "option.setAttribute('aria-label',item.label)" in page,
+    "selected country remains fully visible below native dropdown": 'id="phoneCountrySelected" role="status" aria-live="polite"' in page and "countrySelect.selectedOptions[0]?.textContent" in page,
     "SMS OTP input uses one-time-code autocomplete": 'id="phoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code"' in page,
     "SMS send and verify controls exist": 'id="sendPhoneCode"' in page and 'id="verifyPhoneCode"' in page,
     "Firebase phone auth uses reCAPTCHA": "new RecaptchaVerifier(auth,'recaptcha-container'" in page,
