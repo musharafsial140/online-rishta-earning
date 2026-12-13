@@ -42,18 +42,18 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <section class="card" id="callchatInstallCard" style="margin:16px 0"><h3>RoGo Call & Chat — فون میں انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp">RoGo Call انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section>
 </section>
 <section class="card" id="callAuthChoices" hidden style="border:2px solid #0759c7;text-align:center">
-  <h2>اکاؤنٹ بنانے کا طریقہ</h2>
-  <p id="authMethodHint">Gmail / ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔</p>
-  <button type="button" id="toggleAuthMethod" style="min-width:240px">موبائل SIM سے اکاؤنٹ بنائیں</button>
+  <h2 data-ur="اکاؤنٹ بنانے کا طریقہ" data-en="How to Create an Account">اکاؤنٹ بنانے کا طریقہ</h2>
+  <p id="authMethodHint" data-ur="Gmail یا ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔" data-en="Create an account or log in with Gmail or email.">Gmail یا ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔</p>
+  <button type="button" id="toggleAuthMethod" data-ur="موبائل نمبر سے اکاؤنٹ بنائیں" data-en="Create account with phone number" style="min-width:240px">موبائل نمبر سے اکاؤنٹ بنائیں</button>
 </section>
 <section class="card" id="emailSignup" hidden style="border:2px solid #0759c7">
-  <h2>Gmail / ای میل سے لاگ اِن یا رجسٹریشن</h2>
-  <p>اپنا ای میل اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کے لیے ای میل پر تصدیقی لنک بھیجا جائے گا۔</p>
-  <label for="callEmail">Gmail / Email</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
-  <label for="callEmailPassword">Password</label><input id="callEmailPassword" type="password" autocomplete="current-password" minlength="6" maxlength="128">
+  <h2 data-ur="ای میل سے لاگ اِن یا نیا اکاؤنٹ بنائیں" data-en="Log in or sign up with email">ای میل سے لاگ اِن یا نیا اکاؤنٹ بنائیں</h2>
+  <p data-ur="اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کی تصدیق کے لیے آپ کو ای میل پر ایک لنک بھیجا جائے گا۔" data-en="Enter your email address and password. A verification link will be sent to your email for a new account.">اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کی تصدیق کے لیے آپ کو ای میل پر ایک لنک بھیجا جائے گا۔</p>
+  <label for="callEmail" data-ur="ای میل پتہ" data-en="Email address">ای میل پتہ</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
+  <label for="callEmailPassword" data-ur="پاس ورڈ" data-en="Password">پاس ورڈ</label><input id="callEmailPassword" type="password" autocomplete="current-password" minlength="6" maxlength="128">
   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button type="button" id="callEmailCreate">نیا اکاؤنٹ بنائیں</button>
-    <button type="button" id="callEmailLogin">لاگ اِن کریں</button>
+    <button type="button" id="callEmailCreate" data-ur="نیا اکاؤنٹ بنائیں" data-en="Create account">نیا اکاؤنٹ بنائیں</button>
+    <button type="button" id="callEmailLogin" data-ur="لاگ اِن کریں" data-en="Log in">لاگ اِن کریں</button>
     <button type="button" id="callEmailVerified" hidden>میں نے ای میل تصدیق کر دی</button>
   </div>
   <p id="callEmailStatus" role="status" aria-live="polite"></p>
