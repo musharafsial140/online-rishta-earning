@@ -23,6 +23,10 @@ checks = {
     "Firestore bounded listener helper imported": "limitToLast" in chat,
     "live chat keeps only latest 100 messages": "orderBy('createdAt'),limitToLast(100)" in chat,
     "message window is disclosed to users": "تازہ ترین 100 پیغامات" in chat,
+    "channel discovery shows the newest 40 channels": "orderBy('createdAt','desc'),limit(40)" in chat,
+    "channel timelines show the newest 30 posts": "orderBy('createdAt','desc'),limit(30)" in chat,
+    "channel follow control checks existing membership": "getDoc(followRef)" in chat,
+    "channel follow control supports unfollow": "deleteDoc(followRef)" in chat and "فالو ختم کریں" in chat,
     "report minimum matches Firestore rule": "wordCount<10" in chat and "کم از کم 10 الفاظ" in chat,
     "send button remains disabled after sign-out or block during a pending send": "finally{$('send').disabled=!(room&&me&&peer)}" in chat,
 
