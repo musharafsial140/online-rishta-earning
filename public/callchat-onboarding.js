@@ -35,6 +35,7 @@
         }
       });
       welcome.hidden = true;
+      window.__rogoCallStarted = true;
       choices.hidden = false;
       emailForm.hidden = false;
       phoneForm.hidden = true;
