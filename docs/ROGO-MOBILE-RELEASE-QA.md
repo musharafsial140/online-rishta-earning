@@ -46,7 +46,7 @@ This is a manual release checklist. Automated HTML checks can catch missing view
 - Verify SMS verification, then the new-user profile form, then existing-user login.
 - Test message sending, bounded history loading, block/report controls, and conversation privacy using two accounts.
 - Verify long messages and narrow screens do not overflow.
-- Confirm the country selector displays a flag and calling code (no visible country-name label in the option); Pakistan defaults to 🇵🇰 +92.
+- Confirm the country selector displays the flag, calling code, and country name (for example, 🇵🇰 +92 Pakistan); Pakistan is the default.
 - Enter a Pakistani national-format number including its leading zero (for example, 03416994240) and confirm the app converts it to E.164 only when sending SMS.
 - After a successful SMS send, verify the resend control counts down for 30 seconds and the in-app OTP entry countdown runs for two minutes; expired code entry is cleared and disabled until a new code is requested.
 - Note: the two-minute cutoff is enforced by the app UI; Firebase controls the underlying SMS verification-code validity on its service.
