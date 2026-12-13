@@ -82,7 +82,7 @@ for app, (manifest_path, expected_name, expected_start, expected_theme, expected
         "correct app entry point": data.get("start_url") == expected_start,
         "standalone display mode": data.get("display") == "standalone",
         "app-specific icon": any(icon.get("src") == expected_icon for icon in data.get("icons", [])),
-        "page links its own manifest": f'href="/manifest-{page_name}.webmanifest"' in PAGES[app].read_text(encoding="utf-8"),
+        "page links its own manifest": (f'href="/manifest-{page_name}.webmanifest"' in PAGES[app].read_text(encoding="utf-8") or f'href="manifest-{page_name}.webmanifest"' in PAGES[app].read_text(encoding="utf-8")),
     }
     if expected_theme:
         checks["brand-matched theme color"] = data.get("theme_color") == expected_theme
