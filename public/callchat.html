@@ -107,7 +107,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 </div>
 <div class="card">
 <h3 data-ur="چینلز دریافت کریں" data-en="Discover channels">چینلز دریافت کریں</h3>
-<input id="rogoChannelSearch" type="search" maxlength="80" placeholder="چینل کا نام یا شناخت تلاش کریں" aria-label="چینل تلاش کریں"><p id="rogoChannelSearchStatus" class="muted" role="status" aria-live="polite"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="rogoChannelSearch" type="search" maxlength="80" placeholder="چینل کا نام یا شناخت تلاش کریں" aria-label="چینل تلاش کریں"><button id="refreshRogoChannels" type="button" class="secondary" data-ur="چینلز تازہ کریں" data-en="Refresh channels">چینلز تازہ کریں</button></div><p id="rogoChannelSearchStatus" class="muted" role="status" aria-live="polite"></p><p id="rogoChannelNoResults" class="muted" hidden>کوئی چینل نہیں ملا۔ دوسرا نام یا شناخت تلاش کریں۔</p>
 <div id="rogoChannelList"><p data-ur="چینلز لوڈ ہو رہے ہیں…" data-en="Loading channels…">چینلز لوڈ ہو رہے ہیں…</p></div>
 </div>
 <div class="card" id="rogoChannelComposer" hidden>
@@ -153,18 +153,21 @@ async function loadRogoChannels(){
    if(me&&data.ownerUid!==me.uid){const followRef=doc(db,'callChannels',item.id,'followers',me.uid),follow=document.createElement('button');follow.type='button';follow.disabled=true;follow.textContent='حالت معلوم ہو رہی ہے…';getDoc(followRef).then(existing=>{follow.textContent=existing.exists()?'فالو ختم کریں':'فالو کریں';follow.disabled=false}).catch(e=>{console.error('Channel follow state failed:',e);follow.textContent='فالو کریں';follow.disabled=false});follow.onclick=async()=>{if(!me)return;follow.disabled=true;try{const existing=await getDoc(followRef);if(existing.exists()){await deleteDoc(followRef);follow.textContent='فالو کریں';channelStatus('چینل اَن فالو ہوگیا۔')}else{await setDoc(followRef,{uid:me.uid,createdAt:serverTimestamp()});follow.textContent='فالو ختم کریں';channelStatus('چینل فالو ہوگیا۔')}}catch(e){console.error('Channel follow toggle failed:',e);channelStatus('فالو کی تبدیلی محفوظ نہیں ہو سکی۔')}finally{follow.disabled=false}};actions.append(follow)}
    card.append(actions);list.append(card);
   });
- }catch(e){console.error('Channel list load failed:',e);list.textContent='چینلز لوڈ نہیں ہو سکے۔'}
+  filterRogoChannels();
+ }catch(e){console.error('Channel list load failed:',e);list.textContent='چینلز لوڈ نہیں ہو سکے۔';$('rogoChannelNoResults').hidden=true}
 }
-$('rogoChannelSearch').addEventListener('input',()=>{
- const term=$('rogoChannelSearch').value.trim().toLocaleLowerCase(),cards=[...$('rogoChannelList').children];
- let visible=0;
+function filterRogoChannels(){
+ const term=$('rogoChannelSearch').value.trim().toLocaleLowerCase(),cards=[...$('rogoChannelList').children];let visible=0;
  cards.forEach(card=>{const match=!term||(card.dataset.search||'').includes(term);card.hidden=!match;if(match)visible++});
  $('rogoChannelSearchStatus').textContent=term?visible+' چینل ملے۔':'تازہ ترین 40 چینلز دکھائے جا رہے ہیں۔';
-});
+ $('rogoChannelNoResults').hidden=visible>0||cards.length===0;
+}
+$('rogoChannelSearch').addEventListener('input',filterRogoChannels);
+$('refreshRogoChannels').onclick=async()=>{const button=$('refreshRogoChannels');button.disabled=true;try{await loadRogoChannels();filterRogoChannels();channelStatus('چینلز کی فہرست تازہ ہوگئی۔')}finally{button.disabled=false}};
 async function openRogoChannel(id,data){
  selectedChannelId=id;$('rogoChannelComposer').hidden=false;$('rogoChannelComposerTitle').textContent=(data.name||'Channel')+' — پوسٹس';
  $('rogoChannelPosts').replaceChildren();
- try{const snap=await getDocs(query(collection(db,'callChannels',id,'posts'),orderBy('createdAt','desc'),limit(30)));snap.forEach(p=>{$('rogoChannelPosts').append(safeText('article',p.data().text||'','bubble'))})}catch(e){console.error(e);$('rogoChannelPosts').textContent='پوسٹس لوڈ نہیں ہو سکیں۔'}
+ try{const snap=await getDocs(query(collection(db,'callChannels',id,'posts'),orderBy('createdAt','desc'),limit(30)));if(snap.empty)$('rogoChannelPosts').append(safeText('p','اس چینل پر ابھی کوئی پوسٹ نہیں۔','muted'));snap.forEach(p=>{const data=p.data(),article=safeText('article',data.text||'','bubble'),stamp=data.createdAt?.toDate?.();if(stamp)article.append(safeText('small',stamp.toLocaleString(),'muted'));$('rogoChannelPosts').append(article)})}catch(e){console.error(e);$('rogoChannelPosts').textContent='پوسٹس لوڈ نہیں ہو سکیں۔'}
  $('rogoChannelComposer').dataset.owner=data.ownerUid||'';
  $('rogoPublishChannelPost').hidden=!me||data.ownerUid!==me.uid;
 }
