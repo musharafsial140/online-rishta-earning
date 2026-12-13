@@ -50,6 +50,8 @@ checks = {
     "channel posts can be copied with clipboard error handling": "پوسٹ کاپی کریں" in chat and "navigator.clipboard.writeText(post.text||'')" in chat and "Channel post copy failed" in chat,
     "channel empty collection resets stale search status": "$('rogoChannelSearchStatus').textContent='ابھی کوئی چینل موجود نہیں۔'" in chat,
     "channel handle can be copied for sharing": "چینل شناخت کاپی کریں" in chat and "navigator.clipboard.writeText('@'+data.handle)" in chat and "Channel handle copy failed" in chat,
+    "channel post composer exposes a live character counter": 'id="rogoChannelPostLength"' in chat and "updateRogoChannelPostLength()" in chat and "addEventListener('input',updateRogoChannelPostLength)" in chat,
+    "channel post counter resets after a successful publish": "$('rogoChannelPostText').value='';updateRogoChannelPostLength()" in chat,
     "channel owners can edit their own channel details": "data.ownerUid===me.uid" in chat and "updateDoc(doc(db,'callChannels',item.id),{name:nextName,description:nextDescription,updatedAt:serverTimestamp()})" in chat and "چینل میں ترمیم" in chat,
     "channel editor validates fields and supports cancel": "nextName.length<2||nextName.length>60||nextDescription.length>300" in chat and "cancel.onclick=()=>editor.remove()" in chat,
     "creating a channel refreshes the first discovery page": "await loadRogoChannels({reset:true})" in chat,
