@@ -63,16 +63,19 @@ export default {
     const ipHash = await hmac(env.OTP_HMAC_SECRET, "ip:" + ip);
 
     if (path === "/otp/request") {
-      const recent = await env.DB.prepare("SELECT created_at FROM otp_codes WHERE phone_hash = ? ORDER BY created_at DESC LIMIT 1").bind(phoneHash).first();
+      const recent = await env.DB.prepare("SELECT created_at FROM otp_request_log WHERE phone_hash = ? ORDER BY created_at DESC LIMIT 1").bind(phoneHash).first();
       if (recent && now - recent.created_at < 30000) return json({ error: "wait_before_resend", retryAfter: Math.ceil((30000 - (now - recent.created_at))/1000) }, 429, origin);
-      const phoneCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM otp_codes WHERE phone_hash = ? AND created_at > ?").bind(phoneHash, now - 86400000).first();
-      const ipCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM otp_codes WHERE ip_hash = ? AND created_at > ?").bind(ipHash, now - 3600000).first();
+      const phoneCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM otp_request_log WHERE phone_hash = ? AND created_at > ?").bind(phoneHash, now - 86400000).first();
+      const ipCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM otp_request_log WHERE ip_hash = ? AND created_at > ?").bind(ipHash, now - 3600000).first();
       if ((phoneCount?.n || 0) >= 5 || (ipCount?.n || 0) >= 20) return json({ error: "rate_limited" }, 429, origin);
 
       const otp = randomOtp();
       const codeHash = await hmac(env.OTP_HMAC_SECRET, phoneHash + ":" + otp);
       const id = crypto.randomUUID();
-      await env.DB.prepare("DELETE FROM otp_codes WHERE phone_hash = ? OR expires_at < ?").bind(phoneHash, now).run();
+      await env.DB.prepare("DELETE FROM otp_codes WHERE expires_at < ?").bind(now).run();
+      await env.DB.prepare("DELETE FROM otp_request_log WHERE created_at < ?").bind(now - 86400000).run();
+      await env.DB.prepare("INSERT INTO otp_request_log (id, phone_hash, ip_hash, created_at) VALUES (?, ?, ?, ?)").bind(id, phoneHash, ipHash, now).run();
+      await env.DB.prepare("DELETE FROM otp_codes WHERE phone_hash = ?").bind(phoneHash).run();
       await env.DB.prepare("INSERT INTO otp_codes (id, phone_hash, ip_hash, code_hash, created_at, expires_at, attempts, used) VALUES (?, ?, ?, ?, ?, ?, 0, 0)")
         .bind(id, phoneHash, ipHash, codeHash, now, now + 120000).run();
 
