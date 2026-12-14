@@ -35,7 +35,7 @@ async function firebaseCustomToken(env, phone, phoneHash) {
   const now = Math.floor(Date.now() / 1000);
   const uid = 'phone_' + phoneHash.slice(0, 48);
   const enc = value => btoa(JSON.stringify(value)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-  const unsigned = enc({alg:'RS256',typ:'JWT'}) + '.' + enc({iss:email,sub:email,aud:'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',iat:now,exp:now+3600,uid,claims:{phone_verified:true,phone_e164:phone}});
+  const unsigned = enc({alg:'RS256',typ:'JWT'}) + '.' + enc({iss:email,sub:email,aud:'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',iat:now,exp:now+3600,uid,phone_verified:true,phone_e164:phone});
   const raw = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g, '');
   const keyData = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('pkcs8',keyData,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
@@ -115,10 +115,10 @@ export default {
       const proof = String(body.proof || '');
       if (!/^[a-f0-9]{64}$/.test(proof)) return json({ error: 'invalid_proof' }, 400, origin);
       const proofHash = await hmac(env.OTP_HMAC_SECRET, 'proof:' + proof);
+      const record = await env.DB.prepare('SELECT phone_hash FROM verified_phones WHERE proof_hash = ? AND consumed = 0 AND expires_at >= ?').bind(proofHash, now).first();
+      if (!record || record.phone_hash !== phoneHash) return json({ error: 'proof_invalid_or_expired' }, 400, origin);
       const claimed = await env.DB.prepare('UPDATE verified_phones SET consumed = 1 WHERE proof_hash = ? AND consumed = 0 AND expires_at >= ?').bind(proofHash, now).run();
       if (!claimed.meta || claimed.meta.changes !== 1) return json({ error: 'proof_invalid_or_expired' }, 400, origin);
-      const record = await env.DB.prepare('SELECT phone_hash FROM verified_phones WHERE proof_hash = ?').bind(proofHash).first();
-      if (!record) return json({ error: 'proof_invalid_or_expired' }, 400, origin);
       const token = await firebaseCustomToken(env, phone, record.phone_hash);
       return json({ ok: true, customToken: token, phone }, 200, origin);
     }
