@@ -50,3 +50,11 @@ Record device model, Android version, browser, carrier/network, account IDs (nev
 - Physical-device QA and Play Console privacy/data-safety/content-rating review.
 
 Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or publish to Play Store without the owner's explicit approval.
+
+
+## In-call controls increment
+
+- Added caller/callee microphone mute and camera on/off controls for active calls.
+- Controls toggle the local MediaStreamTrack `enabled` state; the camera control appears only for video calls.
+- Controls reset and hide during call cleanup. Static regression checks cover both controls and cleanup.
+- This does not change the STUN-only, foreground-only, or two-device QA release gates.
