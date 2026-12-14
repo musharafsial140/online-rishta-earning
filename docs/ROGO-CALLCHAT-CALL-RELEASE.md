@@ -66,3 +66,13 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - Both peers now report ICE connection failures separately from general peer connection failures, making restrictive NAT/TURN issues easier to identify during device QA.
 - Added a dedicated CI regression audit for both caller/receiver media wiring, playback rejection handling, and ICE state diagnostics.
 - These changes improve playback feedback and troubleshooting only; they do not add TURN relay service or background calling, and do not replace physical-device tests.
+
+## Optional free Open Relay integration (configuration pending)
+
+- Added a shared TURN-aware peer-connection factory used by both caller and receiver.
+- The client accepts Metered Open Relay's credential-scoped ICE-servers URL, validates that the response includes a TURN/TURNS URL, uses a 7-second request timeout, avoids HTTP caching, and caches a valid ICE-server list briefly.
+- If the provider is not configured or temporarily unavailable, the app safely falls back to its existing public STUN route and reports that relay is unavailable; it does not claim TURN protection is active.
+- The public Metered credential-scoped API key/URL is distinct from the account Secret Key. Never place the account Secret Key in browser code, Git, Firestore, or chat.
+- The configuration constant `ROGO_METERED_CREDENTIAL_URL` in `public/callchat.html` is intentionally blank until the owner creates a free Open Relay account and supplies the credential-scoped URL. No provider account or credential can be created on the owner's behalf.
+- Metered currently documents 20 GB/month for Open Relay on its free Open Relay page, while its general pricing page describes a 500 MB free trial. Verify the quota displayed in the actual account before relying on a specific allowance.
+- This is not a production-readiness claim: two-device, cross-carrier audio/video testing remains mandatory. A relay quota exhaustion or provider outage can still affect calls.
