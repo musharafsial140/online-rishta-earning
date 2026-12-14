@@ -20,6 +20,6 @@ assert.match(connectionHelper, /iceConnectionState/);
 assert.match(connectionHelper, /state==='failed'/);
 assert.match(connectionHelper, /state==='disconnected'/);
 
-assert.equal((html.match(/callPeerConnection\.ontrack=event=>attachRogoRemoteMedia\(event\.streams\?\.\[0\]\);/g) || []).length, 2, 'caller and receiver both use guarded remote media playback');
+assert.equal((html.match(/callPeerConnection\.ontrack=event=>attachRogoRemoteMedia\(event\.streams\?\.\[0\]\|\|new MediaStream\(\[event\.track\]\)\);/g) || []).length, 2, 'caller and receiver handle stream and streamless remote tracks');
 assert.equal((html.match(/callPeerConnection\.onconnectionstatechange=/g) || []).length, 0, 'both peers use the shared connection-state watcher');
 console.log('RoGo Call & Chat WebRTC media and ICE diagnostics audit passed.');
