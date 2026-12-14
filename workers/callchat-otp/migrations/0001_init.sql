@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS verified_phones (
   consumed INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_verified_phone_expiry ON verified_phones(phone_hash, expires_at);
-\nCREATE TABLE IF NOT EXISTS otp_request_log (
+
+CREATE TABLE IF NOT EXISTS otp_request_log (
   id TEXT PRIMARY KEY,
   phone_hash TEXT NOT NULL,
   ip_hash TEXT NOT NULL,
