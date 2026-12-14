@@ -34,3 +34,17 @@ for (const errorName of ['NotAllowedError','NotFoundError','NotReadableError','O
 }
 assert.match(html, /show\(rogoCallPermissionMessage\(e\)\)/, 'caller gets a specific media permission message');
 assert.match(html, /setRogoCallStatus\(rogoCallPermissionMessage\(e\)\)/, 'receiver gets a specific media permission message');
+
+
+const turnStart = html.indexOf('async function getRogoIceServers');
+const turnEnd = html.indexOf('function setRogoCallStatus', turnStart);
+assert.ok(turnStart >= 0 && turnEnd > turnStart, 'optional TURN credential loader is defined before call status helper');
+const turnHelper = html.slice(turnStart, turnEnd);
+assert.match(turnHelper, /AbortController/, 'TURN fetch has a timeout/abort path');
+assert.match(turnHelper, /cache:'no-store'/, 'TURN credentials are not stored in the HTTP cache');
+assert.match(turnHelper, /ROGO_METERED_CREDENTIAL_URL/, 'only the credential-scoped endpoint is configurable');
+assert.match(turnHelper, /return fallback/, 'direct STUN fallback remains available when TURN is not configured or unavailable');
+assert.match(turnHelper, /server\.urls/, 'TURN response is validated for relay URLs');
+assert.equal((html.match(/await createRogoPeerConnection\(\)/g) || []).length, 2, 'caller and receiver both request TURN-aware peer connections');
+assert.doesNotMatch(html, /secretKey=/i, 'provider Secret Key must never be embedded in public HTML');
+console.log('RoGo optional TURN relay fallback audit passed.');
