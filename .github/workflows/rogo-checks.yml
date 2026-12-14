@@ -134,6 +134,9 @@ jobs:
       - name: Test Call & Chat Get Started interaction
         run: node tests/callchat-get-started.test.mjs
 
+      - name: Audit RoGo Call & Chat WebRTC media and ICE diagnostics
+        run: node tests/callchat-webrtc-readiness.test.mjs
+
       - name: Audit complete Urdu and English language switching
         run: python3 tests/rogo-language-audit.test.py
 
