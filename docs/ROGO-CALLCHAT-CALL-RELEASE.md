@@ -76,3 +76,11 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - The configuration constant `ROGO_METERED_CREDENTIAL_URL` in `public/callchat.html` is intentionally blank until the owner creates a free Open Relay account and supplies the credential-scoped URL. No provider account or credential can be created on the owner's behalf.
 - Metered currently documents 20 GB/month for Open Relay on its free Open Relay page, while its general pricing page describes a 500 MB free trial. Verify the quota displayed in the actual account before relying on a specific allowance.
 - This is not a production-readiness claim: two-device, cross-carrier audio/video testing remains mandatory. A relay quota exhaustion or provider outage can still affect calls.
+
+
+## CI verification — 14 December 2026
+
+- Commit `e707c217380b5d8c90a40dec16316e948887a795` passed both GitHub Actions jobs: JavaScript syntax/design/registration and all app regression audits; Firebase Firestore/Storage emulator security tests.
+- The preceding run exposed only a stale service-worker cache-version assertion; the audit now checks `rogo-shell-v85` and the corrected run is green.
+- This verifies automated checks, not real-device call quality. TURN configuration is still pending the owner's credential-scoped Open Relay URL; cross-device/cross-carrier tests remain a release gate.
+- PR #42 remains Draft and no production deployment or merge was performed.
