@@ -1,0 +1,100 @@
+const json = (data, status = 200, origin = "*") => new Response(JSON.stringify(data), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" }
+});
+
+function normalizePakistanPhone(value) {
+  const digits = String(value || "").replace(/[\s()-]/g, "");
+  if (/^03\d{9}$/.test(digits)) return "+92" + digits.slice(1);
+  if (/^923\d{9}$/.test(digits)) return "+" + digits;
+  if (/^\+923\d{9}$/.test(digits)) return digits;
+  return null;
+}
+
+async function hmac(secret, value) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const bytes = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
+function randomOtp() {
+  const bytes = new Uint32Array(1);
+  crypto.getRandomValues(bytes);
+  return String(bytes[0] % 1000000).padStart(6, "0");
+}
+
+function allowedOrigin(request, env) {
+  const origin = request.headers.get("Origin") || "";
+  return origin === env.APP_ORIGIN ? origin : "null";
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = allowedOrigin(request, env);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
+      "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "content-type", "vary": "Origin"
+    }});
+    if (origin === "null") return json({ error: "origin_not_allowed" }, 403, "null");
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
+    if (!env.DB || !env.SMS_GATEWAY_API_KEY || !env.OTP_HMAC_SECRET || !env.APP_ORIGIN) {
+      return json({ error: "server_not_configured" }, 503, origin);
+    }
+
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400, origin); }
+    const path = new URL(request.url).pathname;
+    const phone = normalizePakistanPhone(body.phone);
+    if (!phone) return json({ error: "invalid_pakistan_number", message: "پاکستانی موبائل نمبر درست درج کریں۔" }, 400, origin);
+
+    const now = Date.now();
+    const phoneHash = await hmac(env.OTP_HMAC_SECRET, "phone:" + phone);
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const ipHash = await hmac(env.OTP_HMAC_SECRET, "ip:" + ip);
+
+    if (path === "/otp/request") {
+      const recent = await env.DB.prepare("SELECT created_at FROM otp_codes WHERE phone_hash = ? ORDER BY created_at DESC LIMIT 1").bind(phoneHash).first();
+      if (recent && now - recent.created_at < 30000) return json({ error: "wait_before_resend", retryAfter: Math.ceil((30000 - (now - recent.created_at))/1000) }, 429, origin);
+      const phoneCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM otp_codes WHERE phone_hash = ? AND created_at > ?").bind(phoneHash, now - 86400000).first();
+      const ipCount = await env.DB.prepare("SELECT COUNT(*) AS n FROM otp_codes WHERE ip_hash = ? AND created_at > ?").bind(ipHash, now - 3600000).first();
+      if ((phoneCount?.n || 0) >= 5 || (ipCount?.n || 0) >= 20) return json({ error: "rate_limited" }, 429, origin);
+
+      const otp = randomOtp();
+      const codeHash = await hmac(env.OTP_HMAC_SECRET, phoneHash + ":" + otp);
+      const id = crypto.randomUUID();
+      await env.DB.prepare("DELETE FROM otp_codes WHERE phone_hash = ? OR expires_at < ?").bind(phoneHash, now).run();
+      await env.DB.prepare("INSERT INTO otp_codes (id, phone_hash, ip_hash, code_hash, created_at, expires_at, attempts, used) VALUES (?, ?, ?, ?, ?, ?, 0, 0)")
+        .bind(id, phoneHash, ipHash, codeHash, now, now + 120000).run();
+
+      const sms = await fetch("https://app.sms-gateway.app/api/v1/messages", {
+        method: "POST",
+        headers: { "authorization": "Bearer " + env.SMS_GATEWAY_API_KEY, "content-type": "application/json", "idempotency-key": id },
+        body: JSON.stringify({ to: [phone], text: "Your RoGo verification code is " + otp + ". It expires in 2 minutes.", type: "sms" })
+      });
+      if (!sms.ok && sms.status !== 202) {
+        await env.DB.prepare("DELETE FROM otp_codes WHERE id = ?").bind(id).run();
+        return json({ error: "sms_provider_rejected", providerStatus: sms.status }, 502, origin);
+      }
+      return json({ ok: true, expiresIn: 120, resendAfter: 30, delivery: "queued" }, 202, origin);
+    }
+
+    if (path === "/otp/verify") {
+      const code = String(body.code || "").trim();
+      if (!/^\d{6}$/.test(code)) return json({ error: "invalid_code" }, 400, origin);
+      const row = await env.DB.prepare("SELECT id, code_hash, expires_at, attempts, used FROM otp_codes WHERE phone_hash = ? ORDER BY created_at DESC LIMIT 1").bind(phoneHash).first();
+      if (!row || row.used || row.expires_at < now || row.attempts >= 5) return json({ error: "invalid_or_expired_code" }, 400, origin);
+      const submittedHash = await hmac(env.OTP_HMAC_SECRET, phoneHash + ":" + code);
+      if (submittedHash !== row.code_hash) {
+        await env.DB.prepare("UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?").bind(row.id).run();
+        return json({ error: "invalid_or_expired_code" }, 400, origin);
+      }
+      await env.DB.prepare("UPDATE otp_codes SET used = 1 WHERE id = ? AND used = 0").bind(row.id).run();
+      const proofPayload = phoneHash + ":" + now + ":" + crypto.randomUUID();
+      const proof = await hmac(env.OTP_HMAC_SECRET, "verified:" + proofPayload);
+      await env.DB.prepare("INSERT INTO verified_phones (proof_hash, phone_hash, created_at, expires_at, consumed) VALUES (?, ?, ?, ?, 0)")
+        .bind(await hmac(env.OTP_HMAC_SECRET, "proof:" + proof), phoneHash, now, now + 600000).run();
+      return json({ ok: true, verified: true, phone, proof, proofExpiresIn: 600 }, 200, origin);
+    }
+    return json({ error: "not_found" }, 404, origin);
+  }
+};
