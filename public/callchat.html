@@ -62,18 +62,18 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <section class="card" id="callGetStarted" style="border:2px solid #0759c7;background:linear-gradient(145deg,#fff,#edf5ff);text-align:center;padding:28px 18px">
   <img src="/icons/callchat.svg" alt="RoGo Call & Chat" width="104" height="104" style="display:block;margin:0 auto 12px">
   <h1>RoGo Call & Chat</h1>
-  <p>خوش آمدید! شروع کرنے کے لیے Get Started دبائیں، پھر ایک ہی بٹن سے Gmail یا موبائل نمبر کا طریقہ منتخب کریں۔</p>
+  <p>خوش آمدید! شروع کرنے کے لیے Get Started دبائیں، پھر اپنے موبائل نمبر کی تصدیق کرکے اکاؤنٹ بنائیں۔</p>
   <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">Get Started — شروع کریں</button>
   <p id="callGetStartedStatus" role="status" aria-live="polite"></p>
-  <p class="muted">Gmail اور موبائل نمبر میں سے ایک طریقہ منتخب کرنے کے لیے نیچے والا بٹن دبائیں۔</p>
+  <p class="muted">اپنا ملک اور موبائل نمبر منتخب کرکے SMS کوڈ سے تصدیق کریں۔</p>
 <section class="card" id="callchatInstallCard" style="margin:16px 0"><h3>RoGo Call & Chat — فون میں انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp">RoGo Call انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section>
 </section>
-<section class="card" id="callAuthChoices" hidden style="border:2px solid #0759c7;text-align:center">
+<section class="card" id="callAuthChoices" hidden style="display:none;border:2px solid #0759c7;text-align:center">
   <h2 data-ur="اکاؤنٹ بنانے کا طریقہ" data-en="How to Create an Account">اکاؤنٹ بنانے کا طریقہ</h2>
   <p id="authMethodHint" data-ur="Gmail یا ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔" data-en="Create an account or log in with Gmail or email.">Gmail یا ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔</p>
   <button type="button" id="toggleAuthMethod" data-ur="موبائل نمبر سے اکاؤنٹ بنائیں" data-en="Create account with phone number" style="min-width:240px">موبائل نمبر سے اکاؤنٹ بنائیں</button>
 </section>
-<section class="card" id="emailSignup" hidden style="border:2px solid #0759c7">
+<section class="card" id="emailSignup" hidden style="display:none;border:2px solid #0759c7">
   <h2 data-ur="ای میل سے لاگ اِن یا نیا اکاؤنٹ بنائیں" data-en="Log in or sign up with email">ای میل سے لاگ اِن یا نیا اکاؤنٹ بنائیں</h2>
   <p data-ur="اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کی تصدیق کے لیے آپ کو ای میل پر ایک لنک بھیجا جائے گا۔" data-en="Enter your email address and password. A verification link will be sent to your email for a new account.">اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کی تصدیق کے لیے آپ کو ای میل پر ایک لنک بھیجا جائے گا۔</p>
   <label for="callEmail" data-ur="ای میل پتہ" data-en="Email address">ای میل پتہ</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
