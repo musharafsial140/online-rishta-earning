@@ -3,7 +3,7 @@ const json = (data, status = 200, origin = "*") => new Response(JSON.stringify(d
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" }
 });
 
-function normalizePakistanPhone(value) {
+export function normalizePakistanPhone(value) {
   const digits = String(value || "").replace(/[\s()-]/g, "");
   if (/^03\d{9}$/.test(digits)) return "+92" + digits.slice(1);
   if (/^923\d{9}$/.test(digits)) return "+" + digits;
@@ -17,10 +17,16 @@ async function hmac(secret, value) {
   return [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
 
-function randomOtp() {
+export function randomOtp() {
+  // Rejection sampling avoids modulo bias.
+  const limit = Math.floor(0x100000000 / 1000000) * 1000000;
   const bytes = new Uint32Array(1);
-  crypto.getRandomValues(bytes);
-  return String(bytes[0] % 1000000).padStart(6, "0");
+  let value;
+  do {
+    crypto.getRandomValues(bytes);
+    value = bytes[0];
+  } while (value >= limit);
+  return String(value % 1000000).padStart(6, "0");
 }
 
 function allowedOrigin(request, env) {
@@ -37,12 +43,16 @@ export default {
     }});
     if (origin === "null") return json({ error: "origin_not_allowed" }, 403, "null");
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
-    if (!env.DB || !env.SMS_GATEWAY_API_KEY || !env.OTP_HMAC_SECRET || !env.APP_ORIGIN) {
+    if (!env.DB || !env.SMS_GATEWAY_API_KEY || !env.OTP_HMAC_SECRET || env.OTP_HMAC_SECRET.length < 32 || !env.APP_ORIGIN) {
       return json({ error: "server_not_configured" }, 503, origin);
     }
 
+    const contentType = request.headers.get("content-type") || "";
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (!contentType.toLowerCase().includes("application/json") || contentLength > 2048) return json({ error: "invalid_request" }, 400, origin);
     let body;
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400, origin); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request" }, 400, origin);
     const path = new URL(request.url).pathname;
     const phone = normalizePakistanPhone(body.phone);
     if (!phone) return json({ error: "invalid_pakistan_number", message: "پاکستانی موبائل نمبر درست درج کریں۔" }, 400, origin);
@@ -85,10 +95,11 @@ export default {
       if (!row || row.used || row.expires_at < now || row.attempts >= 5) return json({ error: "invalid_or_expired_code" }, 400, origin);
       const submittedHash = await hmac(env.OTP_HMAC_SECRET, phoneHash + ":" + code);
       if (submittedHash !== row.code_hash) {
-        await env.DB.prepare("UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?").bind(row.id).run();
+        await env.DB.prepare("UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ? AND used = 0 AND attempts < 5 AND expires_at >= ?").bind(row.id, now).run();
         return json({ error: "invalid_or_expired_code" }, 400, origin);
       }
-      await env.DB.prepare("UPDATE otp_codes SET used = 1 WHERE id = ? AND used = 0").bind(row.id).run();
+      const claimed = await env.DB.prepare("UPDATE otp_codes SET used = 1 WHERE id = ? AND used = 0 AND attempts < 5 AND expires_at >= ?").bind(row.id, now).run();
+      if (!claimed.meta || claimed.meta.changes !== 1) return json({ error: "invalid_or_expired_code" }, 400, origin);
       const proofPayload = phoneHash + ":" + now + ":" + crypto.randomUUID();
       const proof = await hmac(env.OTP_HMAC_SECRET, "verified:" + proofPayload);
       await env.DB.prepare("INSERT INTO verified_phones (proof_hash, phone_hash, created_at, expires_at, consumed) VALUES (?, ?, ?, ?, 0)")
