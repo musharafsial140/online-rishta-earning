@@ -23,3 +23,14 @@ assert.match(connectionHelper, /state==='disconnected'/);
 assert.equal((html.match(/callPeerConnection\.ontrack=event=>attachRogoRemoteMedia\(event\.streams\?\.\[0\]\|\|new MediaStream\(\[event\.track\]\)\);/g) || []).length, 2, 'caller and receiver handle stream and streamless remote tracks');
 assert.equal((html.match(/callPeerConnection\.onconnectionstatechange=/g) || []).length, 0, 'both peers use the shared connection-state watcher');
 console.log('RoGo Call & Chat WebRTC media and ICE diagnostics audit passed.');
+
+
+const permissionStart = html.indexOf('function rogoCallPermissionMessage');
+const permissionEnd = html.indexOf('function clearRogoCallSubscriptions', permissionStart);
+assert.ok(permissionStart >= 0 && permissionEnd > permissionStart, 'call permission helper is defined');
+const permissionHelper = html.slice(permissionStart, permissionEnd);
+for (const errorName of ['NotAllowedError','NotFoundError','NotReadableError','OverconstrainedError','NotSupportedError']) {
+  assert.ok(permissionHelper.includes(errorName), 'permission helper handles ' + errorName);
+}
+assert.match(html, /show\(rogoCallPermissionMessage\(e\)\)/, 'caller gets a specific media permission message');
+assert.match(html, /setRogoCallStatus\(rogoCallPermissionMessage\(e\)\)/, 'receiver gets a specific media permission message');
