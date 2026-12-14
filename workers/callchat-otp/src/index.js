@@ -76,11 +76,17 @@ export default {
       await env.DB.prepare("INSERT INTO otp_codes (id, phone_hash, ip_hash, code_hash, created_at, expires_at, attempts, used) VALUES (?, ?, ?, ?, ?, ?, 0, 0)")
         .bind(id, phoneHash, ipHash, codeHash, now, now + 120000).run();
 
-      const sms = await fetch("https://app.sms-gateway.app/api/v1/messages", {
-        method: "POST",
-        headers: { "authorization": "Bearer " + env.SMS_GATEWAY_API_KEY, "content-type": "application/json", "idempotency-key": id },
-        body: JSON.stringify({ to: [phone], text: "Your RoGo verification code is " + otp + ". It expires in 2 minutes.", type: "sms" })
-      });
+      let sms;
+      try {
+        sms = await fetch("https://app.sms-gateway.app/api/v1/messages", {
+          method: "POST",
+          headers: { "authorization": "Bearer " + env.SMS_GATEWAY_API_KEY, "content-type": "application/json", "idempotency-key": id },
+          body: JSON.stringify({ to: [phone], text: "Your RoGo verification code is " + otp + ". It expires in 2 minutes.", type: "sms" })
+        });
+      } catch {
+        await env.DB.prepare("DELETE FROM otp_codes WHERE id = ?").bind(id).run();
+        return json({ error: "sms_provider_unavailable" }, 502, origin);
+      }
       if (!sms.ok && sms.status !== 202) {
         await env.DB.prepare("DELETE FROM otp_codes WHERE id = ?").bind(id).run();
         return json({ error: "sms_provider_rejected", providerStatus: sms.status }, 502, origin);
