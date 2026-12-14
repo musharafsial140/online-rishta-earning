@@ -32,7 +32,7 @@
 @media(max-width:420px){.rogo-auth-choices{gap:6px}.rogo-auth-choice{min-height:104px;padding:8px 4px}.rogo-auth-choice strong{font-size:12px}.rogo-auth-choice small{font-size:10px}}
 </style></head>
 <body class="rogo-rishta-page">
-<header class="site-header"><div class="wrap header-inner"><a class="brand" href="rishta.html"><span class="brand-mark">♡</span><span><strong data-no-translate>RoGo Rishta App</strong><small>SAFE MATCHING · ADULTS 18+</small></span></a><div class="header-actions"><button id="installRishta" type="button" hidden>ایپ انسٹال کریں</button><a class="btn button-outline" href="index.html">مرکزی RoGo</a></div></div></header>
+<header class="site-header"><div class="wrap header-inner"><a class="brand" href="rishta.html"><span class="brand-mark">♡</span><span><strong data-no-translate>RoGo Rishta App</strong><small>SAFE MATCHING · ADULTS 18+</small></span></a><div class="header-actions"><button id="installRishta" type="button" aria-describedby="installMsg">ایپ انسٹال کریں</button><a class="btn button-outline" href="index.html">مرکزی RoGo</a></div></div></header>
 <main class="wrap">
 <section class="hero"><div class="eyebrow" data-no-translate>RoGo Rishta App</div><h1>رشتہ بھی، اعتماد بھی</h1><p>اپنا پروفائل بنائیں، منظوری کے بعد رشتے تلاش کریں۔ صرف 18 سال یا اس سے زیادہ عمر کے افراد کے لیے۔</p><button id="showAccountPanel" type="button">پروفائل بنائیں / لاگ اِن</button></section>
 <section class="card rogo-auth-card" id="account" hidden>
@@ -126,10 +126,11 @@ function setupCountryPicker(){
  render();update();trigger.onclick=()=>{const opening=menu.hidden;menu.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));if(opening){search.value='';render();search.focus()}};search.oninput=()=>render(search.value);search.onkeydown=e=>{if(e.key==='Escape'){close();trigger.focus()}};document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.rogo-country-picker'))close()});
 }
 setupCountryPicker();
-if(new URLSearchParams(location.search).get('embedded')==='1')$('installRishta').hidden=true;
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('installRishta').hidden=false});
-$('installRishta').onclick=async()=>{if(!installPrompt){message('installMsg','Chrome مینو سے Install app یا Add to Home Screen منتخب کریں۔');return}installPrompt.prompt();const choice=await installPrompt.userChoice;message('installMsg',choice.outcome==='accepted'?'RoGo Rishta کی انسٹالیشن شروع ہو گئی۔':'انسٹالیشن منسوخ ہوگئی۔');installPrompt=null;$('installRishta').hidden=true};
-window.addEventListener('appinstalled',()=>{message('installMsg','RoGo Rishta اس ڈیوائس پر انسٹال ہو گئی۔');$('installRishta').hidden=true});
+const rishtaInstallButton=$('installRishta');
+if(new URLSearchParams(location.search).get('embedded')==='1')rishtaInstallButton.hidden=true;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;rishtaInstallButton.hidden=false});
+rishtaInstallButton.onclick=async()=>{if(!installPrompt){message('installMsg','اگر انسٹال کا باکس نہ آئے تو Chrome کے ⋮ مینو میں Install app یا Add to Home Screen منتخب کریں۔ iPhone پر Share → Add to Home Screen استعمال کریں۔');return}rishtaInstallButton.disabled=true;try{await installPrompt.prompt();const choice=await installPrompt.userChoice;message('installMsg',choice.outcome==='accepted'?'RoGo Rishta کی انسٹالیشن شروع ہو گئی۔':'انسٹالیشن منسوخ ہوگئی۔')}catch(error){message('installMsg','انسٹالیشن شروع نہیں ہو سکی؛ Chrome کے ⋮ مینو سے Install app منتخب کریں۔')}finally{installPrompt=null;rishtaInstallButton.disabled=false}};
+window.addEventListener('appinstalled',()=>{message('installMsg','RoGo Rishta اس ڈیوائس پر انسٹال ہو گئی۔');rishtaInstallButton.hidden=true});
 const fields=['name','gender','age','country','province','district','city','adda','chak','education','educationDetail','caste','casteCustom','profession','about'];
 const provinceSelect=$('province'),districtSelect=$('district'),citySelect=$('city');
 const southAsiaRegions={
