@@ -5,13 +5,13 @@ phone_signup = page.split('<section class="card" id="phoneSignup"', 1)[1].split(
 onboarding = Path("public/callchat-onboarding.js").read_text(encoding="utf-8")
 checks = {
     "Call & Chat begins with Get Started": 'id="callGetStartedButton"' in page and 'id="callGetStarted"' in page,
-    "Call & Chat uses one switch button for Gmail and phone": 'id="toggleAuthMethod"' in page and 'id="chooseEmailAuth"' not in page and 'id="choosePhoneAuth"' not in page,
+    "Call & Chat signup opens phone OTP directly and hides email signup": 'id="phoneSignup"' in page and 'id="emailSignup" hidden style="display:none' in page,
     "Gmail path requires Firebase email verification": "sendEmailVerification(credential.user)" in page and "reload(user)" in page and "user.emailVerified" in page,
     "Gmail and phone paths share one profile form": "async function refreshCallProfile(user)" in page and "callProfileStep" in page,
     "Call & Chat does not load the shared account gate": 'src="./auth-gate.js"' not in page,
     "Call & Chat hides app panels until onboarding completes": "appSections.forEach(node=>node.hidden=true)" in page and "__rogoCallProfileReady" in page,
-    "Call & Chat toggles between the two methods using one button": "addEventListener('click'" in onboarding and "const showingEmail = !emailForm.hidden" in onboarding,
-    "Call & Chat account signup does not ask for Gmail or password": 'type="email"' not in phone_signup and 'type="password"' not in phone_signup,
+    "Get Started opens phone OTP directly without an email-method switch": "phoneForm.hidden = false" in onboarding and "toggleAuthMethod" not in onboarding,
+    "Phone signup step does not ask for Gmail or password": 'type="email"' not in phone_signup and 'type="password"' not in phone_signup,
     "country dial-code validation accepts plus-prefixed numbers": "!/^[+][0-9]{1,7}$/.test(dialCode)" in page,
     "one country selector and one phone number field are present without a separate search box": 'id="phoneCountrySelect"' in page and 'id="phoneNumber"' in page and 'id="phoneCountrySearch"' not in page,
     "country dropdown shows flags and dial codes with accessible country names": "option.textContent=flag+' '+item.dialCode" in page and "option.setAttribute('aria-label',item.name+' '+item.dialCode)" in page,
