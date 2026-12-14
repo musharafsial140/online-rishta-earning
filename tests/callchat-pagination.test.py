@@ -101,6 +101,7 @@ checks = {
     "unanswered calls expire and stale incoming invitations are ignored": "callRingTimer=setTimeout" in chat and "Date.now()-createdAt>45000" in chat and "clearTimeout(callRingTimer)" in chat,
     "failed outgoing call setup closes any already-created ringing invitation": "let callRef=null" in chat and "if(callRef){try{await updateDoc(callRef,{status:'ended',updatedAt:serverTimestamp()})}" in chat,
     "one-to-one audio and video call controls are present": 'id="startAudioCall"' in chat and 'id="startVideoCall"' in chat and 'id="endRogoCall"' in chat,
+    "call controls expose accessible Urdu/English labels": 'aria-label="آڈیو کال شروع کریں"' in chat and 'data-en="Audio call"' in chat and 'aria-label="ویڈیو کال شروع کریں"' in chat and 'data-en="Video call"' in chat and 'data-en="End call"' in chat,
     "WebRTC uses secure browser media and peer connection APIs": "navigator.mediaDevices?.getUserMedia" in chat and "new RTCPeerConnection(rogoRtcConfig)" in chat and "window.isSecureContext" in chat,
     "call offers and answers use Firestore signaling": "createOffer()" in chat and "createAnswer()" in chat and "setRemoteDescription(new RTCSessionDescription(data.answer))" in chat and "callerCandidates" in chat and "receiverCandidates" in chat,
     "incoming calls can be accepted or rejected from the open chat": 'id="acceptIncomingCall"' in chat and 'id="rejectIncomingCall"' in chat and "data.receiverUid===me?.uid&&data.status==='ringing'" in chat,
