@@ -66,7 +66,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
   <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">Get Started — شروع کریں</button>
   <p id="callGetStartedStatus" role="status" aria-live="polite"></p>
   <p class="muted">اپنا ملک اور موبائل نمبر منتخب کرکے SMS کوڈ سے تصدیق کریں۔</p>
-<section class="card" id="callchatInstallCard" style="margin:16px 0"><h3>RoGo Call & Chat — فون میں انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp">RoGo Call انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section>
+<section class="card" id="callchatInstallCard" style="margin:16px 0"><h3>RoGo Call & Chat — فون میں انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp" aria-describedby="standaloneInstallStatus">RoGo Call انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section>
 </section>
 <section class="card" id="callAuthChoices" hidden style="display:none;border:2px solid #0759c7;text-align:center">
   <h2 data-ur="اکاؤنٹ بنانے کا طریقہ" data-en="How to Create an Account">اکاؤنٹ بنانے کا طریقہ</h2>
@@ -681,18 +681,14 @@ document.addEventListener('DOMContentLoaded',()=>{
  const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
  let promptEvent=null;
  if(embedded||installed){card.hidden=true;return}
- window.addEventListener('beforeinstallprompt',event=>{
-  event.preventDefault();promptEvent=event;btn.hidden=false;
- });
+ card.hidden=false;btn.hidden=false;
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();promptEvent=event;btn.hidden=false;});
  btn.addEventListener('click',async()=>{
-  if(!promptEvent){status.textContent='Chrome مینو سے Install app یا Add to Home Screen منتخب کریں۔';return}
+  if(!promptEvent){status.textContent='اگر انسٹال کا باکس نہ آئے تو Chrome کے ⋮ مینو میں Install app یا Add to Home Screen منتخب کریں۔ iPhone پر Share → Add to Home Screen استعمال کریں۔';return}
   btn.disabled=true;
-  try{
-   await promptEvent.prompt();
-   const choice=await promptEvent.userChoice;
-   status.textContent=choice.outcome==='accepted'?'RoGo Call & Chat کی انسٹالیشن شروع ہوگئی۔':'انسٹالیشن منسوخ ہوگئی۔';
-  }catch(error){status.textContent='انسٹالیشن شروع نہیں ہو سکی؛ Chrome مینو سے Add to Home Screen منتخب کریں۔'}
-  promptEvent=null;btn.disabled=false;
+  try{await promptEvent.prompt();const choice=await promptEvent.userChoice;status.textContent=choice.outcome==='accepted'?'RoGo Call & Chat کی انسٹالیشن شروع ہوگئی۔':'انسٹالیشن منسوخ ہوگئی۔';}
+  catch(error){status.textContent='انسٹالیشن شروع نہیں ہو سکی؛ Chrome مینو سے Install app منتخب کریں۔'}
+  finally{promptEvent=null;btn.disabled=false;}
  });
  window.addEventListener('appinstalled',()=>{status.textContent='RoGo Call & Chat انسٹال ہو گئی۔';card.hidden=true});
 })();
