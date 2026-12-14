@@ -29,6 +29,19 @@ export function randomOtp() {
   return String(value % 1000000).padStart(6, "0");
 }
 
+async function firebaseCustomToken(env, phone, phoneHash) {
+  const email = env.FIREBASE_CLIENT_EMAIL, pem = env.FIREBASE_PRIVATE_KEY;
+  if (!email || !env.FIREBASE_PROJECT_ID || !pem) throw new Error('firebase_not_configured');
+  const now = Math.floor(Date.now() / 1000);
+  const uid = 'phone_' + phoneHash.slice(0, 48);
+  const enc = value => btoa(JSON.stringify(value)).replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_');
+  const unsigned = enc({alg:'RS256',typ:'JWT'}) + '.' + enc({iss:email,sub:email,aud:'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',iat:now,exp:now+3600,uid,claims:{phone_verified:true,phone_e164:phone}});
+  const raw = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g, '');
+  const keyData = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8',keyData,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,new TextEncoder().encode(unsigned)));
+  return unsigned + '.' + btoa(String.fromCharCode(...sig)).replace(/=/g,'').replace(/\\+/g,'-').replace(/\\//g,'_');
+}
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin") || "";
   return origin === env.APP_ORIGIN ? origin : "null";
@@ -97,6 +110,18 @@ export default {
       return json({ ok: true, expiresIn: 120, resendAfter: 30, delivery: "queued" }, 202, origin);
     }
 
+    if (path === '/otp/consume') {
+      if (!env.FIREBASE_CLIENT_EMAIL || !env.FIREBASE_PRIVATE_KEY || !env.FIREBASE_PROJECT_ID) return json({ error: 'firebase_not_configured' }, 503, origin);
+      const proof = String(body.proof || '');
+      if (!/^[a-f0-9]{64}$/.test(proof)) return json({ error: 'invalid_proof' }, 400, origin);
+      const proofHash = await hmac(env.OTP_HMAC_SECRET, 'proof:' + proof);
+      const claimed = await env.DB.prepare('UPDATE verified_phones SET consumed = 1 WHERE proof_hash = ? AND consumed = 0 AND expires_at >= ?').bind(proofHash, now).run();
+      if (!claimed.meta || claimed.meta.changes !== 1) return json({ error: 'proof_invalid_or_expired' }, 400, origin);
+      const record = await env.DB.prepare('SELECT phone_hash FROM verified_phones WHERE proof_hash = ?').bind(proofHash).first();
+      if (!record) return json({ error: 'proof_invalid_or_expired' }, 400, origin);
+      const token = await firebaseCustomToken(env, phone, record.phone_hash);
+      return json({ ok: true, customToken: token, phone }, 200, origin);
+    }
     if (path === "/otp/verify") {
       const code = String(body.code || "").trim();
       if (!/^\d{6}$/.test(code)) return json({ error: "invalid_code" }, 400, origin);
