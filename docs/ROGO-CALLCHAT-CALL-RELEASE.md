@@ -58,3 +58,11 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - Controls toggle the local MediaStreamTrack `enabled` state; the camera control appears only for video calls.
 - Controls reset and hide during call cleanup. Static regression checks cover both controls and cleanup.
 - This does not change the STUN-only, foreground-only, or two-device QA release gates.
+
+
+## Media playback and ICE diagnostics increment
+
+- Caller and receiver now share a guarded remote-media attachment helper that attempts playback on the remote audio/video elements and reports when browser autoplay policy requires a user tap.
+- Both peers now report ICE connection failures separately from general peer connection failures, making restrictive NAT/TURN issues easier to identify during device QA.
+- Added a dedicated CI regression audit for both caller/receiver media wiring, playback rejection handling, and ICE state diagnostics.
+- These changes improve playback feedback and troubleshooting only; they do not add TURN relay service or background calling, and do not replace physical-device tests.
