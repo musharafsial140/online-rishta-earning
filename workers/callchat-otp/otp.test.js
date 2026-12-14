@@ -17,6 +17,6 @@ test("rejects invalid and non-mobile Pakistani numbers", () => {
 test("generates six digit OTP strings including leading zeroes", () => {
   for (let i = 0; i < 500; i++) {
     const code = randomOtp();
-    assert.match(code, /^\\d{6}$/);
+    assert.match(code, /^\d{6}$/);
   }
 });
