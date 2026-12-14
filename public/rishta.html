@@ -127,7 +127,7 @@ function setupCountryPicker(){
 }
 setupCountryPicker();
 const rishtaInstallButton=$('installRishta');
-if(new URLSearchParams(location.search).get('embedded')==='1')rishtaInstallButton.hidden=true;
+if(new URLSearchParams(location.search).get('embedded')==='1')$('installRishta').hidden=true;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;rishtaInstallButton.hidden=false});
 rishtaInstallButton.onclick=async()=>{if(!installPrompt){message('installMsg','اگر انسٹال کا باکس نہ آئے تو Chrome کے ⋮ مینو میں Install app یا Add to Home Screen منتخب کریں۔ iPhone پر Share → Add to Home Screen استعمال کریں۔');return}rishtaInstallButton.disabled=true;try{await installPrompt.prompt();const choice=await installPrompt.userChoice;message('installMsg',choice.outcome==='accepted'?'RoGo Rishta کی انسٹالیشن شروع ہو گئی۔':'انسٹالیشن منسوخ ہوگئی۔')}catch(error){message('installMsg','انسٹالیشن شروع نہیں ہو سکی؛ Chrome کے ⋮ مینو سے Install app منتخب کریں۔')}finally{installPrompt=null;rishtaInstallButton.disabled=false}};
 window.addEventListener('appinstalled',()=>{message('installMsg','RoGo Rishta اس ڈیوائس پر انسٹال ہو گئی۔');rishtaInstallButton.hidden=true});
