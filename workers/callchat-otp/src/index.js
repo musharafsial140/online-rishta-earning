@@ -35,7 +35,7 @@ async function firebaseCustomToken(env, phone, phoneHash) {
   const now = Math.floor(Date.now() / 1000);
   const uid = 'phone_' + phoneHash.slice(0, 48);
   const enc = value => btoa(JSON.stringify(value)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-const unsigned = enc({alg:'RS256',typ:'JWT'}) + '.' + enc({iss:email,sub:email,aud:'https://identitytoolkit.googleapis.com/google.identitytoolkit.v1.IdentityToolkit',iat:now,exp:now+3600,uid,claims:{phone_verified:true,phone_e164:phone}});
+const unsigned = enc({alg:'RS256',typ:'JWT'}) + '.' + enc({iss:email,sub:email,aud:'https://identitytoolkit.googleapis.com/google.identitytoolkit.v1.IdentityToolkit',iat:now,exp:now+3600,uid,phone_verified:true,phone_e164:phone});
   const raw = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, '');
   const keyData = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('pkcs8',keyData,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
