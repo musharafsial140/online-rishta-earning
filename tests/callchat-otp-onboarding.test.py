@@ -21,7 +21,7 @@ checks = {
     "profile access still checks verified email": "if(!user.emailVerified)" in page and "$('callProfileStep').hidden=profile.exists()" in page,
     "KYC remains locked": 'id="rogoKycPanel"' in page and 'disabled aria-disabled="true"' in page,
     "compact brand credit footer appears": 'class="rogo-brand-footer"' in page and "Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat" in page,
-    "service worker cache version is refreshed": "rogo-shell-v92" in worker,
+    "service worker cache version is refreshed": "rogo-shell-v93" in worker,
     "OTP cloud functions are not required by the new client": "getFunctions(app,'asia-south1')" not in page and "httpsCallable(functions" not in page,
     "Firestore OTP collection remains protected by default deny rules": "match /{document=**}{allow read,write:if false;}" in rules,
 }
