@@ -21,22 +21,22 @@
       const phoneForm = document.getElementById('phoneSignup');
       const status = document.getElementById('callGetStartedStatus');
 
-      if (!main || !welcome || !phoneForm) {
+      if (!main || !welcome || !emailForm) {
         if (status) status.textContent = 'شروع کا صفحہ مکمل لوڈ نہیں ہوا۔ صفحہ دوبارہ کھولیں۔';
         return;
       }
 
       Array.from(main.children).forEach((section) => {
-        if (section !== welcome && section !== phoneForm) section.hidden = true;
+        if (section !== welcome && section !== emailForm) section.hidden = true;
       });
       welcome.hidden = true;
       if (choices) choices.hidden = true;
-      if (emailForm) emailForm.hidden = true;
-      phoneForm.hidden = false;
+      if (phoneForm) phoneForm.hidden = true;
+      emailForm.hidden = false;
       window.__rogoCallStarted = true;
       if (status) status.textContent = '';
-      phoneForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      document.getElementById('phoneNumber')?.focus({ preventScroll: true });
+      emailForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('callEmail')?.focus({ preventScroll: true });
     }, true);
   }
 
