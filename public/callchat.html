@@ -179,7 +179,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <h3>اپنی پروفائل بنائیں</h3>
 <label for="callDisplayName">آپ کا نام</label><input id="callDisplayName" maxlength="60" autocomplete="name" placeholder="اپنا نام لکھیں">
 <label for="callAbout">اپنے بارے میں (اختیاری)</label><input id="callAbout" maxlength="120" placeholder="اپنے بارے میں مختصر تعارف">
-<p class="muted">تصدیق شدہ موبائل نمبر</p><strong id="verifiedCallPhone" dir="ltr"></strong>
+<p class="muted">تصدیق شدہ Gmail</p><strong id="verifiedCallEmail" dir="ltr"></strong>
 <button id="saveCallProfile" type="button">رجسٹریشن مکمل کریں</button>
 </div>
 <p id="phoneSignupStatus" role="status" aria-live="polite"></p>
@@ -212,7 +212,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <div id="rogoChannelPosts"></div>
 </div>
 </section>
-<section class="card" id="rogoBusinessHub"><h2>RoGo Business — کاروباری ڈیش بورڈ</h2><p>اپنا کاروباری تعارف اور مصنوعات کا کیٹلاگ بنائیں۔ موبائل ڈیٹا چارجز لاگو ہو سکتے ہیں۔</p><p id="businessAuthNote">پہلے موبائل نمبر کی OTP تصدیق اور پروفائل مکمل کریں۔</p><h3>کاروباری پروفائل</h3><label for="bizName">کاروبار کا نام</label><input id="bizName" maxlength="80"><label for="bizCategory">کاروبار کی قسم</label><input id="bizCategory" maxlength="60"><label for="bizDescription">تفصیل</label><textarea id="bizDescription" maxlength="500"></textarea><label for="bizAddress">پتہ</label><input id="bizAddress" maxlength="160"><label for="bizHours">اوقاتِ کار</label><input id="bizHours" maxlength="100"><label for="bizEmail">ای میل (اختیاری)</label><input id="bizEmail" type="email" maxlength="120"><label for="bizWebsite">ویب سائٹ HTTPS (اختیاری)</label><input id="bizWebsite" type="url" maxlength="200"><button id="saveBusinessProfile" type="button">پروفائل محفوظ کریں</button><p id="businessStatus" role="status"></p><hr><h3>مصنوعات کا کیٹلاگ</h3><label for="bizItemName">پروڈکٹ کا نام</label><input id="bizItemName" maxlength="100"><label for="bizItemPrice">قیمت (PKR)</label><input id="bizItemPrice" type="number" min="0" max="100000000"><label for="bizItemDescription">تفصیل</label><textarea id="bizItemDescription" maxlength="500"></textarea><label for="bizItemCode">آئٹم کوڈ</label><input id="bizItemCode" maxlength="40"><label for="bizItemStock">اسٹاک</label><input id="bizItemStock" type="number" min="0" max="1000000"><button id="addBusinessItem" type="button">کیٹلاگ میں شامل کریں</button><div id="businessCatalogList"></div>
+<section class="card" id="rogoBusinessHub"><h2>RoGo Business — کاروباری ڈیش بورڈ</h2><p>اپنا کاروباری تعارف اور مصنوعات کا کیٹلاگ بنائیں۔ موبائل ڈیٹا چارجز لاگو ہو سکتے ہیں۔</p><p id="businessAuthNote">پہلے تصدیق شدہ Gmail اور پروفائل مکمل کریں۔</p><h3>کاروباری پروفائل</h3><label for="bizName">کاروبار کا نام</label><input id="bizName" maxlength="80"><label for="bizCategory">کاروبار کی قسم</label><input id="bizCategory" maxlength="60"><label for="bizDescription">تفصیل</label><textarea id="bizDescription" maxlength="500"></textarea><label for="bizAddress">پتہ</label><input id="bizAddress" maxlength="160"><label for="bizHours">اوقاتِ کار</label><input id="bizHours" maxlength="100"><label for="bizEmail">ای میل (اختیاری)</label><input id="bizEmail" type="email" maxlength="120"><label for="bizWebsite">ویب سائٹ HTTPS (اختیاری)</label><input id="bizWebsite" type="url" maxlength="200"><button id="saveBusinessProfile" type="button">پروفائل محفوظ کریں</button><p id="businessStatus" role="status"></p><hr><h3>مصنوعات کا کیٹلاگ</h3><label for="bizItemName">پروڈکٹ کا نام</label><input id="bizItemName" maxlength="100"><label for="bizItemPrice">قیمت (PKR)</label><input id="bizItemPrice" type="number" min="0" max="100000000"><label for="bizItemDescription">تفصیل</label><textarea id="bizItemDescription" maxlength="500"></textarea><label for="bizItemCode">آئٹم کوڈ</label><input id="bizItemCode" maxlength="40"><label for="bizItemStock">اسٹاک</label><input id="bizItemStock" type="number" min="0" max="1000000"><button id="addBusinessItem" type="button">کیٹلاگ میں شامل کریں</button><div id="businessCatalogList"></div>
 <hr><h3>خودکار پیغامات کی ترتیبات</h3>
 <label for="bizGreeting">خوش آمدید پیغام</label><textarea id="bizGreeting" maxlength="500"></textarea>
 <label for="bizAway">غیر موجودگی کا پیغام</label><textarea id="bizAway" maxlength="500"></textarea>
@@ -314,7 +314,7 @@ async function openRogoChannel(id,data){
 }
 $('closeRogoChannel').onclick=()=>{selectedChannelId=null;$('rogoChannelComposer').hidden=true;$('rogoChannelComposer').dataset.owner='';$('rogoChannelPostText').value='';updateRogoChannelPostLength();$('rogoChannelPosts').replaceChildren();$('rogoPublishChannelPost').hidden=true;channelStatus('چینل بند ہوگیا۔')};
 $('rogoCreateChannel').onclick=async()=>{
- if(!me||!callProfileReady){channelStatus('پہلے موبائل نمبر کی OTP تصدیق اور پروفائل مکمل کریں۔');return}
+ if(!me||!callProfileReady){channelStatus('پہلے تصدیق شدہ Gmail اور پروفائل مکمل کریں۔');return}
  const name=$('rogoChannelName').value.trim(),handle=$('rogoChannelHandle').value.trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,''),description=$('rogoChannelDescription').value.trim();
  if(name.length<2||name.length>60||handle.length<3||handle.length>30){channelStatus('چینل کا نام 2 سے 60 اور شناخت 3 سے 30 حروف کی ہونی چاہیے۔');return}
  $('rogoCreateChannel').disabled=true;
@@ -635,7 +635,7 @@ async function refreshCallProfile(user){
  if(!user){callProfileReady=false;$('callAuthChoices').hidden=true;$('emailSignup').hidden=true;$('phoneSignup').hidden=true;$('callProfileStep').hidden=true;$('callEmailVerified').hidden=true;$('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return}
  if(!user.emailVerified||!user.email||!user.email.toLowerCase().endsWith('@gmail.com')){callProfileReady=false;$('callProfileStep').hidden=true;$('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return}
  const profile=await getDoc(doc(db,'callProfiles',user.uid));
- $('emailSignup').hidden=false;$('phoneSignup').hidden=true;$('callAuthChoices').hidden=true;$('callEmailVerified').hidden=true;$('callProfileStep').hidden=profile.exists();$('phoneStep').hidden=true;$('phoneOtpStep').hidden=true;
+ $('emailSignup').hidden=false;$('phoneSignup').hidden=true;$('callAuthChoices').hidden=true;$('callEmailVerified').hidden=true;$('callProfileStep').hidden=profile.exists();$('verifiedCallEmail').textContent=user.email;$('phoneStep').hidden=true;$('phoneOtpStep').hidden=true;
  if(profile.exists()){callProfileReady=true;window.__rogoCallProfileReady=true;window.dispatchEvent(new Event('rogo-call-profile-ready'));$('myUid').value=user.uid;$('copyMyUid').disabled=false;$('send').disabled=true;show('آپ کی RoGo Call & Chat پروفائل تیار ہے۔ دوست کا شناختی نمبر درج کریں۔')}
  else{callProfileReady=false;$('callDisplayName').value=user.displayName||'';signupStatus('Gmail کی تصدیق ہوگئی؛ اب اپنا نام درج کریں۔')}
 }
