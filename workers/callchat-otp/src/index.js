@@ -61,10 +61,17 @@ export default {
     }
 
     const contentType = request.headers.get("content-type") || "";
-    const contentLength = Number(request.headers.get("content-length") || 0);
-    if (!contentType.toLowerCase().includes("application/json") || contentLength > 2048) return json({ error: "invalid_request" }, 400, origin);
+    if (!contentType.toLowerCase().includes("application/json")) return json({ error: "invalid_request" }, 400, origin);
+    // Enforce the limit on actual bytes, even when Content-Length is missing or false.
+    let rawBody;
+    try {
+      rawBody = await request.text();
+    } catch {
+      return json({ error: "invalid_json" }, 400, origin);
+    }
+    if (new TextEncoder().encode(rawBody).byteLength > 2048) return json({ error: "request_too_large" }, 413, origin);
     let body;
-    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400, origin); }
+    try { body = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400, origin); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request" }, 400, origin);
     const path = new URL(request.url).pathname;
     const phone = normalizePakistanPhone(body.phone);
