@@ -84,3 +84,13 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - The preceding run exposed only a stale service-worker cache-version assertion; the audit now checks `rogo-shell-v85` and the corrected run is green.
 - This verifies automated checks, not real-device call quality. TURN configuration is still pending the owner's credential-scoped Open Relay URL; cross-device/cross-carrier tests remain a release gate.
 - PR #42 remains Draft and no production deployment or merge was performed.
+
+
+## Private local call history increment — 15 December 2026
+
+- Added a per-account, per-browser local call history panel for recent audio/video calls.
+- Stores call direction, peer display name/UID, call type, time, final state (completed, missed, no answer, declined, cancelled, or failed), and duration when connected.
+- Users can delete individual entries or clear the local history. The list is capped at 50 entries.
+- Call history is kept in browser local storage on that device only; it is not synchronized to other devices and may be lost if browser data is cleared.
+- The service-worker shell cache was bumped to v92 so installed clients can fetch the updated Call & Chat page.
+- This does not change the known STUN-only fallback, foreground-only incoming-call behavior, TURN credential requirement, or physical-device release gates.
