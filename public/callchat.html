@@ -593,7 +593,7 @@ $('saveCallProfile').onclick=async()=>{
  if(name.length<2||name.length>60){signupStatus('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔');return}
  $('saveCallProfile').disabled=true;
  try{
-  await setDoc(doc(db,'callProfiles',user.uid),{uid:user.uid,email:user.email,name,about,photoUrl:'',status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+  await setDoc(doc(db,'callProfiles',user.uid),{uid:user.uid,name,about,photoUrl:'',status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
   signupStatus('Gmail کی تصدیق اور RoGo Call & Chat رجسٹریشن مکمل ہوگئی۔');
   await refreshCallProfile(user);
  }catch(e){console.error('RoGo call profile save failed:',e);signupStatus('پروفائل محفوظ نہیں ہوئی: '+(e.code||'دوبارہ کوشش کریں۔'))}
