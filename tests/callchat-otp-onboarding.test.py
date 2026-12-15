@@ -25,7 +25,7 @@ checks = {
     "standalone install button remains beside registration": 'id="installStandaloneApp"' in page and page.index('id="installStandaloneApp"') < page.index('id="callEmailCreate"'),
     "KYC remains locked": 'id="rogoKycPanel"' in page and 'disabled aria-disabled="true"' in page,
     "compact brand credit footer appears": 'class="rogo-brand-footer"' in page and "Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat" in page,
-    "service worker cache version is refreshed": "rogo-shell-v87" in worker,
+    "service worker cache version is refreshed": "rogo-shell-v88" in worker,
 }
 
 country_source = Path("public/country-codes.js").read_text(encoding="utf-8")
