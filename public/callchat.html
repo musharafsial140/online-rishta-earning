@@ -65,7 +65,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
   <img src="/icons/callchat.svg" alt="RoGo Call & Chat" width="104" height="104" style="display:block;margin:0 auto 12px">
   <h1>RoGo Call & Chat</h1>
   <p>خوش آمدید! Get Started دبائیں، Gmail کی تصدیق کریں اور موبائل نمبر پروفائل میں درج کریں۔</p>
-  <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">Get Started — شروع کریں</button>
+  <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">نیا اکاؤنٹ بنائیں</button>
   <p id="callGetStartedStatus" role="status" aria-live="polite"></p>
   <p class="muted">موبائل نمبر صرف پروفائل بنانے کے مرحلے میں مانگا جائے گا؛ SMS تصدیق نہیں ہوگی۔</p>
   
@@ -76,15 +76,26 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
   
 </section>
 <section class="card" id="emailSignup" hidden style="border:2px solid #0759c7">
-  <h2 data-ur="ای میل سے لاگ اِن یا نیا اکاؤنٹ بنائیں" data-en="Log in or sign up with email">ای میل سے لاگ اِن یا نیا اکاؤنٹ بنائیں</h2>
-  <p data-ur="اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کی تصدیق کے لیے آپ کو ای میل پر ایک لنک بھیجا جائے گا۔" data-en="Enter your email address and password. A verification link will be sent to your email for a new account.">اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کی تصدیق کے لیے آپ کو ای میل پر ایک لنک بھیجا جائے گا۔</p>
-  <label for="callEmail" data-ur="ای میل پتہ" data-en="Email address">ای میل پتہ</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
-  <label for="callEmailPassword" data-ur="پاس ورڈ" data-en="Password">پاس ورڈ</label><div class="rogo-password-wrap"><input id="callEmailPassword" type="password" autocomplete="current-password" minlength="6" maxlength="128" aria-describedby="togglePasswordVisibility"><button type="button" id="togglePasswordVisibility" class="rogo-password-toggle" aria-label="پاس ورڈ دکھائیں" aria-pressed="false">👁️</button></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <span class="rogo-install-action" id="callchatInstallCard"><button type="button" id="installStandaloneApp" class="rogo-install-button" aria-describedby="standaloneInstallStatus">📲 ایپ انسٹال کریں</button><small id="standaloneInstallStatus" role="status" aria-live="polite"></small></span>
-    <button type="button" id="callEmailCreate" data-ur="نیا اکاؤنٹ بنائیں" data-en="Create account">نیا اکاؤنٹ بنائیں</button>
-    <button type="button" id="callEmailLogin" data-ur="لاگ اِن کریں" data-en="Log in">لاگ اِن کریں</button>
+  <h2>نیا اکاؤنٹ بنائیں</h2>
+  <p>اپنا Gmail درج کریں۔ نئے اکاؤنٹ کے لیے OTP والا مرحلہ نیچے موجود ہے۔</p>
+  <label for="callEmail">Gmail ایڈریس</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
+  <section id="callEmailOtpSignup" style="border:1px solid #c9dafa;border-radius:14px;padding:14px;margin:14px 0;background:#f5f9ff">
+    <h3>ای میل OTP تصدیق</h3>
+    <button type="button" id="callSendEmailOtp">Gmail پر OTP حاصل کریں</button>
+    <label for="callEmailOtp">OTP کوڈ درج کریں</label>
+    <input id="callEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 ہندسوں کا OTP">
+    <button type="button" id="callVerifyEmailOtp">OTP تصدیق کریں</button>
+    <p id="callEmailOtpStatus" role="status" aria-live="polite">OTP بھیجنے اور تصدیق کی سہولت ابھی سرور کے ساتھ منسلک نہیں؛ اس لیے کوڈ فی الحال نہیں بھیجا جا سکتا۔</p>
+  </section>
+  <div id="callEmailLoginPanel" hidden style="border-top:1px solid #d8e2f0;margin-top:16px;padding-top:14px">
+    <h3>پہلے سے اکاؤنٹ ہے؟ لاگ اِن کریں</h3>
+    <label for="callEmailPassword">پاس ورڈ</label><div class="rogo-password-wrap"><input id="callEmailPassword" type="password" autocomplete="current-password" minlength="6" maxlength="128" aria-describedby="togglePasswordVisibility"><button type="button" id="togglePasswordVisibility" class="rogo-password-toggle" aria-label="پاس ورڈ دکھائیں" aria-pressed="false">👁️</button></div>
+    <button type="button" id="callEmailLogin">لاگ اِن کریں</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <button type="button" id="callShowLogin">پہلے سے اکاؤنٹ ہے؟ لاگ اِن</button>
     <button type="button" id="callEmailVerified" hidden>میں نے ای میل تصدیق کر دی</button>
+    <span class="rogo-install-action" id="callchatInstallCard"><button type="button" id="installStandaloneApp" class="rogo-install-button" aria-describedby="standaloneInstallStatus">📲 ایپ انسٹال کریں</button><small id="standaloneInstallStatus" role="status" aria-live="polite"></small></span>
   </div>
   <p id="callEmailStatus" role="status" aria-live="polite"></p>
   
@@ -425,18 +436,19 @@ function emailCredentials(){
  if(password.length<6||password.length>128)throw new Error('پاس ورڈ کم از کم 6 حروف اور زیادہ سے زیادہ 128 حروف کا ہو۔');
  return {email,password};
 }
-$('callEmailCreate').addEventListener('click',async()=>{
- let credentials;
- try{credentials=emailCredentials()}catch(e){emailStatus(e.message);return}
- const button=$('callEmailCreate');button.disabled=true;$('callEmailLogin').disabled=true;
- try{
-  const result=await createUserWithEmailAndPassword(auth,credentials.email,credentials.password);
-  await sendEmailVerification(result.user,{url:location.origin+'/callchat.html',handleCodeInApp:false});
-  $('callEmailVerified').hidden=false;
-  emailStatus('اکاؤنٹ بن گیا ہے۔ اپنے Gmail Inbox میں Firebase کی تصدیقی ای میل کھولیں اور Verify email دبائیں، پھر یہاں واپس آکر "میں نے ای میل تصدیق کر دی" دبائیں۔ Spam/Junk فولڈر بھی دیکھیں۔');
- }catch(e){console.error('RoGo email account creation failed:',e);emailStatus(emailErrorMessage(e))}
- finally{button.disabled=false;$('callEmailLogin').disabled=false}
+$('callSendEmailOtp').addEventListener('click',()=>{
+ const email=$('callEmail').value.trim().toLowerCase();
+ if(!/^[^\\s@]+@gmail\\.com$/i.test(email)){ $('callEmailOtpStatus').textContent='درست Gmail ایڈریس درج کریں۔'; return; }
+ $('callEmailOtpStatus').textContent='Gmail OTP سروس ابھی سرور کے ساتھ منسلک نہیں ہے۔ اس لیے ابھی کوئی کوڈ نہیں بھیجا گیا۔ حقیقی OTP کے لیے محفوظ ای میل سروس اور سرور سیٹ اپ درکار ہے۔';
 });
+$('callVerifyEmailOtp').addEventListener('click',()=>{
+ $('callEmailOtpStatus').textContent='OTP تصدیق ابھی فعال نہیں؛ اصل کوڈ بھیجنے والا محفوظ سرور منسلک ہونے کے بعد یہ مرحلہ کام کرے گا۔';
+});
+$('callShowLogin').addEventListener('click',()=>{
+ $('callEmailLoginPanel').hidden=false;
+ $('callEmailPassword').focus();
+});
+$('callEmailLoginPanel').hidden=true;
 $('callEmailLogin').addEventListener('click',async()=>{
  let credentials;
  try{credentials=emailCredentials()}catch(e){emailStatus(e.message);return}
