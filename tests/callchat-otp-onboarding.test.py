@@ -25,6 +25,7 @@ checks = {
     "backend uses cryptographically random six-digit codes": "randomInt(0, 1000000)" in backend and "padStart(6, '0')" in backend,
     "backend expires OTP after two minutes": "now + 2 * 60 * 1000" in backend,
     "backend enforces resend cooldown and hourly send cap": "now - lastSentAt < 60 * 1000" in backend and "sentCount >= 5" in backend,
+    "hourly send limit survives OTP consumption": "callEmailOtpRateLimits" in backend and "tx.set(rateRef" in backend,
     "backend enforces five verification attempts": "Number(data.attempts || 0) >= 5" in backend,
     "backend stores an HMAC digest, not plaintext OTP": "createHmac('sha256'" in backend and "otpHash" in backend,
     "backend sends email through Resend server-side": "https://api.resend.com/emails" in backend and "RESEND_API_KEY.value()" in backend,
