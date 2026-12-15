@@ -66,8 +66,9 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
   <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">Get Started — شروع کریں</button>
   <p id="callGetStartedStatus" role="status" aria-live="polite"></p>
   <p class="muted">موبائل نمبر صرف پروفائل کے لیے ہوگا؛ SMS تصدیق نہیں ہوگی۔</p>
-<section class="card" id="callchatInstallCard" style="margin:16px 0"><h3>RoGo Call & Chat — فون میں انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp" aria-describedby="standaloneInstallStatus">RoGo Call انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section>
+
 </section>
+<section class="card" id="callchatInstallCard" style="margin:16px 0"><h3>RoGo Call & Chat — فون میں انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp" aria-describedby="standaloneInstallStatus">RoGo Call انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section>
 <section class="card" id="callAuthChoices" hidden style="display:none;border:2px solid #0759c7;text-align:center">
   <h2 data-ur="اکاؤنٹ بنانے کا طریقہ" data-en="How to Create an Account">اکاؤنٹ بنانے کا طریقہ</h2>
   <p id="authMethodHint" data-ur="Gmail یا ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔" data-en="Create an account or log in with Gmail or email.">Gmail یا ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔</p>
@@ -684,6 +685,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const btn=document.getElementById('installStandaloneApp');
  const status=document.getElementById('standaloneInstallStatus');
  if(!card||!btn||!status)return;
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(error=>console.warn('RoGo install support could not register service worker:',error));}
  const embedded=new URLSearchParams(location.search).get('embedded')==='1';
  const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
  let promptEvent=null;
