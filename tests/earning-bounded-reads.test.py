@@ -8,7 +8,7 @@ checks = {
     "team members support cursor pagination": "async function loadTeam(append=false)" in earning and "constraints.push(startAfter(teamCursor))" in earning and "id=\"loadMoreTeam\"" in earning,
     "team growth reports seven and thirty days using bounded aggregates": "now-30*24*60*60*1000" in earning and "now-7*24*60*60*1000" in earning and "where('joinedAt','>=',since30)" in earning and "where('joinedAt','>=',since7)" in earning and "گزشتہ 7 دن" in earning and "گزشتہ 30 دن" in earning,
     "team pagination exposes completion state": "teamHasMore=team.size===50" in earning and "button.hidden=!teamHasMore" in earning,
-    "team total count uses a bounded aggregate query": "getCountFromServer(query(collection(db,'referrals'),where('inviterUid','==',current.uid)))" in earning and "کل ٹیم ممبرز" in earning,
+    "team total count uses a bounded aggregate query": "getCountFromServer(query(collection(db,'referrals'),where('inviterUid','==',current.uid)))" in earning and "براہِ راست ٹیم ممبرز" in earning,
     "active tasks capped and newest first": "where('active','==',true),orderBy('createdAt','desc'),limit(50)" in earning,
     "submission history capped and newest first": "collection(db,'earningSubmissions'),where('uid','==',current.uid),orderBy('createdAt','desc'),limit(50)" in earning,
     "wallet transaction history capped and newest first": "collection(db,'earningTransactions'),where('uid','==',current.uid),orderBy('createdAt','desc'),limit(50)" in earning,
