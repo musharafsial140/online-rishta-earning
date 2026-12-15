@@ -590,18 +590,18 @@ $('saveCallProfile').onclick=async()=>{
  const user=auth.currentUser,name=$('callDisplayName').value.trim(),about=$('callAbout').value.trim(),raw=$('callContactPhone').value.trim();
  if(!user||!user.emailVerified){signupStatus('پہلے Gmail کے تصدیقی لنک پر کلک کریں۔');return}
  if(name.length<2||name.length>60){signupStatus('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔');return}
- const compact=raw.replace(/[\\s()-]/g,'');
+ const compact=raw.replace(/[\s()-]/g,'');
  let phone='',countryCode='';
- if(/^\\+[1-9][0-9]{7,14}$/.test(compact)){
+ if(/^\+[1-9][0-9]{7,14}$/.test(compact)){
   phone=compact;
-  const match=compact.match(/^\\+([1-9][0-9]{0,2})/);
+  const match=compact.match(/^\+([1-9][0-9]{0,2})/);
   countryCode=match?'+'+match[1]:'';
  }else if(/^0[0-9]{9,14}$/.test(compact)){
   phone='+92'+compact.slice(1);countryCode='+92';
  }else{
   signupStatus('پاکستانی نمبر 03416994240 یا بین الاقوامی نمبر +923001234567 کی صورت میں درج کریں۔');return;
  }
- if(phone.length<9||phone.length>16||!/^\\+[1-9][0-9]{6,14}$/.test(phone)){
+ if(phone.length<9||phone.length>16||!/^\+[1-9][0-9]{6,14}$/.test(phone)){
   signupStatus('موبائل نمبر کا ملک کوڈ یا ہندسے درست نہیں۔');return;
  }
  $('saveCallProfile').disabled=true;
