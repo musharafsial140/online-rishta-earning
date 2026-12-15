@@ -139,11 +139,11 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 </section>
 <section class="card" id="phoneSignup" hidden style="border:2px solid #128c7e">
 <h2>مرحلہ 1 — موبائل نمبر کی تصدیق</h2>
-<p>اپنا ملک منتخب کریں، موبائل نمبر درج کریں، SMS کوڈ حاصل کریں اور Verify Number دبائیں۔ تصدیق کے بعد ہی پروفائل رجسٹریشن کھلے گی۔</p>
+<p>ملک کا جھنڈا منتخب کریں، موبائل نمبر درج کریں، SMS کوڈ حاصل کریں اور Verify Number دبائیں۔ تصدیق کے بعد ہی پروفائل رجسٹریشن کھلے گی۔</p>
 <a class="button" href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">تعارف ▶</a>
 <div id="phoneStep">
-<div class="rogo-phone-entry" aria-label="ملک کا کوڈ اور موبائل نمبر">
-<label for="phoneCountrySelect">ملک کا جھنڈا</label><select id="phoneCountrySelect" autocomplete="country-name" aria-label="ملک کا جھنڈا منتخب کریں"></select>
+<div class="rogo-phone-entry" aria-label="ملک کا جھنڈا اور موبائل نمبر">
+<label for="phoneCountrySelect">ملک کا جھنڈا</label><select id="phoneCountrySelect" autocomplete="off" aria-label="ملک کا جھنڈا منتخب کریں"></select>
 <input id="phoneCountryCode" type="hidden" value="+92" maxlength="8" autocomplete="tel-country-code">
 <label for="phoneNumber" data-ur="موبائل نمبر" data-en="Mobile number">موبائل نمبر</label><input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="03416994240" aria-label="موبائل نمبر" maxlength="18">
 </div>
@@ -564,8 +564,8 @@ function renderPhoneCountries(){
     option.value=item.value;
     const flag=String.fromCodePoint(...item.iso.toUpperCase().split('').map(char=>127397+char.charCodeAt(0)));
     option.textContent=flag;
-    option.setAttribute('aria-label',item.name+' '+item.dialCode);
-    option.title=item.name+' '+item.dialCode;
+    option.setAttribute('aria-label',item.name);
+    option.removeAttribute('title');
     countrySelect.append(option);
   }
   const pakistan=options.find(item=>item.iso==='PK'&&item.dialCode==='+92');
