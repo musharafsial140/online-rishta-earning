@@ -8,7 +8,7 @@
     const start = document.getElementById('callGetStartedButton');
     const choices = document.getElementById('callAuthChoices');
     const email = document.getElementById('emailSignup');
-    const phone = document.getElementById('phoneSignup');
+    const phone = document.getElementById('phoneSignup');\n    const phoneForm = phone;
     const show = (node) => { if (node) node.hidden = false; };
     const hide = (node) => { if (node) node.hidden = true; };
     const lockOtherSections = () => {
@@ -19,7 +19,7 @@
     };
     if (!main || !welcome || !start || !choices || !email || !phone) return;
     lockOtherSections();
-    hide(choices); hide(email); hide(phone);
+    hide(choices); hide(email); hide(phone);\n    phoneForm.hidden = true;
 
     // Delegate in the capture phase so taps on nested button content are
     // handled reliably on mobile browsers before other page click handlers.
