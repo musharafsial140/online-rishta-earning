@@ -632,12 +632,38 @@ $('saveCallProfile').onclick=async()=>{
  finally{$('saveCallProfile').disabled=false}
 };
 async function refreshCallProfile(user){
- if(!user){callProfileReady=false;$('callAuthChoices').hidden=true;$('emailSignup').hidden=true;$('phoneSignup').hidden=true;$('callProfileStep').hidden=true;$('callEmailVerified').hidden=true;$('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return}
- if(!user.emailVerified||!user.email||!user.email.toLowerCase().endsWith('@gmail.com')){callProfileReady=false;$('callProfileStep').hidden=true;$('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return}
+ if(!user){
+  callProfileReady=false;
+  $('callAuthChoices').hidden=true;$('emailSignup').hidden=true;$('phoneSignup').hidden=true;
+  $('callProfileStep').hidden=true;$('callEmailVerified').hidden=true;
+  $('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;
+  return;
+ }
+ if(!user.emailVerified||!user.email||!user.email.toLowerCase().endsWith('@gmail.com')){
+  callProfileReady=false;$('callProfileStep').hidden=true;
+  $('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;
+  return;
+ }
  const profile=await getDoc(doc(db,'callProfiles',user.uid));
- $('emailSignup').hidden=false;$('phoneSignup').hidden=true;$('callAuthChoices').hidden=true;$('callEmailVerified').hidden=true;$('callProfileStep').hidden=profile.exists();$('verifiedCallEmail').textContent=user.email;$('phoneStep').hidden=true;$('phoneOtpStep').hidden=true;
- if(profile.exists()){callProfileReady=true;window.__rogoCallProfileReady=true;window.dispatchEvent(new Event('rogo-call-profile-ready'));$('myUid').value=user.uid;$('copyMyUid').disabled=false;$('send').disabled=true;show('آپ کی RoGo Call & Chat پروفائل تیار ہے۔ دوست کا شناختی نمبر درج کریں۔')}
- else{callProfileReady=false;$('callDisplayName').value=user.displayName||'';signupStatus('Gmail کی تصدیق ہوگئی؛ اب اپنا نام درج کریں۔')}
+ $('phoneSignup').hidden=true;$('callAuthChoices').hidden=true;
+ $('callEmailVerified').hidden=true;$('verifiedCallEmail').textContent=user.email;
+ $('phoneStep').hidden=true;$('phoneOtpStep').hidden=true;
+ if(profile.exists()){
+  callProfileReady=true;window.__rogoCallProfileReady=true;
+  window.dispatchEvent(new Event('rogo-call-profile-ready'));
+  $('emailSignup').hidden=true;$('callProfileStep').hidden=true;
+  $('myUid').value=user.uid;$('copyMyUid').disabled=false;$('send').disabled=true;
+  show('آپ کی RoGo Call & Chat پروفائل تیار ہے۔ دوست کا شناختی نمبر درج کریں۔');
+ }else{
+  callProfileReady=false;$('emailSignup').hidden=false;
+  for(const child of $('emailSignup').children){
+   child.hidden=child.id!=='callProfileStep'&&child.id!=='phoneSignupStatus';
+  }
+  $('callProfileStep').hidden=false;
+  $('emailSignup').querySelector('h2').textContent='اپنی پروفائل مکمل کریں';
+  $('callDisplayName').value=user.displayName||'';
+  signupStatus('Gmail کی تصدیق ہوگئی؛ اب اپنا نام درج کریں۔');
+ }
 }
 
 onAuthStateChanged(auth,async u=>{if(unsub){unsub();unsub=null}if(callRoomUnsub){callRoomUnsub();callRoomUnsub=null}if(activeCallId)finishRogoCall('ended').catch(()=>{});stopRogoCallResources();activeCallId=null;callRole=null;me=u;peer=null;peerDisplayName='';room=null;roomType='direct';$('room').hidden=true;$('messages').replaceChildren();$('body').value='';$('peer').value='';await refreshCallProfile(u).catch(e=>{console.error('RoGo call profile load failed:',e);signupStatus('پروفائل لوڈ نہیں ہو سکی؛ دوبارہ کوشش کریں۔')});await loadRogoChannels().catch(()=>{});await loadGroupChats().catch(()=>{});await loadBusinessHub().catch(e=>console.error('Business hub init failed',e))});
