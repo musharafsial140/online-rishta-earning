@@ -44,7 +44,7 @@ checks.update({
     "global country data is retained": len(countries) >= 200,
     "Pakistan country data includes +92": any(row.get("iso") == "PK" and "+92" in row.get("codes", []) for row in countries),
     "country ISO codes are unique": len({row.get("iso") for row in countries}) == len(countries),
-    "every country has valid name, ISO code, and dial code": all(row.get("name") and re.fullmatch(r"[A-Z]{2}", row.get("iso", "")) and row.get("codes") and all(re.fullmatch(r"\\+[1-9][0-9]{0,6}", code) for code in row["codes"]) for row in countries),
+    "every country has valid name, ISO code, and dial code": all(row.get("name") and re.fullmatch(r"[A-Z]{2}", row.get("iso", "")) and row.get("codes") and all(re.fullmatch(r"\+[1-9][0-9]{0,6}", code) for code in row["codes"]) for row in countries),
 })
 
 failed = [name for name, ok in checks.items() if not ok]
