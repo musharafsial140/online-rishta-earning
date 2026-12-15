@@ -2,7 +2,7 @@ name: RoGo CallChat OTP tests
 on:
   pull_request:
     paths:
-      - "workers/callchat-otp/**"
+      - "workers/callchat-otp/**"\n      - "public/callchat.html"\n      - "tests/callchat-otp-ui.test.mjs"
   push:
     branches:
       - main
@@ -19,4 +19,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm test
+      - run: npm test\n      - name: Run Call & Chat UI checks\n        working-directory: .\n        run: node --test tests/callchat-otp-ui.test.mjs
