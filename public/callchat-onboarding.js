@@ -32,7 +32,7 @@
       const status = document.getElementById('callGetStartedStatus');
       if (status) status.textContent = 'اپنا Gmail درج کریں؛ مفت تصدیقی لنک Inbox میں بھیجا جائے گا۔';
       trigger.setAttribute('aria-expanded', 'true');
-      phoneForm.scrollIntoView({behavior:'smooth',block:'start'});
+      emailForm.scrollIntoView({behavior:'smooth',block:'start'});
       document.getElementById('callEmail')?.focus({preventScroll:true});
     }, true);
 
