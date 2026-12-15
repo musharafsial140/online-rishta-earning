@@ -1,4 +1,5 @@
-<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0759c7"><title data-ur="RoGo Call & Chat" data-en="RoGo Call & Chat">RoGo Call & Chat</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="/manifest-callchat.webmanifest"><style>.chat-contact-card{border-radius:20px;background:#f7fbf8}.chat-contact-card h1{color:#075e54}.chatbox{height:48vh;overflow:auto;border:1px solid #ddd;border-radius:14px;padding:12px;background:#f8fafc}.bubble{padding:10px 14px;border-radius:14px;background:#e6eefc;margin:8px 0;max-width:85%;overflow-wrap:anywhere}.mine{background:#d8f5e2;margin-right:auto}.muted{color:#666}input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}#phoneCountrySelect{direction:ltr;text-align:left}
+<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0759c7"><title data-ur="RoGo Call & Chat" data-en="RoGo Call & Chat">RoGo Call & Chat</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="/manifest-callchat.webmanifest"><style>.chat-contact-card{border-radius:20px;background:#f7fbf8}.chat-contact-card h1{color:#075e54}.chatbox{height:48vh;overflow:auto;border:1px solid #ddd;border-radius:14px;padding:12px;background:#f8fafc}.bubble{padding:10px 14px;border-radius:14px;background:#e6eefc;margin:8px 0;max-width:85%;overflow-wrap:anywhere}.mine{background:#d8f5e2;margin-right:auto}.muted{color:#666}input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}
+.rogo-password-wrap{display:flex;align-items:stretch;gap:8px;direction:ltr;margin:6px 0 12px}.rogo-password-wrap input{flex:1;min-width:0;margin:0}.rogo-password-toggle{flex:0 0 54px;min-width:54px;padding:8px!important;font-size:20px;box-shadow:none!important}#phoneCountrySelect{direction:ltr;text-align:left}
 #phoneStep .rogo-phone-entry{display:flex;direction:ltr;align-items:stretch;gap:8px;width:100%;margin:8px 0 12px}
 #phoneStep .rogo-phone-entry select{flex:0 0 112px;width:112px;min-width:0;margin:0;padding:12px 7px;text-align:center;font-weight:700}
 #phoneStep .rogo-phone-entry input{flex:1 1 auto;min-width:0;width:0;margin:0;text-align:left;direction:ltr;font-size:17px;letter-spacing:.3px}
@@ -65,20 +66,19 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
   <p>خوش آمدید! Get Started دبائیں، Gmail کی تصدیق کریں اور موبائل نمبر پروفائل میں درج کریں۔</p>
   <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">Get Started — شروع کریں</button>
   <p id="callGetStartedStatus" role="status" aria-live="polite"></p>
-  <p class="muted">موبائل نمبر صرف پروفائل کے لیے ہوگا؛ SMS تصدیق نہیں ہوگی۔</p>
-
+  <p class="muted">موبائل نمبر صرف پروفائل بنانے کے مرحلے میں مانگا جائے گا؛ SMS تصدیق نہیں ہوگی۔</p>
+  <section class="card" id="callchatInstallCard" style="margin:16px 0"><h3>RoGo Call & Chat — فون میں انسٹال کریں</h3><p>اس بٹن سے ایپ فون کی ہوم اسکرین پر انسٹال کریں۔ اگر براؤزر براہِ راست اجازت نہ دے تو Chrome کے ⋮ مینو میں Install app یا Add to Home Screen منتخب کریں۔</p><button type="button" id="installStandaloneApp" aria-describedby="standaloneInstallStatus">📲 RoGo Call انسٹال کریں</button><p id="standaloneInstallStatus" role="status" aria-live="polite"></p></section>
 </section>
-<section class="card" id="callchatInstallCard" style="margin:16px 0"><h3>RoGo Call & Chat — فون میں انسٹال کریں</h3><p>یہ سروس All-in-One کے بغیر بھی اپنی الگ ایپ کے طور پر انسٹال ہو سکتی ہے، جہاں براؤزر سپورٹ کرے۔</p><button type="button" id="installStandaloneApp" aria-describedby="standaloneInstallStatus">RoGo Call انسٹال کریں</button><p id="standaloneInstallStatus" role="status"></p></section>
 <section class="card" id="callAuthChoices" hidden style="display:none;border:2px solid #0759c7;text-align:center">
   <h2 data-ur="اکاؤنٹ بنانے کا طریقہ" data-en="How to Create an Account">اکاؤنٹ بنانے کا طریقہ</h2>
   <p id="authMethodHint" data-ur="Gmail یا ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔" data-en="Create an account or log in with Gmail or email.">Gmail یا ای میل سے اکاؤنٹ بنائیں یا لاگ اِن کریں۔</p>
-  <button type="button" id="toggleAuthMethod" data-ur="موبائل نمبر سے اکاؤنٹ بنائیں" data-en="Create account with phone number" style="min-width:240px">موبائل نمبر سے اکاؤنٹ بنائیں</button>
+  
 </section>
 <section class="card" id="emailSignup" hidden style="display:none;border:2px solid #0759c7">
   <h2 data-ur="ای میل سے لاگ اِن یا نیا اکاؤنٹ بنائیں" data-en="Log in or sign up with email">ای میل سے لاگ اِن یا نیا اکاؤنٹ بنائیں</h2>
   <p data-ur="اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کی تصدیق کے لیے آپ کو ای میل پر ایک لنک بھیجا جائے گا۔" data-en="Enter your email address and password. A verification link will be sent to your email for a new account.">اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ نئے اکاؤنٹ کی تصدیق کے لیے آپ کو ای میل پر ایک لنک بھیجا جائے گا۔</p>
   <label for="callEmail" data-ur="ای میل پتہ" data-en="Email address">ای میل پتہ</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
-  <label for="callEmailPassword" data-ur="پاس ورڈ" data-en="Password">پاس ورڈ</label><input id="callEmailPassword" type="password" autocomplete="current-password" minlength="6" maxlength="128">
+  <label for="callEmailPassword" data-ur="پاس ورڈ" data-en="Password">پاس ورڈ</label><div class="rogo-password-wrap"><input id="callEmailPassword" type="password" autocomplete="current-password" minlength="6" maxlength="128" aria-describedby="togglePasswordVisibility"><button type="button" id="togglePasswordVisibility" class="rogo-password-toggle" aria-label="پاس ورڈ دکھائیں" aria-pressed="false">👁️</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button type="button" id="callEmailCreate" data-ur="نیا اکاؤنٹ بنائیں" data-en="Create account">نیا اکاؤنٹ بنائیں</button>
     <button type="button" id="callEmailLogin" data-ur="لاگ اِن کریں" data-en="Log in">لاگ اِن کریں</button>
@@ -216,6 +216,8 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,reload}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,startAfter,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const auth=getAuth(initializeApp(firebaseConfig)),db=getFirestore(auth.app),storage=getStorage(auth.app),$=id=>document.getElementById(id);
+// Password visibility control for the email sign-in form.
+$('togglePasswordVisibility').addEventListener('click',()=>{const field=$('callEmailPassword'),button=$('togglePasswordVisibility'),visible=field.type==='password';field.type=visible?'text':'password';button.textContent=visible?'🙈':'👁️';button.setAttribute('aria-label',visible?'پاس ورڈ چھپائیں':'پاس ورڈ دکھائیں');button.setAttribute('aria-pressed',String(visible));});
 // Keep phone OTP disabled: Gmail verifies the account; phone is profile contact data only.
 $('emailSignup').append($('callProfileStep'));
 $('phoneSignup').hidden=true;
