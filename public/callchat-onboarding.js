@@ -1,54 +1,43 @@
 (() => {
   'use strict';
-
-  function attachGetStartedHandler() {
+  function init() {
     if (document.documentElement.dataset.rogoGetStartedGuard === '1') return;
     document.documentElement.dataset.rogoGetStartedGuard = '1';
-
-    document.addEventListener('click', (event) => {
-      const button = event.target && event.target.closest
-        ? event.target.closest('#callGetStartedButton')
-        : null;
-      if (!button) return;
-
-      event.preventDefault();
-      event.stopImmediatePropagation();
-
-      const main = document.querySelector('main.wrap');
-      const welcome = document.getElementById('callGetStarted');
-      const emailForm = document.getElementById('emailSignup');
-      const phoneForm = document.getElementById('phoneSignup');
-      const status = document.getElementById('callGetStartedStatus');
-      const emailStatus = document.getElementById('callEmailLinkStatus');
-      const emailInput = document.getElementById('callEmail');
-
-      if (!main || !welcome || !emailForm || !emailInput) {
-        if (status) status.textContent = 'شروع کا صفحہ مکمل لوڈ نہیں ہوا۔ صفحہ دوبارہ کھولیں۔';
-        return;
-      }
-
-      // Free-plan flow: verify the account by Gmail link; collect the mobile
-      // number later as private, unverified contact data. Never start SMS OTP.
-      Array.from(main.children).forEach((section) => {
-        if (section !== welcome && section !== emailForm) section.hidden = true;
+    const main = document.querySelector('main.wrap');
+    const welcome = document.getElementById('callGetStarted');
+    const start = document.getElementById('callGetStartedButton');
+    const choices = document.getElementById('callAuthChoices');
+    const email = document.getElementById('emailSignup');
+    const phone = document.getElementById('phoneSignup');
+    const show = (node) => { if (node) node.hidden = false; };
+    const hide = (node) => { if (node) node.hidden = true; };
+    const lockOtherSections = () => {
+      if (!main) return;
+      Array.from(main.children).forEach((node) => {
+        if (![welcome, choices, email, phone].includes(node)) node.hidden = true;
       });
-      welcome.hidden = true;
-      emailForm.hidden = false;
-      if (phoneForm) phoneForm.hidden = true;
-      window.__rogoCallStarted = true;
-
-      if (emailStatus) {
-        emailStatus.textContent = 'Gmail کے Inbox یا Spam میں تصدیقی لنک کھولیں۔ پروفائل کے اگلے مرحلے میں موبائل نمبر رابطے کے لیے محفوظ ہوگا؛ SMS یا OTP نہیں بھیجا جائے گا۔';
-      }
-      if (status) status.textContent = '';
-      emailForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      emailInput.focus({ preventScroll: true });
-    }, true);
+    };
+    if (!main || !welcome || !start || !choices || !email || !phone) return;
+    lockOtherSections();
+    hide(choices); hide(email); hide(phone);
+    start.addEventListener('click', () => {
+      hide(welcome); show(choices); hide(email); hide(phone);
+      choices.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    document.getElementById('chooseGmailSignup')?.addEventListener('click', () => {
+      hide(choices); show(email); hide(phone);
+      email.scrollIntoView({behavior:'smooth',block:'start'});
+      document.getElementById('callEmail')?.focus({preventScroll:true});
+    });
+    document.getElementById('choosePhoneSignup')?.addEventListener('click', () => {
+      hide(choices); hide(email); show(phone);
+      phone.scrollIntoView({behavior:'smooth',block:'start'});
+      document.getElementById('phoneNumber')?.focus({preventScroll:true});
+    });
+    window.__rogoCallStarted = true;
+    const card = document.getElementById('callchatInstallCard');
+    if (new URLSearchParams(location.search).get('embedded') === '1' && card) card.hidden = true;
   }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', attachGetStartedHandler, { once: true });
-  } else {
-    attachGetStartedHandler();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
 })();
