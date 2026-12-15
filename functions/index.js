@@ -47,15 +47,16 @@ exports.sendCallEmailOtp = onCall(
     const code = String(randomInt(0, 1000000)).padStart(6, '0');
     const key = emailKey(email);
     const ref = db.collection('callEmailOtpRequests').doc(key);
+    const rateRef = db.collection('callEmailOtpRateLimits').doc(key);
     const hashSecret = ROGO_OTP_HASH_SECRET.value();
 
     await db.runTransaction(async (tx) => {
-      const snap = await tx.get(ref);
-      const old = snap.exists ? snap.data() : {};
-      const windowStart = Number(old.windowStartMs || 0);
+      const [rateSnap] = await Promise.all([tx.get(rateRef)]);
+      const rate = rateSnap.exists ? rateSnap.data() : {};
+      const windowStart = Number(rate.windowStartMs || 0);
       const withinHour = windowStart > 0 && now - windowStart < 60 * 60 * 1000;
-      const sentCount = withinHour ? Number(old.sentCount || 0) : 0;
-      const lastSentAt = Number(old.lastSentAtMs || 0);
+      const sentCount = withinHour ? Number(rate.sentCount || 0) : 0;
+      const lastSentAt = Number(rate.lastSentAtMs || 0);
       if (lastSentAt && now - lastSentAt < 60 * 1000) {
         throw new HttpsError('resource-exhausted', 'نیا OTP بھیجنے سے پہلے 60 سیکنڈ انتظار کریں۔');
       }
@@ -67,10 +68,13 @@ exports.sendCallEmailOtp = onCall(
         otpHash: otpDigest(email, code, hashSecret),
         expiresAt: Timestamp.fromMillis(now + 2 * 60 * 1000),
         attempts: 0,
+        createdAt: FieldValue.serverTimestamp()
+      });
+      tx.set(rateRef, {
         sentCount: sentCount + 1,
         windowStartMs: withinHour ? windowStart : now,
         lastSentAtMs: now,
-        createdAt: FieldValue.serverTimestamp()
+        updatedAt: FieldValue.serverTimestamp()
       });
     });
 
