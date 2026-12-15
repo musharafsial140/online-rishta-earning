@@ -117,9 +117,16 @@ export default {
       const proofHash = await hmac(env.OTP_HMAC_SECRET, 'proof:' + proof);
       const record = await env.DB.prepare('SELECT phone_hash FROM verified_phones WHERE proof_hash = ? AND consumed = 0 AND expires_at >= ?').bind(proofHash, now).first();
       if (!record || record.phone_hash !== phoneHash) return json({ error: 'proof_invalid_or_expired' }, 400, origin);
+      // Mint first so a temporary signing/configuration failure does not burn a valid proof.
+      let token;
+      try {
+        token = await firebaseCustomToken(env, phone, record.phone_hash);
+      } catch {
+        return json({ error: 'firebase_token_unavailable' }, 503, origin);
+      }
+      // Atomically consume the proof only after token creation succeeds.
       const claimed = await env.DB.prepare('UPDATE verified_phones SET consumed = 1 WHERE proof_hash = ? AND consumed = 0 AND expires_at >= ?').bind(proofHash, now).run();
       if (!claimed.meta || claimed.meta.changes !== 1) return json({ error: 'proof_invalid_or_expired' }, 400, origin);
-      const token = await firebaseCustomToken(env, phone, record.phone_hash);
       return json({ ok: true, customToken: token, phone }, 200, origin);
     }
     if (path === "/otp/verify") {
