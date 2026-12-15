@@ -1,0 +1,150 @@
+'use strict';
+
+const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { defineSecret } = require('firebase-functions/params');
+const { initializeApp } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestore');
+const { createHash, createHmac, randomInt, timingSafeEqual } = require('node:crypto');
+
+initializeApp();
+
+const db = getFirestore();
+const REGION = 'asia-south1';
+const RESEND_API_KEY = defineSecret('RESEND_API_KEY');
+const ROGO_OTP_FROM = defineSecret('ROGO_OTP_FROM');
+const ROGO_OTP_HASH_SECRET = defineSecret('ROGO_OTP_HASH_SECRET');
+
+function normalizeEmail(value) {
+  const email = String(value || '').trim().toLowerCase();
+  if (email.length > 254 || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/.test(email)) {
+    throw new HttpsError('invalid-argument', 'براہِ کرم درست Gmail ایڈریس درج کریں۔');
+  }
+  return email;
+}
+
+function emailKey(email) {
+  return createHash('sha256').update(email).digest('hex');
+}
+
+function otpDigest(email, code, secret) {
+  return createHmac('sha256', secret).update(email + ':' + code).digest('hex');
+}
+
+exports.sendCallEmailOtp = onCall(
+  { region: REGION, secrets: [RESEND_API_KEY, ROGO_OTP_FROM, ROGO_OTP_HASH_SECRET] },
+  async (request) => {
+    const email = normalizeEmail(request.data && request.data.email);
+    try {
+      await getAuth().getUserByEmail(email);
+      throw new HttpsError('already-exists', 'اس Gmail پر پہلے اکاؤنٹ موجود ہے۔ لاگ اِن کریں۔');
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      if (error.code !== 'auth/user-not-found') throw new HttpsError('internal', 'اکاؤنٹ کی جانچ نہیں ہو سکی۔');
+    }
+
+    const now = Date.now();
+    const code = String(randomInt(0, 1000000)).padStart(6, '0');
+    const key = emailKey(email);
+    const ref = db.collection('callEmailOtpRequests').doc(key);
+    const hashSecret = ROGO_OTP_HASH_SECRET.value();
+
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const old = snap.exists ? snap.data() : {};
+      const windowStart = Number(old.windowStartMs || 0);
+      const withinHour = windowStart > 0 && now - windowStart < 60 * 60 * 1000;
+      const sentCount = withinHour ? Number(old.sentCount || 0) : 0;
+      const lastSentAt = Number(old.lastSentAtMs || 0);
+      if (lastSentAt && now - lastSentAt < 60 * 1000) {
+        throw new HttpsError('resource-exhausted', 'نیا OTP بھیجنے سے پہلے 60 سیکنڈ انتظار کریں۔');
+      }
+      if (sentCount >= 5) {
+        throw new HttpsError('resource-exhausted', 'ایک گھنٹے میں OTP بھیجنے کی حد پوری ہوگئی۔ بعد میں کوشش کریں۔');
+      }
+      tx.set(ref, {
+        email,
+        otpHash: otpDigest(email, code, hashSecret),
+        expiresAt: Timestamp.fromMillis(now + 2 * 60 * 1000),
+        attempts: 0,
+        sentCount: sentCount + 1,
+        windowStartMs: withinHour ? windowStart : now,
+        lastSentAtMs: now,
+        createdAt: FieldValue.serverTimestamp()
+      });
+    });
+
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + RESEND_API_KEY.value(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: ROGO_OTP_FROM.value(),
+        to: [email],
+        subject: 'RoGo Call & Chat — آپ کا تصدیقی کوڈ',
+        text: 'آپ کا RoGo Call & Chat تصدیقی کوڈ ' + code + ' ہے۔ یہ کوڈ 2 منٹ میں ختم ہو جائے گا۔ اگر آپ نے یہ درخواست نہیں کی تو اس ای میل کو نظر انداز کریں۔',
+        html: '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#14243a"><h2 style="color:#0759c7">RoGo Call &amp; Chat</h2><p>آپ کا تصدیقی کوڈ:</p><div style="font-size:32px;letter-spacing:8px;font-weight:700;padding:16px;background:#edf5ff;border-radius:12px;text-align:center">' + code + '</div><p>یہ کوڈ 2 منٹ میں ختم ہو جائے گا۔ اسے کسی کے ساتھ شیئر نہ کریں۔</p></div>'
+      })
+    });
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      console.error('Resend email delivery failed:', response.status, detail.slice(0, 500));
+      throw new HttpsError('unavailable', 'ای میل سروس ابھی OTP نہیں بھیج سکی۔ کچھ دیر بعد دوبارہ کوشش کریں۔');
+    }
+    return { ok: true, expiresInSeconds: 120, resendAfterSeconds: 60 };
+  }
+);
+
+exports.verifyCallEmailOtp = onCall(
+  { region: REGION, secrets: [ROGO_OTP_HASH_SECRET] },
+  async (request) => {
+    const email = normalizeEmail(request.data && request.data.email);
+    const code = String(request.data && request.data.otp || '').trim();
+    if (!/^\d{6}$/.test(code)) throw new HttpsError('invalid-argument', '6 ہندسوں کا OTP درج کریں۔');
+
+    const ref = db.collection('callEmailOtpRequests').doc(emailKey(email));
+    const now = Date.now();
+    const expected = otpDigest(email, code, ROGO_OTP_HASH_SECRET.value());
+    const valid = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) throw new HttpsError('failed-precondition', 'OTP موجود نہیں یا ختم ہو چکا ہے۔ نیا OTP حاصل کریں۔');
+      const data = snap.data();
+      if (!data.expiresAt || data.expiresAt.toMillis() <= now) {
+        tx.delete(ref);
+        throw new HttpsError('deadline-exceeded', 'OTP کی مدت ختم ہوگئی۔ نیا کوڈ حاصل کریں۔');
+      }
+      if (Number(data.attempts || 0) >= 5) {
+        tx.delete(ref);
+        throw new HttpsError('resource-exhausted', 'غلط کوششوں کی حد پوری ہوگئی۔ نیا OTP حاصل کریں۔');
+      }
+      const stored = Buffer.from(String(data.otpHash || ''), 'hex');
+      const supplied = Buffer.from(expected, 'hex');
+      if (stored.length !== supplied.length || !timingSafeEqual(stored, supplied)) {
+        const attempts = Number(data.attempts || 0) + 1;
+        if (attempts >= 5) tx.delete(ref);
+        else tx.update(ref, { attempts });
+        return false;
+      }
+      tx.delete(ref);
+      return true;
+    });
+
+    if (!valid) throw new HttpsError('permission-denied', 'OTP درست نہیں۔ دوبارہ چیک کریں۔');
+
+    let user;
+    try {
+      user = await getAuth().getUserByEmail(email);
+      throw new HttpsError('already-exists', 'اس Gmail پر پہلے اکاؤنٹ موجود ہے۔ لاگ اِن کریں۔');
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      if (error.code !== 'auth/user-not-found') throw new HttpsError('internal', 'اکاؤنٹ تیار نہیں ہو سکا۔');
+    }
+
+    user = await getAuth().createUser({ email, emailVerified: true, disabled: false });
+    const customToken = await getAuth().createCustomToken(user.uid, { rogoCallEmailVerified: true });
+    return { ok: true, customToken };
+  }
+);
