@@ -78,7 +78,11 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 </section>
 <section class="card" id="emailSignup" hidden style="border:2px solid #0759c7">
   <h2>نیا اکاؤنٹ بنائیں</h2>
-  <p>اپنا Gmail درج کریں۔ مفت تصدیقی لنک آپ کے Inbox میں بھیجا جائے گا۔</p>
+  <section id="callGoogleSignup" style="border:1px solid #c9dafa;border-radius:14px;padding:14px;margin:14px 0;background:#fff;text-align:center">
+    <button type="button" id="callGoogleSignIn" style="width:100%;min-height:52px;background:#fff;color:#174ea6;border:1px solid #9bbce8">Google کے ساتھ جاری رکھیں</button>
+    <p id="callGoogleSignInStatus" role="status" aria-live="polite">Google اکاؤنٹ سے فوری اور محفوظ لاگ اِن کریں، یا نیچے Gmail تصدیقی لنک استعمال کریں۔</p>
+  </section>
+  <p>یا اپنا Gmail درج کریں۔ مفت تصدیقی لنک آپ کے Inbox میں بھیجا جائے گا۔</p>
   <label for="callEmail">Gmail ایڈریس</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
   <section id="callEmailLinkSignup" style="border:1px solid #c9dafa;border-radius:14px;padding:14px;margin:14px 0;background:#f5f9ff">
     <h3>مفت Gmail تصدیق</h3>
@@ -224,7 +228,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <button id="addBusinessLabel" type="button">لیبل بنائیں</button><div id="businessLabels"></div>
 <p>پروڈکٹ تصاویر اور گفتگو کے ساتھ کسٹمر لیبل منسلک کرنے کا اگلا مرحلہ باقی ہے۔</p></section><section class="card" aria-labelledby="callchatTutorialTitle"><h2 id="callchatTutorialTitle">RoGo Call & Chat کی ویڈیوز</h2><p>اس ایپ کے استعمال، رپورٹ کرنے اور مدد حاصل کرنے کی ویڈیوز یہاں نظر آئیں گی۔</p><div class="help-guide-grid tutorial-video-grid" data-tutorial-scope="callchat"><p>ویڈیوز لوڈ ہو رہی ہیں…</p></div></section></main><script src="./country-codes.js"></script>
 <script type="module">
-import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,reload}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,startAfter,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,GoogleAuthProvider,signInWithPopup,reload}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,startAfter,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),$=id=>document.getElementById(id);
 if(isSignInWithEmailLink(auth,window.location.href)){
  (async()=>{
@@ -249,7 +253,7 @@ if(isSignInWithEmailLink(auth,window.location.href)){
 }
 // Password visibility control for the email sign-in form.
 $('togglePasswordVisibility').addEventListener('click',()=>{const field=$('callEmailPassword'),button=$('togglePasswordVisibility'),visible=field.type==='password';field.type=visible?'text':'password';button.textContent=visible?'🙈 چھپائیں':'👁️ دکھائیں';button.setAttribute('aria-label',visible?'پاس ورڈ چھپائیں':'پاس ورڈ دکھائیں');button.setAttribute('aria-pressed',String(visible));});
-// Phone OTP is the only new-account method. Keep the legacy Gmail panel hidden.
+// Gmail passwordless link and Google OAuth are the active new-account methods. Phone OTP remains hidden on the free Spark setup.
 $('emailSignup').append($('callProfileStep'));
 $('emailSignup').hidden=true;
 $('phoneSignup').hidden=true;
@@ -483,6 +487,34 @@ function emailCredentials(){
 }
 let callOtpEmailPending='';
 const emailLinkSettings=()=>({url:location.origin+'/callchat.html',handleCodeInApp:true});
+const rogoGoogleProvider=new GoogleAuthProvider();
+rogoGoogleProvider.setCustomParameters({prompt:'select_account'});
+$('callGoogleSignIn').addEventListener('click',async()=>{
+ const button=$('callGoogleSignIn'),status=$('callGoogleSignInStatus');
+ button.disabled=true;
+ status.textContent='Google سے رابطہ ہو رہا ہے…';
+ try{
+  const result=await signInWithPopup(auth,rogoGoogleProvider);
+  await reload(result.user);
+  if(!result.user.emailVerified||!result.user.email||!result.user.email.toLowerCase().endsWith('@gmail.com')){
+   await signOut(auth);
+   throw new Error('RoGo Call & Chat کے لیے تصدیق شدہ Gmail والا Google اکاؤنٹ استعمال کریں۔');
+  }
+  await refreshCallProfile(result.user);
+  status.textContent='Google لاگ اِن کامیاب ہوگیا۔ '+(callProfileReady?'آپ کی پروفائل تیار ہے۔':'اب اپنا نام درج کرکے پروفائل مکمل کریں۔');
+ }catch(error){
+  console.error('RoGo Google sign-in failed:',error);
+  const code=error?.code||'';
+  const messages={
+   'auth/popup-blocked':'براؤزر نے Google لاگ اِن ونڈو روکی ہے؛ Pop-ups کی اجازت دیں۔',
+   'auth/popup-closed-by-user':'Google لاگ اِن منسوخ ہوگیا؛ دوبارہ کوشش کریں۔',
+   'auth/unauthorized-domain':'اس ویب سائٹ کا ڈومین Firebase Authentication کے Authorized domains میں شامل کریں۔',
+   'auth/operation-not-allowed':'Firebase Authentication میں Google provider فعال کریں۔',
+   'auth/account-exists-with-different-credential':'اس Gmail پر پہلے کسی دوسرے طریقے سے اکاؤنٹ بنا ہوا ہے؛ پہلے والا طریقہ استعمال کریں۔'
+  };
+  status.textContent=error?.message||messages[code]||'Google لاگ اِن مکمل نہیں ہو سکا۔ انٹرنیٹ اور Firebase کی Google provider سیٹنگ چیک کریں۔';
+ }finally{button.disabled=false}
+});
 $('callSendEmailLink').addEventListener('click',async()=>{
  const email=$('callEmail').value.trim().toLowerCase(),button=$('callSendEmailLink');
  if(!/^[^\s@]+@gmail\.com$/i.test(email)){ $('callEmailLinkStatus').textContent='درست Gmail ایڈریس درج کریں۔'; $('callEmail').focus(); return; }
