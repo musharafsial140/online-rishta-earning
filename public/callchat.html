@@ -485,7 +485,7 @@ let callOtpEmailPending='';
 const emailLinkSettings=()=>({url:location.origin+'/callchat.html',handleCodeInApp:true});
 $('callSendEmailLink').addEventListener('click',async()=>{
  const email=$('callEmail').value.trim().toLowerCase(),button=$('callSendEmailLink');
- if(!/^[^\\s@]+@gmail\\.com$/i.test(email)){ $('callEmailLinkStatus').textContent='درست Gmail ایڈریس درج کریں۔'; $('callEmail').focus(); return; }
+ if(!/^[^\s@]+@gmail\.com$/i.test(email)){ $('callEmailLinkStatus').textContent='درست Gmail ایڈریس درج کریں۔'; $('callEmail').focus(); return; }
  button.disabled=true;
  $('callEmailLinkStatus').textContent='Gmail تصدیقی لنک بھیجا جا رہا ہے…';
  try{
