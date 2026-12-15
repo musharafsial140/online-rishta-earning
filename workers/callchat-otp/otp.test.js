@@ -73,12 +73,12 @@ test("returns a safe configuration error when backend bindings are missing", asy
     headers: { Origin: ORIGIN, "content-type": "application/json" },
     body: JSON.stringify({ phone: "03416994240" })
   }), { APP_ORIGIN: ORIGIN });
-  assert.equal(response.status, 404);
-  assert.equal((await response.json()).error, "not_found");
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, "server_not_configured");
 });
 
 test("does not reveal internal errors for an unknown OTP endpoint", async () => {
   const response = await request("/otp/unknown", { body: JSON.stringify({ phone: "03416994240" }) });
-  assert.equal(response.status, 503);
-  assert.equal((await response.json()).error, "server_not_configured");
+  assert.equal(response.status, 404);
+  assert.equal((await response.json()).error, "not_found");
 });
