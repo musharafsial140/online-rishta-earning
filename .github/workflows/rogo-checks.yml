@@ -163,6 +163,9 @@ jobs:
       - name: Audit RoGo Earning public payout safety
         run: python3 tests/earning-payout-safety.test.py
 
+      - name: Audit Earning invite and team dashboard
+        run: python3 tests/earning-invite-team.test.py
+
       - name: Audit RoGo deposit safety lock
         run: python3 tests/deposit-safety.test.py
 
