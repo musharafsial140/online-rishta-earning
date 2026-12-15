@@ -452,7 +452,7 @@ $('callEmailLoginPanel').hidden=true;
 $('callEmailLogin').addEventListener('click',async()=>{
  let credentials;
  try{credentials=emailCredentials()}catch(e){emailStatus(e.message);return}
- const button=$('callEmailLogin');button.disabled=true;$('callEmailCreate').disabled=true;
+ const button=$('callEmailLogin');button.disabled=true;
  try{
   const result=await signInWithEmailAndPassword(auth,credentials.email,credentials.password);
   await reload(result.user);
@@ -465,7 +465,7 @@ $('callEmailLogin').addEventListener('click',async()=>{
    await refreshCallProfile(auth.currentUser);
   }
  }catch(e){console.error('RoGo email login failed:',e);emailStatus(emailErrorMessage(e))}
- finally{button.disabled=false;$('callEmailCreate').disabled=false}
+ finally{button.disabled=false;}
 });
 $('callEmailVerified').addEventListener('click',async()=>{
  const button=$('callEmailVerified');button.disabled=true;
