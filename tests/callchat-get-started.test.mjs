@@ -17,6 +17,10 @@ assert.match(html, /reload\(auth\.currentUser\)/, 'verification button refreshes
 assert.match(html, /email-already-in-use/, 'existing accounts get a useful error');
 assert.match(html, /operation-not-allowed/, 'disabled Firebase Email/Password provider is explained');
 assert.match(html, /phoneE164:phone/, 'mobile number is stored as unverified contact data after email verification');
-assert.doesNotMatch(html, /signInWithPhoneNumber\(auth,/, 'phone OTP flow is not used for signup');
+assert.match(html, /id="phoneSignup" hidden/, 'phone-number signup screen is hidden from the registration flow');
+assert.doesNotMatch(html, /id="toggleAuthMethod"/, 'no switch to phone-number signup is shown');
+assert.match(html, /id="callContactPhone"/, 'contact number is requested only in the post-verification profile form');
+assert.match(html, /id="togglePasswordVisibility"/, 'password visibility eye control exists');
+assert.match(html, /id="installStandaloneApp"/, 'standalone app install action exists on the welcome screen');
 
 console.log('Call & Chat Gmail signup and verification tests passed.');
