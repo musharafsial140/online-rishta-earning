@@ -7,7 +7,7 @@ worker = Path("public/sw.js").read_text(encoding="utf-8")
 workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 
 checks = {
-    "Gmail is the active account registration method": "createUserWithEmailAndPassword(auth,credentials.email,credentials.password)" in chat and "sendEmailVerification(result.user" in chat,
+    "Gmail OTP is the active new-account registration method": "httpsCallable(functions,'sendCallEmailOtp')" in chat and "httpsCallable(functions,'verifyCallEmailOtp')" in chat and "signInWithCustomToken(auth,result.data.customToken)" in chat,
     "Call profile is saved only after Gmail email verification": "if(!user||!user.emailVerified)" in chat and "Gmail کے تصدیقی لنک پر کلک کریں۔" in chat and "phoneE164:phone" in chat and "SMS تصدیق نہیں ہوئی" in chat,
     "old phone OTP signup is not offered in the active flow": 'id="phoneSignup" hidden' in chat and "phoneForm.hidden = true" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8"),
     "profile contact number keeps the leading-zero example": 'placeholder="03416994240"' in chat and "SMS تصدیق نہیں ہوگی" in chat,
@@ -113,7 +113,7 @@ checks = {
     "call UI is hidden for group conversations": "$('rogoCallControls').hidden=true" in chat and "$('rogoCallControls').hidden=false" in chat,
     "close chat control exists": 'id="closeChatRoom"' in chat,
     "close chat stops live listener and clears active room": "if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct'" in chat,
-    "service worker cache version refreshed": "rogo-shell-v88" in worker,
+    "service worker cache version refreshed": "rogo-shell-v89" in worker,
     "Call & Chat page accurately describes experimental foreground calling and offline Mesh limits": "Experimental one-to-one audio and video calling is available" in chat and "TURN relay and background call notifications are not yet configured" in chat and "Offline Mesh is not available yet" in chat and "آڈیو/ویڈیو کال اور آف لائن میش نیٹ ورک ابھی فعال نہیں" not in chat,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
     "channels are created only after Gmail verification and profile": "if(!me||!callProfileReady)" in chat and "Gmail کی تصدیق اور پروفائل مکمل کریں" in chat,
