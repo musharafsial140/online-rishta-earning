@@ -20,10 +20,20 @@
     if (!main || !welcome || !start || !choices || !email || !phone) return;
     lockOtherSections();
     hide(choices); hide(email); hide(phone);
-    start.addEventListener('click', () => {
+
+    // Delegate in the capture phase so taps on nested button content are
+    // handled reliably on mobile browsers before other page click handlers.
+    document.addEventListener('click', (event) => {
+      const trigger = event.target?.closest?.('#callGetStartedButton');
+      if (!trigger) return;
+      event.preventDefault();
       hide(welcome); show(choices); hide(email); hide(phone);
+      const status = document.getElementById('callGetStartedStatus');
+      if (status) status.textContent = 'اکاؤنٹ بنانے کا طریقہ منتخب کریں۔';
+      trigger.setAttribute('aria-expanded', 'true');
       choices.scrollIntoView({behavior:'smooth',block:'start'});
-    });
+    }, true);
+
     document.getElementById('chooseGmailSignup')?.addEventListener('click', () => {
       hide(choices); show(email); hide(phone);
       email.scrollIntoView({behavior:'smooth',block:'start'});
