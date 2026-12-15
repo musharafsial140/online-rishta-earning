@@ -94,7 +94,20 @@ export default {
       const id = crypto.randomUUID();
       await env.DB.prepare("DELETE FROM otp_codes WHERE expires_at < ?").bind(now).run();
       await env.DB.prepare("DELETE FROM otp_request_log WHERE created_at < ?").bind(now - 86400000).run();
-      await env.DB.prepare("INSERT INTO otp_request_log (id, phone_hash, ip_hash, created_at) VALUES (?, ?, ?, ?)").bind(id, phoneHash, ipHash, now).run();
+      // Re-check cooldown and quotas inside the INSERT so simultaneous requests cannot
+      // all pass the earlier advisory SELECT checks.
+      const logged = await env.DB.prepare(`
+        INSERT INTO otp_request_log (id, phone_hash, ip_hash, created_at)
+        SELECT ?, ?, ?, ?
+        WHERE NOT EXISTS (
+          SELECT 1 FROM otp_request_log WHERE phone_hash = ? AND created_at > ?
+        )
+        AND (SELECT COUNT(*) FROM otp_request_log WHERE phone_hash = ? AND created_at > ?) < 5
+        AND (SELECT COUNT(*) FROM otp_request_log WHERE ip_hash = ? AND created_at > ?) < 20
+      `).bind(id, phoneHash, ipHash, now, phoneHash, now - 30000, phoneHash, now - 86400000, ipHash, now - 3600000).run();
+      if (!logged.meta || logged.meta.changes !== 1) {
+        return json({ error: "rate_limited" }, 429, origin);
+      }
       await env.DB.prepare("DELETE FROM otp_codes WHERE phone_hash = ?").bind(phoneHash).run();
       await env.DB.prepare("INSERT INTO otp_codes (id, phone_hash, ip_hash, code_hash, created_at, expires_at, attempts, used) VALUES (?, ?, ?, ?, ?, ?, 0, 0)")
         .bind(id, phoneHash, ipHash, codeHash, now, now + 120000).run();
