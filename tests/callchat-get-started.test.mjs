@@ -5,21 +5,19 @@ const html = readFileSync('public/callchat.html', 'utf8');
 const onboarding = readFileSync('public/callchat-onboarding.js', 'utf8');
 const firebase = JSON.parse(readFileSync('firebase.json', 'utf8'));
 
-// Get Started must be delegated at document level in capture phase so mobile
-// taps and clicks on nested button content are not swallowed by page handlers.
 assert.match(onboarding, /document\.addEventListener\('click'/, 'Get Started uses delegated click handling');
 assert.match(onboarding, /closest\('#callGetStartedButton'\)/, 'Get Started button is found through event delegation');
 assert.match(onboarding, /\}, true\)/, 'Get Started listener runs in capture phase');
-assert.match(onboarding, /hide\(welcome\); show\(choices\); hide\(email\); hide\(phone\)/, 'Get Started opens the account-method choices');
-assert.match(onboarding, /chooseGmailSignup[\s\S]*?show\(email\)[\s\S]*?hide\(phone\)/, 'Gmail choice opens only Gmail signup');
-assert.match(onboarding, /choosePhoneSignup[\s\S]*?show\(phone\)/, 'phone choice opens phone signup');
+assert.match(onboarding, /emailForm\.hidden = false/, 'Get Started opens Gmail signup directly');
+assert.match(onboarding, /phoneForm\.hidden = true/, 'phone OTP signup remains hidden');
+assert.match(onboarding, /hide\(choices\)/, 'extra account-method chooser is skipped');
 assert.match(onboarding, /window\.__rogoCallStarted = true/, 'Get Started state is exposed to profile readiness flow');
 assert.match(html, /id="callGetStartedButton"/, 'welcome screen has a Get Started control');
-assert.match(html, /id="chooseGmailSignup"/, 'Gmail signup choice exists');
-assert.match(html, /id="choosePhoneSignup"/, 'phone signup choice exists');
+assert.match(html, /id="emailSignup" hidden/, 'Gmail signup starts hidden until Get Started');
+assert.match(html, /id="phoneSignup" hidden/, 'legacy phone OTP signup is not exposed');
 assert.match(html, /id="callSendEmailLink"/, 'free email-link send control exists');
 assert.match(html, /id="callEmailLinkStatus"/, 'email-link status is visible');
-assert.doesNotMatch(html, /id="callSendEmailOtp"|id="callVerifyEmailOtp"|id="callEmailOtp"/, 'new Gmail signup has no OTP controls');
+assert.doesNotMatch(html, /id="callSendEmailOtp"|id="callVerifyEmailOtp"|id="callEmailOtp"/, 'new signup has no OTP controls');
 assert.match(html, /sendSignInLinkToEmail\(auth,email,emailLinkSettings\(\)\)/, 'Firebase sends passwordless sign-in link');
 assert.match(html, /handleCodeInApp:true/, 'email link completes in the app');
 assert.match(html, /isSignInWithEmailLink\(auth,window\.location\.href\)/, 'email-link callback is detected');
