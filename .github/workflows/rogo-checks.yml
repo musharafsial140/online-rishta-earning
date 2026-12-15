@@ -24,6 +24,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Syntax-check Firebase OTP backend
+        run: node --check functions/index.js
+
       - name: Validate Firebase config, indexes, and deploy script
         run: |
           node --input-type=module <<'NODE'
