@@ -11,7 +11,7 @@ checks = {
     "Call & Chat begins with Get Started": 'id="callGetStartedButton"' in page and 'id="callGetStarted"' in page,
     "Phone signup is the only new-account method": 'id="phoneSignup" hidden' in page and 'id="emailSignup" hidden' in page,
     "Get Started opens phone signup and hides Gmail": "emailForm.hidden = true" in onboarding and "phoneForm.hidden = false" in onboarding,
-    "phone selector shows only one flag and keeps number field full width": "option.textContent=flag;" in page and "option.textContent=flag+' '+item.dialCode;" not in page and "grid-template-columns:58px minmax(0,1fr)" in page and "height:56px" in page,
+    "phone selector shows only one flag and keeps number field full width": "option.textContent=flag;" in page and "option.textContent=flag+' '+item.dialCode;" not in page and "option.setAttribute('aria-label',item.name);" in page and "option.title=item.name+' '+item.dialCode;" not in page and 'autocomplete="off"' in page and "grid-template-columns:58px minmax(0,1fr)" in page and "height:56px" in page,
     "new signup exposes one phone field and OTP digits": 'id="phoneNumber"' in page and 'id="phoneOtpBoxes"' in page and 'id="callContactPhone"' not in page,
     "OTP boxes strip non-digits correctly for typing and paste": r"replace(/\D/g" in page,
     "frontend sends Firebase SMS with phone auth": "signInWithPhoneNumber(auth,fullPhone,phoneVerifier)" in page and "new RecaptchaVerifier(auth,'recaptcha-container'" in page,
@@ -23,7 +23,7 @@ checks = {
     "profile access is based on verified phone auth": "user.phoneNumber" in page and "$('callProfileStep').hidden=profile.exists()" in page,
     "KYC remains locked": 'id="rogoKycPanel"' in page and 'disabled aria-disabled="true"' in page,
     "compact brand credit footer appears": 'class="rogo-brand-footer"' in page and "Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat" in page,
-    "service worker cache version is refreshed": "rogo-shell-v96" in worker,
+    "service worker cache version is refreshed": "rogo-shell-v97" in worker,
     "verified phone is saved without duplicate contact field": "phoneE164:phone" in page and "callContactPhone" not in page,
     "Firestore OTP collection remains protected by default deny rules": "match /{document=**}{allow read,write:if false;}" in rules,
 }
