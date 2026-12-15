@@ -21,6 +21,10 @@ assert.match(html, /id="phoneSignup" hidden/, 'phone-number signup screen is hid
 assert.doesNotMatch(html, /id="toggleAuthMethod"/, 'no switch to phone-number signup is shown');
 assert.match(html, /id="callContactPhone"/, 'contact number is requested only in the post-verification profile form');
 assert.match(html, /id="togglePasswordVisibility"/, 'password visibility eye control exists');
-assert.match(html, /id="installStandaloneApp"/, 'standalone app install action exists on the welcome screen');
+assert.match(html, /id="installStandaloneApp"/, 'standalone app install action exists');
+assert.ok(html.indexOf('id="installStandaloneApp"') < html.indexOf('id="callEmailCreate"'), 'install action is placed beside the account registration controls');
+assert.match(html, /rogo-install-action/, 'install action stays visible with the email signup form');
+assert.doesNotMatch(html, /اسی بٹن سے موبائل نمبر پر تبدیل کریں|موبائل SIM سے اکاؤنٹ بنائیں/, 'phone SIM registration option is removed from the user-facing page');
+assert.match(html, /button\.textContent=visible\?'🙈 چھپائیں':'👁️ دکھائیں'/, 'password eye toggles visible and hidden states');
 
 console.log('Call & Chat Gmail signup and verification tests passed.');
