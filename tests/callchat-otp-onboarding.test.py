@@ -18,7 +18,7 @@ checks = {
     "Phone OTP signup is hidden from Get Started": "phoneForm.hidden = true" in onboarding,
     "KYC remains locked": 'id="rogoKycPanel"' in page and 'disabled aria-disabled="true"' in page,
     "compact brand credit footer appears": 'class="rogo-brand-footer"' in page and "Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat" in page,
-    "service worker cache version is refreshed": "rogo-shell-v100" in worker,
+    "service worker cache version is refreshed": "rogo-shell-v101" in worker,
     "Google sign-in button is available": 'id="callGoogleSignIn"' in page,
     "Google Firebase OAuth provider is imported": "GoogleAuthProvider,signInWithPopup" in page,
     "Google sign-in uses Firebase popup": "signInWithPopup(auth,rogoGoogleProvider)" in page,
