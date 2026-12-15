@@ -94,3 +94,11 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - Call history is kept in browser local storage on that device only; it is not synchronized to other devices and may be lost if browser data is cleared.
 - The service-worker shell cache was bumped to v92 so installed clients can fetch the updated Call & Chat page.
 - This does not change the known STUN-only fallback, foreground-only incoming-call behavior, TURN credential requirement, or physical-device release gates.
+
+
+## Local call history data validation increment — 15 December 2026
+
+- Local call-history records are now normalized when read: oversized IDs and display names are bounded, unknown statuses are converted to a safe failure state, invalid timestamps are replaced, and durations are clamped to a maximum of 24 hours.
+- Rendering continues to use text nodes rather than interpreting stored peer names as HTML.
+- Added regression assertions for malformed local records and advanced the app-shell cache to v93.
+- This is a local-device data-integrity improvement only; it does not add cloud synchronization or change calling-network release gates.
