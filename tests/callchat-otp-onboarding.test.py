@@ -12,6 +12,7 @@ checks = {
     "Phone signup is the only new-account method": 'id="phoneSignup" hidden' in page and 'id="emailSignup" hidden' in page,
     "Get Started opens phone signup and hides Gmail": "emailForm.hidden = true" in onboarding and "phoneForm.hidden = false" in onboarding,
     "new signup exposes one phone field and OTP digits": 'id="phoneNumber"' in page and 'id="phoneOtpBoxes"' in page and 'id="callContactPhone"' not in page,
+    "OTP boxes strip non-digits correctly for typing and paste": r"replace(/\D/g" in page,
     "frontend sends Firebase SMS with phone auth": "signInWithPhoneNumber(auth,fullPhone,phoneVerifier)" in page and "new RecaptchaVerifier(auth,'recaptcha-container'" in page,
     "profile requires verified Firebase phone number": "typeof user.phoneNumber!=='string'" in page and "const phone=user.phoneNumber" in page,
     "verified phone is not entered twice": 'id="callContactPhone"' not in page and 'id="verifiedCallPhone"' in page,
