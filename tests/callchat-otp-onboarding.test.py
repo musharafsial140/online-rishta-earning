@@ -35,7 +35,7 @@ checks = {
 }
 
 country_source = Path("public/country-codes.js").read_text(encoding="utf-8")
-match = re.search(r"window\\.ROGO_COUNTRY_CODES\\s*=\\s*(\\[.*\\]);?", country_source)
+match = re.search(r"window\.ROGO_COUNTRY_CODES\s*=\s*(\[.*\]);?", country_source)
 if not match:
     raise SystemExit("Country-code dataset is missing or malformed")
 countries = json.loads(match.group(1))
