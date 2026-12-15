@@ -586,7 +586,35 @@ function resetPhoneCaptcha(){if(phoneVerifier){phoneVerifier.clear();phoneVerifi
 function getFullPhone(){const code=$('phoneCountryCode').value.trim(),number=$('phoneNumber').value.replace(/[^0-9]/g,'').replace(/^0+/, '');if(!/^\+[1-9][0-9]{0,6}$/.test(code)||number.length<6||code.length-1+number.length>15)throw new Error('ملک کا درست کوڈ اور 15 ہندسوں تک کا موبائل نمبر درج کریں۔');return code+number}
 $('sendPhoneCode').onclick=async()=>{try{const fullPhone=getFullPhone();pendingPhoneE164=fullPhone;$('phoneOtpTarget').textContent=fullPhone;$('phoneOtp').value='';otpDigits.forEach(x=>x.value='');$('verifyPhoneCode').disabled=true;$('sendPhoneCode').disabled=true;signupStatus('موبائل نمبر کی تصدیق کی تیاری ہو رہی ہے…');resetPhoneCaptcha();phoneVerifier=new RecaptchaVerifier(auth,'recaptcha-container',{size:'normal'});await phoneVerifier.render();phoneWasLinked=!!(auth.currentUser&&!auth.currentUser.phoneNumber);phoneConfirmation=phoneWasLinked?await linkWithPhoneNumber(auth.currentUser,fullPhone,phoneVerifier):await signInWithPhoneNumber(auth,fullPhone,phoneVerifier);$('verifyPhoneCode').disabled=false;$('phoneOtpStep').appendChild($('recaptcha-container'));$('phoneStep').hidden=true;$('phoneOtpStep').hidden=false;otpDigits[0]?.focus();signupStatus('تصدیقی پیغام بھیج دیا گیا ہے؛ اگلے مرحلے میں 6 ہندسوں کا کوڈ درج کریں۔');startPhoneResendCooldown();startPhoneOtpExpiry()}catch(e){console.error('RoGo phone verification send failed:',e);signupStatus(e.message||'تصدیقی پیغام نہیں بھیجا جا سکا؛ نمبر اور انٹرنیٹ چیک کریں۔');resetPhoneCaptcha()}finally{if(Date.now()>=phoneResendUntil)$('sendPhoneCode').disabled=false}};
 $('verifyPhoneCode').onclick=async()=>{const otp=$('phoneOtp').value.trim();if(!phoneConfirmation||!/^\d{6}$/.test(otp)){signupStatus('پیغام میں موصول ہونے والا 6 ہندسوں کا یک وقتی کوڈ درج کریں۔');return}$('verifyPhoneCode').disabled=true;try{if(getFullPhone()!==pendingPhoneE164)throw new Error('SMS بھیجنے کے بعد نمبر تبدیل ہوا ہے؛ نئے نمبر کے لیے دوبارہ تصدیقی پیغام بھیجیں۔');await phoneConfirmation.confirm(otp);phoneConfirmation=null;clearPhoneOtpExpiry();otpDigits.forEach(x=>x.value="");resetPhoneCaptcha();$('phoneCountryCode').disabled=true;$('phoneCountrySelect').disabled=true;$('phoneNumber').disabled=true;$('sendPhoneCode').disabled=true;$('phoneOtpStep').hidden=true;signupStatus('موبائل نمبر کی کامیابی سے تصدیق ہوگئی۔ پروفائل مکمل کریں۔')}catch(e){console.error('RoGo phone OTP verification failed:',e);signupStatus(e.message||'یک وقتی کوڈ درست نہیں یا اس کی مدت ختم ہوگئی ہے؛ دوبارہ کوشش کریں۔')}finally{$('verifyPhoneCode').disabled=false}};
-$('saveCallProfile').onclick=async()=>{const user=auth.currentUser,name=$('callDisplayName').value.trim(),about=$('callAbout').value.trim(),raw=$('callContactPhone').value.trim();if(!user||!user.emailVerified){signupStatus('پہلے Gmail کے تصدیقی لنک پر کلک کریں۔');return}if(name.length<2||name.length>60){signupStatus('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔');return}const digits=raw.replace(/[\\s()-]/g,'');let phone='';if(/^\\+[1-9][0-9]{7,14}$/.test(digits))phone=digits;else if(/^0[0-9]{9,14}$/.test(digits))phone='+92'+digits.slice(1);else if(/^[1-9][0-9]{7,14}$/.test(digits))phone='+92'+digits;else{signupStatus('درست نمبر لکھیں، مثال: 03416994240');return}$('saveCallProfile').disabled=true;try{await setDoc(doc(db,'userPrivate',user.uid),{phoneE164:phone,phoneCountryCode:phone.startsWith('+92')?'+92':'+92',updatedAt:serverTimestamp()},{merge:true});await setDoc(doc(db,'callProfiles',user.uid),{uid:user.uid,name,about,photoUrl:'',status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});signupStatus('Gmail اور موبائل نمبر کے ساتھ رجسٹریشن مکمل ہوگئی۔ نمبر کی SMS تصدیق نہیں ہوئی۔');await refreshCallProfile(user)}catch(e){console.error('RoGo call profile save failed:',e);signupStatus('پروفائل محفوظ نہیں ہوئی: '+(e.code||'دوبارہ کوشش کریں۔'))}finally{$('saveCallProfile').disabled=false}};
+$('saveCallProfile').onclick=async()=>{
+ const user=auth.currentUser,name=$('callDisplayName').value.trim(),about=$('callAbout').value.trim(),raw=$('callContactPhone').value.trim();
+ if(!user||!user.emailVerified){signupStatus('پہلے Gmail کے تصدیقی لنک پر کلک کریں۔');return}
+ if(name.length<2||name.length>60){signupStatus('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔');return}
+ const compact=raw.replace(/[\\s()-]/g,'');
+ let phone='',countryCode='';
+ if(/^\\+[1-9][0-9]{7,14}$/.test(compact)){
+  phone=compact;
+  const match=compact.match(/^\\+([1-9][0-9]{0,2})/);
+  countryCode=match?'+'+match[1]:'';
+ }else if(/^0[0-9]{9,14}$/.test(compact)){
+  phone='+92'+compact.slice(1);countryCode='+92';
+ }else{
+  signupStatus('پاکستانی نمبر 03416994240 یا بین الاقوامی نمبر +923001234567 کی صورت میں درج کریں۔');return;
+ }
+ if(phone.length<9||phone.length>16||!/^\\+[1-9][0-9]{6,14}$/.test(phone)){
+  signupStatus('موبائل نمبر کا ملک کوڈ یا ہندسے درست نہیں۔');return;
+ }
+ $('saveCallProfile').disabled=true;
+ try{
+  await setDoc(doc(db,'userPrivate',user.uid),{phoneE164:phone,phoneCountryCode:countryCode,updatedAt:serverTimestamp()},{merge:true});
+  await setDoc(doc(db,'callProfiles',user.uid),{uid:user.uid,name,about,photoUrl:'',status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+  signupStatus('Gmail اور موبائل نمبر کے ساتھ رجسٹریشن مکمل ہوگئی۔ موبائل نمبر نجی ہے اور SMS سے تصدیق شدہ نہیں۔');
+  await refreshCallProfile(user);
+ }catch(e){
+  console.error('RoGo call profile save failed:',e);
+  signupStatus('پروفائل محفوظ نہیں ہوئی: '+(e.code||'دوبارہ کوشش کریں۔'));
+ }finally{$('saveCallProfile').disabled=false}
+};
 
 async function refreshCallProfile(user){if(!user){callProfileReady=false;$('callAuthChoices').hidden=true;$('emailSignup').hidden=false;$('phoneSignup').hidden=true;$('callProfileStep').hidden=true;$('callEmailVerified').hidden=true;$('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return}if(!user.emailVerified){callProfileReady=false;$('callAuthChoices').hidden=true;$('emailSignup').hidden=false;$('phoneSignup').hidden=true;$('callProfileStep').hidden=true;$('callEmailVerified').hidden=false;$('callEmailStatus').textContent='Gmail کے Inbox میں تصدیقی لنک کھولیں، پھر تصدیق مکمل کریں۔';$('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return}const profile=await getDoc(doc(db,'callProfiles',user.uid));$('emailSignup').hidden=false;$('phoneSignup').hidden=true;$('callEmailVerified').hidden=true;$('callProfileStep').hidden=profile.exists();if(profile.exists()){callProfileReady=true;window.__rogoCallProfileReady=true;window.dispatchEvent(new Event('rogo-call-profile-ready'));$('emailSignup').hidden=true;$('myUid').value=user.uid;$('copyMyUid').disabled=false;$('send').disabled=true;show('آپ کی RoGo Call & Chat پروفائل تیار ہے۔ دوست کا شناختی نمبر درج کریں۔')}else{callProfileReady=false;$('callDisplayName').value=user.displayName||'';signupStatus('Gmail کی تصدیق ہوگئی؛ اب نام اور موبائل نمبر درج کریں۔')}}
 onAuthStateChanged(auth,async u=>{if(unsub){unsub();unsub=null}if(callRoomUnsub){callRoomUnsub();callRoomUnsub=null}if(activeCallId)finishRogoCall('ended').catch(()=>{});stopRogoCallResources();activeCallId=null;callRole=null;me=u;peer=null;room=null;roomType='direct';$('room').hidden=true;$('messages').replaceChildren();$('body').value='';$('peer').value='';await refreshCallProfile(u).catch(e=>{console.error('RoGo call profile load failed:',e);signupStatus('پروفائل لوڈ نہیں ہو سکی؛ دوبارہ کوشش کریں۔')});await loadRogoChannels().catch(()=>{});await loadGroupChats().catch(()=>{});await loadBusinessHub().catch(e=>console.error('Business hub init failed',e))});
@@ -878,5 +906,5 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
 })();
 </script>
-<script src="callchat-onboarding.js?v=3" defer></script>
+<script src="callchat-onboarding.js?v=4" defer></script>
 </body></html>
