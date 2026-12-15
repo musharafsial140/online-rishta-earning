@@ -597,7 +597,7 @@ $('saveCallProfile').onclick=async()=>{
   const matchingCodes=countryRows.flatMap(country=>Array.isArray(country?.codes)?country.codes:[]).filter(code=>typeof code==='string'&&compact.startsWith(code)).sort((a,b)=>b.length-a.length);
   countryCode=matchingCodes[0]||'';
  }else if(/^0[0-9]{9,14}$/.test(compact)){
-  phone='+92'+compact.slice(1);countryCode='+92';
+  phone='+92'+digits.slice(1);countryCode='+92';
  }else{
   signupStatus('پاکستانی نمبر 03416994240 یا بین الاقوامی نمبر +923001234567 کی صورت میں درج کریں۔');return;
  }
@@ -608,7 +608,7 @@ $('saveCallProfile').onclick=async()=>{
  try{
   await setDoc(doc(db,'userPrivate',user.uid),{phoneE164:phone,phoneCountryCode:countryCode,updatedAt:serverTimestamp()},{merge:true});
   await setDoc(doc(db,'callProfiles',user.uid),{uid:user.uid,name,about,photoUrl:'',status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
-  signupStatus('Gmail اور موبائل نمبر کے ساتھ رجسٹریشن مکمل ہوگئی۔ موبائل نمبر نجی ہے اور SMS سے تصدیق شدہ نہیں۔');
+  signupStatus('Gmail اور موبائل نمبر کے ساتھ رجسٹریشن مکمل ہوگئی۔ موبائل نمبر نجی ہے اور SMS تصدیق نہیں ہوئی؛ نمبر غیر تصدیق شدہ ہے۔');
   await refreshCallProfile(user);
  }catch(e){
   console.error('RoGo call profile save failed:',e);
