@@ -7,7 +7,7 @@ worker = Path("public/sw.js").read_text(encoding="utf-8")
 workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 
 checks = {
-    "Gmail OTP is the active new-account registration method": "httpsCallable(functions,'sendCallEmailOtp')" in chat and "httpsCallable(functions,'verifyCallEmailOtp')" in chat and "signInWithCustomToken(auth,result.data.customToken)" in chat,
+    "Free Gmail link is the active new-account registration method": "sendSignInLinkToEmail(auth,email,emailLinkSettings())" in chat and "isSignInWithEmailLink(auth,window.location.href)" in chat and "signInWithEmailLink(auth,email.trim().toLowerCase(),window.location.href)" in chat,
     "Call profile is saved only after Gmail email verification": "if(!user||!user.emailVerified)" in chat and "Gmail کے تصدیقی لنک پر کلک کریں۔" in chat and "phoneE164:phone" in chat and "SMS تصدیق نہیں ہوئی" in chat,
     "old phone OTP signup is not offered in the active flow": 'id="phoneSignup" hidden' in chat and "phoneForm.hidden = true" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8"),
     "profile contact number keeps the leading-zero example": 'placeholder="03416994240"' in chat and "SMS تصدیق نہیں ہوگی" in chat,
