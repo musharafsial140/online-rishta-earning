@@ -1,9 +1,10 @@
 <!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0759c7"><title data-ur="RoGo Call & Chat" data-en="RoGo Call & Chat">RoGo Call & Chat</title><link rel="stylesheet" href="styles.css"><link rel="manifest" href="/manifest-callchat.webmanifest"><style>.chat-contact-card{border-radius:20px;background:#f7fbf8}.chat-contact-card h1{color:#075e54}.chatbox{height:48vh;overflow:auto;border:1px solid #ddd;border-radius:14px;padding:12px;background:#f8fafc}.bubble{padding:10px 14px;border-radius:14px;background:#e6eefc;margin:8px 0;max-width:85%;overflow-wrap:anywhere}.mine{background:#d8f5e2;margin-right:auto}.muted{color:#666}input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}
 .rogo-password-wrap{display:flex;align-items:stretch;gap:8px;direction:ltr;margin:6px 0 12px}.rogo-password-wrap input{flex:1;min-width:0;margin:0}.rogo-password-toggle{flex:0 0 54px;min-width:54px;padding:8px!important;font-size:20px;box-shadow:none!important}
 .rogo-password-wrap .rogo-password-toggle{background:#fff!important;color:#0759c7!important;border:2px solid #0759c7!important;min-height:48px;cursor:pointer}.rogo-install-action{display:inline-flex;flex-direction:column;gap:4px;min-width:150px}.rogo-install-button{background:#0759c7!important;color:#fff!important;border:2px solid #0759c7!important;font-weight:800}.rogo-install-action small{font-size:11px;line-height:1.4;max-width:220px}.rogo-callchat-page #phoneSignup[hidden],.rogo-callchat-page #callAuthChoices[hidden]{display:none!important}#phoneCountrySelect{direction:ltr;text-align:left}
-#phoneStep .rogo-phone-entry{display:flex;direction:ltr;align-items:stretch;gap:8px;width:100%;margin:8px 0 12px}
-#phoneStep .rogo-phone-entry select{flex:0 0 112px;width:112px;min-width:0;margin:0;padding:12px 7px;text-align:center;font-weight:700}
-#phoneStep .rogo-phone-entry input{flex:1 1 auto;min-width:0;width:0;margin:0;text-align:left;direction:ltr;font-size:17px;letter-spacing:.3px}
+#phoneStep .rogo-phone-entry{display:grid;grid-template-columns:58px minmax(0,1fr);direction:ltr;align-items:stretch;gap:8px;width:100%;margin:10px 0 14px}
+#phoneStep .rogo-phone-entry select{box-sizing:border-box;grid-column:1;width:58px;min-width:58px;max-width:58px;height:56px;margin:0;padding:8px 3px;text-align:center;text-align-last:center;font-size:25px;font-weight:700;appearance:auto}
+#phoneStep .rogo-phone-entry input{box-sizing:border-box;grid-column:2;display:block;flex:none;min-width:0;width:100%;height:56px;margin:0;padding:12px 14px;text-align:left;direction:ltr;font-size:19px;letter-spacing:.3px}
+#phoneStep .rogo-phone-entry select option{font-size:16px}
 #phoneStep .rogo-phone-entry label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #phoneStep #phoneCountrySelect option{direction:ltr}
 @media(max-width:360px){#phoneStep .rogo-phone-entry select{flex-basis:100px;width:100px;padding:10px 4px}}:root{color-scheme:light;--rogo-blue:#0759c7;--rogo-blue-dark:#073b83;--rogo-blue-soft:#eaf3ff;--rogo-blue-line:#b8d4fb;--rogo-ink:#14243a}
@@ -142,7 +143,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <a class="button" href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">تعارف ▶</a>
 <div id="phoneStep">
 <div class="rogo-phone-entry" aria-label="ملک کا کوڈ اور موبائل نمبر">
-<label for="phoneCountrySelect">ملک کا جھنڈا اور فون کوڈ</label><select id="phoneCountrySelect" autocomplete="country-name" aria-label="ملک کا جھنڈا اور فون کوڈ منتخب کریں"></select>
+<label for="phoneCountrySelect">ملک کا جھنڈا</label><select id="phoneCountrySelect" autocomplete="country-name" aria-label="ملک کا جھنڈا منتخب کریں"></select>
 <input id="phoneCountryCode" type="hidden" value="+92" maxlength="8" autocomplete="tel-country-code">
 <label for="phoneNumber" data-ur="موبائل نمبر" data-en="Mobile number">موبائل نمبر</label><input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="03416994240" aria-label="موبائل نمبر" maxlength="18">
 </div>
@@ -562,7 +563,7 @@ function renderPhoneCountries(){
     const option=document.createElement('option');
     option.value=item.value;
     const flag=String.fromCodePoint(...item.iso.toUpperCase().split('').map(char=>127397+char.charCodeAt(0)));
-    option.textContent=flag+' '+item.dialCode;
+    option.textContent=flag;
     option.setAttribute('aria-label',item.name+' '+item.dialCode);
     option.title=item.name+' '+item.dialCode;
     countrySelect.append(option);
