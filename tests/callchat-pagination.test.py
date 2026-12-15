@@ -8,7 +8,7 @@ workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 
 checks = {
     "phone OTP registration flow exists": "signInWithPhoneNumber" in chat and "RecaptchaVerifier" in chat and "confirm(otp)" in chat,
-    "Call profile is saved only after verified phone auth": "callProfiles" in chat and "user.phoneNumber" in chat,
+    "Call profile is saved only after Gmail email verification": "if(!user||!user.emailVerified)" in chat and "Gmail کے تصدیقی لنک پر کلک کریں۔" in chat and "phoneE164:phone" in chat and "SMS تصدیق نہیں ہوئی" in chat,
     "OTP is bound to the exact number that received the SMS": "pendingPhoneE164" in chat and "getFullPhone()!==pendingPhoneE164" in chat,
     "SMS resend has a 30-second cooldown and a working enabled resend control": "phoneResendUntil=Date.now()+30000" in chat and "resend.disabled=remaining>0" in chat and "sendButton.onclick()" in chat and "Date.now()<phoneResendUntil" in chat,
     "global country calling-code dataset is loaded": 'src="./country-codes.js"' in chat and "ROGO_COUNTRY_CODES" in chat,
@@ -113,7 +113,7 @@ checks = {
     "call UI is hidden for group conversations": "$('rogoCallControls').hidden=true" in chat and "$('rogoCallControls').hidden=false" in chat,
     "close chat control exists": 'id="closeChatRoom"' in chat,
     "close chat stops live listener and clears active room": "if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct'" in chat,
-    "service worker cache version refreshed": "rogo-shell-v86" in worker,
+    "service worker cache version refreshed": "rogo-shell-v87" in worker,
     "Call & Chat page accurately describes experimental foreground calling and offline Mesh limits": "Experimental one-to-one audio and video calling is available" in chat and "TURN relay and background call notifications are not yet configured" in chat and "Offline Mesh is not available yet" in chat and "آڈیو/ویڈیو کال اور آف لائن میش نیٹ ورک ابھی فعال نہیں" not in chat,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
     "channels are created only after the signed-in user completes phone verification and profile": "if(!me||!callProfileReady)" in chat and "فون نمبر کی تصدیق اور پروفائل مکمل کریں" in chat,
