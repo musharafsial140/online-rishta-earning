@@ -23,7 +23,7 @@ checks = {
     "profile access is based on verified phone auth": "user.phoneNumber" in page and "$('callProfileStep').hidden=profile.exists()" in page,
     "KYC remains locked": 'id="rogoKycPanel"' in page and 'disabled aria-disabled="true"' in page,
     "compact brand credit footer appears": 'class="rogo-brand-footer"' in page and "Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat" in page,
-    "service worker cache version is refreshed": "rogo-shell-v95" in worker,
+    "service worker cache version is refreshed": "rogo-shell-v96" in worker,
     "verified phone is saved without duplicate contact field": "phoneE164:phone" in page and "callContactPhone" not in page,
     "Firestore OTP collection remains protected by default deny rules": "match /{document=**}{allow read,write:if false;}" in rules,
 }
