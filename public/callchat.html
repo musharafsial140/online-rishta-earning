@@ -411,14 +411,40 @@ $('exportConversation').onclick=()=>{
  const blob=new Blob([conversationText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='rogo-chat-'+new Date().toISOString().slice(0,10)+'.txt';a.click();URL.revokeObjectURL(url);show('گفتگو کی موجودہ فہرست ٹیکسٹ فائل میں محفوظ کر دی گئی۔');
 };
+const messageSenderNameCache=new Map();
+async function getMessageSenderName(uid){
+ if(!uid)return 'نامعلوم صارف';
+ if(uid===me?.uid)return $('callDisplayName').value.trim()||'آپ';
+ if(messageSenderNameCache.has(uid))return messageSenderNameCache.get(uid);
+ const pending=(async()=>{
+  try{
+   let profile=await getDoc(doc(db,'callProfiles',uid));
+   if(profile.exists()&&profile.data().name)return String(profile.data().name);
+   profile=await getDoc(doc(db,'profiles',uid));
+   if(profile.exists()&&profile.data().name)return String(profile.data().name);
+  }catch(error){console.warn('Message sender name lookup failed:',error)}
+  return roomType==='group'?'گروپ رکن':'دوسرا صارف';
+ })();
+ messageSenderNameCache.set(uid,pending);
+ return pending;
+}
 async function draw(m){
- const mine=m.uid===me?.uid,n=document.createElement('div');n.className='bubble'+(mine?' mine':'');
- n.append(safeText('small',mine?'آپ':(roomType==='group'?'رکن: '+m.uid:'دوسرا صارف'),'muted'));
- $('messages').append(n);
- if(m.text){n.append(safeText('p',m.text));const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='پیغام کاپی کریں';copy.setAttribute('aria-label','پیغام کاپی کریں');copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);show('پیغام کاپی ہوگیا۔')}catch(e){console.error('Single message copy failed:',e);show('پیغام کاپی نہیں ہو سکا؛ کلپ بورڈ اجازت چیک کریں۔')}};n.append(copy)}
+ const mine=m.uid===me?.uid,n=document.createElement('article');
+ n.className='bubble'+(mine?' mine':'');
+ n.style.cssText='display:flex;flex-direction:column;gap:6px;white-space:normal';
+ const sender=safeText('strong',mine?'آپ':(roomType==='group'?'گروپ رکن':'دوسرا صارف'));
+ sender.className='muted';sender.style.fontSize='12px';
+ n.append(sender);$('messages').append(n);
+ if(!mine){const senderName=await getMessageSenderName(m.uid);sender.textContent=senderName+(roomType==='group'?' · گروپ':'');}
+ if(m.text){
+  const body=safeText('p',m.text);body.style.cssText='margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6';
+  n.append(body);
+  const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='پیغام کاپی کریں';copy.setAttribute('aria-label','پیغام کاپی کریں');
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);show('پیغام کاپی ہوگیا۔')}catch(e){console.error('Single message copy failed:',e);show('پیغام کاپی نہیں ہو سکا؛ براؤزر کی کلپ بورڈ اجازت چیک کریں۔')}};
+  n.append(copy);
+ }
  if(m.attachmentPath){
-  const label=safeText('p','درج شد: '+(m.attachmentName||'فائل'));
-  n.append(label);
+  n.append(safeText('p','منسلکہ: '+(m.attachmentName||'فائل')));
   try{
    const url=await getDownloadURL(storageRef(storage,m.attachmentPath));
    if((m.attachmentType||'').startsWith('image/')){const img=document.createElement('img');img.src=url;img.alt=m.attachmentName||'منسلک تصویر';img.loading='lazy';img.style.maxWidth='100%';img.style.maxHeight='320px';img.style.borderRadius='12px';n.append(img)}
