@@ -1,9 +1,12 @@
 name: RoGo Firebase Hosting Preview
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
+  push:
+    branches: [feature/global-rogo-rollout]
 
 permissions:
   contents: read
@@ -21,7 +24,7 @@ jobs:
       - name: Check out pull request
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -35,4 +38,4 @@ jobs:
           service_account: github-action-1484744117@online-rishta-earning.iam.gserviceaccount.com
           create_credentials_file: true
       - name: Deploy hosting only to an expiring preview channel
-        run: npx firebase-tools hosting:channel:deploy pr-${{ github.event.pull_request.number }} --project online-rishta-earning --expires 7d --non-interactive
+        run: npx firebase-tools hosting:channel:deploy pr-${{ github.event.pull_request.number || 42 }} --project online-rishta-earning --expires 7d --non-interactive
