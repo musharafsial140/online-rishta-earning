@@ -50,7 +50,7 @@ assert.doesNotMatch(html, /secretKey=/i, 'provider Secret Key must never be embe
 console.log('RoGo optional TURN relay fallback audit passed.');
 
 
-const historyStart = html.indexOf('function rogoCallHistoryKey');
+const historyStart = html.indexOf('const ROGO_CALL_HISTORY_LIMIT=50;');
 const historyEnd = html.indexOf('const rogoRtcConfig', historyStart);
 assert.ok(historyStart >= 0 && historyEnd > historyStart, 'private call history helpers are defined');
 const historyCode = html.slice(historyStart, historyEnd);
