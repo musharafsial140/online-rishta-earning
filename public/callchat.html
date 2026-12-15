@@ -397,6 +397,78 @@ async function draw(m){
 }
 let phoneConfirmation=null,phoneVerifier=null,phoneWasLinked=false,callProfileReady=false,pendingPhoneE164='';
 function signupStatus(message){$('phoneSignupStatus').textContent=message}
+function emailStatus(message){$('callEmailStatus').textContent=message}
+function emailErrorMessage(error){
+ const code=error?.code||'';
+ const messages={
+  'auth/invalid-email':'درست Gmail یا ای میل پتہ درج کریں۔',
+  'auth/missing-password':'پاس ورڈ درج کریں۔',
+  'auth/weak-password':'پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔',
+  'auth/email-already-in-use':'اس ای میل پر پہلے اکاؤنٹ موجود ہے؛ لاگ اِن کریں۔',
+  'auth/invalid-credential':'ای میل یا پاس ورڈ درست نہیں۔',
+  'auth/user-not-found':'اس ای میل کا اکاؤنٹ موجود نہیں؛ پہلے نیا اکاؤنٹ بنائیں۔',
+  'auth/wrong-password':'پاس ورڈ درست نہیں۔',
+  'auth/too-many-requests':'بہت زیادہ کوششیں ہوئیں؛ کچھ دیر بعد دوبارہ کوشش کریں۔',
+  'auth/network-request-failed':'انٹرنیٹ کنکشن چیک کرکے دوبارہ کوشش کریں۔',
+  'auth/operation-not-allowed':'Firebase میں Email/Password لاگ اِن فعال نہیں؛ منتظم کو Firebase Authentication میں اسے فعال کرنا ہوگا۔',
+  'auth/unauthorized-continue-uri':'Firebase میں اس ویب سائٹ کا ڈومین مجاز نہیں۔'
+ };
+ return messages[code]||('اکاؤنٹ نہیں بن سکا۔ '+(code||'انٹرنیٹ اور Firebase سیٹنگ چیک کریں۔'));
+}
+function emailCredentials(){
+ const email=$('callEmail').value.trim().toLowerCase(),password=$('callEmailPassword').value;
+ if(!/^[^\\s@]+@gmail\\.com$/i.test(email)&&!/^[-.!#$%&'*+\\/=?^_`{|}~0-9A-Z]+@(?:[A-Z0-9-]+\\.)+[A-Z]{2,}$/i.test(email))throw new Error('درست Gmail یا ای میل پتہ درج کریں۔');
+ if(password.length<6||password.length>128)throw new Error('پاس ورڈ کم از کم 6 حروف اور زیادہ سے زیادہ 128 حروف کا ہو۔');
+ return {email,password};
+}
+$('callEmailCreate').addEventListener('click',async()=>{
+ let credentials;
+ try{credentials=emailCredentials()}catch(e){emailStatus(e.message);return}
+ const button=$('callEmailCreate');button.disabled=true;$('callEmailLogin').disabled=true;
+ try{
+  const result=await createUserWithEmailAndPassword(auth,credentials.email,credentials.password);
+  await sendEmailVerification(result.user,{url:location.origin+'/callchat.html',handleCodeInApp:false});
+  $('callEmailVerified').hidden=false;
+  emailStatus('اکاؤنٹ بن گیا ہے۔ اپنے Gmail Inbox میں Firebase کی تصدیقی ای میل کھولیں اور Verify email دبائیں، پھر یہاں واپس آکر "میں نے ای میل تصدیق کر دی" دبائیں۔ Spam/Junk فولڈر بھی دیکھیں۔');
+ }catch(e){console.error('RoGo email account creation failed:',e);emailStatus(emailErrorMessage(e))}
+ finally{button.disabled=false;$('callEmailLogin').disabled=false}
+});
+$('callEmailLogin').addEventListener('click',async()=>{
+ let credentials;
+ try{credentials=emailCredentials()}catch(e){emailStatus(e.message);return}
+ const button=$('callEmailLogin');button.disabled=true;$('callEmailCreate').disabled=true;
+ try{
+  const result=await signInWithEmailAndPassword(auth,credentials.email,credentials.password);
+  await reload(result.user);
+  if(!auth.currentUser.emailVerified){
+   $('callEmailVerified').hidden=false;
+   emailStatus('اکاؤنٹ مل گیا، مگر Gmail کی تصدیق باقی ہے۔ Inbox یا Spam/Junk میں تصدیقی لنک کھولیں، پھر تصدیق کا بٹن دبائیں۔');
+  }else{
+   $('callEmailPassword').value='';
+   emailStatus('لاگ اِن کامیاب ہوگیا۔ پروفائل چیک کی جا رہی ہے۔');
+   await refreshCallProfile(auth.currentUser);
+  }
+ }catch(e){console.error('RoGo email login failed:',e);emailStatus(emailErrorMessage(e))}
+ finally{button.disabled=false;$('callEmailCreate').disabled=false}
+});
+$('callEmailVerified').addEventListener('click',async()=>{
+ const button=$('callEmailVerified');button.disabled=true;
+ try{
+  if(!auth.currentUser)throw new Error('پہلے اسی Gmail اور پاس ورڈ سے لاگ اِن کریں۔');
+  await reload(auth.currentUser);
+  if(!auth.currentUser.emailVerified){
+   await sendEmailVerification(auth.currentUser,{url:location.origin+'/callchat.html',handleCodeInApp:false});
+   emailStatus('ابھی Gmail تصدیق مکمل نہیں ہوئی۔ تصدیقی ای میل دوبارہ بھیج دی گئی ہے؛ Inbox اور Spam/Junk دیکھیں۔');
+   return;
+  }
+  emailStatus('Gmail تصدیق ہوگئی۔ اب اپنا نام اور موبائل نمبر درج کریں۔');
+  await refreshCallProfile(auth.currentUser);
+  $('callProfileStep').hidden=false;
+  $('callDisplayName').focus();
+ }catch(e){console.error('RoGo email verification refresh failed:',e);emailStatus(e.message||emailErrorMessage(e))}
+ finally{button.disabled=false}
+});
+
 const countryRows=Array.isArray(window.ROGO_COUNTRY_CODES)?window.ROGO_COUNTRY_CODES:[];
 const countrySelect=$('phoneCountrySelect');
 function renderPhoneCountries(){
