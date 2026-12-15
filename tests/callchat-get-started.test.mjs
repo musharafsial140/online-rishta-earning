@@ -18,8 +18,8 @@ assert.match(html, /httpsCallable\(functions,'verifyCallEmailOtp'\)/, 'verify ac
 assert.match(html, /signInWithCustomToken\(auth,result\.data\.customToken\)/, 'verified signup uses custom token');
 assert.match(html, /if\(!\/\^\\d\{6\}\$\//, 'frontend validates six OTP digits');
 assert.match(html, /signInWithEmailAndPassword\(auth,credentials\.email,credentials\.password\)/, 'legacy login remains email/password');
-assert.doesNotMatch(html, /sendEmailVerification\\(result\\.user/, 'new signup uses OTP instead of a verification link');
-assert.match(html, /sendEmailVerification\\(auth\\.currentUser/, 'legacy account verification recovery remains available');
+assert.equal(html.includes("sendEmailVerification(result.user"), false, 'new signup uses OTP instead of a verification link');
+assert.ok(html.includes("sendEmailVerification(auth.currentUser"), 'legacy account verification recovery remains available');
 assert.doesNotMatch(html, /createUserWithEmailAndPassword\(auth,credentials\.email,credentials\.password\)/, 'new signup does not require a password');
 assert.match(backend, /exports\.sendCallEmailOtp/, 'send callable function exists');
 assert.match(backend, /exports\.verifyCallEmailOtp/, 'verify callable function exists');
