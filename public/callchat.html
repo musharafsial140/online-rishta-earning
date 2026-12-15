@@ -65,10 +65,10 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <section class="card" id="callGetStarted" style="border:2px solid #0759c7;background:linear-gradient(145deg,#fff,#edf5ff);text-align:center;padding:28px 18px">
   <img src="/icons/callchat.svg" alt="RoGo Call & Chat" width="104" height="104" style="display:block;margin:0 auto 12px">
   <h1>RoGo Call & Chat</h1>
-  <p>خوش آمدید! مفت Gmail تصدیقی لنک سے اکاؤنٹ بنائیں۔ SMS، OTP یا ادائیگی کی ضرورت نہیں۔</p>
+  <p>خوش آمدید! Google سے فوری یا مفت Gmail تصدیقی لنک کے ذریعے اکاؤنٹ بنائیں۔ SMS، OTP یا ادائیگی کی ضرورت نہیں۔</p>
   <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">نیا اکاؤنٹ بنائیں</button>
   <p id="callGetStartedStatus" role="status" aria-live="polite"></p>
-  <p class="muted">صرف مفت Gmail تصدیق؛ موبائل نمبر فی الحال لازمی نہیں۔</p>
+  <p class="muted">Google یا مفت Gmail تصدیق؛ موبائل نمبر فی الحال لازمی نہیں۔</p>
   
 </section>
 <section class="card" id="callAuthChoices" hidden style="display:none;border:2px solid #0759c7;text-align:center">
@@ -79,8 +79,8 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <section class="card" id="emailSignup" hidden style="border:2px solid #0759c7">
   <h2>نیا اکاؤنٹ بنائیں</h2>
   <section id="callGoogleSignup" style="border:1px solid #c9dafa;border-radius:14px;padding:14px;margin:14px 0;background:#fff;text-align:center">
-    <button type="button" id="callGoogleSignIn" style="width:100%;min-height:52px;background:#fff;color:#174ea6;border:1px solid #9bbce8">Google کے ساتھ جاری رکھیں</button>
-    <p id="callGoogleSignInStatus" role="status" aria-live="polite">Google اکاؤنٹ سے فوری اور محفوظ لاگ اِن کریں، یا نیچے Gmail تصدیقی لنک استعمال کریں۔</p>
+    <button type="button" id="callGoogleSignIn" data-ur="Google کے ساتھ جاری رکھیں" data-en="Continue with Google" style="width:100%;min-height:52px;background:#fff;color:#174ea6;border:1px solid #9bbce8">Google کے ساتھ جاری رکھیں</button>
+    <p id="callGoogleSignInStatus" data-ur="Google اکاؤنٹ سے فوری اور محفوظ لاگ اِن کریں، یا نیچے Gmail تصدیقی لنک استعمال کریں۔" data-en="Sign in securely with Google, or use the Gmail verification link below." role="status" aria-live="polite">Google اکاؤنٹ سے فوری اور محفوظ لاگ اِن کریں، یا نیچے Gmail تصدیقی لنک استعمال کریں۔</p>
   </section>
   <p>یا اپنا Gmail درج کریں۔ مفت تصدیقی لنک آپ کے Inbox میں بھیجا جائے گا۔</p>
   <label for="callEmail">Gmail ایڈریس</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
