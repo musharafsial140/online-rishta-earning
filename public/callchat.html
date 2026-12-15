@@ -400,7 +400,7 @@ async function draw(m){
  $('messages').scrollTop=$('messages').scrollHeight;
 }
 let phoneConfirmation=null,phoneVerifier=null,phoneWasLinked=false,callProfileReady=false,pendingPhoneE164='';
-function signupStatus(message){$('phoneSignupStatus').textContent=message}
+function signupStatus(message){$('callEmailStatus').textContent=message}
 function emailStatus(message){$('callEmailStatus').textContent=message}
 function emailErrorMessage(error){
  const code=error?.code||'';
@@ -806,5 +806,5 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
 })();
 </script>
-<script src="callchat-onboarding.js?v=2" defer></script>
+<script src="callchat-onboarding.js?v=3" defer></script>
 </body></html>
