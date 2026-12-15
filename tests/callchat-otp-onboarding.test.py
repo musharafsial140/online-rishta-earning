@@ -9,23 +9,17 @@ rules = Path("firestore.rules").read_text(encoding="utf-8")
 
 checks = {
     "Call & Chat begins with Get Started": 'id="callGetStartedButton"' in page and 'id="callGetStarted"' in page,
-    "Phone signup is the only new-account method": 'id="phoneSignup" hidden' in page and 'id="emailSignup" hidden' in page,
-    "Get Started opens phone signup and hides Gmail": "emailForm.hidden = true" in onboarding and "phoneForm.hidden = false" in onboarding,
-    "phone selector shows only one flag and keeps number field full width": "option.textContent=flag;" in page and "option.textContent=flag+' '+item.dialCode;" not in page and "option.setAttribute('aria-label',item.name);" in page and "option.title=item.name+' '+item.dialCode;" not in page and 'autocomplete="off"' in page and "grid-template-columns:58px minmax(0,1fr)" in page and "height:56px" in page,
-    "new signup exposes one phone field and OTP digits": 'id="phoneNumber"' in page and 'id="phoneOtpBoxes"' in page and 'id="callContactPhone"' not in page,
-    "OTP boxes strip non-digits correctly for typing and paste": r"replace(/\D/g" in page,
-    "frontend sends Firebase SMS with phone auth": "signInWithPhoneNumber(auth,fullPhone,phoneVerifier)" in page and "new RecaptchaVerifier(auth,'recaptcha-container'" in page,
-    "profile requires verified Firebase phone number": "typeof user.phoneNumber!=='string'" in page and "const phone=user.phoneNumber" in page,
-    "verified phone is not entered twice": 'id="callContactPhone"' not in page and 'id="verifiedCallPhone"' in page,
-    "new signup does not require a password": "createUserWithEmailAndPassword(auth,credentials.email,credentials.password)" not in page,
-    "30-second resend and two-minute expiry are enforced": "phoneResendUntil=Date.now()+30000" in page and "phoneOtpExpiresAt=Date.now()+120000" in page,
-    "OTP errors are announced in visible phone status": "function signupStatus(message){$('phoneSignupStatus').textContent=message}" in page,
-    "profile access is based on verified phone auth": "user.phoneNumber" in page and "$('callProfileStep').hidden=profile.exists()" in page,
+    "Gmail magic-link signup is available": "sendSignInLinkToEmail(auth,email,emailLinkSettings())" in page and "signInWithEmailLink(auth,email.trim().toLowerCase(),window.location.href)" in page,
+    "Get Started opens Gmail signup and hides phone signup": "emailForm.hidden = false" in onboarding and "phoneForm.hidden = true" in onboarding and "callEmail" in onboarding,
+    "Gmail verification is required before profile creation": "user.emailVerified" in page and "user.email.toLowerCase().endsWith('@gmail.com')" in page,
+    "Profile creation does not require SMS phone data": "phoneE164:phone" not in page and "verifiedCallPhone" not in page,
+    "Profile fields match the Firestore callProfiles allowlist": "uid:user.uid,name,about,photoUrl:''" in page and "request.resource.data.keys().hasOnly(['uid','name','about','photoUrl','status','createdAt','updatedAt'])" in rules,
+    "Firestore permits verified email profile creation": "request.auth.token.email_verified == true" in rules,
+    "Phone OTP signup is hidden from Get Started": "phoneForm.hidden = true" in onboarding,
     "KYC remains locked": 'id="rogoKycPanel"' in page and 'disabled aria-disabled="true"' in page,
     "compact brand credit footer appears": 'class="rogo-brand-footer"' in page and "Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat" in page,
-    "service worker cache version is refreshed": "rogo-shell-v97" in worker,
-    "verified phone is saved without duplicate contact field": "phoneE164:phone" in page and "callContactPhone" not in page,
-    "Firestore OTP collection remains protected by default deny rules": "match /{document=**}{allow read,write:if false;}" in rules,
+    "service worker cache version is refreshed": "rogo-shell-v98" in worker,
+    "no password is required for new account creation": "createUserWithEmailAndPassword(auth,credentials.email,credentials.password)" not in page,
 }
 
 country_source = Path("public/country-codes.js").read_text(encoding="utf-8")
