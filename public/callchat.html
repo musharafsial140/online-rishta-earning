@@ -77,15 +77,12 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 </section>
 <section class="card" id="emailSignup" hidden style="border:2px solid #0759c7">
   <h2>نیا اکاؤنٹ بنائیں</h2>
-  <p>اپنا Gmail درج کریں۔ نئے اکاؤنٹ کے لیے OTP والا مرحلہ نیچے موجود ہے۔</p>
+  <p>اپنا Gmail درج کریں۔ مفت تصدیقی لنک آپ کے Inbox میں بھیجا جائے گا۔</p>
   <label for="callEmail">Gmail ایڈریس</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
-  <section id="callEmailOtpSignup" style="border:1px solid #c9dafa;border-radius:14px;padding:14px;margin:14px 0;background:#f5f9ff">
-    <h3>ای میل OTP تصدیق</h3>
-    <button type="button" id="callSendEmailOtp">Gmail پر OTP حاصل کریں</button>
-    <label for="callEmailOtp">OTP کوڈ درج کریں</label>
-    <input id="callEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 ہندسوں کا OTP">
-    <button type="button" id="callVerifyEmailOtp">OTP تصدیق کریں</button>
-    <p id="callEmailOtpStatus" role="status" aria-live="polite">اپنا Gmail درج کریں اور OTP حاصل کریں دبائیں۔ کوڈ 2 منٹ تک درست ہوگا۔</p>
+  <section id="callEmailLinkSignup" style="border:1px solid #c9dafa;border-radius:14px;padding:14px;margin:14px 0;background:#f5f9ff">
+    <h3>مفت Gmail تصدیق</h3>
+    <button type="button" id="callSendEmailLink">Gmail پر تصدیقی لنک بھیجیں</button>
+    <p id="callEmailLinkStatus" role="status" aria-live="polite">Gmail درج کریں اور تصدیقی لنک بھیجیں دبائیں۔ پھر Inbox یا Spam کھول کر لنک پر کلک کریں۔</p>
   </section>
   <div id="callEmailLoginPanel" hidden style="border-top:1px solid #d8e2f0;margin-top:16px;padding-top:14px">
     <h3>پہلے سے اکاؤنٹ ہے؟ لاگ اِن کریں</h3>
@@ -227,8 +224,29 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <button id="addBusinessLabel" type="button">لیبل بنائیں</button><div id="businessLabels"></div>
 <p>پروڈکٹ تصاویر اور گفتگو کے ساتھ کسٹمر لیبل منسلک کرنے کا اگلا مرحلہ باقی ہے۔</p></section><section class="card" aria-labelledby="callchatTutorialTitle"><h2 id="callchatTutorialTitle">RoGo Call & Chat کی ویڈیوز</h2><p>اس ایپ کے استعمال، رپورٹ کرنے اور مدد حاصل کرنے کی ویڈیوز یہاں نظر آئیں گی۔</p><div class="help-guide-grid tutorial-video-grid" data-tutorial-scope="callchat"><p>ویڈیوز لوڈ ہو رہی ہیں…</p></div></section></main><script src="./country-codes.js"></script>
 <script type="module">
-import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,sendEmailVerification,reload}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,startAfter,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{getFunctions,httpsCallable}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js';
-import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),functions=getFunctions(app,'asia-south1'),$=id=>document.getElementById(id);
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,reload}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,startAfter,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),$=id=>document.getElementById(id);
+if(isSignInWithEmailLink(auth,window.location.href)){
+ (async()=>{
+  let email=window.localStorage.getItem('rogoCallEmailForSignIn')||'';
+  if(!email)email=window.prompt('تصدیق کے لیے اپنا Gmail دوبارہ درج کریں:')||'';
+  if(!email)return;
+  try{
+   const credential=await signInWithEmailLink(auth,email.trim().toLowerCase(),window.location.href);
+   window.localStorage.removeItem('rogoCallEmailForSignIn');
+   window.history.replaceState({},document.title,location.pathname);
+   await reload(credential.user);
+   $('callEmailLinkStatus').textContent='Gmail کی تصدیق ہوگئی۔ اب اپنا نام اور موبائل نمبر درج کریں۔';
+   await refreshCallProfile(credential.user);
+   if(!credential.user.emailVerified)throw new Error('Gmail کی تصدیق مکمل نہیں ہوئی۔');
+   $('callProfileStep').hidden=false;
+   $('callDisplayName').focus();
+  }catch(error){
+   console.error('RoGo email-link sign-in failed:',error);
+   $('callEmailLinkStatus').textContent='تصدیقی لنک مکمل نہیں ہو سکا یا اس کی مدت ختم ہوگئی۔ نیا لنک حاصل کریں۔';
+  }
+ })();
+}
 // Password visibility control for the email sign-in form.
 $('togglePasswordVisibility').addEventListener('click',()=>{const field=$('callEmailPassword'),button=$('togglePasswordVisibility'),visible=field.type==='password';field.type=visible?'text':'password';button.textContent=visible?'🙈 چھپائیں':'👁️ دکھائیں';button.setAttribute('aria-label',visible?'پاس ورڈ چھپائیں':'پاس ورڈ دکھائیں');button.setAttribute('aria-pressed',String(visible));});
 // Keep phone OTP disabled: Gmail verifies the account; phone is profile contact data only.
@@ -437,57 +455,27 @@ function emailCredentials(){
  return {email,password};
 }
 let callOtpEmailPending='';
-function otpErrorMessage(error){
- const code=error?.code||'';
- const messages={
-  'functions/invalid-argument':'درست Gmail ایڈریس یا 6 ہندسوں کا OTP درج کریں۔',
-  'functions/resource-exhausted':'براہِ کرم کچھ دیر انتظار کریں، پھر دوبارہ کوشش کریں۔',
-  'functions/already-exists':'اس Gmail پر پہلے اکاؤنٹ موجود ہے۔ لاگ اِن کریں۔',
-  'functions/deadline-exceeded':'OTP کی مدت ختم ہوگئی۔ نیا کوڈ حاصل کریں۔',
-  'functions/permission-denied':'OTP درست نہیں۔ دوبارہ چیک کریں۔',
-  'functions/failed-precondition':'OTP موجود نہیں یا ختم ہو چکا ہے۔ نیا کوڈ حاصل کریں۔',
-  'functions/unavailable':'ای میل سروس عارضی طور پر دستیاب نہیں۔ کچھ دیر بعد کوشش کریں۔',
-  'functions/not-found':'OTP سرور ابھی تعینات نہیں ہوا۔ منتظم کو Firebase Functions سیٹ اپ کرنا ہوگا۔'
- };
- return messages[code]||error?.message||'OTP کا عمل مکمل نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
-}
-$('callSendEmailOtp').addEventListener('click',async()=>{
- const email=$('callEmail').value.trim().toLowerCase(),button=$('callSendEmailOtp');
- if(!/^[^\s@]+@gmail\.com$/i.test(email)){ $('callEmailOtpStatus').textContent='درست Gmail ایڈریس درج کریں۔'; $('callEmail').focus(); return; }
+const emailLinkSettings=()=>({url:location.origin+'/callchat.html',handleCodeInApp:true});
+$('callSendEmailLink').addEventListener('click',async()=>{
+ const email=$('callEmail').value.trim().toLowerCase(),button=$('callSendEmailLink');
+ if(!/^[^\\s@]+@gmail\\.com$/i.test(email)){ $('callEmailLinkStatus').textContent='درست Gmail ایڈریس درج کریں۔'; $('callEmail').focus(); return; }
  button.disabled=true;
- $('callEmailOtpStatus').textContent='OTP بھیجا جا رہا ہے…';
+ $('callEmailLinkStatus').textContent='Gmail تصدیقی لنک بھیجا جا رہا ہے…';
  try{
-  const sendOtp=httpsCallable(functions,'sendCallEmailOtp');
-  await sendOtp({email});
-  callOtpEmailPending=email;
-  $('callEmailOtp').value='';
-  $('callEmailOtpStatus').textContent='6 ہندسوں کا OTP آپ کے Gmail پر بھیج دیا گیا ہے۔ Inbox یا Spam/Junk چیک کریں۔ کوڈ 2 منٹ تک درست ہے؛ دوبارہ بھیجنے کے لیے 60 سیکنڈ انتظار کریں۔';
-  $('callEmailOtp').focus();
+  await sendSignInLinkToEmail(auth,email,emailLinkSettings());
+  window.localStorage.setItem('rogoCallEmailForSignIn',email);
+  $('callEmailLinkStatus').textContent='تصدیقی لنک بھیج دیا گیا ہے۔ Gmail Inbox یا Spam/Junk کھولیں اور اسی فون/براؤزر پر لنک دبائیں۔';
  }catch(error){
-  console.error('RoGo email OTP send failed:',error);
-  $('callEmailOtpStatus').textContent=otpErrorMessage(error);
- }finally{button.disabled=false}
-});
-$('callVerifyEmailOtp').addEventListener('click',async()=>{
- const email=$('callEmail').value.trim().toLowerCase(),otp=$('callEmailOtp').value.trim(),button=$('callVerifyEmailOtp');
- if(!/^[^\s@]+@gmail\.com$/i.test(email)){ $('callEmailOtpStatus').textContent='درست Gmail ایڈریس درج کریں۔'; return; }
- if(!/^\d{6}$/.test(otp)){ $('callEmailOtpStatus').textContent='6 ہندسوں کا OTP درج کریں۔'; $('callEmailOtp').focus(); return; }
- if(callOtpEmailPending&&callOtpEmailPending!==email){ $('callEmailOtpStatus').textContent='یہ OTP اسی Gmail کے لیے ہے جس پر بھیجا گیا تھا۔'; return; }
- button.disabled=true;
- $('callEmailOtpStatus').textContent='OTP کی تصدیق ہو رہی ہے…';
- try{
-  const verifyOtp=httpsCallable(functions,'verifyCallEmailOtp');
-  const result=await verifyOtp({email,otp});
-  await signInWithCustomToken(auth,result.data.customToken);
-  callOtpEmailPending='';
-  $('callEmailOtp').value='';
-  $('callEmailOtpStatus').textContent='Gmail کی تصدیق کامیاب ہوگئی۔ اب اپنا نام اور موبائل نمبر درج کریں۔';
-  await refreshCallProfile(auth.currentUser);
-  $('callProfileStep').hidden=false;
-  $('callDisplayName').focus();
- }catch(error){
-  console.error('RoGo email OTP verification failed:',error);
-  $('callEmailOtpStatus').textContent=otpErrorMessage(error);
+  console.error('RoGo free email-link send failed:',error);
+  const code=error?.code||'';
+  const messages={
+   'auth/invalid-email':'درست Gmail ایڈریس درج کریں۔',
+   'auth/unauthorized-continue-uri':'Firebase میں اس ویب سائٹ کا ڈومین Authorized domains میں شامل کرنا ہوگا۔',
+   'auth/operation-not-allowed':'Firebase Authentication میں Email link (passwordless sign-in) فعال کرنا ہوگا۔',
+   'auth/too-many-requests':'زیادہ کوششیں ہوئیں؛ کچھ دیر بعد دوبارہ کوشش کریں۔',
+   'auth/network-request-failed':'انٹرنیٹ کنکشن چیک کرکے دوبارہ کوشش کریں۔'
+  };
+  $('callEmailLinkStatus').textContent=messages[code]||'تصدیقی ای میل نہیں بھیجی جا سکی۔ Firebase Authentication کی Email link سیٹنگ چیک کریں۔';
  }finally{button.disabled=false}
 });
 $('callShowLogin').addEventListener('click',()=>{
