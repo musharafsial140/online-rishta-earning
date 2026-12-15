@@ -25,6 +25,8 @@ assert.doesNotMatch(html, /id="toggleAuthMethod"/, 'no switch to phone-number si
 assert.match(html, /id="callContactPhone"/, 'contact number is requested only in the post-verification profile form');
 assert.match(html, /id="togglePasswordVisibility"/, 'password visibility eye control exists');
 assert.match(html, /id="installStandaloneApp"/, 'standalone app install action exists');
+assert.match(html, /function signupStatus\(message\)\{\$\('callEmailStatus'\)\.textContent=message\}/, 'profile status is shown in the visible Gmail signup panel');
+assert.match(html, /callchat-onboarding\.js\?v=3/, 'updated onboarding controller bypasses stale cached copy');
 assert.ok(html.indexOf('id="installStandaloneApp"') < html.indexOf('id="callEmailCreate"'), 'install action is placed beside the account registration controls');
 assert.match(html, /rogo-install-action/, 'install action stays visible with the email signup form');
 assert.doesNotMatch(html, /اسی بٹن سے موبائل نمبر پر تبدیل کریں|موبائل SIM سے اکاؤنٹ بنائیں/, 'phone SIM registration option is removed from the user-facing page');
