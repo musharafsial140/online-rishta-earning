@@ -590,7 +590,8 @@ $('saveCallProfile').onclick=async()=>{
  const user=auth.currentUser,name=$('callDisplayName').value.trim(),about=$('callAbout').value.trim(),raw=$('callContactPhone').value.trim();
  if(!user||!user.emailVerified){signupStatus('پہلے Gmail کے تصدیقی لنک پر کلک کریں۔');return}
  if(name.length<2||name.length>60){signupStatus('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔');return}
- const compact=raw.replace(/[\s()-]/g,'');
+ const digits=raw.replace(/[\s()-]/g,'');
+ const compact=digits.replace(/[^0-9+]/g,'');
  let phone='',countryCode='';
  if(/^\+[1-9][0-9]{7,14}$/.test(compact)){
   phone=compact;
