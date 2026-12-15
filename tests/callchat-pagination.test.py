@@ -113,7 +113,7 @@ checks = {
     "call UI is hidden for group conversations": "$('rogoCallControls').hidden=true" in chat and "$('rogoCallControls').hidden=false" in chat,
     "close chat control exists": 'id="closeChatRoom"' in chat,
     "close chat stops live listener and clears active room": "if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct'" in chat,
-    "service worker cache version refreshed": "rogo-shell-v89" in worker,
+    "service worker cache version refreshed": "rogo-shell-v90" in worker,
     "Call & Chat page accurately describes experimental foreground calling and offline Mesh limits": "Experimental one-to-one audio and video calling is available" in chat and "TURN relay and background call notifications are not yet configured" in chat and "Offline Mesh is not available yet" in chat and "آڈیو/ویڈیو کال اور آف لائن میش نیٹ ورک ابھی فعال نہیں" not in chat,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
     "channels are created only after Gmail verification and profile": "if(!me||!callProfileReady)" in chat and "Gmail کی تصدیق اور پروفائل مکمل کریں" in chat,
