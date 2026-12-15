@@ -417,7 +417,7 @@ function emailErrorMessage(error){
 }
 function emailCredentials(){
  const email=$('callEmail').value.trim().toLowerCase(),password=$('callEmailPassword').value;
- if(!/^[^\\s@]+@gmail\\.com$/i.test(email)&&!/^[-.!#$%&'*+\\/=?^_`{|}~0-9A-Z]+@(?:[A-Z0-9-]+\\.)+[A-Z]{2,}$/i.test(email))throw new Error('درست Gmail یا ای میل پتہ درج کریں۔');
+ if(!/^[^\s@]+@gmail\.com$/i.test(email)&&!/^[-.!#$%&'*+\/=?^_`{|}~0-9A-Z]+@(?:[A-Z0-9-]+\.)+[A-Z]{2,}$/i.test(email))throw new Error('درست Gmail یا ای میل پتہ درج کریں۔');
  if(password.length<6||password.length>128)throw new Error('پاس ورڈ کم از کم 6 حروف اور زیادہ سے زیادہ 128 حروف کا ہو۔');
  return {email,password};
 }
