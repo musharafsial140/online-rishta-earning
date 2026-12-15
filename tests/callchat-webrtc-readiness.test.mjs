@@ -48,3 +48,18 @@ assert.match(turnHelper, /server\.urls/, 'TURN response is validated for relay U
 assert.equal((html.match(/await createRogoPeerConnection\(\)/g) || []).length, 2, 'caller and receiver both request TURN-aware peer connections');
 assert.doesNotMatch(html, /secretKey=/i, 'provider Secret Key must never be embedded in public HTML');
 console.log('RoGo optional TURN relay fallback audit passed.');
+
+
+const historyStart = html.indexOf('function rogoCallHistoryKey');
+const historyEnd = html.indexOf('const rogoRtcConfig', historyStart);
+assert.ok(historyStart >= 0 && historyEnd > historyStart, 'private call history helpers are defined');
+const historyCode = html.slice(historyStart, historyEnd);
+assert.match(historyCode, /localStorage\.getItem/);
+assert.match(historyCode, /localStorage\.setItem/);
+assert.match(historyCode, /ROGO_CALL_HISTORY_LIMIT=50/, 'local history is bounded');
+assert.match(historyCode, /clearRogoCallHistory/, 'user can clear local history');
+assert.match(historyCode, /durationSeconds/, 'history stores call duration');
+assert.match(html, /id="rogoCallHistoryList"/, 'call history is visible in the chat UI');
+assert.match(html, /finishRogoCall\('ended','no_answer'\)/, 'unanswered outgoing calls are recorded');
+assert.match(html, /status:'missed'/, 'expired incoming calls are recorded as missed');
+console.log('RoGo Call & Chat local call history audit passed.');
