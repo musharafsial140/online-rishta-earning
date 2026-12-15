@@ -16,10 +16,9 @@
     });
     hide(choices);
     hide(emailForm);
-    phoneForm.hidden = true;
+    hide(phoneForm);
 
-    // Capture the tap at document level so mobile clicks on nested button
-    // content reliably open the single, passwordless Gmail registration step.
+    // Capture the tap at document level so mobile clicks reliably open phone OTP signup.
     document.addEventListener('click', (event) => {
       const trigger = event.target && typeof event.target.closest === 'function'
         ? event.target.closest('#callGetStartedButton')
@@ -28,13 +27,13 @@
       event.preventDefault();
       hide(welcome);
       hide(choices);
-      emailForm.hidden = false;
-      phoneForm.hidden = true;
+      emailForm.hidden = true;
+      phoneForm.hidden = false;
       const status = document.getElementById('callGetStartedStatus');
-      if (status) status.textContent = 'اپنا Gmail درج کریں اور مفت تصدیقی لنک حاصل کریں۔';
+      if (status) status.textContent = 'ملک کا کوڈ اور موبائل نمبر درج کریں، پھر Verify Number دبائیں۔';
       trigger.setAttribute('aria-expanded', 'true');
-      emailForm.scrollIntoView({behavior:'smooth',block:'start'});
-      document.getElementById('callEmail')?.focus({preventScroll:true});
+      phoneForm.scrollIntoView({behavior:'smooth',block:'start'});
+      document.getElementById('phoneNumber')?.focus({preventScroll:true});
     }, true);
 
     window.__rogoCallStarted = true;
