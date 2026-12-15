@@ -167,12 +167,12 @@ for label, passed in {
     "shared email/Gmail gate is skipped on Call & Chat": "if (document.body.classList.contains('rogo-callchat-page'))" in callchat_auth_gate,
     "Call & Chat begins with Get Started": 'id="callGetStartedButton"' in callchat and 'id="callGetStarted"' in callchat,
     "phone signup starts hidden until Get Started": 'id="phoneSignup" hidden' in callchat,
-    "resilient Get Started controller is loaded": 'src="callchat-onboarding.js?v=4"' in callchat,
+    "resilient Get Started controller is loaded": 'src="callchat-onboarding.js?v=5"' in callchat,
     "Get Started controller is included in offline shell": "'/callchat-onboarding.js'" in service_worker,
     "Get Started controller uses document-level capture for mobile taps": "addEventListener('click'" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8") and "}, true);" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8"),
     "Get Started exposes an accessible status message": 'id="callGetStartedStatus" role="status"' in callchat,
     "app sections unlock only after profile readiness": "rogo-call-profile-ready" in callchat and "__rogoCallProfileReady" in callchat,
-    "country labels use validated name data, not undefined": "typeof country.name!=='string'" in callchat and "item.name+' '+item.dialCode" in callchat,
+    "country labels use validated name data, not undefined": "typeof country.name!=='string'" in callchat and "option.setAttribute('aria-label',item.name)" in callchat,
     "standalone install button is visibly available": 'id="installStandaloneApp"' in callchat and 'id="callchatInstallCard"' in callchat,
 }.items():
     print(("PASS" if passed else "FAIL") + f": Call & Chat onboarding — {label}")
