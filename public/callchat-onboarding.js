@@ -24,7 +24,7 @@
     // Delegate in the capture phase so taps on nested button content are
     // handled reliably on mobile browsers before other page click handlers.
     document.addEventListener('click', (event) => {
-      const trigger = event.target?.closest?.('#callGetStartedButton');
+      const trigger = event.target && typeof event.target.closest === 'function'\n        ? event.target.closest('#callGetStartedButton')\n        : null;
       if (!trigger) return;
       event.preventDefault();
       hide(welcome); show(choices); hide(email); hide(phone);
