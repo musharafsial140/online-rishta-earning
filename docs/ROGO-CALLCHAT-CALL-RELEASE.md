@@ -130,3 +130,11 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - Added CI coverage for token ownership rules, token registration/revocation consistency, service-worker scope isolation, same-origin notification routing, and authenticated/active incoming-call deep links.
 - **Not live yet:** the Cloud Function has not been deployed from this Draft branch. Firebase Hosting preview deployment does not deploy Cloud Functions. Deployment affects the Firebase project and must be explicitly approved; do not deploy functions or change production services without the owner's approval. Browser notification permission and real-device FCM delivery still need testing on two physical phones.
 - This feature provides a push alert and opens the relevant chat; it does not automatically answer a call or guarantee Android background delivery under every browser/battery setting.
+
+## Latest push-notification CI verification — 16 December 2026
+
+- Draft head `228ff072e4b5acbdb4a390e00598d96219220fb6` passed JavaScript syntax checks and Firebase Firestore/Storage emulator security tests (workflow run `49815696429`).
+- The Call & Chat notification lifecycle, owner-only token rules, worker-scope isolation, privacy-minimal notification text, and validated incoming-call deep-link checks are included in the automated suite.
+- Firebase Hosting preview deployed successfully (run `49815696436`), version `00fe45188496d9ee`, at https://online-rishta-earning--pr-42-syrmypyr.web.app; this temporary channel expires 23 December 2026 at 14:08 UTC.
+- Firebase still cannot automatically add the temporary preview domain to Authentication authorized domains. Phone/Google authentication may require owner authorization in Firebase Console.
+- The incoming-call Cloud Function remains code-only in the Draft branch. Hosting preview deploys static hosting only; the function has not been deployed. No production function deployment, merge, or production hosting deployment was performed.
