@@ -167,7 +167,7 @@ for label, passed in {
     "shared email/Gmail gate is skipped on Call & Chat": "if (document.body.classList.contains('rogo-callchat-page'))" in callchat_auth_gate,
     "Call & Chat begins with Get Started": 'id="callGetStartedButton"' in callchat and 'id="callGetStarted"' in callchat,
     "phone signup starts hidden until Get Started": 'id="phoneSignup" hidden' in callchat,
-    "resilient Get Started controller is loaded": 'src="callchat-onboarding.js?v=7"' in callchat,
+    "resilient Get Started controller is loaded": 'src="callchat-onboarding.js?' in callchat,
     "Get Started controller is included in offline shell": "'/callchat-onboarding.js'" in service_worker,
     "Get Started controller uses document-level capture for mobile taps": "addEventListener('click'" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8") and "}, true);" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8"),
     "Get Started exposes an accessible status message": 'id="callGetStartedStatus" role="status"' in callchat,
