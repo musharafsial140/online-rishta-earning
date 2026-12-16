@@ -683,12 +683,12 @@ $('saveCallProfile').onclick=async()=>{
 };
 async function refreshCallProfile(user){
  if(!user){
-  callProfileReady=false;window.__rogoCallProfileReady=false;
+  callProfileReady=false;window.__rogoCallProfileReady=false;window.__rogoCallAuthVerified=false;
   $('callAuthChoices').hidden=true;$('emailSignup').hidden=true;$('phoneSignup').hidden=true;
   $('callProfileNameStep').hidden=true;$('callProfileAboutStep').hidden=true;$('callProfileReviewStep').hidden=true;
   $('callEmailVerified').hidden=true;$('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return;
  }
- const emailVerified=!!user.emailVerified,phoneVerified=!!user.phoneNumber;
+ const emailVerified=!!user.emailVerified,phoneVerified=!!user.phoneNumber;window.__rogoCallAuthVerified=emailVerified||phoneVerified;
  if(!emailVerified&&!phoneVerified){
   callProfileReady=false;window.__rogoCallProfileReady=false;
   $('callProfileNameStep').hidden=true;$('callProfileAboutStep').hidden=true;$('callProfileReviewStep').hidden=true;
@@ -943,30 +943,6 @@ $('addBusinessItem').onclick=async()=>{if(!me||!callProfileReady)return $('busin
 
 <footer class="rogo-brand-footer" aria-label="RoGo Call and Chat credit"><small>Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat</small></footer>
 <style>.rogo-brand-footer{margin:24px auto 12px;padding:12px 10px;text-align:center;color:#64748b;font-size:11px;line-height:1.7;border-top:1px solid #dbe5f0;max-width:1100px}.rogo-brand-footer small{font-size:inherit;display:block}.embedded-callchat .rogo-brand-footer{margin-bottom:8px}</style>
-<script>
-(()=>{
- const main=document.querySelector('main.wrap');
- const welcome=document.getElementById('callGetStarted');
- const start=document.getElementById('callGetStartedButton');
- const signup=document.getElementById('phoneSignup');
- if(!main||!welcome||!start||!signup)return;
- let started=false;
- const appSections=[...main.children].filter(node=>node!==welcome&&node!==signup);
- const lockApp=()=>appSections.forEach(node=>node.hidden=true);
- const unlockApp=()=>{appSections.forEach(node=>node.hidden=false);signup.hidden=true;};
- lockApp();signup.hidden=true;
- const choices=document.getElementById('callAuthChoices'),emailForm=document.getElementById('emailSignup');
- let authMethod='none';
- const showChoices=()=>{choices.hidden=true;emailForm.hidden=false;signup.hidden=true;authMethod='email';emailForm.scrollIntoView({behavior:'smooth',block:'start'})};
- // Get Started is handled by callchat-onboarding.js in capture phase.
- // The shared Gmail/phone switch is handled only by callchat-onboarding.js.
 
- // Email create/login/verification handlers are registered once above with Firebase error mapping.
- // Duplicate listeners here caused one tap to attempt account creation twice.
- window.addEventListener('rogo-call-profile-ready',()=>{if(window.__rogoCallStarted)unlockApp()});
- const card=document.getElementById('callchatInstallCard');
- if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
-})();
-</script>
-<script src="callchat-onboarding.js?v=5" defer></script>
+<script src="callchat-onboarding.js?v=6" defer></script>
 </body></html>
