@@ -13,12 +13,12 @@
   const appSections=Array.from(main.children).filter(node=>!onboardingNodes.includes(node));
   appSections.forEach(hide);onboardingNodes.forEach(hide);welcome.hidden=false;
   const showOnly=node=>{onboardingNodes.forEach(hide);if(node)node.hidden=false;node?.scrollIntoView({behavior:'smooth',block:'start'})};
-  document.addEventListener('click',event=>{
+  document.addEventListener('click', event =>{
    const trigger=event.target&&typeof event.target.closest==='function'?event.target.closest('#callGetStartedButton'):null;
    if(!trigger)return;event.preventDefault();showOnly(choices);
    const status=document.getElementById('callGetStartedStatus');if(status)status.textContent='اکاؤنٹ بنانے کا طریقہ منتخب کریں۔';
    trigger.setAttribute('aria-expanded','true');window.__rogoCallStarted=true;
-  },true);
+  }, true);
   document.getElementById('chooseGmailSignup')?.addEventListener('click',()=>{
    showOnly(emailForm);document.getElementById('callGoogleSignup').hidden=true;document.getElementById('callEmailLinkSignup').hidden=false;
   });
