@@ -3623,7 +3623,7 @@
     "میڈیا اور پرائیویسی محفوظ کریں": { ur: "میڈیا اور پرائیویسی محفوظ کریں", en: "Save Media and Privacy" },
     "اپنی تصویر اور ویڈیو سرور سے حذف کریں": { ur: "اپنی تصویر اور ویڈیو سرور سے حذف کریں", en: "Delete My Photo and Video from Server" }
   });
-  const getLang=()=>{const saved=localStorage.getItem('rogoLanguage');return saved==='en'?'en':'ur';};
+  const getLang=()=>{try{const requested=new URLSearchParams(window.location.search).get('lang');if(requested==='ur'||requested==='en'){localStorage.setItem('rogoLanguage',requested);return requested;}}catch(_){}const saved=localStorage.getItem('rogoLanguage');return saved==='en'?'en':'ur';};
   const localizedCountryName=(iso,fallback,lang=getLang())=>{
     try{return typeof Intl!=='undefined'&&Intl.DisplayNames?new Intl.DisplayNames([lang],{type:'region'}).of(iso)||fallback:fallback;}
     catch(_){return fallback;}
@@ -3777,6 +3777,8 @@
     const description=document.querySelector('meta[name="description"]');
     if(description){const localized=description.dataset[lang];if(localized)description.content=localized;}
     localStorage.setItem('rogoLanguage',lang);
+    // Carry the chosen language across every same-origin RoGo app link.
+    document.querySelectorAll('a[href]').forEach(link=>{try{const target=new URL(link.href,window.location.href);if(target.origin!==window.location.origin||!/^https?:$/.test(target.protocol))return;target.searchParams.set('lang',lang);link.href=target.pathname+target.search+target.hash;}catch(_){}});
     document.documentElement.lang=lang;
     document.documentElement.dir=lang==='ur'?'rtl':'ltr';
     document.body.classList.toggle('rogo-rtl',lang==='ur');
