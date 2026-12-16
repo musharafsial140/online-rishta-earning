@@ -25,7 +25,7 @@ checks={
  "OTP expires after two minutes":"Date.now()+120000" in page,
  "Resend cooldown is thirty seconds":"Date.now()+30000" in page,
  "KYC stays locked":'id="rogoKycPanel"' in page and 'disabled aria-disabled="true"' in page,
- "Brand footer remains":'class="rogo-brand-footer"' in page and "Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala | 0341xxx4240 | RoGo Call &amp; Chat" in page,
+ "Brand footer remains without exposing a phone-like number":'class="rogo-brand-footer"' in page and "Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala, Pakistan | RoGo Call &amp; Chat" in page and "0341xxx4240" not in page and "Pvt. Ltd." not in page,
  "Google OAuth remains": "signInWithPopup(auth,rogoGoogleProvider)" in page,
 }
 country=Path("public/country-codes.js").read_text(encoding="utf-8")
