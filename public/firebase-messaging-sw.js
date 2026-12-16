@@ -15,7 +15,7 @@ messaging.onBackgroundMessage(payload => {
     body: payload.notification?.body || 'آپ کے لیے نئی اطلاع موجود ہے۔',
     icon: '/icons/rogo.svg',
     badge: '/icons/rogo.svg',
-    data: { url: payload.data?.url || '/' },
+    data: { ...payload.data, url: payload.data?.url || '/' },
     tag: payload.data?.notificationId || 'rogo-notification'
   };
   self.registration.showNotification(title, options);
@@ -32,10 +32,22 @@ function safeNotificationTarget(value) {
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const target = safeNotificationTarget(event.notification.data?.url);
+  const destination = new URL(target, self.location.origin);
+  const data = event.notification.data || {};
+  if (data.kind === 'incoming_call' &&
+      typeof data.roomId === 'string' && data.roomId.length <= 128 &&
+      typeof data.callId === 'string' && data.callId.length <= 128 &&
+      ['audio', 'video'].includes(data.callType)) {
+    destination.searchParams.set('incomingCall', '1');
+    destination.searchParams.set('roomId', data.roomId);
+    destination.searchParams.set('callId', data.callId);
+    destination.searchParams.set('callType', data.callType);
+  }
+  const finalTarget = safeNotificationTarget(destination.href);
   event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windows => {
     for (const client of windows) {
-      if ('focus' in client) { client.navigate(target); return client.focus(); }
+      if ('focus' in client) { client.navigate(finalTarget); return client.focus(); }
     }
-    return clients.openWindow(target);
+    return clients.openWindow(finalTarget);
   }));
 });
