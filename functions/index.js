@@ -246,16 +246,12 @@ exports.notifyRoGoIncomingCall = onDocumentCreated(
     });
     if (!tokenDocs.length) return;
 
-    const callerSnap = await db.doc('callProfiles/' + call.callerUid).get();
-    const callerName = callerSnap.exists
-      ? String(callerSnap.get('name') || 'RoGo صارف').slice(0, 60)
-      : 'RoGo صارف';
     const callLabel = call.type === 'video' ? 'ویڈیو کال' : 'آڈیو کال';
     const message = {
       tokens: tokenDocs.map(doc => doc.get('token')),
       notification: {
         title: 'RoGo پر آنے والی ' + callLabel,
-        body: callerName + ' آپ کو کال کر رہے ہیں۔ ایپ کھول کر کال دیکھیں۔'
+        body: 'آپ کے RoGo اکاؤنٹ پر کال آ رہی ہے۔ تفصیل دیکھنے کے لیے ایپ کھولیں۔'
       },
       data: {
         kind: 'incoming_call',
