@@ -689,9 +689,7 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
         && request.resource.data.memberUids is list && request.resource.data.memberUids.size() >= 2 && request.resource.data.memberUids.size() <= 20
         && request.auth.uid in request.resource.data.memberUids
-        && request.resource.data.createdAt is timestamp
-          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
-          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128)) && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
       allow read: if groupMember();
       allow update: if signedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','memberUids','updatedAt'])
@@ -748,6 +746,7 @@ service cloud.firestore {
           allow delete: if groupMemberForMessages() && request.auth.uid == uid;
         }
       }
+        }
     match /userBlocks/{blockId} {
       allow create: if signedIn() && request.resource.data.keys().hasOnly(['owner','blocked','createdAt']) && request.resource.data.owner==request.auth.uid && request.resource.data.blocked is string && request.resource.data.blocked!=request.auth.uid && request.resource.data.createdAt is timestamp && blockId == request.auth.uid + '_' + request.resource.data.blocked;
       allow read: if signedIn() && resource.data.owner==request.auth.uid;
