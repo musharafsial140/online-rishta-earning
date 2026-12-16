@@ -30,9 +30,14 @@ AI assistance is required in every RoGo help and report flow, and in the Date & 
 - Require authentication/authorization and rate limits for server AI endpoints.
 - Log moderation decisions and AI usage metadata, not full private conversations by default; define retention and deletion controls before launch.
 
-## Implementation status
+## Implementation status — 16 December 2026
 
-- All-in-One report: a small client-side profanity guard is being added as an immediate first layer.
-- Prayer selector currently changes the selected school only; the full school-specific prayer guide and AI Q&A are not yet connected.
-- Help Centre currently contains static safety guidance; an actual AI chat and secure server endpoint are still required.
-- A real AI feature is not complete until a protected server endpoint, provider configuration, moderation pipeline, source-grounded Islamic response policy, privacy controls, and end-to-end tests are implemented.
+- Added a Firebase callable AI endpoint in `functions/index.js` using a server-only `ROGO_AI_API_KEY` secret, regional deployment in `asia-south1`, bounded input/output, and a per-IP / per-account hourly request limit.
+- Added an Urdu-first AI question form to Date & Prayer Times and the Help Centre, plus optional AI report-writing suggestions on All-in-One, Rishta, Earning, and Video report-description fields.
+- The AI does not automatically submit reports. Users review and copy any suggested wording themselves.
+- Added a server-side first-pass blocked-word check for a small list of abusive terms before provider submission. This is not comprehensive moderation and needs expanded language coverage and abuse testing before public release.
+- The prayer selector now changes the Aladhan calculation method/school parameters: Karachi/Hanafi for Barelvi and Deobandi, Shafi Asr setting for Ahl-e-Hadith, and the Shia Ithna-Ashari method for Shia. Local mosque announcements can differ; users should verify locally.
+- Added a short general prayer sequence explainer. It is not a complete school-specific fiqh manual and does not replace a qualified scholar.
+- **Activation is still blocked:** the Firebase secret `ROGO_AI_API_KEY` has not been configured, the callable function has not been deployed, and no end-to-end live AI test has been run. Firebase Functions deployment also requires the project to have the necessary billing plan enabled. Do not describe AI as live until these gates are completed.
+- The AI prompt explicitly avoids fabricated Quran/Hadith citations and fatwas, treats sensitive questions respectfully, and directs urgent medical/police cases to real emergency services. The assistant's generated answer still requires human/source verification for religious rulings.
+- Do not log full user questions or AI answers by default. Configure retention, provider terms, App Check/abuse controls, and privacy review before public release.
