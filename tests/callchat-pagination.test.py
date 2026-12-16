@@ -132,3 +132,14 @@ for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + ": " + name)
 if failed:
     raise SystemExit("RoGo Call & Chat audit failed: " + ", ".join(failed))
+
+
+# Direct and group conversations can page backwards without losing the live newest-message listener.
+assert 'id="loadOlderMessages"' in chat
+assert "async function loadOlderMessages()" in chat
+assert "orderBy('createdAt','desc'),startAfter(cursor),limit(100)" in chat
+assert "olderMessageDocs=[...snap.docs.slice().reverse(),...olderMessageDocs]" in chat
+assert "liveMessageDocs=s.docs;canLoadOlderMessages=s.size===100;refreshMessageWindow()" in chat
+assert "liveMessageDocs=snap.docs;canLoadOlderMessages=snap.size===100;refreshMessageWindow()" in chat
+assert "const olderIds=new Set(olderMessageDocs.map(item=>item.id))" in chat
+assert "olderMessageDocs=[];liveMessageDocs=[];canLoadOlderMessages=false" in chat
