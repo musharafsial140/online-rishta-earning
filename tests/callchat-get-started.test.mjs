@@ -42,7 +42,7 @@ assert.match(html,/rogo-screen-blurred/,'privacy settings activate the blur stat
 assert.match(html,/body\.rogo-callchat-page\.rogo-screen-blurred::after/,'privacy state displays a full-screen shield');
 assert.match(html,/visibilitychange/,'privacy shield responds to app backgrounding');
 assert.match(html,/window\.addEventListener\('blur'/,'privacy shield responds to window focus loss');
-assert.match(html,/براؤزر اسکرین شاٹ یا بیرونی ریکارڈنگ کو مکمل طور پر بلاک نہیں کر سکتا/,'browser limitations are disclosed honestly');
+assert.match(html,/یہ براؤزر کی سطح کی پرائیویسی ہے، اسکرین شاٹ یا بیرونی ریکارڈنگ بلاک نہیں کرتی/,'browser limitations are disclosed honestly');
 assert.doesNotMatch(html,/rogo-help-fab|help\.html\?from=callchat/,'Call & Chat no longer shows the floating help shortcut');
 assert.doesNotMatch(html,/rogoPrayerTimes|clock-widget\.js|نماز کے اوقات|لوکیشن سروس|navigator\.geolocation/,'prayer-time and geolocation widgets are absent from Call & Chat');
 
