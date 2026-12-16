@@ -63,5 +63,5 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 
  // Load the Call & Chat-specific complete English translation layer after the shared language switcher.
- const languageScript=document.createElement('script');languageScript.src='/callchat-language.js?v=1';languageScript.defer=true;document.head.append(languageScript);
+ const languageScript=document.createElement('script');languageScript.src='/callchat-language.js?v=2';languageScript.defer=true;document.head.append(languageScript);
 })();
