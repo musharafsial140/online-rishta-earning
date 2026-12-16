@@ -100,7 +100,7 @@ jobs:
             throw new Error('Offline navigation must fall back to the cached path, including embedded pages');
           }
 
-          for (const offlineAsset of ['/auth-gate.js', '/language.js', '/tutorials.js', '/invite-bonus.js', '/clock-widget.js', '/earning-entry.js', '/earning-register.js', '/earning-report.js', '/deposit.html', '/blue-tick-apply.html', '/creator.html', '/creator.js']) {
+          for (const offlineAsset of ['/auth-gate.js', '/language.js', '/tutorials.js', '/invite-bonus.js', '/clock-widget.js', '/rogo-ai.js', '/earning-entry.js', '/earning-register.js', '/earning-report.js', '/deposit.html', '/blue-tick-apply.html', '/creator.html', '/creator.js']) {
             if (!worker.includes(`'${offlineAsset}'`)) throw new Error(`Offline app shell is missing ${offlineAsset}`);
           }
 
