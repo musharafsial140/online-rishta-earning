@@ -803,7 +803,7 @@ async function refreshCallProfile(user){
  }
 }
 
-onAuthStateChanged(auth,async u=>{if(unsub){unsub();unsub=null}if(callRoomUnsub){callRoomUnsub();callRoomUnsub=null}if(activeCallId)finishRogoCall('ended').catch(()=>{});stopRogoCallResources();activeCallId=null;callRole=null;me=u;peer=null;peerDisplayName='';room=null;roomType='direct';$('room').hidden=true;$('messages').replaceChildren();$('body').value='';$('peer').value='';await refreshCallProfile(u).catch(e=>{console.error('RoGo call profile load failed:',e);signupStatus('پروفائل لوڈ نہیں ہو سکی؛ دوبارہ کوشش کریں۔')});await loadRogoChannels().catch(()=>{});await loadGroupChats().catch(()=>{});await loadBusinessHub().catch(e=>console.error('Business hub init failed',e))});
+onAuthStateChanged(auth,async u=>{if(unsub){unsub();unsub=null}if(callRoomUnsub){callRoomUnsub();callRoomUnsub=null}if(activeCallId)finishRogoCall('ended').catch(()=>{});stopRogoCallResources();activeCallId=null;callRole=null;me=u;peer=null;peerDisplayName='';room=null;roomType='direct';$('room').hidden=true;$('messages').replaceChildren();$('body').value='';$('peer').value='';await refreshCallProfile(u).catch(e=>{console.error('RoGo call profile load failed:',e);signupStatus('پروفائل لوڈ نہیں ہو سکی؛ دوبارہ کوشش کریں۔')});await openIncomingCallFromNotification().catch(e=>{console.error('Incoming call notification route failed:',e)});await loadRogoChannels().catch(()=>{});await loadGroupChats().catch(()=>{});await loadBusinessHub().catch(e=>console.error('Business hub init failed',e))});
 $('copyMyUid').onclick=async()=>{const value=$('myUid').value;if(!value)return;try{await navigator.clipboard.writeText(value);$('uidStatus').textContent='آپ کا شناختی نمبر کاپی ہوگیا؛ دوست کو بھیج دیں۔'}catch{$('myUid').focus();$('myUid').select();$('uidStatus').textContent='شناختی نمبر منتخب کر دیا ہے؛ نقل کرنے کا بٹن دبائیں۔'}};
 
 // RoGo one-to-one WebRTC calling. Calls are foreground-only while both users keep this chat open.
@@ -869,6 +869,29 @@ $('toggleCallCamera').addEventListener('click',()=>{const track=callLocalStream?
 $('startAudioCall').addEventListener('click',()=>startRogoCall('audio'));$('startVideoCall').addEventListener('click',()=>startRogoCall('video'));$('acceptIncomingCall').addEventListener('click',acceptRogoCall);$('rejectIncomingCall').addEventListener('click',()=>finishRogoCall('rejected'));$('endRogoCall').addEventListener('click',()=>finishRogoCall('ended'));
 
 $('start').onclick=async()=>{if(!me||!callProfileReady)return show('پہلے اکاؤنٹ کی تصدیق کرکے پروفائل مکمل کریں۔');peer=$('peer').value.trim();if(!peer||peer===me.uid)return show('دوسرے صارف کا درست شناختی نمبر درج کریں۔');try{let p=await getDoc(doc(db,'callProfiles',peer));let peerName='';if(p.exists()&&p.data().status==='active'){peerName=p.data().name||'RoGo User'}else{p=await getDoc(doc(db,'profiles',peer));if(!p.exists()||p.data().status!=='approved')return show('یہ صارف دستیاب نہیں یا اس کا پروفائل منظور شدہ نہیں۔');peerName=p.data().name||'RoGo User'}peerDisplayName=peerName;const myBlock=await getDoc(doc(db,'userBlocks',me.uid+'_'+peer));const theirBlock=await getDoc(doc(db,'userBlocks',peer+'_'+me.uid));if(myBlock.exists()||theirBlock.exists())return show('اس صارف کے ساتھ گفتگو دستیاب نہیں؛ ممکن ہے کسی ایک طرف سے بلاک کیا گیا ہو۔');if(activeCallId)finishRogoCall('ended').catch(()=>{});room=[me.uid,peer].sort().join('_');roomType='direct';$('rogoCallControls').hidden=false;$('rogoCallPanel').hidden=true;const participants=[me.uid,peer].sort();await setDoc(doc(db,'chatRooms',room),{participants,updatedAt:serverTimestamp()},{merge:true});$('room').hidden=false;$('roomTitle').textContent='گفتگو: '+peerName;$('groupManage').hidden=true;$('groupRoster').hidden=true;$('groupRosterList').replaceChildren();$('chatAttachment').disabled=false;$('recordVoice').disabled=false;$('block').disabled=false;$('unblock').disabled=false;$('report').disabled=false;$('messages').replaceChildren();if(unsub)unsub();currentMessages=[];$('messageSearch').value='';$('send').disabled=false;const activeRoom=room;watchRogoCallDocuments(activeRoom);$('startAudioCall').disabled=false;$('startVideoCall').disabled=false;unsub=onSnapshot(query(collection(db,'chatRooms',activeRoom,'messages'),orderBy('createdAt'),limitToLast(100)),s=>{if(room!==activeRoom||roomType!=='direct')return;currentMessages=s.docs.map(d=>d.data());renderMessageResults()},e=>{if(room!==activeRoom||roomType!=='direct')return;console.error('RoGo chat listener failed:',e);show('پیغامات لوڈ نہیں ہو سکے؛ براہِ کرم دوبارہ کوشش کریں۔')});renderRogoCallHistory();show('گفتگو کھل گئی۔')}catch(e){console.error('RoGo chat open failed:',e);show('گفتگو نہیں کھل سکی۔ براہِ کرم دوبارہ کوشش کریں۔')}};
+async function openIncomingCallFromNotification(){
+ const params=new URLSearchParams(location.search);
+ if(params.get('incomingCall')!=='1'||!me||!callProfileReady)return;
+ const roomId=params.get('roomId')||'',callId=params.get('callId')||'',callType=params.get('callType')||'';
+ const clearRoute=()=>{const url=new URL(location.href);for(const key of ['incomingCall','roomId','callId','callType'])url.searchParams.delete(key);history.replaceState(history.state,'',url.pathname+url.search+url.hash)};
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(roomId)||!/^[A-Za-z0-9_-]{1,128}$/.test(callId)||!['audio','video'].includes(callType)){clearRoute();show('کال کی اطلاع درست نہیں؛ دوبارہ کال کرنے والے سے رابطہ کریں۔');return}
+ try{
+  const roomSnap=await getDoc(doc(db,'chatRooms',roomId));
+  if(!roomSnap.exists())throw new Error('گفتگو دستیاب نہیں۔');
+  const participants=roomSnap.data().participants;
+  if(!Array.isArray(participants)||participants.length!==2||!participants.includes(me.uid))throw new Error('یہ کال آپ کے اکاؤنٹ کے لیے نہیں ہے۔');
+  const callSnap=await getDoc(doc(db,'chatRooms',roomId,'calls',callId));
+  if(!callSnap.exists())throw new Error('کال ختم ہو چکی ہے۔');
+  const call=callSnap.data(),createdAt=call.createdAt?.toDate?.().getTime?.()||0;
+  if(call.receiverUid!==me.uid||call.status!=='ringing'||call.type!==callType||!createdAt||Date.now()-createdAt>45000)throw new Error('یہ کال اب دستیاب نہیں؛ نئی کال کی درخواست کریں۔');
+  const otherUid=participants.find(uid=>uid!==me.uid);
+  if(!otherUid)throw new Error('کال کرنے والے کا اکاؤنٹ نہیں ملا۔');
+  $('peer').value=otherUid;
+  await $('start').onclick();
+  if(room!==roomId)throw new Error('گفتگو نہیں کھل سکی۔');
+  clearRoute();
+ }catch(error){clearRoute();console.warn('Incoming call notification could not open its chat:',error);show(error?.message||'آنے والی کال نہیں کھل سکی۔')}
+}
 
 let voiceRecorder=null,voiceStream=null,recordedVoiceFile=null,voiceChunks=[],attachmentPreviewUrl=null;
 function clearAttachmentPreview(){
