@@ -567,7 +567,8 @@ service cloud.firestore {
               && request.resource.data.attachmentName is string && request.resource.data.attachmentName.size() > 0 && request.resource.data.attachmentName.size() <= 100
               && request.resource.data.attachmentType in ['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']
               && request.resource.data.attachmentSize is int && request.resource.data.attachmentSize > 0 && request.resource.data.attachmentSize <= 10 * 1024 * 1024));
-        allow update, delete: if false;
+        allow update: if roomMember() && resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','editedAt']) && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000 && request.resource.data.editedAt is timestamp;
+        allow delete: if roomMember() && resource.data.uid == request.auth.uid;
         match /reactions/{uid} {
           allow read: if roomMember();
           allow create, update: if roomMember() && request.auth.uid == uid
@@ -735,7 +736,8 @@ service cloud.firestore {
             && request.resource.data.attachmentType in ['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']
             && request.resource.data.attachmentSize is int && request.resource.data.attachmentSize > 0 && request.resource.data.attachmentSize <= 10 * 1024 * 1024))
           ;
-        allow update, delete: if false;
+        allow update: if groupMemberForMessages() && resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','editedAt']) && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000 && request.resource.data.editedAt is timestamp;
+        allow delete: if groupMemberForMessages() && resource.data.uid == request.auth.uid;
         match /reactions/{uid} {
           allow read: if groupMemberForMessages();
           allow create, update: if groupMemberForMessages() && request.auth.uid == uid
