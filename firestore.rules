@@ -170,13 +170,21 @@ service cloud.firestore {
     }
     // Keep Call & Chat call-alert preferences separate from other RoGo app notifications.
     match /callChatNotificationTokens/{tokenId} {
-      allow create, update: if signedIn()
+      allow create: if signedIn()
         && request.resource.data.keys().hasAll(['uid','token','updatedAt'])
         && request.resource.data.keys().hasOnly(['uid','token','updatedAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.token is string
         && request.resource.data.token.size() >= 50
         && request.resource.data.token.size() <= 4096
+        && request.resource.data.updatedAt is timestamp;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasAll(['uid','token','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','token','updatedAt'])
+        && request.resource.data.token == resource.data.token
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt'])
         && request.resource.data.updatedAt is timestamp;
       allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
