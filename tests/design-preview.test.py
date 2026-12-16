@@ -63,7 +63,7 @@ for feature in [
 ]:
     assert feature in clock, 'Unified date/prayer feature missing: ' + feature
 assert 'api.aladhan.com' not in home and 'worldtimeapi.org' not in home, 'Prayer/time API logic must not be duplicated inline in the hub'
-assert "const CACHE_NAME = 'rogo-shell-v114';" in (ROOT / 'sw.js').read_text(encoding='utf-8'), 'Clock and AI widget update must refresh the offline shell cache'
+assert "const CACHE_NAME = 'rogo-shell-v115';" in (ROOT / 'sw.js').read_text(encoding='utf-8'), 'Clock and AI widget update must refresh the offline shell cache'
 assert 'publicPromotions' in home and 'promotion.html' in home, 'Promotion feed and plan link are missing'
 assert "where('status','==','active'),limit(20)" in home, 'Public promotion feed must have a bounded read'
 
