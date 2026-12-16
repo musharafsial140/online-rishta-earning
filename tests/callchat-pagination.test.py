@@ -8,7 +8,7 @@ workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 
 checks = {
     "Gmail link and Google are the active new-account methods": "sendSignInLinkToEmail(auth,email,emailLinkSettings())" in chat and "signInWithPopup(auth,rogoGoogleProvider)" in chat,
-    "Call profile is saved only after verified email or phone": "if(!user||!(user.emailVerified||user.phoneNumber))" in chat and "uid:user.uid,name,about,photoUrl:''" in chat,
+    "Call profile is saved only after verified email or phone": "if(!user||!(user.emailVerified||user.phoneNumber))" in chat and "setDoc(doc(db,'callProfiles',user.uid),{uid:user.uid,name,about,photoUrl,photoPath,status:'active'" in chat,
     "Get Started opens the method chooser": 'id="callAuthChoices" hidden' in chat and "render('choices')" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8") and "render('phone')" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8"),
     "phone entry keeps the Pakistani leading-zero example": 'placeholder="03416994240"' in chat and 'id="phoneNumber"' in chat,
     "global country calling-code dataset is loaded": 'src="./country-codes.js"' in chat and "ROGO_COUNTRY_CODES" in chat,
