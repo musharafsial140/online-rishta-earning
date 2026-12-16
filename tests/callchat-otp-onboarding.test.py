@@ -17,6 +17,8 @@ checks={
  "Firestore permits verified phone or email":"request.auth.token.phone_number is string || request.auth.token.email_verified == true" in rules,
  "Auto-fill is optional":'id="allowOtpAutofill"' in page and 'id="denyOtpAutofill"' in page and "navigator.credentials.get({otp:{transport:['sms']}" in page,
  "Manual OTP remains available":'id="phoneOtpBoxes"' in page and "خود کوڈ درج کریں" in page,
+ "OTP screen is compact on mobile": "#phoneOtpStep.rogo-otp-screen{min-height:0!important}" in page and "#phoneOtpStep .rogo-otp-content{min-height:0;padding:22px 16px 18px}" in page,
+ "OTP screen can return to change the phone number": 'id="backToPhoneFromOtp"' in page and "phoneStep').appendChild($('recaptcha-container'))" in page,
  "OTP expires after two minutes":"Date.now()+120000" in page,
  "Resend cooldown is thirty seconds":"Date.now()+30000" in page,
  "KYC stays locked":'id="rogoKycPanel"' in page and 'disabled aria-disabled="true"' in page,
