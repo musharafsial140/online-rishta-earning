@@ -140,6 +140,18 @@ try {
     uid: 'unverified-profile', name: 'No Phone', about: '', photoUrl: '', status: 'active',
     createdAt: serverTimestamp(), updatedAt: serverTimestamp()
   }));
+
+  // Incoming-call push tokens are private to their owner and removable by that owner.
+  const callPushToken = doc(callerOne, 'callChatNotificationTokens/caller-one-device');
+  await assertSucceeds(setDoc(callPushToken, {
+    uid: 'caller-one', token: 'x'.repeat(80), updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(callPushToken));
+  await assertFails(getDoc(doc(callerTwo, 'callChatNotificationTokens/caller-one-device')));
+  await assertFails(setDoc(doc(callerTwo, 'callChatNotificationTokens/forged-owner'), {
+    uid: 'caller-one', token: 'y'.repeat(80), updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(deleteDoc(callPushToken));
   // RoGo Channels: handle is the unique document ID; followers require a real channel.
   const ownChannel = doc(callerOne, 'callChannels/rogo_updates');
   await assertSucceeds(setDoc(ownChannel, {
