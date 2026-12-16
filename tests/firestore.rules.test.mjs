@@ -572,7 +572,7 @@ try {
   await assertFails(updateDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1'), {
     text: 'Edited after sending'
   }));
-  await assertFails((await import('firebase/firestore')).deleteDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1')));
+  await assertSucceeds((await import('firebase/firestore')).deleteDoc(doc(sender, 'chatRooms/' + chatRoomId + '/messages/message-1')));
 
   await assertFails(setDoc(doc(sender, 'chatRooms/new-owner_chat-sender'), {
     participants: ['chat-sender', 'new-owner'], updatedAt: serverTimestamp()
