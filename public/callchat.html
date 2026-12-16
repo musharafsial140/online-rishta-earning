@@ -1079,16 +1079,16 @@ $('send').onclick=async()=>{
   const allowed=['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm'];
   if(!allowed.includes(file.type)||file.size<1||file.size>10*1024*1024){show('صرف منظور شدہ تصویر، PDF، آڈیو یا ویڈیو فائل 10 MB تک بھیج سکتے ہیں۔');return}
  }
- const activeRoom=room;$('send').disabled=true;$('chatAttachment').disabled=true;
+ const activeRoom=room,activeRoomType=roomType;$('send').disabled=true;$('chatAttachment').disabled=true;
  try{
   const message={uid:me.uid,text,createdAt:serverTimestamp()};
   if(file){
    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'attachment';
-   const path=(roomType==='group'?'groupChatAttachments/':'chatAttachments/')+activeRoom+'/'+me.uid+'/'+Date.now()+'_'+safeName;
-   await uploadBytes(storageRef(storage,path),file,{contentType:file.type,customMetadata:{ownerUid:me.uid,roomId:activeRoom,roomType:roomType}});
+   const path=(activeRoomType==='group'?'groupChatAttachments/':'chatAttachments/')+activeRoom+'/'+me.uid+'/'+Date.now()+'_'+safeName;
+   await uploadBytes(storageRef(storage,path),file,{contentType:file.type,customMetadata:{ownerUid:me.uid,roomId:activeRoom,roomType:activeRoomType}});
    message.attachmentPath=path;message.attachmentName=safeName;message.attachmentType=file.type;message.attachmentSize=file.size;
   }
-  await addDoc(roomType==='group'?collection(db,'groupChats',activeRoom,'messages'):collection(db,'chatRooms',activeRoom,'messages'),message);
+  await addDoc(activeRoomType==='group'?collection(db,'groupChats',activeRoom,'messages'):collection(db,'chatRooms',activeRoom,'messages'),message);
   if(room===activeRoom){$('body').value='';updateMessageLength();$('chatAttachment').value='';clearAttachmentPreview();recordedVoiceFile=null;$('voiceRecordStatus').textContent=''}
   show('پیغام بھیج دیا گیا۔');
  }catch(e){console.error('RoGo message send failed:',e);show('پیغام یا فائل نہیں بھیجی جا سکی؛ رابطہ اور اجازت چیک کریں۔')}
