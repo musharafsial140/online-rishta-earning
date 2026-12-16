@@ -41,7 +41,7 @@
   document.getElementById('choosePhoneSignup')?.addEventListener('click',async()=>{try{await clearPreviousAccount();window.__rogoCallAuthChosen=false;render('phone')}catch{const s=document.getElementById('callGetStartedStatus');if(s)s.textContent='اکاؤنٹ تبدیل نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}});
   document.getElementById('backToCallAuthChoicesEmail')?.addEventListener('click',()=>{document.getElementById('callGoogleSignup').hidden=false;document.getElementById('callEmailLinkSignup').hidden=false;back()});
   document.getElementById('backToCallAuthChoicesPhone')?.addEventListener('click',back);
-  document.getElementById('backToCallAuthChoicesProfile')?.addEventListener('click',async()=>{try{window.__rogoCallAuthChosen=false;await clearPreviousAccount();render('choices')}catch{const s=document.getElementById('signupStatus');if(s)s.textContent='اکاؤنٹ سے واپسی نہیں ہو سکی؛ دوبارہ کوشش کریں۔'}});
+  document.getElementById('backToCallAuthChoicesProfile')?.addEventListener('click',async()=>{try{window.__rogoCallAuthChosen=false;await clearPreviousAccount();stack=['choices'];history.replaceState({rogoCallRoute:'choices'},'',location.pathname+location.search+'#call-choices');render('choices',false)}catch{const s=document.getElementById('signupStatus');if(s)s.textContent='اکاؤنٹ سے واپسی نہیں ہو سکی؛ دوبارہ کوشش کریں۔'}});
   document.getElementById('backToPhoneFromOtp')?.addEventListener('click',()=>render('phone'));
   document.getElementById('callProfileNameNext')?.addEventListener('click',()=>render('profile-about'));
   document.getElementById('callProfileAboutBack')?.addEventListener('click',back);
