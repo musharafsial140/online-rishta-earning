@@ -90,6 +90,19 @@
     setText('rogoHijri', hijriLabel(prayerData.date && prayerData.date.hijri, lang));
   }
 
+  document.querySelectorAll('.rogo-method-option').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.rogo-method-option').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      const names = {
+        'ahl-e-hadith': 'اہلِ حدیث',
+        'shia': 'شیعہ (اثنا عشری)',
+        'sunni-barelvi': 'سنی بریلوی',
+        'deobandi': 'دیوبندی'
+      };
+      setText('rogoMethodStatus', 'منتخب طریقہ: ' + names[button.dataset.method] + ' — مکمل مرحلہ وار رہنمائی تیار کی جا رہی ہے۔');
+    });
+  });
+
   function updateClock() {
     const lang = getLang();
     const locale = localeFor(lang);
@@ -181,19 +194,6 @@
       console.info('RoGo network time check unavailable; using device clock.', error);
     }
   }
-
-  document.querySelectorAll('.rogo-method-option').forEach(button => {
-    button.addEventListener('click', () => {
-      document.querySelectorAll('.rogo-method-option').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-      const names = {
-        'ahl-e-hadith': 'اہلِ حدیث',
-        'shia': 'شیعہ (اثنا عشری)',
-        'sunni-barelvi': 'سنی بریلوی',
-        'deobandi': 'دیوبندی'
-      };
-      setText('rogoMethodStatus', 'منتخب طریقہ: ' + names[button.dataset.method] + ' — مکمل مرحلہ وار رہنمائی تیار کی جا رہی ہے۔');
-    });
-  });
 
   const toggle = $('dateToggle');
   const panel = $('rogoTimeCard');
