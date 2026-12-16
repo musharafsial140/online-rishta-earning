@@ -138,3 +138,13 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - Firebase Hosting preview deployed successfully (run `49815696436`), version `00fe45188496d9ee`, at https://online-rishta-earning--pr-42-syrmypyr.web.app; this temporary channel expires 23 December 2026 at 14:08 UTC.
 - Firebase still cannot automatically add the temporary preview domain to Authentication authorized domains. Phone/Google authentication may require owner authorization in Firebase Console.
 - The incoming-call Cloud Function remains code-only in the Draft branch. Hosting preview deploys static hosting only; the function has not been deployed. No production function deployment, merge, or production hosting deployment was performed.
+
+
+## Notification token lifecycle hardening — 17 December 2026
+
+- Device push registration is now revoked when the signed-in account changes or signs out: the previous account's Firestore token document is deleted and Firebase Messaging's device token is unregistered.
+- Added an auth-state revision guard so a stale asynchronous cleanup callback cannot overwrite a newer account's notification state.
+- Firestore token documents can only be created by the signed-in owner; updates must preserve the owner and token and may change only the timestamp. Another user cannot overwrite a token document by changing its UID.
+- Added regression assertions for sign-out/account-switch cleanup, stale auth callback protection, and owner-only token updates.
+- These changes are committed to the Draft branch. The newest workflow results are not yet available; do not describe this increment as CI-verified until Actions reports it.
+- The incoming-call Cloud Function remains undeployed. Do not deploy Firebase Functions or alter production services without explicit owner approval.
