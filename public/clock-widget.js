@@ -94,12 +94,21 @@
     button.addEventListener('click', () => {
       document.querySelectorAll('.rogo-method-option').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
       const names = {
-        'ahl-e-hadith': 'اہلِ حدیث',
-        'shia': 'شیعہ (اثنا عشری)',
-        'sunni-barelvi': 'سنی بریلوی',
-        'deobandi': 'دیوبندی'
+        'ahl-e-hadith': 'اہلِ حدیث', 'shia': 'شیعہ (اثنا عشری)',
+        'sunni-barelvi': 'سنی بریلوی', 'deobandi': 'دیوبندی'
       };
-      setText('rogoMethodStatus', 'منتخب طریقہ: ' + names[button.dataset.method] + ' — مکمل مرحلہ وار رہنمائی تیار کی جا رہی ہے۔');
+      const selected = button.dataset.method;
+      const aiForm = document.querySelector('[data-ai-app="prayer"]');
+      if (aiForm) aiForm.dataset.aiSchool = selected;
+      setText('rogoMethodStatus', 'منتخب طریقہ: ' + names[selected] + ' — سوالات کے جواب اسی فقہی انتخاب کو مدنظر رکھ کر دیے جائیں گے۔');
+      if (selected === 'shia') {
+        setText('rogoTimeNote', 'شیعہ اثنا عشری حساب منتخب ہے؛ مقامی مذہبی مرکز کے اعلان سے اوقات میں فرق ممکن ہے۔');
+      } else if (selected === 'ahl-e-hadith') {
+        setText('rogoTimeNote', 'اہلِ حدیث کے لیے شافعی عصر سیٹنگ استعمال کی گئی ہے؛ مقامی مسجد کے اعلان کو ترجیح دیں۔');
+      } else {
+        setText('rogoTimeNote', 'پاکستان کراچی حساب اور حنفی عصر سیٹنگ؛ مقامی مسجد کے اعلان سے چند منٹ فرق ہو سکتا ہے۔');
+      }
+      loadPrayer();
     });
   });
 
@@ -134,8 +143,8 @@
       url.search = new URLSearchParams({
         latitude: String(place.lat),
         longitude: String(place.lon),
-        method: '1',
-        school: '1',
+        method: document.querySelector('.rogo-method-option[aria-pressed="true"]')?.dataset.method === 'shia' ? '0' : '1',
+        school: document.querySelector('.rogo-method-option[aria-pressed="true"]')?.dataset.method === 'ahl-e-hadith' ? '0' : '1',
         timezonestring: timeZone
       }).toString();
       const response = await fetch(url.toString(), { cache: 'no-store' });
