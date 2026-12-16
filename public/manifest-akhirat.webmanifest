@@ -1,0 +1,18 @@
+{
+  "id": "/akhirat.html",
+  "name": "RoGo Dunya & Akhirat Preparation",
+  "short_name": "RoGo Akhirat",
+  "description": "Prayer, Islamic daily practice, Barzakh and preparation for the Hereafter.",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "/akhirat.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f2",
+  "theme_color": "#123d32",
+  "categories": ["education", "lifestyle"],
+  "icons": [
+    {"src": "/icons/dunya-akhirat.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ],
+  "display_override": ["standalone", "minimal-ui"]
+}
