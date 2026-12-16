@@ -9,34 +9,42 @@
     const choices = document.getElementById('callAuthChoices');
     const emailForm = document.getElementById('emailSignup');
     const phoneForm = document.getElementById('phoneSignup');
+    const profile = document.getElementById('callProfileStep');
     const hide = (node) => { if (node) node.hidden = true; };
-    if (!main || !welcome || !start || !choices || !emailForm || !phoneForm) return;
-    Array.from(main.children).forEach((node) => {
-      if (![welcome, choices, emailForm, phoneForm].includes(node)) node.hidden = true;
-    });
-    hide(choices);
-    hide(emailForm);
-    hide(phoneForm);
-
-    // Capture the tap at document level so mobile clicks reliably open free Gmail signup.
+    if (!main || !welcome || !start || !choices || !emailForm || !phoneForm || !profile) return;
+    const appSections = Array.from(main.children).filter((node) =>
+      ![welcome, choices, emailForm, phoneForm, profile].includes(node)
+    );
+    appSections.forEach(hide);
+    hide(choices); hide(emailForm); hide(phoneForm); hide(profile);
+    const showOnly = (node) => {
+      [welcome, choices, emailForm, phoneForm, profile].forEach(hide);
+      if (node) node.hidden = false;
+      node?.scrollIntoView({behavior:'smooth',block:'start'});
+    };
     document.addEventListener('click', (event) => {
       const trigger = event.target && typeof event.target.closest === 'function'
-        ? event.target.closest('#callGetStartedButton')
-        : null;
+        ? event.target.closest('#callGetStartedButton') : null;
       if (!trigger) return;
-      event.preventDefault();
-      hide(welcome);
-      hide(choices);
-      emailForm.hidden = false;
-      phoneForm.hidden = true;
+      event.preventDefault(); showOnly(choices);
       const status = document.getElementById('callGetStartedStatus');
-      if (status) status.textContent = 'Google کے ساتھ جاری رکھیں یا اپنا Gmail درج کرکے مفت تصدیقی لنک حاصل کریں۔';
-      trigger.setAttribute('aria-expanded', 'true');
-      emailForm.scrollIntoView({behavior:'smooth',block:'start'});
-      document.getElementById('callEmail')?.focus({preventScroll:true});
+      if (status) status.textContent = 'اکاؤنٹ بنانے کا طریقہ منتخب کریں۔';
+      trigger.setAttribute('aria-expanded', 'true'); window.__rogoCallStarted = true;
     }, true);
-
-    window.__rogoCallStarted = true;
+    document.getElementById('chooseGmailSignup')?.addEventListener('click', () => {
+      showOnly(emailForm);
+      document.getElementById('callGoogleSignup').hidden = true;
+      document.getElementById('callEmailLinkSignup').hidden = false;
+    });
+    document.getElementById('chooseGoogleSignup')?.addEventListener('click', () => {
+      showOnly(emailForm);
+      document.getElementById('callGoogleSignup').hidden = false;
+      document.getElementById('callEmailLinkSignup').hidden = true;
+    });
+    document.getElementById('choosePhoneSignup')?.addEventListener('click', () => showOnly(phoneForm));
+    window.addEventListener('rogo-call-profile-ready', () => {
+      if (window.__rogoCallStarted) appSections.forEach((node) => { node.hidden = false; });
+    });
     const card = document.getElementById('callchatInstallCard');
     if (new URLSearchParams(location.search).get('embedded') === '1' && card) card.hidden = true;
   }
