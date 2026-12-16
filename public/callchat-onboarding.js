@@ -26,7 +26,11 @@
    showOnly(emailForm);document.getElementById('callGoogleSignup').hidden=false;document.getElementById('callEmailLinkSignup').hidden=true;
   });
   document.getElementById('choosePhoneSignup')?.addEventListener('click',()=>showOnly(phoneForm));
-  window.addEventListener('rogo-call-profile-ready',()=>{if(window.__rogoCallStarted)appSections.forEach(node=>{node.hidden=false})});
+  if(window.__rogoCallProfileReady){appSections.forEach(node=>{node.hidden=false});onboardingNodes.forEach(hide)}
+  else if(window.__rogoCallAuthVerified){showOnly(profileStages[0])}
+  window.addEventListener('rogo-call-profile-ready',()=>{
+   if(window.__rogoCallProfileReady){appSections.forEach(node=>{node.hidden=false});onboardingNodes.forEach(hide)}
+  });
   const card=document.getElementById('callchatInstallCard');
   if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
  }
