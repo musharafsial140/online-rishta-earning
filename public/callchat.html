@@ -551,7 +551,7 @@ $('createGroupChat').onclick=async()=>{
    if(!profile.exists()||profile.data().status!=='active'){profile=await getDoc(doc(db,'profiles',uid));if(!profile.exists()||profile.data().status!=='approved')throw new Error('INVALID_MEMBER')}
   }
   const created=await addDoc(collection(db,'groupChats'),{ownerUid:me.uid,name,memberUids:members,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
-  $('groupChatName').value='';$('groupChatMembers').value='';groupStatus('گروپ بن گیا۔');await loadGroupChats();await openGroupChat(created.id,{name,memberUids:members});
+  $('groupChatName').value='';$('groupChatMembers').value='';groupStatus('گروپ بن گیا۔');await loadGroupChats();await openGroupChat(created.id,{ownerUid:me.uid,name,memberUids:members});
  }catch(e){console.error('Group create failed:',e);groupStatus(e.message==='INVALID_MEMBER'?'ایک یا زیادہ RoGo IDs منظور شدہ صارفین کے نہیں ہیں۔':'گروپ نہیں بن سکا؛ IDs اور اجازت چیک کریں۔')}
  finally{$('createGroupChat').disabled=false}
 }
