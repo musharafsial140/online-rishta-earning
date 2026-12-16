@@ -568,7 +568,6 @@ service cloud.firestore {
               && request.resource.data.attachmentType in ['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']
               && request.resource.data.attachmentSize is int && request.resource.data.attachmentSize > 0 && request.resource.data.attachmentSize <= 10 * 1024 * 1024));
         allow update, delete: if false;
-      }
         match /reactions/{uid} {
           allow read: if roomMember();
           allow create, update: if roomMember() && request.auth.uid == uid
@@ -578,6 +577,7 @@ service cloud.firestore {
             && request.resource.data.updatedAt is timestamp;
           allow delete: if roomMember() && request.auth.uid == uid;
         }
+      }
       match /calls/{callId} {
         function callRoomData() {
           return get(/databases/$(database)/documents/chatRooms/$(roomId)).data;
@@ -727,11 +727,17 @@ service cloud.firestore {
           && request.resource.data.text is string && request.resource.data.text.size() <= 2000
           && (request.resource.data.text.size() > 0 || request.resource.data.keys().hasAll(['attachmentPath','attachmentName','attachmentType','attachmentSize']))
           && (!request.resource.data.keys().hasAny(['attachmentName','attachmentType','attachmentSize']) || request.resource.data.keys().hasAll(['attachmentPath','attachmentName','attachmentType','attachmentSize']))
+          && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
           && (!request.resource.data.keys().hasAny(['attachmentPath']) || (
             request.resource.data.attachmentPath is string
-            && request.resource.data.attachmentPath.matches('^groupChatAttachments/' + groupId + '/' + request.auth.uid + '/[0-9]+_[A-Za-z0-9._-]{1,100}
+            && request.resource.data.attachmentPath.matches('^groupChatAttachments/' + groupId + '/' + request.auth.uid + '/[0-9]+_[A-Za-z0-9._-]{1,100}$')
+            && request.resource.data.attachmentName is string && request.resource.data.attachmentName.size() > 0 && request.resource.data.attachmentName.size() <= 100
+            && request.resource.data.attachmentType in ['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']
+            && request.resource.data.attachmentSize is int && request.resource.data.attachmentSize > 0 && request.resource.data.attachmentSize <= 10 * 1024 * 1024))
+          ;
         allow update, delete: if false;
-      }
         match /reactions/{uid} {
           allow read: if groupMemberForMessages();
           allow create, update: if groupMemberForMessages() && request.auth.uid == uid
@@ -741,7 +747,7 @@ service cloud.firestore {
             && request.resource.data.updatedAt is timestamp;
           allow delete: if groupMemberForMessages() && request.auth.uid == uid;
         }
-    }
+      }
     match /userBlocks/{blockId} {
       allow create: if signedIn() && request.resource.data.keys().hasOnly(['owner','blocked','createdAt']) && request.resource.data.owner==request.auth.uid && request.resource.data.blocked is string && request.resource.data.blocked!=request.auth.uid && request.resource.data.createdAt is timestamp && blockId == request.auth.uid + '_' + request.resource.data.blocked;
       allow read: if signedIn() && resource.data.owner==request.auth.uid;
