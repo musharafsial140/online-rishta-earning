@@ -420,17 +420,9 @@ async function loadRogoChannels({reset=false}={}){
    if(me&&data.ownerUid===me.uid){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='چینل میں ترمیم';edit.onclick=()=>{if(card.querySelector('[data-channel-editor]'))return;const editor=document.createElement('div');editor.dataset.channelEditor='true';editor.className='card';const nameLabel=safeText('label','چینل کا نام');const nameInput=document.createElement('input');nameInput.maxLength=60;nameInput.value=data.name||'';const descLabel=safeText('label','تعارف');const descInput=document.createElement('textarea');descInput.maxLength=300;descInput.rows=2;descInput.value=data.description||'';const imageLabel=safeText('label','چینل کی تصویر تبدیل کریں (اختیاری، 2 MB تک)');const imageInput=document.createElement('input');imageInput.type='file';imageInput.accept='image/jpeg,image/png,image/webp';const save=document.createElement('button');save.type='button';save.textContent='تبدیلی محفوظ کریں';const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='منسوخ';cancel.onclick=()=>editor.remove();save.onclick=async()=>{const nextName=nameInput.value.trim(),nextDescription=descInput.value.trim();const nextImage=imageInput.files[0];if(nextName.length<2||nextName.length>60||nextDescription.length>300){channelStatus('نام 2 سے 60 اور تعارف 300 حروف تک رکھیں۔');return}if(nextImage&&(!['image/jpeg','image/png','image/webp'].includes(nextImage.type)||nextImage.size===0||nextImage.size>2*1024*1024)){channelStatus('تصویر JPG، PNG یا WebP ہو اور 2 MB سے کم ہو۔');return}save.disabled=true;try{let imageUpdate={};if(nextImage){const imagePath='rogoChannelImages/'+me.uid+'/'+data.handle,imageRef=storageRef(storage,imagePath);await uploadBytes(imageRef,nextImage,{contentType:nextImage.type});imageUpdate={imagePath,imageUrl:await getDownloadURL(imageRef)}}await updateDoc(doc(db,'callChannels',item.id),{name:nextName,description:nextDescription,...imageUpdate,updatedAt:serverTimestamp()});data.name=nextName;data.description=nextDescription;Object.assign(data,imageUpdate);if(data.imageUrl){let avatar=card.querySelector('[data-channel-avatar]');if(!avatar){avatar=document.createElement('img');avatar.dataset.channelAvatar='true';avatar.alt=(data.name||'')+' چینل کی تصویر';avatar.loading='lazy';avatar.decoding='async';avatar.style.cssText='width:64px;height:64px;object-fit:cover;border-radius:16px';card.insertBefore(avatar,card.firstChild)}avatar.src=data.imageUrl}card.querySelector('h3').textContent=nextName;const oldDescription=card.querySelector('[data-channel-description]');if(oldDescription)oldDescription.remove();if(nextDescription){const descriptionNode=safeText('p',nextDescription);descriptionNode.dataset.channelDescription='true';card.insertBefore(descriptionNode,actions)}editor.remove();channelStatus('چینل کی معلومات اپ ڈیٹ ہوگئیں۔')}catch(e){console.error('Channel edit failed:',e);channelStatus('چینل کی معلومات محفوظ نہیں ہو سکیں۔')}finally{save.disabled=false}};editor.append(nameLabel,nameInput,descLabel,descInput,imageLabel,imageInput,save,cancel);card.append(editor)};actions.append(edit)}
    if(me&&data.ownerUid!==me.uid){
      const followRef=doc(db,'callChannels',item.id,'followers',me.uid),follow=document.createElement('button');
-     follow.type='button';follow.className='secondary';follow.textContent='فالو اسٹیٹس لوڈ ہو رہا ہے…';follow.disabled=true;
-     follow.setAttribute('aria-label','چینل فالو اسٹیٹس');
-     getDoc(followRef).then(existing=>{
-      if(!card.isConnected)return;
-      const followed=existing.exists();follow.textContent=followed?'✓ فالو کیا ہوا — اَن فالو کریں':'＋ چینل فالو کریں';
-      follow.setAttribute('aria-pressed',String(followed));follow.disabled=false;
-     }).catch(error=>{console.error('Channel follow state failed:',error);follow.textContent='فالو اسٹیٹس دستیاب نہیں';follow.disabled=true});
-     follow.onclick=async()=>{
-      if(!me)return;follow.disabled=true;
-      try{
-       const existing=await getDoc(followRef);
+     follow.textContent='＋ چینل فالو کریں';follow.disabled=false;
+     follow.setAttribute('aria-label','چینل فالو یا اَن فالو کریں');follow.setAttribute('aria-pressed','false');
+     follow.onclick=async()=>{if(!me)return;follow.disabled=true;try{const existing=await getDoc(followRef);
        if(existing.exists()){await deleteDoc(followRef);follow.textContent='＋ چینل فالو کریں';follow.setAttribute('aria-pressed','false');channelStatus('چینل اَن فالو ہوگیا۔')}
        else{await setDoc(followRef,{uid:me.uid,createdAt:serverTimestamp()});follow.textContent='✓ فالو کیا ہوا — اَن فالو کریں';follow.setAttribute('aria-pressed','true');channelStatus('چینل فالو ہوگیا۔')}
       }catch(e){console.error('Channel follow toggle failed:',e);channelStatus('فالو کی تبدیلی محفوظ نہیں ہو سکی۔')}
@@ -496,37 +488,30 @@ async function loadGroupChats(){
 }
 $('groupChatSearch').addEventListener('input',()=>{const term=$('groupChatSearch').value.trim().toLocaleLowerCase();[...$('groupChatList').children].forEach(card=>{card.hidden=!!term&&!String(card.dataset.search||'').includes(term)})});
 $('copyGroupMembers').onclick=async()=>{const ids=[...$('groupRosterList').children].map(item=>item.dataset.uid).filter(Boolean);if(!ids.length)return show('کاپی کرنے کے لیے اراکین موجود نہیں۔');try{await navigator.clipboard.writeText(ids.join('\n'));show('گروپ کے اراکین کے IDs کاپی ہوگئے۔')}catch(e){console.error('Group member copy failed:',e);show('IDs کاپی نہیں ہو سکے؛ براؤزر کی کلپ بورڈ اجازت چیک کریں۔')}};
-async function renderGroupRoster(data,groupId){
- const list=$('groupRosterList');list.replaceChildren();const members=Array.isArray(data.memberUids)?data.memberUids:[];
+async function renderGroupRoster(data){
+ const groupId=room;
+ if(!groupId||roomType!=='group')return;
+ const list=$('groupRosterList');list.replaceChildren();
+ const members=Array.isArray(data.memberUids)?data.memberUids:[];
  $('groupRoster').hidden=false;$('leaveGroupChat').hidden=data.ownerUid===me?.uid;
- const loading=safeText('li','اراکین کے نام لوڈ ہو رہے ہیں…','muted');list.append(loading);
- const rows=await Promise.all(members.map(async uid=>{
-  let name=uid===me?.uid?($('callDisplayName').value.trim()||'آپ'):'';
-  if(!name){
-   try{let profile=await getDoc(doc(db,'callProfiles',uid));if(profile.exists())name=String(profile.data().name||'');if(!name){profile=await getDoc(doc(db,'profiles',uid));if(profile.exists())name=String(profile.data().name||'')}}
-   catch(error){console.warn('Group roster name lookup failed:',error)}
-  }
-  return {uid,name:name||'RoGo صارف',role:uid===data.ownerUid?'گروپ مالک':(uid===me?.uid?'آپ':'رکن')};
- }));
- if(room!==groupId||roomType!=='group')return;
- list.replaceChildren();
- rows.forEach(member=>{
-  const li=document.createElement('li');li.dataset.uid=member.uid;
-  li.append(safeText('strong',member.name),safeText('span',' — '+member.role+' · '+member.uid,'muted'));
-  if(data.ownerUid===me?.uid&&member.uid!==me.uid){
-   const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='گروپ سے نکالیں';remove.setAttribute('aria-label',member.name+' کو گروپ سے نکالیں');
-   remove.onclick=async()=>{if(!room||room!==groupId||roomType!=='group')return; if(!confirm('کیا آپ اس رکن کو گروپ سے نکالنا چاہتے ہیں؟'))return;remove.disabled=true;try{const fresh=await getDoc(doc(db,'groupChats',groupId));if(!fresh.exists()||fresh.data().ownerUid!==me.uid)throw new Error('NOT_OWNER');const latest=Array.isArray(fresh.data().memberUids)?fresh.data().memberUids:[];if(!latest.includes(member.uid))throw new Error('ALREADY_REMOVED');const next=latest.filter(uid=>uid!==member.uid);if(next.length<2)throw new Error('MIN_MEMBERS');await updateDoc(doc(db,'groupChats',groupId),{memberUids:next,updatedAt:serverTimestamp()});const updated={...fresh.data(),memberUids:next};renderGroupRoster(updated,groupId);$('groupManageStatus').textContent='رکن گروپ سے نکال دیا گیا۔';await loadGroupChats()}catch(error){console.error('Group member removal failed:',error);$('groupManageStatus').textContent=error.message==='MIN_MEMBERS'?'گروپ میں کم از کم 2 اراکین ضروری ہیں۔':'رکن کو گروپ سے نہیں نکالا جا سکا۔'}finally{remove.disabled=false}};
+ members.forEach(uid=>{
+  const isOwner=uid===data.ownerUid,isCurrent=uid===me?.uid;
+  const label=isOwner?'گروپ مالک':(isCurrent?'آپ':'رکن');
+  const li=document.createElement('li');li.dataset.uid=uid;
+  li.append(safeText('strong',isCurrent?($('callDisplayName').value.trim()||'آپ'):(isOwner?'گروپ مالک':'گروپ رکن')),safeText('span',' — '+label+' · '+uid,'muted'));
+  if(data.ownerUid===me?.uid&&uid!==me.uid){
+   const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='گروپ سے نکالیں';remove.setAttribute('aria-label',uid+' کو گروپ سے نکالیں');
+   remove.onclick=async()=>{if(!room||room!==groupId||roomType!=='group')return;if(!confirm('کیا آپ اس رکن کو گروپ سے نکالنا چاہتے ہیں؟'))return;remove.disabled=true;try{const fresh=await getDoc(doc(db,'groupChats',groupId));if(!fresh.exists()||fresh.data().ownerUid!==me.uid)throw new Error('NOT_OWNER');const latest=Array.isArray(fresh.data().memberUids)?fresh.data().memberUids:[];if(!latest.includes(uid))throw new Error('ALREADY_REMOVED');const next=latest.filter(memberUid=>memberUid!==uid);if(next.length<2)throw new Error('MIN_MEMBERS');await updateDoc(doc(db,'groupChats',groupId),{memberUids:next,updatedAt:serverTimestamp()});const updated={...fresh.data(),memberUids:next};renderGroupRoster(updated);$('groupManageStatus').textContent='رکن گروپ سے نکال دیا گیا۔';await loadGroupChats()}catch(error){console.error('Group member removal failed:',error);$('groupManageStatus').textContent=error.message==='MIN_MEMBERS'?'گروپ میں کم از کم 2 اراکین ضروری ہیں۔':'رکن کو گروپ سے نہیں نکالا جا سکا۔'}finally{remove.disabled=false}};
    li.append(remove);
   }
   list.append(li);
  });
- if(!rows.length)list.append(safeText('li','اس گروپ میں کوئی رکن موجود نہیں۔','muted'));
 }
 async function openGroupChat(id,data){
  if(!me||!callProfileReady||!Array.isArray(data.memberUids)||!data.memberUids.includes(me.uid))return groupStatus('یہ گروپ آپ کے لیے دستیاب نہیں۔');
  try{
   if(unsub){unsub();unsub=null}
-  if(callRoomUnsub){callRoomUnsub();callRoomUnsub=null}if(activeCallId)finishRogoCall('ended').catch(()=>{});room=id;roomType='group';peer=null;$('rogoCallControls').hidden=true;$('rogoCallPanel').hidden=true;$('groupManage').hidden=data.ownerUid!==me.uid;$('groupRename').value=data.name||'';renderGroupRoster(data,id);currentMessages=[];olderMessageDocs=[];liveMessageDocs=[];canLoadOlderMessages=false;$('loadOlderMessages').hidden=true;$('messageSearch').value='';$('messages').replaceChildren();
+  if(callRoomUnsub){callRoomUnsub();callRoomUnsub=null}if(activeCallId)finishRogoCall('ended').catch(()=>{});room=id;roomType='group';peer=null;$('rogoCallControls').hidden=true;$('rogoCallPanel').hidden=true;$('groupManage').hidden=data.ownerUid!==me.uid;$('groupRename').value=data.name||'';renderGroupRoster(data);currentMessages=[];olderMessageDocs=[];liveMessageDocs=[];canLoadOlderMessages=false;$('loadOlderMessages').hidden=true;$('messageSearch').value='';$('messages').replaceChildren();
   $('room').hidden=false;$('roomTitle').textContent='گروپ: '+(data.name||'RoGo Group');
   $('chatAttachment').disabled=false;$('recordVoice').disabled=false;
   $('block').disabled=true;$('unblock').disabled=true;$('report').disabled=true;
@@ -551,7 +536,7 @@ $('addGroupMember').onclick=async()=>{
   const next=[...members,uid];
   await updateDoc(doc(db,'groupChats',groupId),{memberUids:next,updatedAt:serverTimestamp()});
   $('groupAddMemberUid').value='';
-  const updated={...group.data(),memberUids:next};renderGroupRoster(updated,groupId);
+  const updated={...group.data(),memberUids:next};renderGroupRoster(updated);
   $('groupManageStatus').textContent='نیا رکن گروپ میں شامل ہوگیا۔';await loadGroupChats();
  }catch(error){console.error('Group member add failed:',error);const messages={NOT_OWNER:'صرف گروپ مالک رکن شامل کر سکتا ہے۔',ALREADY_MEMBER:'یہ صارف پہلے ہی گروپ میں شامل ہے۔',GROUP_FULL:'گروپ میں زیادہ سے زیادہ 20 اراکین ہو سکتے ہیں۔',INVALID_MEMBER:'یہ RoGo ID کسی منظور شدہ صارف کی نہیں ہے۔'};$('groupManageStatus').textContent=messages[error.message]||'رکن شامل نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}
  finally{$('addGroupMember').disabled=false}
@@ -694,7 +679,7 @@ async function draw(m){
  const mine=m.uid===me?.uid,n=document.createElement('article');n.className='bubble'+(mine?' mine':'');n.dataset.messageId=m.id;n.style.cssText='display:flex;flex-direction:column;gap:6px;white-space:normal';
  const sender=safeText('strong',mine?'آپ':(roomType==='group'?'گروپ رکن':'دوسرا صارف'));sender.className='muted';sender.style.fontSize='12px';n.append(sender);if(!mine){const name=await getMessageSenderName(m.uid);sender.textContent=name+(roomType==='group'?' · گروپ':'')}
  if(m.replyTo&&typeof m.replyTo==='object'){const q=safeText('div','↪ '+String(m.replyTo.text||'اصل پیغام').slice(0,300));q.style.cssText='padding:7px 10px;border-inline-start:3px solid #1685f8;background:#ffffff99;border-radius:8px;font-size:12px';n.append(q)}
- if(m.text){const body=safeText('p',m.text);body.style.cssText='margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6';n.append(body);const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='پیغام کاپی کریں';copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);show('پیغام کاپی ہوگیا۔')}catch(e){show('پیغام کاپی نہیں ہو سکا۔')}};n.append(copy)}
+ if(m.text){const body=safeText('p',m.text);body.style.cssText='margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6';n.append(body);const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='پیغام کاپی کریں';copy.setAttribute('aria-label','پیغام کاپی کریں');copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);show('پیغام کاپی ہوگیا۔')}catch(e){show('پیغام کاپی نہیں ہو سکا۔')}};n.append(copy)}
  if(m.attachmentPath){n.append(safeText('p','منسلکہ: '+(m.attachmentName||'فائل')));try{const url=await getDownloadURL(storageRef(storage,m.attachmentPath)),type=m.attachmentType||'';if(type.startsWith('image/')){const img=document.createElement('img');img.src=url;img.alt=m.attachmentName||'منسلک تصویر';img.loading='lazy';img.style.maxWidth='100%';img.style.maxHeight='320px';img.style.borderRadius='12px';n.append(img)}else if(type.startsWith('video/')){const v=document.createElement('video');v.src=url;v.controls=true;v.preload='metadata';v.playsInline=true;v.style.maxWidth='100%';v.style.maxHeight='320px';v.style.borderRadius='12px';n.append(v)}else if(type.startsWith('audio/')){const au=document.createElement('audio');au.src=url;au.controls=true;au.preload='metadata';au.style.width='100%';n.append(au)}const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='فائل کھولیں / ڈاؤن لوڈ کریں';n.append(link)}catch(e){console.error('Attachment access failed:',e);n.append(safeText('p','یہ منسلکہ دستیاب نہیں۔'))}}
  const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px';if(mine){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='ترمیم';edit.disabled=!String(m.text||'').trim();edit.onclick=()=>editOwnMessage(m);actions.append(edit);const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='حذف';remove.onclick=()=>deleteOwnMessage(m);actions.append(remove)}const reply=document.createElement('button');reply.type='button';reply.className='secondary';reply.textContent='جواب دیں';reply.onclick=()=>setReplyTarget(m);actions.append(reply);const forward=document.createElement('button');forward.type='button';forward.className='secondary';forward.textContent='فارورڈ';forward.onclick=()=>forwardMessage(m);actions.append(forward);for(const em of reactionChoices){const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=em;btn.setAttribute('aria-label','ری ایکشن '+em);btn.onclick=()=>toggleMessageReaction(m.id,em);actions.append(btn)}n.append(actions);const summary=document.createElement('div');summary.className='message-reaction-summary';summary.style.cssText='display:flex;flex-wrap:wrap;gap:5px';n.append(summary);if(m.id)loadMessageReactions(m.id,summary);if(m.createdAt?.toDate){const stamp=safeText('small',m.createdAt.toDate().toLocaleString()+(m.editedAt?' · ترمیم شد':''));stamp.className='muted';n.append(stamp)}$('messages').append(n);$('messages').scrollTop=$('messages').scrollHeight;
 }
