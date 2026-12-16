@@ -1030,6 +1030,17 @@ $('addBusinessItem').onclick=async()=>{if(!me||!callProfileReady)return $('busin
 
 <style>.rogo-brand-footer{margin:24px auto 12px;padding:12px 10px;text-align:center;color:#64748b;font-size:11px;line-height:1.7;border-top:1px solid #dbe5f0;max-width:1100px}.rogo-brand-footer small{font-size:inherit;display:block}.embedded-callchat .rogo-brand-footer{margin-bottom:8px}</style>
 
+<style>
+body.rogo-callchat-page.rogo-screen-blurred::after{
+ content:"🔒 RoGo پرائیویسی شیلڈ فعال ہے";
+ position:fixed;inset:0;z-index:2147483647;
+ display:flex;align-items:center;justify-content:center;
+ padding:28px;box-sizing:border-box;text-align:center;
+ color:#fff;background:#082b55;font-size:clamp(20px,5vw,30px);
+ font-weight:900;letter-spacing:.2px;
+}
+body.rogo-callchat-page.rogo-screen-blurred{overflow:hidden!important}
+</style>
 <script>
 (() => {
   const screenshot=document.getElementById('rogoScreenshotProtection');
