@@ -30,7 +30,7 @@ assert.match(html,/user\.emailVerified\|\|user\.phoneNumber/);
 assert.equal(firebase.functions?.source,'functions');
 
 // Keep the requested small brand footer and do not expose a phone-like contact number.
-assert.match(html,/<footer class="rogo-brand-footer"[^>]*><small>Made in Pakistan 🇵🇰 \\| Created by Musharaf Sial \\| Burewala, Pakistan \\| RoGo Call &amp; Chat<\\/small><\\/footer>/);
+assert.ok(html.includes('<footer class="rogo-brand-footer" aria-label="RoGo Call and Chat credit"><small>Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala, Pakistan | RoGo Call &amp; Chat</small></footer>'));
 assert.doesNotMatch(html,/0341xxx4240|Pvt\\. Ltd\\./);
 console.log('RoGo Call & Chat three-stage onboarding tests passed.');
 
