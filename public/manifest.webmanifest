@@ -17,6 +17,11 @@
   ],
   "shortcuts": [
     {
+      "name": "RoGo Dunya & Akhirat Preparation",
+      "short_name": "Akhirat",
+      "url": "/akhirat.html"
+    },
+    {
       "name": "RoGo Rishta",
       "short_name": "Rishta",
       "url": "/rishta.html"
