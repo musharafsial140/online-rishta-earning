@@ -46,7 +46,7 @@
   'معلومات درست درج کریں۔':'Please enter valid information.'
  }));
  const lang=()=>document.documentElement.lang==='en'?'en':'ur';
- const original=node=>node.__rogoCallOriginal??(node.__rogoCallOriginal=node.nodeValue);
+ const original=node=>node.__rogoOriginal??node.__rogoCallOriginal??(node.__rogoCallOriginal=node.nodeValue);
  function translate(root=document.body){
   if(lang()!=='en')return;
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -58,7 +58,7 @@
  }
  function apply(){if(lang()==='en')translate();else{
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
-  while((n=walker.nextNode()))if(n.__rogoCallOriginal!==undefined)n.nodeValue=n.__rogoCallOriginal;
+  while((n=walker.nextNode()))if(n.__rogoOriginal!==undefined)n.nodeValue=n.__rogoOriginal;else if(n.__rogoCallOriginal!==undefined)n.nodeValue=n.__rogoCallOriginal;
  }}
  document.addEventListener('rogo:languagechange',apply);
  new MutationObserver(records=>{if(lang()!=='en')return;for(const r of records)for(const n of r.addedNodes)if(n.nodeType===Node.TEXT_NODE){const raw=original(n),value=en.get(raw.trim());if(value)n.nodeValue=raw.replace(raw.trim(),value)}else if(n.nodeType===Node.ELEMENT_NODE)translate(n)}).observe(document.body,{childList:true,subtree:true});
