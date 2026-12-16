@@ -111,3 +111,11 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - Firebase reported that it could not automatically add the preview domain to Firebase Authentication authorized domains. Confirm/authorize the preview domain in Firebase Console before relying on phone/Google authentication from that preview.
 - These checks do not constitute real-device call acceptance. TURN relay credentials/configuration, background incoming-call notifications, and two-physical-device/cross-carrier audio/video testing remain release gates.
 - PR #42 remains Draft. No merge or production deployment was performed.
+
+## CI verification — 16 December 2026 (latest auth-persistence fallback)
+
+- Commit `ea68bfed120be4008174585c7b2159a44d37e908` passed JavaScript syntax and Firebase Firestore/Storage emulator security tests (workflow run 49811546372).
+- Firebase Hosting preview deployment completed successfully (workflow run 49811546502); preview version `044c9295617a2a96` is available at https://online-rishta-earning--pr-42-syrmypyr.web.app until 23 December 2026 at 13:47 UTC.
+- Authentication now attempts browser-local persistence first and falls back to in-memory persistence if the browser blocks persistent storage. The fallback preserves the active tab session but cannot promise sign-in survives closing the tab/browser.
+- Firebase Hosting again reported that it could not automatically authorize the preview domain for Firebase Authentication. Phone/Google sign-in may therefore require the owner to add the preview domain under Firebase Authentication authorized domains.
+- PR #42 remains Draft. No merge or production deployment was performed. Passing CI is not a substitute for two-device/cross-carrier call tests, TURN configuration, or background incoming-call notifications.
