@@ -290,7 +290,8 @@ try {
   await assertFails(setDoc(doc(callerOutsider, 'groupChats/family-group/messages/forged'), {
     uid: 'caller-one', text: 'Forged sender', createdAt: serverTimestamp()
   }));
-  await assertFails(updateDoc(groupRoom, { memberUids: ['caller-one', 'caller-outsider'] }));
+  await assertSucceeds(updateDoc(groupRoom, { memberUids: ['caller-one', 'caller-outsider'], updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(callerTwo, 'groupChats/family-group'), { memberUids: ['caller-one', 'caller-two', 'caller-outsider'], updatedAt: serverTimestamp() }));
   await assertFails(updateDoc(groupMessage, { text: 'Edited group message' }));
   await assertFails(setDoc(doc(callerOne, 'groupChats/no-owner-membership'), {
     ownerUid: 'caller-one', name: 'Invalid Group', memberUids: ['caller-two', 'caller-outsider'],
