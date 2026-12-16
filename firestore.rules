@@ -680,15 +680,26 @@ service cloud.firestore {
         && request.auth.uid in request.resource.data.memberUids
         && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
       allow read: if groupMember();
-      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
+      allow update: if signedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','memberUids','updatedAt'])
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
         && request.resource.data.memberUids is list
-        && request.resource.data.memberUids.size() >= 2 && request.resource.data.memberUids.size() <= 20
-        && request.auth.uid in request.resource.data.memberUids
-        && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.memberUids.size() >= 1 && request.resource.data.memberUids.size() <= 20
+        && request.resource.data.updatedAt is timestamp
+        && (
+          (resource.data.ownerUid == request.auth.uid
+            && request.resource.data.memberUids.size() >= 2
+            && request.auth.uid in request.resource.data.memberUids)
+          ||
+          (resource.data.ownerUid != request.auth.uid
+            && request.auth.uid in resource.data.memberUids
+            && !(request.auth.uid in request.resource.data.memberUids)
+            && resource.data.memberUids.hasAll(request.resource.data.memberUids)
+            && resource.data.memberUids.size() == request.resource.data.memberUids.size() + 1
+            && resource.data.ownerUid in request.resource.data.memberUids)
+        );
       allow delete: if false;
       match /messages/{messageId} {
         function groupMemberForMessages() {
