@@ -44,7 +44,25 @@ print("RoGo design preview audit passed: all four app links/pages, honest featur
 home = (ROOT / 'index.html').read_text(encoding='utf-8')
 assert 'id="installHub"' in home, 'All-in-One install control is missing'
 assert 'id="report"' in home and 'id="sendReport"' in home, 'Public problem report form is missing'
-assert 'id="prayerTimes"' in home and 'api.aladhan.com' in home, 'Prayer times must be location-aware'
+assert 'id="rogoPrayerTimes"' in home and 'clock-widget.js' in home, 'Unified clock and prayer widget must be mounted on the hub'
+
+# Date and prayer times are implemented in one standalone module (no duplicate inline clock).
+clock = (ROOT / 'clock-widget.js').read_text(encoding='utf-8')
+for feature in [
+    "Intl.DateTimeFormat().resolvedOptions().timeZone",
+    "api.aladhan.com/v1/timings",
+    "school: '1'",
+    "method: '1'",
+    "worldtimeapi.org/api/timezone/",
+    "networkOffsetMs = timestamp - Date.now()",
+    "navigator.geolocation.getCurrentPosition",
+    "MutationObserver",
+    "hijriMonths",
+    "Location permission was not granted",
+]:
+    assert feature in clock, 'Unified date/prayer feature missing: ' + feature
+assert 'api.aladhan.com' not in home and 'worldtimeapi.org' not in home, 'Prayer/time API logic must not be duplicated inline in the hub'
+assert "const CACHE_NAME = 'rogo-shell-v112';" in (ROOT / 'sw.js').read_text(encoding='utf-8'), 'Clock widget update must refresh the offline shell cache'
 assert 'publicPromotions' in home and 'promotion.html' in home, 'Promotion feed and plan link are missing'
 assert "where('status','==','active'),limit(20)" in home, 'Public promotion feed must have a bounded read'
 
