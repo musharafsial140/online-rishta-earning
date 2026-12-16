@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const client = readFileSync('public/callchat-device-notifications.js', 'utf8');
+const page = readFileSync('public/callchat.html', 'utf8');
 const worker = readFileSync('public/firebase-messaging-sw.js', 'utf8');
 const rules = readFileSync('firestore.rules', 'utf8');
 const backend = readFileSync('functions/index.js', 'utf8');
@@ -31,5 +32,9 @@ assert.match(worker, /destination\.searchParams\.set\('roomId', data\.roomId\)/)
 assert.match(worker, /destination\.searchParams\.set\('callId', data\.callId\)/);
 assert.match(worker, /safeNotificationTarget\(destination\.href\)/);
 assert.match(worker, /url\.origin !== self\.location\.origin/);
+assert.match(page, /async function openIncomingCallFromNotification\(\)/);
+assert.match(page, /call\.receiverUid!==me\.uid\|\|call\.status!=='ringing'/, 'incoming-call route checks receiver identity and live call state');
+assert.match(page, /await \$\('start'\)\.onclick\(\)/, 'notification opens the matching direct chat so the existing accept/reject controls can be used');
+assert.match(page, /Date\.now\(\)-createdAt>45000/, 'expired incoming-call links are rejected');
 
 console.log('RoGo Call & Chat device notification registration, revocation, and click routing audit passed.');
