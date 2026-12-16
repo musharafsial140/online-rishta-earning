@@ -34,4 +34,7 @@ assert.match(onboarding,/render\('profile-name'\)/);
 assert.match(html,/window\.__rogoCallAuthChosen=false/);
 assert.match(html,/if\(!window\.__rogoCallAuthChosen&&!profile\.exists\(\)\)/);
 assert.match(html,/id="callGmailInstructions"/);
+assert.match((readFileSync('public/language.js','utf8')),/currentUrl\.searchParams\.set\('lang',lang\)/);
+assert.equal((html.match(/<script src="language\.js" defer><\/script>/g)||[]).length,1);
+
 console.log('RoGo Call & Chat back navigation and explicit account-choice tests passed.');
