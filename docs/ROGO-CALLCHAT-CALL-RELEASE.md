@@ -102,3 +102,12 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - Rendering continues to use text nodes rather than interpreting stored peer names as HTML.
 - Added regression assertions for malformed local records and advanced the app-shell cache to v93.
 - This is a local-device data-integrity improvement only; it does not add cloud synchronization or change calling-network release gates.
+
+## CI verification — 16 December 2026
+
+- The current Draft branch passed the GitHub Actions JavaScript/design/registration audit and Firebase Firestore/Storage emulator security tests (run 49809563216).
+- Call & Chat Get Started routing, three-stage onboarding, verified-profile save, OTP resend cooldown (30 seconds), OTP expiry (2 minutes), WebRTC media/ICE diagnostics, and local call-history regression audits passed in the run.
+- Firebase Hosting preview completed successfully for PR #42: https://online-rishta-earning--pr-42-syrmypyr.web.app (temporary preview channel; expires 23 December 2026).
+- Firebase reported that it could not automatically add the preview domain to Firebase Authentication authorized domains. Confirm/authorize the preview domain in Firebase Console before relying on phone/Google authentication from that preview.
+- These checks do not constitute real-device call acceptance. TURN relay credentials/configuration, background incoming-call notifications, and two-physical-device/cross-carrier audio/video testing remain release gates.
+- PR #42 remains Draft. No merge or production deployment was performed.
