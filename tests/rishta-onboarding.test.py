@@ -35,8 +35,12 @@ assert "rogoRishtaSuggestedLocation" in onboarding
 match = re.search(r"const\s+langs\s*=\s*\[([^\]]+)\]", language)
 assert match, "Language selector list was not found"
 assert re.findall(r"['\"]([^'\"]+)['\"]", match.group(1)) == ["ur", "en"]
-assert "id='rogoLanguageSelect'" in language or 'id="rogoLanguageSelect"' in language
-assert "applyLanguage(select.value)" in language
+# The current shared language control is the hub's existing toggle button;
+# language.js deliberately avoids injecting a duplicate selector.
+assert "function addSelector()" in language
+assert "document.getElementById('languageToggle')" in language
+assert "legacy.addEventListener('click'" in language
+assert "applyLanguage(current==='ur'?'en':'ur')" in language
 
 # The onboarding script and the updated cache shell must ship together.
 assert "/rishta-onboarding.js" in worker
