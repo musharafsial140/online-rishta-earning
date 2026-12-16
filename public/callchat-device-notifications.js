@@ -11,7 +11,17 @@ const $=id=>document.getElementById(id);
 let activeUid=null;
 function status(message){$('callchatPushStatus').textContent=message}
 async function refresh(user){
- activeUid=user?.uid||null;
+ const nextUid=user?.uid||null;
+ const savedUid=localStorage.getItem('rogoCallChatFcmUid');
+ const savedToken=localStorage.getItem('rogoCallChatFcmToken');
+ if(savedUid&&savedUid!==nextUid){
+  try{if(savedToken)await deleteDoc(doc(db,'callChatNotificationTokens',savedToken))}catch{}
+  try{await deleteToken(getMessaging(app))}catch{}
+  localStorage.removeItem('rogoCallChatFcmToken');
+  localStorage.removeItem('rogoCallChatFcmUid');
+  if(!nextUid)status('لاگ آؤٹ کے بعد اس ڈیوائس کی کال نوٹیفیکیشن منسوخ کر دی گئی ہیں۔');
+ }
+ activeUid=nextUid;
  panel.hidden=!user;
  if(!user)return;
  const enabled=localStorage.getItem('rogoCallChatFcmUid')===user.uid&&!!localStorage.getItem('rogoCallChatFcmToken')&&('Notification'in window)&&Notification.permission==='granted';
