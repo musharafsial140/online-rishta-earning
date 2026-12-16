@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rogo-shell-v109';
+const CACHE_NAME = 'rogo-shell-v110';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -43,7 +43,8 @@ const APP_SHELL = [
   '/search.html',
   '/blue-tick.html',
   '/blue-tick-apply.html',
-  '/promotion.html'
+  '/promotion.html',
+  '/help.html'
 ];
 
 self.addEventListener('install', event => {
