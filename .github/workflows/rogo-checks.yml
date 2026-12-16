@@ -45,8 +45,12 @@ jobs:
           if (home.includes('id="signup"') || home.includes('id="login"') || home.includes('id="password"')) {
             throw new Error('All-in-One must not expose registration or login');
           }
-          if (!home.includes('publicPromotions') || !home.includes('id="prayerTimes"')) {
-            throw new Error('All-in-One must show approved promotions and prayer times');
+          if (!home.includes('publicPromotions') || !home.includes('id="rogoPrayerTimes"') || !home.includes('clock-widget.js')) {
+            throw new Error('All-in-One must show approved promotions and the unified prayer widget');
+          }
+          const clock = readFileSync('public/clock-widget.js', 'utf8');
+          if (!clock.includes('api.aladhan.com/v1/timings') || !clock.includes("school: '1'") || !clock.includes('worldtimeapi.org/api/timezone/')) {
+            throw new Error('Unified clock widget must include location-based Hanafi prayer times and network-time fallback');
           }
 
           if (manifest.name !== 'RoGo App' || manifest.start_url !== '/' || manifest.display !== 'standalone') {
