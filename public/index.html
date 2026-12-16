@@ -41,6 +41,11 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
 .hub-prayer span{font-weight:800;color:#138c2d}
 .hub-status{font-size:13px;min-height:20px}
 @media(max-width:650px){.hub-apps{grid-template-columns:1fr}.hub-form{grid-template-columns:1fr}.hub-app{padding:14px}.hub-app img{width:66px;height:66px;flex-basis:66px}.hub-prayers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hub-help-entry{margin:18px 0 2px;text-align:center}
+.hub-help-entry-button{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 18px;border:2px solid #a90013;border-radius:16px;background:linear-gradient(135deg,#ff4545,#c90018 72%,#85000d);color:#fff;text-decoration:none;font-size:19px;font-weight:900;box-shadow:0 5px 0 #777,0 9px 18px #0003;text-shadow:0 1px 2px #65000a}
+.hub-help-entry-button>span:first-child{font-size:27px}
+.hub-help-entry-button small{display:block;width:100%;font-size:13px;font-weight:600;text-shadow:none}
+
 </style>
 </head>
 <body class="rogo-hub">
@@ -72,6 +77,9 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
 <article class="hub-app"><img src="icons/callchat.svg" alt="RoGo Call and Chat"><div><h3 data-ur="RoGo Call &amp; Chat" data-en="RoGo Call &amp; Chat">RoGo Call &amp; Chat</h3><p data-ur="Send messages and stay in touch with your contacts." data-en="Send messages and stay in touch with your contacts.">Send messages and stay in touch with your contacts.</p><a href="callchat.html" data-ur="Open / Install App" data-en="Open / Install App">Open / Install App</a></div></article>
 </div>
 <p class="hub-status" id="installStatus">If the install prompt does not appear, open your browser menu and select Add to Home Screen.</p>
+<div class="hub-help-entry" aria-label="RoGo emergency help">
+  <a href="help.html" class="hub-help-entry-button"><span aria-hidden="true">🆘</span><span data-ur="مدد مرکز کھولیں" data-en="Open Help Centre">Open Help Centre</span><small data-ur="ہنگامی مدد، میڈیکل، حفاظت اور روزمرہ رہنمائی" data-en="Emergency, medical, safety and everyday guidance">Emergency, medical, safety and everyday guidance</small></a>
+</div>
 </section>
 <section class="hub-panel" id="report">
 <h2>Report a Problem</h2><p>For example, an account will not open, installation is not working, or an app has an error. A report will be prepared in your email app for you to review before sending.</p>
