@@ -29,6 +29,7 @@
   'پہلے سے اکاؤنٹ ہے؟ لاگ اِن':'Already have an account? Log in',
   'میں نے ای میل تصدیق کر دی':'I have verified my email',
   'ایپ انسٹال کریں':'Install app',
+  'RoGo انسٹال کریں':'Install RoGo',
   'شناخت کی تصدیق (KYC)':'Identity Verification (KYC)',
   'شناخت کی تصدیق':'Identity Verification',
   'KYC فی الحال بند ہے':'KYC is currently locked',
