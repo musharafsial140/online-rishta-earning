@@ -3800,13 +3800,16 @@
     document.dispatchEvent(new Event('rogo:languagechange'));
   }
   function addSelector(){
-    if(document.getElementById('rogoLanguageSelect'))return;
-    const host=document.querySelector('.header-actions')||document.querySelector('header')||document.body;
-    const select=document.createElement('select');select.id='rogoLanguageSelect';select.className='rogo-language-select';select.setAttribute('aria-label',getLang()==='ur'?'زبان منتخب کریں':'Choose language');select.dir='ltr';
-    langs.forEach(lang=>{const option=document.createElement('option');option.value=lang;option.textContent=labels[lang];select.append(option);});
-    select.addEventListener('change',()=>applyLanguage(select.value));
-    host.append(select);
-    if(document.getElementById('languageToggle'))document.getElementById('languageToggle').addEventListener('click',()=>{const current=getLang();applyLanguage(langs[(langs.indexOf(current)+1)%langs.length]);});
+    // The hub already has one language button in its header. Do not inject
+    // a second Urdu/English selector beside Install and Date.
+    const legacy=document.getElementById('languageToggle');
+    if(legacy&&!legacy.dataset.rogoLanguageReady){
+      legacy.dataset.rogoLanguageReady='1';
+      legacy.addEventListener('click',()=>{
+        const current=getLang();
+        applyLanguage(current==='ur'?'en':'ur');
+      });
+    }
   }
   function setupCountryCodes(){
     document.querySelectorAll('input[type="tel"]:not([data-country-code-ready])').forEach(input=>{
