@@ -33,7 +33,7 @@ assert.equal(firebase.functions?.source,'functions');
 assert.ok(html.includes('<footer class="rogo-brand-footer" aria-label="RoGo Call and Chat credit"><small>Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala, Pakistan | RoGo Call &amp; Chat</small></footer>'));
 assert.doesNotMatch(html,/0341xxx4240|Pvt\\. Ltd\\./);
 
-// Call & Chat privacy controls are independent, persistent, and visibly obscure the page on focus loss.
+// Call & Chat privacy controls are independent, persistent, and visibly syncBlur the page on focus loss.
 for(const id of ['rogoScreenSecurity','rogoScreenshotProtection','rogoRecordingProtection','rogoScreenSecurityStatus']) {
   assert.ok(html.includes('id="'+id+'"'), 'screen security control exists: '+id);
 }
