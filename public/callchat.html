@@ -84,7 +84,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
   <p class="muted">Google یا مفت Gmail تصدیق؛ موبائل نمبر فی الحال لازمی نہیں۔</p>
   
 </section>
-<section class="card" id="callAuthChoices" hidden style="display:none;border:2px solid #0759c7;text-align:center">
+<section class="card" id="callAuthChoices" hidden style="border:2px solid #0759c7;text-align:center">
   <h2 data-ur="اکاؤنٹ بنانے کا طریقہ" data-en="Choose a sign-up method">اکاؤنٹ بنانے کا طریقہ</h2>
   <p id="authMethodHint">ایک طریقہ منتخب کریں۔ تصدیق کے بعد ہی پروفائل کھلے گی۔</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px">
@@ -101,8 +101,8 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
     <button type="button" id="callGoogleSignIn" data-ur="Google کے ساتھ جاری رکھیں" data-en="Continue with Google" style="width:100%;min-height:52px;background:#fff;color:#174ea6;border:1px solid #9bbce8">Google کے ساتھ جاری رکھیں</button>
     <p id="callGoogleSignInStatus" data-ur="Google اکاؤنٹ سے فوری اور محفوظ لاگ اِن کریں، یا نیچے Gmail تصدیقی لنک استعمال کریں۔" data-en="Sign in securely with Google, or use the Gmail verification link below." role="status" aria-live="polite">Google اکاؤنٹ سے فوری اور محفوظ لاگ اِن کریں، یا نیچے Gmail تصدیقی لنک استعمال کریں۔</p>
   </section>
-  <p>یا اپنا Gmail درج کریں۔ مفت تصدیقی لنک آپ کے Inbox میں بھیجا جائے گا۔</p>
-  <label for="callEmail">Gmail ایڈریس</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
+  <p id="callGmailInstructions">یا اپنا Gmail درج کریں۔ مفت تصدیقی لنک آپ کے Inbox میں بھیجا جائے گا۔</p>
+  <label id="callGmailLabel" for="callEmail">Gmail ایڈریس</label><input id="callEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@gmail.com">
   <section id="callEmailLinkSignup" style="border:1px solid #c9dafa;border-radius:14px;padding:14px;margin:14px 0;background:#f5f9ff">
     <h3>مفت Gmail تصدیق</h3>
     <button type="button" id="callSendEmailLink">Gmail پر تصدیقی لنک بھیجیں</button>
@@ -114,6 +114,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
     <button type="button" id="callEmailLogin">لاگ اِن کریں</button>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <button type="button" id="backToCallAuthChoicesEmail" class="secondary">← اکاؤنٹ کا طریقہ تبدیل کریں</button>
     <button type="button" id="callShowLogin">پہلے سے اکاؤنٹ ہے؟ لاگ اِن</button>
     <button type="button" id="callEmailVerified" hidden>میں نے ای میل تصدیق کر دی</button>
     <span class="rogo-install-action" id="callchatInstallCard"><button type="button" id="installStandaloneApp" class="rogo-install-button" aria-describedby="standaloneInstallStatus">📲 ایپ انسٹال کریں</button><small id="standaloneInstallStatus" role="status" aria-live="polite"></small></span>
@@ -164,6 +165,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <h2 id="phoneSignupHeading">موبائل نمبر کی تصدیق</h2>
 <p id="phoneSignupIntro">ملک کا جھنڈا منتخب کریں، موبائل نمبر درج کریں اور OTP بھیجیں۔ تصدیق کے بعد ہی پروفائل کھلے گی۔</p>
 <a id="callIntroVideo" class="button" href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">تعارف ▶</a>
+<button type="button" id="backToCallAuthChoicesPhone" class="secondary" style="margin-bottom:12px">← اکاؤنٹ کا طریقہ تبدیل کریں</button>
 <div id="phoneStep">
 <div class="rogo-phone-entry" aria-label="ملک کا جھنڈا اور موبائل نمبر">
 <label for="phoneCountrySelect">ملک کا جھنڈا</label><select id="phoneCountrySelect" autocomplete="off" aria-label="ملک کا جھنڈا منتخب کریں"></select>
@@ -204,6 +206,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 </section>
 <section class="card call-profile-stage" id="callProfileNameStep" hidden style="border:2px solid #0759c7">
   <p class="muted">پروفائل کا مرحلہ 1 از 3</p><h2>آپ کا نام</h2><div class="call-avatar-preview" aria-hidden="true">👤</div>
+  <button id="backToCallAuthChoicesProfile" type="button" class="secondary">← تصدیق کا طریقہ تبدیل کریں</button>
   <label for="callDisplayName">پورا نام لکھیں</label><input id="callDisplayName" maxlength="60" autocomplete="name" placeholder="مثلاً محمد مشرف">
   <button id="callProfileNameNext" type="button" style="width:100%;min-height:54px">اگلا مرحلہ →</button>
 </section>
@@ -265,6 +268,8 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,GoogleAuthProvider,signInWithPopup,reload}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,startAfter,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app),$=id=>document.getElementById(id);
+window.__rogoCallAuthChosen=false;
+window.rogoCallSignOut=()=>signOut(auth);
 if(isSignInWithEmailLink(auth,window.location.href)){
  (async()=>{
   let email=window.localStorage.getItem('rogoCallEmailForSignIn')||'';
@@ -273,10 +278,12 @@ if(isSignInWithEmailLink(auth,window.location.href)){
   try{
    const credential=await signInWithEmailLink(auth,email.trim().toLowerCase(),window.location.href);
    window.localStorage.removeItem('rogoCallEmailForSignIn');
+   window.__rogoCallAuthChosen=true;
    window.history.replaceState({},document.title,location.pathname);
    await reload(credential.user);
    $('callEmailLinkStatus').textContent='Gmail کی تصدیق ہوگئی۔ اب اپنا نام درج کریں۔';
    await refreshCallProfile(credential.user);
+   window.dispatchEvent(new Event('rogo-call-auth-complete'));
    if(!credential.user.emailVerified)throw new Error('Gmail کی تصدیق مکمل نہیں ہوئی۔');
    
   }catch(error){
@@ -534,8 +541,10 @@ $('callGoogleSignIn').addEventListener('click',async()=>{
    await signOut(auth);
    throw new Error('RoGo Call & Chat کے لیے تصدیق شدہ Gmail والا Google اکاؤنٹ استعمال کریں۔');
   }
+  window.__rogoCallAuthChosen=true;
   await refreshCallProfile(result.user);
-  status.textContent='Google لاگ اِن کامیاب ہوگیا۔ '+(callProfileReady?'آپ کی پروفائل تیار ہے۔':'اب اپنا نام درج کرکے پروفائل مکمل کریں۔');
+  window.dispatchEvent(new Event('rogo-call-auth-complete'));
+  status.textContent='Google لاگ اِن کامیاب ہوگیا۔ '+(callProfileReady?'آپ کی پروفائل تیار ہے۔':'اب اپنی پروفائل مکمل کریں۔');
  }catch(error){
   console.error('RoGo Google sign-in failed:',error);
   const code=error?.code||'';
@@ -550,6 +559,7 @@ $('callGoogleSignIn').addEventListener('click',async()=>{
  }finally{button.disabled=false}
 });
 $('callSendEmailLink').addEventListener('click',async()=>{
+ window.__rogoCallAuthChosen=false;
  const email=$('callEmail').value.trim().toLowerCase(),button=$('callSendEmailLink');
  if(!/^[^\s@]+@gmail\.com$/i.test(email)){ $('callEmailLinkStatus').textContent='درست Gmail ایڈریس درج کریں۔'; $('callEmail').focus(); return; }
  button.disabled=true;
@@ -605,7 +615,9 @@ $('callEmailVerified').addEventListener('click',async()=>{
    return;
   }
   emailStatus('Gmail کی تصدیق ہوگئی۔ پروفائل چیک کی جا رہی ہے۔');
+  window.__rogoCallAuthChosen=true;
   await refreshCallProfile(auth.currentUser);
+  window.dispatchEvent(new Event('rogo-call-auth-complete'));
   
  }catch(e){console.error('RoGo legacy email verification failed:',e);emailStatus(e.message||emailErrorMessage(e))}
  finally{button.disabled=false}
@@ -675,8 +687,8 @@ function startPhoneOtpExpiry(){phoneOtpExpiresAt=Date.now()+120000;if(phoneOtpEx
 const resendPhoneButton=$("resendPhoneCode");if(resendPhoneButton)resendPhoneButton.addEventListener('click',()=>{if(Date.now()<phoneResendUntil||resendPhoneButton.disabled)return;const sendButton=$("sendPhoneCode");if(sendButton&&typeof sendButton.onclick==='function')sendButton.onclick()});
 function resetPhoneCaptcha(){if(phoneVerifier){phoneVerifier.clear();phoneVerifier=null}}
 function getFullPhone(){const code=$('phoneCountryCode').value.trim(),number=$('phoneNumber').value.replace(/[^0-9]/g,'').replace(/^0+/, '');if(!/^\+[1-9][0-9]{0,6}$/.test(code)||number.length<6||code.length-1+number.length>15)throw new Error('ملک کا درست کوڈ اور 15 ہندسوں تک کا موبائل نمبر درج کریں۔');return code+number}
-$('sendPhoneCode').onclick=async()=>{try{const fullPhone=getFullPhone();pendingPhoneE164=fullPhone;$('phoneOtpTarget').textContent=fullPhone;$('phoneOtp').value='';otpDigits.forEach(x=>x.value='');$('verifyPhoneCode').disabled=true;$('sendPhoneCode').disabled=true;signupStatus('موبائل نمبر کی تصدیق کی تیاری ہو رہی ہے…');resetPhoneCaptcha();phoneVerifier=new RecaptchaVerifier(auth,'recaptcha-container',{size:'normal'});await phoneVerifier.render();phoneWasLinked=!!(auth.currentUser&&!auth.currentUser.phoneNumber);phoneConfirmation=phoneWasLinked?await linkWithPhoneNumber(auth.currentUser,fullPhone,phoneVerifier):await signInWithPhoneNumber(auth,fullPhone,phoneVerifier);$('verifyPhoneCode').disabled=false;$('phoneOtpStep').appendChild($('recaptcha-container'));$('phoneStep').hidden=true;$('phoneSignupHeading').hidden=true;$('phoneSignupIntro').hidden=true;$('callIntroVideo').hidden=true;$('phoneOtpStep').hidden=false;$('phoneOtpAutoStatus').textContent='خودکار OTP کے لیے Allow دبائیں، ورنہ خود کوڈ درج کریں۔';otpDigits[0]?.focus();signupStatus('تصدیقی پیغام بھیج دیا گیا ہے؛ اگلے صفحے پر 6 ہندسوں کا کوڈ درج کریں۔');startPhoneResendCooldown();startPhoneOtpExpiry()}catch(e){console.error('RoGo phone verification send failed:',e);const code=e?.code||'';const messages={'auth/operation-not-allowed':'Firebase Authentication میں Phone provider فعال کریں۔','auth/unauthorized-domain':'اس preview ڈومین کو Firebase Authentication → Settings → Authorized domains میں شامل کریں۔','auth/billing-not-enabled':'Firebase project کی SMS billing/plan سیٹنگ مکمل کریں۔','auth/quota-exceeded':'SMS کی روزانہ حد پوری ہوگئی؛ بعد میں دوبارہ کوشش کریں۔','auth/too-many-requests':'بہت زیادہ کوششیں ہوئیں؛ 30 سیکنڈ بعد دوبارہ کوشش کریں۔','auth/captcha-check-failed':'reCAPTCHA تصدیق مکمل نہیں ہوئی؛ صفحہ تازہ کرکے دوبارہ کوشش کریں۔','auth/invalid-phone-number':'ملک کا کوڈ اور موبائل نمبر درست درج کریں۔'};signupStatus(messages[code]||'SMS نہیں بھیجا جا سکا۔ نمبر، انٹرنیٹ، Firebase Phone provider اور SMS کوٹہ چیک کریں۔');resetPhoneCaptcha()}finally{if(Date.now()>=phoneResendUntil)$('sendPhoneCode').disabled=false}};
-$('verifyPhoneCode').onclick=async()=>{const otp=$('phoneOtp').value.trim();if(!phoneConfirmation||!/^\d{6}$/.test(otp)){signupStatus('پیغام میں موصول ہونے والا 6 ہندسوں کا یک وقتی کوڈ درج کریں۔');return}$('verifyPhoneCode').disabled=true;try{if(getFullPhone()!==pendingPhoneE164)throw new Error('SMS بھیجنے کے بعد نمبر تبدیل ہوا ہے؛ نئے نمبر کے لیے دوبارہ تصدیقی پیغام بھیجیں۔');const credential=await phoneConfirmation.confirm(otp);phoneConfirmation=null;clearPhoneOtpExpiry();if(otpAbortController)otpAbortController.abort();otpDigits.forEach(x=>x.value="");resetPhoneCaptcha();$('phoneCountryCode').disabled=true;$('phoneCountrySelect').disabled=true;$('phoneNumber').disabled=true;$('sendPhoneCode').disabled=true;$('phoneOtpStep').hidden=true;$('phoneSignup').hidden=true;await refreshCallProfile(credential.user);signupStatus('موبائل نمبر کی OTP تصدیق مکمل ہوگئی۔ اگلا صفحہ پروفائل ہے۔')}catch(e){console.error('RoGo phone OTP verification failed:',e);signupStatus(e.message||'یک وقتی کوڈ درست نہیں یا اس کی مدت ختم ہوگئی ہے؛ دوبارہ کوشش کریں۔')}finally{$('verifyPhoneCode').disabled=false}};
+$('sendPhoneCode').onclick=async()=>{try{window.__rogoCallAuthChosen=false;const fullPhone=getFullPhone();pendingPhoneE164=fullPhone;$('phoneOtpTarget').textContent=fullPhone;$('phoneOtp').value='';otpDigits.forEach(x=>x.value='');$('verifyPhoneCode').disabled=true;$('sendPhoneCode').disabled=true;signupStatus('موبائل نمبر کی تصدیق کی تیاری ہو رہی ہے…');resetPhoneCaptcha();phoneVerifier=new RecaptchaVerifier(auth,'recaptcha-container',{size:'normal'});await phoneVerifier.render();phoneWasLinked=!!(auth.currentUser&&!auth.currentUser.phoneNumber);phoneConfirmation=phoneWasLinked?await linkWithPhoneNumber(auth.currentUser,fullPhone,phoneVerifier):await signInWithPhoneNumber(auth,fullPhone,phoneVerifier);$('verifyPhoneCode').disabled=false;$('phoneOtpStep').appendChild($('recaptcha-container'));$('phoneStep').hidden=true;$('phoneSignupHeading').hidden=true;$('phoneSignupIntro').hidden=true;$('callIntroVideo').hidden=true;$('phoneOtpStep').hidden=false;$('phoneOtpAutoStatus').textContent='خودکار OTP کے لیے Allow دبائیں، ورنہ خود کوڈ درج کریں۔';otpDigits[0]?.focus();signupStatus('تصدیقی پیغام بھیج دیا گیا ہے؛ اگلے صفحے پر 6 ہندسوں کا کوڈ درج کریں۔');startPhoneResendCooldown();startPhoneOtpExpiry()}catch(e){console.error('RoGo phone verification send failed:',e);const code=e?.code||'';const messages={'auth/operation-not-allowed':'Firebase Authentication میں Phone provider فعال کریں۔','auth/unauthorized-domain':'اس preview ڈومین کو Firebase Authentication → Settings → Authorized domains میں شامل کریں۔','auth/billing-not-enabled':'Firebase project کی SMS billing/plan سیٹنگ مکمل کریں۔','auth/quota-exceeded':'SMS کی روزانہ حد پوری ہوگئی؛ بعد میں دوبارہ کوشش کریں۔','auth/too-many-requests':'بہت زیادہ کوششیں ہوئیں؛ 30 سیکنڈ بعد دوبارہ کوشش کریں۔','auth/captcha-check-failed':'reCAPTCHA تصدیق مکمل نہیں ہوئی؛ صفحہ تازہ کرکے دوبارہ کوشش کریں۔','auth/invalid-phone-number':'ملک کا کوڈ اور موبائل نمبر درست درج کریں۔'};signupStatus(messages[code]||'SMS نہیں بھیجا جا سکا۔ نمبر، انٹرنیٹ، Firebase Phone provider اور SMS کوٹہ چیک کریں۔');resetPhoneCaptcha()}finally{if(Date.now()>=phoneResendUntil)$('sendPhoneCode').disabled=false}};
+$('verifyPhoneCode').onclick=async()=>{const otp=$('phoneOtp').value.trim();if(!phoneConfirmation||!/^\d{6}$/.test(otp)){signupStatus('پیغام میں موصول ہونے والا 6 ہندسوں کا یک وقتی کوڈ درج کریں۔');return}$('verifyPhoneCode').disabled=true;try{if(getFullPhone()!==pendingPhoneE164)throw new Error('SMS بھیجنے کے بعد نمبر تبدیل ہوا ہے؛ نئے نمبر کے لیے دوبارہ تصدیقی پیغام بھیجیں۔');const credential=await phoneConfirmation.confirm(otp);window.__rogoCallAuthChosen=true;phoneConfirmation=null;clearPhoneOtpExpiry();if(otpAbortController)otpAbortController.abort();otpDigits.forEach(x=>x.value="");resetPhoneCaptcha();$('phoneCountryCode').disabled=true;$('phoneCountrySelect').disabled=true;$('phoneNumber').disabled=true;$('sendPhoneCode').disabled=true;$('phoneOtpStep').hidden=true;$('phoneSignup').hidden=true;await refreshCallProfile(credential.user);window.dispatchEvent(new Event('rogo-call-auth-complete'));signupStatus('موبائل نمبر کی OTP تصدیق مکمل ہوگئی۔ اب اپنی پروفائل مکمل کریں۔')}catch(e){console.error('RoGo phone OTP verification failed:',e);signupStatus(e.message||'یک وقتی کوڈ درست نہیں یا اس کی مدت ختم ہوگئی ہے؛ دوبارہ کوشش کریں۔')}finally{$('verifyPhoneCode').disabled=false}};
 $('callProfileNameNext').addEventListener('click',()=>{
  const name=$('callDisplayName').value.trim();
  if(name.length<2||name.length>60){signupStatus('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔');$('callDisplayName').focus();return}
@@ -717,6 +729,12 @@ async function refreshCallProfile(user){
   $('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return;
  }
  const profile=await getDoc(doc(db,'callProfiles',user.uid));
+ if(!window.__rogoCallAuthChosen&&!profile.exists()){
+  callProfileReady=false;window.__rogoCallProfileReady=false;
+  $('callAuthChoices').hidden=false;$('emailSignup').hidden=true;$('phoneSignup').hidden=true;
+  $('callProfileNameStep').hidden=true;$('callProfileAboutStep').hidden=true;$('callProfileReviewStep').hidden=true;
+  $('myUid').value='';$('copyMyUid').disabled=true;$('send').disabled=true;return;
+ }
  $('callAuthChoices').hidden=true;$('emailSignup').hidden=true;$('phoneSignup').hidden=true;
  $('callEmailVerified').hidden=true;$('phoneStep').hidden=true;$('phoneOtpStep').hidden=true;
  $('verifiedIdentityLabel').textContent=emailVerified?'تصدیق شدہ Gmail':'تصدیق شدہ موبائل نمبر';
