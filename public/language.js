@@ -3777,6 +3777,8 @@
     const description=document.querySelector('meta[name="description"]');
     if(description){const localized=description.dataset[lang];if(localized)description.content=localized;}
     localStorage.setItem('rogoLanguage',lang);
+    // Keep the current URL in sync too: a stale ?lang=en must never override a later Urdu selection on dynamic screens.
+    try{const currentUrl=new URL(window.location.href);currentUrl.searchParams.set('lang',lang);window.history.replaceState(window.history.state,'',currentUrl.pathname+currentUrl.search+currentUrl.hash);}catch(_){}
     // Carry the chosen language across every same-origin RoGo app link.
     document.querySelectorAll('a[href]').forEach(link=>{try{const target=new URL(link.href,window.location.href);if(target.origin!==window.location.origin||!/^https?:$/.test(target.protocol))return;target.searchParams.set('lang',lang);link.href=target.pathname+target.search+target.hash;}catch(_){}});
     document.documentElement.lang=lang;
