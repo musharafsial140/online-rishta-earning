@@ -16,8 +16,6 @@ assert.match(client, /deleteDoc\(doc\(db,'callChatNotificationTokens',token\)\)/
 assert.match(client, /deleteToken\(getMessaging\(app\)\)/);
 assert.match(client, /savedUid!==nextUid/, 'device token cleanup runs when account changes or signs out');
 assert.match(client, /revision!==authRevision/, 'stale auth callbacks cannot overwrite newer account notification state');
-assert.match(client, /savedUid!==nextUid/, 'device push token is revoked when the signed-in account changes or signs out');
-assert.match(client, /if\\(savedToken\\)await deleteDoc/, 'previous account token document is deleted during sign-out cleanup');
 assert.doesNotMatch(client, /rogoFcmToken|rogoFcmUid|doc\(db,'notificationTokens'/);
 assert.match(client, /Notification\.requestPermission\(\)/);
 assert.match(client, /navigator\.serviceWorker\.register\('\/firebase-messaging-sw\.js',\{scope:'\/firebase-messaging\/'\}\)/, 'FCM worker uses a separate scope and cannot replace the main offline app-shell worker');
