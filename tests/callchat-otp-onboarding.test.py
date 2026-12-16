@@ -8,7 +8,7 @@ checks={
  "Get Started starts the flow":'id="callGetStartedButton"' in page,
  "Google and Gmail are separate choices":'id="chooseGoogleSignup"' in page and 'id="chooseGmailSignup"' in page,
  "Facebook is marked unavailable until configured":'id="callFacebookSignIn" disabled' in page,
- "Phone signup opens a separate screen":"showOnly(phoneForm)" in onboarding,
+ "Phone signup opens a separate screen":"render('phone')" in onboarding,
  "Gmail and Google have distinct screens":"callEmailLinkSignup" in onboarding and "callGoogleSignup" in onboarding,
  "SMS OTP send button exists":'id="sendPhoneCode"' in page and "signInWithPhoneNumber(auth,fullPhone,phoneVerifier)" in page,
  "OTP verification precedes profile": "await phoneConfirmation.confirm(otp)" in page and "await refreshCallProfile(credential.user)" in page,
