@@ -45,6 +45,8 @@ home = (ROOT / 'index.html').read_text(encoding='utf-8')
 assert 'id="installHub"' in home, 'All-in-One install control is missing'
 assert 'id="report"' in home and 'id="sendReport"' in home, 'Public problem report form is missing'
 assert 'id="rogoPrayerTimes"' in home and 'clock-widget.js' in home, 'Unified clock and prayer widget must be mounted on the hub'
+assert 'akhirat.html' in home and 'RoGo Dunya &amp; Akhirat Preparation' in home, 'All-in-One must link to the separate Dunya & Akhirat app'
+assert 'akhirat.html' in home[home.index('id="rogoTimeCard"'):home.index('id="rogoTimeCard"') + 5000], 'Date & Prayer panel must offer the Islamic app install/open option'
 
 # Date and prayer times are implemented in one standalone module (no duplicate inline clock).
 clock = (ROOT / 'clock-widget.js').read_text(encoding='utf-8')
@@ -63,7 +65,7 @@ for feature in [
 ]:
     assert feature in clock, 'Unified date/prayer feature missing: ' + feature
 assert 'api.aladhan.com' not in home and 'worldtimeapi.org' not in home, 'Prayer/time API logic must not be duplicated inline in the hub'
-assert "const CACHE_NAME = 'rogo-shell-v117';" in (ROOT / 'sw.js').read_text(encoding='utf-8'), 'Clock and AI widget update must refresh the offline shell cache'
+assert "const CACHE_NAME = 'rogo-shell-v118';" in (ROOT / 'sw.js').read_text(encoding='utf-8'), 'Islamic app update must refresh the offline shell cache'
 assert 'publicPromotions' in home and 'promotion.html' in home, 'Promotion feed and plan link are missing'
 assert "where('status','==','active'),limit(20)" in home, 'Public promotion feed must have a bounded read'
 
@@ -80,6 +82,7 @@ for app_page, manifest_name in [
     ('earning.html', 'manifest-earning.webmanifest'),
     ('video.html', 'manifest-video.webmanifest'),
     ('callchat.html', 'manifest-callchat.webmanifest'),
+    ('akhirat.html', 'manifest-akhirat.webmanifest'),
 ]:
     page_html = (ROOT / app_page).read_text(encoding='utf-8')
     assert manifest_name in page_html, 'Missing install manifest link: ' + app_page
@@ -91,7 +94,7 @@ for app_page, manifest_name in [
         assert icon_path.is_file(), 'Missing icon: ' + str(icon_path)
 
 worker = (ROOT / 'sw.js').read_text(encoding='utf-8')
-for shell in ['/', '/index.html', '/rishta.html', '/earning.html', '/video.html', '/callchat.html', '/design-preview.html']:
+for shell in ['/', '/index.html', '/rishta.html', '/earning.html', '/video.html', '/callchat.html', '/akhirat.html', '/design-preview.html', '/icons/dunya-akhirat.svg', '/manifest-akhirat.webmanifest']:
     assert "'" + shell + "'" in worker or '"' + shell + '"' in worker, 'Offline shell missing: ' + shell
 print('RoGo hub/app routing, install, public support, promotions and prayer audit passed.')
 
@@ -257,3 +260,11 @@ assert account_js.count("const phoneDigits = (") == 1, 'All-in-One signup must u
 assert 'selectedFile.size<=0' in rishta, 'Empty qualification documents must be rejected before upload'
 assert "$('qualificationFile').value='';" in rishta, 'Successful qualification uploads must clear the file input to prevent accidental duplicate uploads'
 print('RoGo Rishta registration report validation and private evidence audit passed.')
+
+# Separate Dunya & Akhirat app: installable, offline-shell cached, and AI-enabled.
+akhirat = (ROOT / 'akhirat.html').read_text(encoding='utf-8')
+assert 'RoGo Dunya &amp; Akhirat Preparation' in akhirat and 'data-rogo-ai-form' in akhirat, 'Islamic preparation app title or AI chat is missing'
+for section in ['روزمرہ تیاری', 'قبر اور برزخ', 'حقوق العباد', 'وصیت اور قرض', 'جنازہ اور تدفین']:
+    assert section in akhirat, 'Islamic preparation section missing: ' + section
+assert 'rogo-ai.js' in akhirat and 'manifest-akhirat.webmanifest' in akhirat, 'Islamic app must connect AI and its own install manifest'
+print('RoGo Dunya & Akhirat installability and content audit passed.')
