@@ -19,6 +19,16 @@ body{margin:0;padding:16px;background:#f4f7fb}.help-wrap{max-width:900px;margin:
 .help-fab{position:fixed;z-index:1000;bottom:18px;right:18px;width:62px;height:62px;border:5px solid #b7b7b7;border-radius:50%;background:radial-gradient(circle at 35% 25%,#ff5a5a,#d60016 65%,#85000d);color:white;font-size:24px;font-weight:1000;text-shadow:0 2px 2px #65000a;box-shadow:0 7px 0 #777,0 12px 20px #0005;display:grid;place-items:center;text-decoration:none}
 @media(max-width:480px){.help-fab{width:56px;height:56px;font-size:15px;border-width:4px;bottom:14px;right:14px}}
 </style>
+
+<style>
+.rogo-ai-box,.rogo-method-guide{margin-top:16px;padding:16px;border:1px solid #d6e3ee;border-radius:14px;background:#f8fbff}
+.rogo-ai-box h3,.rogo-method-guide h3{margin:0 0 8px}
+.rogo-ai-box label{display:block;font-weight:700}
+.rogo-ai-box textarea,.help-card textarea{box-sizing:border-box;width:100%;margin-top:8px;padding:12px;border:1px solid #cbd8e4;border-radius:10px;font:inherit}
+.rogo-ai-box button,.help-card form button{margin-top:10px;padding:11px 16px;border:0;border-radius:10px;background:#138c2d;color:#fff;font-weight:800}
+.rogo-ai-box button:disabled,.help-card form button:disabled{opacity:.6}
+.rogo-ai-answer{white-space:pre-wrap;line-height:1.7;margin-top:10px;padding:12px;border-radius:10px;background:#fff}
+</style>
 </head>
 <body>
 <main class="help-wrap">
@@ -86,9 +96,10 @@ body{margin:0;padding:16px;background:#f4f7fb}.help-wrap{max-width:900px;margin:
 <section class="help-card" id="water"><h2>💧 صاف پانی اور آلودگی</h2><p>محفوظ/ابلا ہوا یا تصدیق شدہ صاف پانی استعمال کریں۔ اسہال میں ORS ہدایات کے مطابق دیں؛ شدید کمزوری، خون، مسلسل قے یا بچے میں پانی کی کمی ہو تو ڈاکٹر سے رجوع کریں۔</p></section>
 <section class="help-card" id="animals"><h2>🐍 جانور کا کاٹنا یا ڈسنا</h2><p>سانپ کے کاٹنے پر مریض کو پرسکون اور ساکن رکھیں، متاثرہ عضو حرکت سے بچائیں اور فوراً ہسپتال جائیں۔ زخم نہ کاٹیں، زہر چوسنے یا ٹورنیکیٹ باندھنے کی کوشش نہ کریں۔ کتے کے کاٹنے پر زخم کو صابن اور بہتے پانی سے اچھی طرح دھو کر فوری طبی مشورہ لیں۔</p></section>
 <section class="help-card" id="digital"><h2>📱 🤖 آن لائن تحفظ اور AI مدد</h2><p><strong>AI مدد:</strong> مشکوک پیغام، اکاؤنٹ سکیورٹی یا آن لائن فراڈ کے بارے میں عمومی رہنمائی حاصل کریں۔ پاس ورڈ، OTP، شناختی کارڈ یا بینک کی خفیہ معلومات AI چیٹ میں بھی شیئر نہ کریں۔ ہنگامی خطرے میں AI کے جواب کا انتظار نہ کریں۔</p><p>OTP، پاس ورڈ یا شناختی معلومات کسی کو نہ دیں۔ مشکوک لنک نہ کھولیں۔ دھوکا، ہراسانی یا بلیک میلنگ ہو تو ثبوت محفوظ کریں، صارف کو بلاک/رپورٹ کریں اور حقیقی خطرے میں پولیس سے رابطہ کریں۔</p></section>
-<section class="help-card" id="ai-helper"><h2>🤖 RoGo AI مددگار</h2><p>AI مددگار کے لیے انٹرفیس اگلے مرحلے میں جوڑا جائے گا۔ یہ عام رہنمائی دے سکتا ہے، مگر تشخیص، ایمرجنسی ڈسپیچ یا ڈاکٹر/ریسکیو کا متبادل نہیں ہوگا۔ ہنگامی خطرے میں AI کے جواب کا انتظار نہ کریں۔</p><p>یہ ہدایات عمومی ابتدائی رہنمائی ہیں؛ مقامی ایمرجنسی آپریٹر اور طبی ماہر کی ہدایات کو ترجیح دیں۔</p></section>
+<section class="help-card" id="ai-helper"><h2>🤖 RoGo AI مددگار</h2><p>اپنا مسئلہ یا سوال لکھیں۔ ذاتی خفیہ معلومات، OTP، پاس ورڈ یا شناختی دستاویز نہ بھیجیں۔ ہنگامی خطرے میں AI کے جواب کا انتظار نہ کریں؛ پاکستان میں پولیس 15 یا ریسکیو 1122 سے رابطہ کریں۔</p><form data-rogo-ai-form data-ai-app="help" data-ai-context="General RoGo Help Centre, emergency triage and digital safety guidance"><label>آپ کو کس مدد کی ضرورت ہے؟<textarea name="question" rows="3" maxlength="1500" required placeholder="اپنا سوال یا مسئلہ لکھیں…"></textarea></label><button type="submit">AI سے جواب لیں</button><p data-ai-status role="status" aria-live="polite"></p><div data-ai-answer class="rogo-ai-answer" aria-live="polite"></div></form></section>
 <p><a href="callchat.html">RoGo Call & Chat</a> · <a href="index.html">RoGo All-in-One ہوم</a></p>
 </div>
 </main>
 <script>const params=new URLSearchParams(location.search);const isCallChat=params.get("from")==="callchat";if(isCallChat){document.getElementById("helpChoiceTitle").textContent="RoGo Call & Chat میں آپ کو کس مدد کی ضرورت ہے؟";document.getElementById("allInOneHelpChoices").hidden=true;document.getElementById("callChatHelpChoices").hidden=false;}function showOtherHelp(){document.getElementById("otherHelpContent").hidden=false;document.getElementById("help-choice").hidden=true;window.scrollTo({top:0,behavior:"smooth"});}document.getElementById("otherHelpChoice").addEventListener("click",showOtherHelp);document.getElementById("callOtherHelpChoice").addEventListener("click",showOtherHelp);</script>
+<script type="module" src="rogo-ai.js"></script>
 </body></html>
