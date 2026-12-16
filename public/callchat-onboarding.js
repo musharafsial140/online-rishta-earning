@@ -55,4 +55,7 @@
   const card=document.getElementById('callchatInstallCard');if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+
+ // Load the Call & Chat-specific complete English translation layer after the shared language switcher.
+ const languageScript=document.createElement('script');languageScript.src='/callchat-language.js?v=1';languageScript.defer=true;document.head.append(languageScript);
 })();
