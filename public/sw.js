@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rogo-shell-v103';
+const CACHE_NAME = 'rogo-shell-v104';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -39,6 +39,7 @@ const APP_SHELL = [
   '/creator.js',
   '/callchat.html',
   '/callchat-onboarding.js',
+  '/callchat-language.js',
   '/search.html',
   '/blue-tick.html',
   '/blue-tick-apply.html',
