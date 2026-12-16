@@ -48,4 +48,20 @@ assert.match(html,/id="callGmailInstructions"/);
 assert.match((readFileSync('public/language.js','utf8')),/currentUrl\.searchParams\.set\('lang',lang\)/);
 assert.equal((html.match(/<script src="language\.js" defer><\/script>/g)||[]).length,1);
 
+
+const helpHtml=readFileSync('public/help.html','utf8');
+// Screen privacy controls are independently switchable and explicitly disclose browser limits.
+assert.match(html,/id="rogoScreenSecurity"/);
+assert.match(html,/id="rogoScreenshotProtection" type="checkbox" checked/);
+assert.match(html,/id="rogoRecordingProtection" type="checkbox" checked/);
+assert.match(html,/localStorage\.setItem\(key,JSON\.stringify\(preferences\)\)/);
+assert.match(html,/window\.addEventListener\('blur',obscure\)/);
+assert.match(html,/document\.addEventListener\('visibilitychange'/);
+assert.match(html,/rogo-screen-security-change/);
+assert.match(html,/FLAG_SECURE/);
+assert.doesNotMatch(html,/class="[^"]*(?:rogo-time-card|rogo-prayer-area|rogo-location)/);
+assert.doesNotMatch(html,/نماز کے اوقات|Prayer times|روگو-پرائر/i);
+// The police-specific help workflow and hotline are removed from the help centre.
+assert.doesNotMatch(helpHtml,/پولیس|police|tel:15|#police/i);
+assert.match(helpHtml,/tel:1122/);
 console.log('RoGo Call & Chat back navigation and explicit account-choice tests passed.');
