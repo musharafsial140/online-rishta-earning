@@ -49,7 +49,7 @@ jobs:
             throw new Error('All-in-One must show approved promotions and the unified prayer widget');
           }
           const clock = readFileSync('public/clock-widget.js', 'utf8');
-          if (!clock.includes('api.aladhan.com/v1/timings') || !clock.includes("school: '1'") || !clock.includes('worldtimeapi.org/api/timezone/')) {
+          if (!clock.includes('api.aladhan.com/v1/timings') || !clock.includes("school: ['ahl-e-hadith','shia'].includes") || !clock.includes("'sunni-barelvi': labels.en.note") || !clock.includes('worldtimeapi.org/api/timezone/')) {
             throw new Error('Unified clock widget must include location-based Hanafi prayer times and network-time fallback');
           }
 
