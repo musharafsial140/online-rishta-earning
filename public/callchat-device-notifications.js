@@ -28,7 +28,7 @@ $('callchatPushOn').addEventListener('click',async()=>{
  try{
   if(!(await isSupported()))throw new Error('اس براؤزر میں Firebase Push سپورٹ نہیں ہے۔');
   if(await Notification.requestPermission()!=='granted')throw new Error('نوٹیفیکیشن کی اجازت نہیں ملی۔');
-  const registration=await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+  const registration=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/firebase-messaging/'});
   const token=await getToken(getMessaging(app),{vapidKey:firebaseVapidKey,serviceWorkerRegistration:registration});
   if(!token)throw new Error('اس ڈیوائس کے لیے Push Token نہیں ملا۔');
   await setDoc(doc(db,'callChatNotificationTokens',token),{uid:user.uid,token,updatedAt:serverTimestamp()});
