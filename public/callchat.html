@@ -224,7 +224,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <p id="phoneSignupStatus" role="status" aria-live="polite"></p>
 </section>
 <section class="card call-profile-stage" id="callProfileNameStep" hidden style="border:2px solid #0759c7">
-  <p class="muted">پروفائل کا مرحلہ 1 از 3</p><h2>آپ کا نام</h2><div class="call-avatar-preview" aria-hidden="true">👤</div>
+  <p class="muted">پروفائل کا مرحلہ 1 از 3</p><h2>آپ کا نام</h2><div class="call-avatar-preview" id="callAvatarFallback" aria-hidden="true">👤</div><img id="callAvatarPreview" alt="پروفائل تصویر کا پیش منظر" hidden style="width:88px;height:88px;object-fit:cover;border-radius:50%;display:block;margin:12px auto;border:3px solid #d5e4f7"><label for="callAvatarFile">پروفائل تصویر (اختیاری)</label><input id="callAvatarFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG، PNG یا WebP؛ زیادہ سے زیادہ 3 MB۔ تصویر صرف RoGo میں لاگ اِن صارفین کو نظر آئے گی۔</small><p id="callAvatarStatus" class="muted" role="status" aria-live="polite"></p>
   <button id="backToCallAuthChoicesProfile" type="button" class="secondary">← تصدیق کا طریقہ تبدیل کریں</button>
   <label for="callDisplayName">پورا نام لکھیں</label><input id="callDisplayName" maxlength="60" autocomplete="name" placeholder="مثلاً محمد مشرف">
   <button id="callProfileNameNext" type="button" style="width:100%;min-height:54px">اگلا مرحلہ →</button>
@@ -286,7 +286,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <p>پروڈکٹ تصاویر اور گفتگو کے ساتھ کسٹمر لیبل منسلک کرنے کا اگلا مرحلہ باقی ہے۔</p></section><section class="card" aria-labelledby="callchatTutorialTitle"><h2 id="callchatTutorialTitle">RoGo Call & Chat کی ویڈیوز</h2><p>اس ایپ کے استعمال، رپورٹ کرنے اور مدد حاصل کرنے کی ویڈیوز یہاں نظر آئیں گی۔</p><div class="help-guide-grid tutorial-video-grid" data-tutorial-scope="callchat"><p>ویڈیوز لوڈ ہو رہی ہیں…</p></div></section></main><script src="./country-codes.js"></script>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,setPersistence,browserLocalPersistence,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,linkWithPhoneNumber,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,GoogleAuthProvider,signInWithPopup,reload}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where,orderBy,limit,limitToLast,startAfter,serverTimestamp,onSnapshot,deleteDoc,updateDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
-import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const app=initializeApp(firebaseConfig),auth=getAuth(app);await setPersistence(auth,browserLocalPersistence);const db=getFirestore(app),storage=getStorage(app),$=id=>document.getElementById(id);
+import{getStorage,ref as storageRef,uploadBytes,getDownloadURL,deleteObject}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{firebaseConfig}from'./firebase-config.js';const app=initializeApp(firebaseConfig),auth=getAuth(app);await setPersistence(auth,browserLocalPersistence);const db=getFirestore(app),storage=getStorage(app),$=id=>document.getElementById(id);
 window.__rogoCallAuthChosen=false;
 window.rogoCallSignOut=()=>signOut(auth);
 if(isSignInWithEmailLink(auth,window.location.href)){
@@ -722,16 +722,32 @@ $('callProfileAboutNext').addEventListener('click',()=>{
  $('callProfileReviewStep').scrollIntoView({behavior:'smooth',block:'start'});
 });
 $('callProfileReviewBack').addEventListener('click',()=>{$('callProfileReviewStep').hidden=true;$('callProfileAboutStep').hidden=false;$('callProfileAboutStep').scrollIntoView({behavior:'smooth',block:'start'})});
+$('callAvatarFile').addEventListener('change',()=>{
+ const file=$('callAvatarFile').files?.[0],status=$('callAvatarStatus');
+ if(!file){$('callAvatarPreview').hidden=true;$('callAvatarFallback').hidden=false;status.textContent='';return}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3*1024*1024){$('callAvatarFile').value='';status.textContent='صرف JPG، PNG یا WebP تصویر منتخب کریں، زیادہ سے زیادہ 3 MB۔';return}
+ $('callAvatarPreview').src=URL.createObjectURL(file);$('callAvatarPreview').hidden=false;$('callAvatarFallback').hidden=true;status.textContent='تصویر منتخب ہوگئی۔';
+});
 $('saveCallProfile').onclick=async()=>{
- const user=auth.currentUser,name=$('callDisplayName').value.trim(),about=$('callAbout').value.trim();
+ const user=auth.currentUser,name=$('callDisplayName').value.trim(),about=$('callAbout').value.trim(),file=$('callAvatarFile').files?.[0];
  if(!user||!(user.emailVerified||user.phoneNumber)){signupStatus('پہلے Google، Gmail یا موبائل نمبر کی تصدیق مکمل کریں۔');return}
  if(name.length<2||name.length>60){signupStatus('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔');return}
- $('saveCallProfile').disabled=true;
+ if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3*1024*1024)){signupStatus('تصویر JPG، PNG یا WebP ہو اور 3 MB سے کم ہو۔');return}
+ $('saveCallProfile').disabled=true;let uploadedRef=null;
  try{
-  await setDoc(doc(db,'callProfiles',user.uid),{uid:user.uid,name,about,photoUrl:'',status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+  const previous=await getDoc(doc(db,'callProfiles',user.uid)),previousData=previous.exists()?previous.data():{};
+  let photoUrl=previousData.photoUrl||'',photoPath=previousData.photoPath||'';
+  if(file){
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+   uploadedRef=storageRef(storage,'callProfilePhotos/'+user.uid+'/'+Date.now()+'.'+ext);
+   await uploadBytes(uploadedRef,file,{contentType:file.type,cacheControl:'private,max-age=3600'});
+   photoUrl=await getDownloadURL(uploadedRef);photoPath=uploadedRef.fullPath;
+  }
+  await setDoc(doc(db,'callProfiles',user.uid),{uid:user.uid,name,about,photoUrl,photoPath,status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+  if(file&&previousData.photoPath&&previousData.photoPath!==photoPath){try{await deleteObject(storageRef(storage,previousData.photoPath))}catch(cleanupError){console.warn('Old RoGo avatar cleanup deferred:',cleanupError)}}
   signupStatus('آپ کی تصدیق اور RoGo Call & Chat رجسٹریشن مکمل ہوگئی۔');
   await refreshCallProfile(user);
- }catch(e){console.error('RoGo call profile save failed:',e);signupStatus('پروفائل محفوظ نہیں ہوئی: '+(e.code||'دوبارہ کوشش کریں۔'))}
+ }catch(e){if(uploadedRef){try{await deleteObject(uploadedRef)}catch(cleanupError){console.warn('Unused avatar cleanup failed:',cleanupError)}}console.error('RoGo call profile save failed:',e);signupStatus('پروفائل محفوظ نہیں ہوئی: '+(e.code||'دوبارہ کوشش کریں۔'))}
  finally{$('saveCallProfile').disabled=false}
 };
 async function refreshCallProfile(user){
