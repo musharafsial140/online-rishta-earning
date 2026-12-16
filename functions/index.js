@@ -1,10 +1,12 @@
 'use strict';
 
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { defineSecret } = require('firebase-functions/params');
 const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestore');
+const { getMessaging } = require('firebase-admin/messaging');
 const { createHash, createHmac, randomInt, timingSafeEqual } = require('node:crypto');
 
 initializeApp();
@@ -215,5 +217,85 @@ exports.rogoAiAssistant = onCall(
     const answer = (payload.candidates && payload.candidates[0] && payload.candidates[0].content && payload.candidates[0].content.parts || []).map(part => part.text || '').join(' ').trim();
     if (!answer) throw new HttpsError('unavailable', 'اس سوال کا محفوظ جواب تیار نہیں ہو سکا۔');
     return { answer };
+  }
+);
+
+
+// Deliver a privacy-minimal incoming-call push to the receiver's registered devices.
+// The Firestore create rule already restricts invitations to approved, unblocked chat participants.
+exports.notifyRoGoIncomingCall = onDocumentCreated(
+  { document: 'chatRooms/{roomId}/calls/{callId}', region: REGION },
+  async (event) => {
+    const call = event.data && event.data.data();
+    if (!call || call.status !== 'ringing' || !call.callerUid || !call.receiverUid) return;
+    if (call.callerUid === call.receiverUid || !['audio', 'video'].includes(call.type)) return;
+
+    const roomSnap = await db.doc('chatRooms/' + event.params.roomId).get();
+    if (!roomSnap.exists) return;
+    const participants = roomSnap.get('participants');
+    if (!Array.isArray(participants) ||
+        !participants.includes(call.callerUid) ||
+        !participants.includes(call.receiverUid)) return;
+
+    const tokenSnap = await db.collection('notificationTokens')
+      .where('uid', '==', call.receiverUid).get();
+    if (tokenSnap.empty) return;
+    const tokenDocs = tokenSnap.docs.filter(doc => {
+      const token = doc.get('token');
+      return typeof token === 'string' && token.length >= 50 && token.length <= 4096;
+    });
+    if (!tokenDocs.length) return;
+
+    const callerSnap = await db.doc('callProfiles/' + call.callerUid).get();
+    const callerName = callerSnap.exists
+      ? String(callerSnap.get('name') || 'RoGo صارف').slice(0, 60)
+      : 'RoGo صارف';
+    const callLabel = call.type === 'video' ? 'ویڈیو کال' : 'آڈیو کال';
+    const message = {
+      tokens: tokenDocs.map(doc => doc.get('token')),
+      notification: {
+        title: 'RoGo پر آنے والی ' + callLabel,
+        body: callerName + ' آپ کو کال کر رہے ہیں۔ ایپ کھول کر کال دیکھیں۔'
+      },
+      data: {
+        kind: 'incoming_call',
+        roomId: String(event.params.roomId),
+        callId: String(event.params.callId),
+        callType: call.type,
+        url: '/callchat.html'
+      },
+      android: {
+        priority: 'high',
+        notification: {
+          channelId: 'rogo-calls',
+          tag: 'rogo-call-' + String(event.params.callId),
+          sound: 'default'
+        }
+      },
+      webpush: {
+        headers: { Urgency: 'high' },
+        notification: {
+          icon: '/icons/callchat.svg',
+          badge: '/icons/callchat.svg',
+          tag: 'rogo-call-' + String(event.params.callId),
+          renotify: true
+        }
+      }
+    };
+    const result = await getMessaging().sendEachForMulticast(message);
+    const stale = [];
+    result.responses.forEach((response, index) => {
+      const code = response.error && response.error.code;
+      if (code === 'messaging/registration-token-not-registered' ||
+          code === 'messaging/invalid-registration-token') stale.push(tokenDocs[index].ref.delete());
+    });
+    if (stale.length) await Promise.all(stale);
+    console.info('RoGo incoming-call push result', {
+      roomId: event.params.roomId,
+      callId: event.params.callId,
+      attempted: tokenDocs.length,
+      sent: result.successCount,
+      failed: result.failureCount
+    });
   }
 );
