@@ -1,7 +1,7 @@
 import{getApps,initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import{getFirestore,doc,setDoc,deleteDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
-import{getMessaging,getToken,deleteToken,isSupported}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js';
+import{getMessaging,getToken,isSupported}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js';
 import{firebaseConfig,firebaseVapidKey}from'./firebase-config.js';
 const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const panel=document.createElement('section');panel.id='callchatDeviceNotifications';panel.className='card';panel.hidden=true;
@@ -14,7 +14,7 @@ async function refresh(user){
  activeUid=user?.uid||null;
  panel.hidden=!user;
  if(!user)return;
- const enabled=localStorage.getItem('rogoFcmUid')===user.uid&&!!localStorage.getItem('rogoFcmToken')&&('Notification'in window)&&Notification.permission==='granted';
+ const enabled=localStorage.getItem('rogoCallChatFcmUid')===user.uid&&!!localStorage.getItem('rogoCallChatFcmToken')&&('Notification'in window)&&Notification.permission==='granted';
  $('callchatPushOn').hidden=enabled;$('callchatPushOff').hidden=!enabled;
  if(enabled)status('اس ڈیوائس پر کال نوٹیفیکیشن آن ہیں۔');
  else if(!('Notification'in window)||!('serviceWorker'in navigator))status('یہ براؤزر Push نوٹیفیکیشن سپورٹ نہیں کرتا۔');
@@ -31,7 +31,7 @@ $('callchatPushOn').addEventListener('click',async()=>{
   const registration=await navigator.serviceWorker.register('/firebase-messaging-sw.js');
   const token=await getToken(getMessaging(app),{vapidKey:firebaseVapidKey,serviceWorkerRegistration:registration});
   if(!token)throw new Error('اس ڈیوائس کے لیے Push Token نہیں ملا۔');
-  await setDoc(doc(db,'notificationTokens',token),{uid:user.uid,token,updatedAt:serverTimestamp()});
+  await setDoc(doc(db,'callChatNotificationTokens',token),{uid:user.uid,token,updatedAt:serverTimestamp()});
   localStorage.setItem('rogoFcmToken',token);localStorage.setItem('rogoFcmUid',user.uid);
   status('اس ڈیوائس پر آنے والی کال کی نوٹیفیکیشن آن ہو گئی ہیں۔');
  }catch(error){status('نوٹیفیکیشن فعال نہیں ہو سکیں: '+(error?.message||'نامعلوم خرابی'))}
@@ -41,7 +41,6 @@ $('callchatPushOff').addEventListener('click',async()=>{
  const token=localStorage.getItem('rogoFcmToken');const user=auth.currentUser;
  try{
   if(token&&user)await deleteDoc(doc(db,'notificationTokens',token));
-  if(token&&await isSupported())await deleteToken(getMessaging(app));
   localStorage.removeItem('rogoFcmToken');localStorage.removeItem('rogoFcmUid');
   status('اس ڈیوائس کے لیے کال نوٹیفیکیشن بند کر دی گئی ہیں۔');
  }catch(error){status('نوٹیفیکیشن بند نہیں ہو سکیں: '+(error?.message||'خرابی'))}
