@@ -57,7 +57,7 @@
   window.addEventListener('rogo-call-auth-complete',()=>{if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}else render('profile-name')});
   window.addEventListener('rogo-call-profile-ready',()=>{if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}});
   window.addEventListener('popstate',event=>{const route=event.state?.rogoCallRoute;renderingPop=true;if(route&&routes[route]){current=route;const index=stack.lastIndexOf(route);stack=index>=0?stack.slice(0,index+1):[route];render(route,false)}else if(stack.length>1){stack.pop();render(stack[stack.length-1],false)}else render('welcome',false);renderingPop=false});
-  if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}else if(window.__rogoCallAuthVerified)render('account',false);
+  if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}else if(window.__rogoCallAuthVerified)render('choices',false);
   const card=document.getElementById('callchatInstallCard');if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
