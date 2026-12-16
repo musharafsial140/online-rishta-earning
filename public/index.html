@@ -34,7 +34,7 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
 .hub-form .wide{grid-column:1/-1}
 .hub-media{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;background:#101522;border-radius:14px;margin-top:10px}
 .hub-media-image{width:100%;height:auto;max-height:560px;object-fit:contain;border-radius:14px;margin-top:10px}
-.hub-date[hidden]{display:none}
+.hub-date[hidden]{display:none}\n.rogo-clock-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.rogo-clock-head strong{font-size:clamp(25px,6vw,38px);color:#138c2d;font-variant-numeric:tabular-nums}#rogoHijri{font-weight:700}
 .hub-prayers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hub-prayer{padding:10px;background:#f2f8fc;border-radius:10px;text-align:center}
 .hub-prayer strong,.hub-prayer span{display:block}
@@ -61,12 +61,15 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
 <div class="hub-tagline">Everything in One App</div>
 <a class="hub-btn" style="display:inline-flex;margin-top:14px" href="https://youtube.com/shorts/RIP0f38NdOA?si=KgOREETnc0LP6CY7" target="_blank" rel="noopener noreferrer">Introduction ▶</a>
 </section>
-<section class="hub-panel hub-date" id="hubDate" hidden>
-<h2>Today’s Date and Prayer Times</h2>
-<p id="todayDate">Loading date…</p><p id="todayClock">--:--</p>
-<p id="prayerLocation">Burewala, Pakistan</p>
-<button id="changeLocation" type="button">Use My Location</button>
-<div class="hub-prayers" id="prayerTimes">Loading prayer times…</div><p class="hub-status" id="prayerStatus"></p>
+<section class="hub-panel hub-date" id="rogoTimeCard" hidden>
+<div class="rogo-clock-head"><span id="clockModeLabel">مقامی وقت</span><strong id="rogoClock">--:--:--</strong></div>
+<p id="rogoDate">تاریخ لوڈ ہو رہی ہے…</p>
+<h2 id="prayerHeading">آج کے نماز کے اوقات</h2>
+<p id="rogoTimeNote">اوقات منتخب مقام کے حساب سے ہیں۔</p>
+<button id="changePrayerLocation" type="button">مقام تبدیل کریں</button>
+<p id="rogoLocation">بورےوالا، پاکستان</p>
+<div class="hub-prayers" id="rogoPrayerTimes">نماز کے اوقات لوڈ ہو رہے ہیں…</div>
+<p id="rogoHijri"></p>
 </section>
 <section class="hub-section">
 <h2>Open or Install Your Preferred RoGo App</h2>
@@ -108,14 +111,6 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;install.hidden=false});
  install.addEventListener('click',async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else document.getElementById('installStatus').textContent='Open the Chrome menu and select Install app or Add to Home Screen.'});
  addEventListener('appinstalled',()=>{document.getElementById('installStatus').textContent='RoGo All-in-One has been installed.'});
- const panel=document.getElementById('hubDate'),toggle=document.getElementById('dateToggle');
- toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)loadPrayer()});
- const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Karachi';let networkOffset=0;let loc={lat:30.163,lon:72.684,name:'Burewala, Pakistan'};
- function tick(){const now=new Date(Date.now()+networkOffset);document.getElementById('todayDate').textContent=new Intl.DateTimeFormat('ur-PK',{timeZone:tz,dateStyle:'full'}).format(now);document.getElementById('todayClock').textContent=new Intl.DateTimeFormat('ur-PK',{timeZone:tz,timeStyle:'medium'}).format(now)}
- async function syncNetworkTime(){try{const r=await fetch('https://worldtimeapi.org/api/timezone/'+encodeURIComponent(tz),{cache:'no-store'});if(!r.ok)return;const d=await r.json();const n=new Date(d.datetime);if(!Number.isNaN(n.getTime())){networkOffset=n.getTime()-Date.now();tick()}}catch(e){document.getElementById('prayerStatus').textContent='Network time is unavailable; showing your device’s local time.'}}
- tick();syncNetworkTime();setInterval(tick,1000);setInterval(syncNetworkTime,15*60*1000);
- async function loadPrayer(){const box=document.getElementById('prayerTimes');box.textContent='Loading prayer times…';try{const u='https://api.aladhan.com/v1/timings?latitude='+loc.lat+'&longitude='+loc.lon+'&method=1&timezonestring='+encodeURIComponent(tz);const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('Prayer API');const j=await r.json();if(j.code!==200)throw Error('Prayer data');box.replaceChildren();for(const [k,n] of [['Fajr','Fajr'],['Sunrise','Sunrise'],['Dhuhr','Dhuhr'],['Asr','Asr'],['Maghrib','Maghrib'],['Isha','Isha']]){const d=document.createElement('div');d.className='hub-prayer';const a=document.createElement('strong');a.textContent=n;const b=document.createElement('span');b.textContent=(j.data.timings[k]||'').split(' ')[0];d.append(a,b);box.append(d)}document.getElementById('prayerLocation').textContent=loc.name+' — '+(j.data.date?.hijri?.day||'')+' '+(j.data.date?.hijri?.month?.en||'')+' '+(j.data.date?.hijri?.year||'')}catch(e){box.textContent='Prayer times are currently unavailable. Check your internet connection and try again.'}}
- document.getElementById('changeLocation').addEventListener('click',()=>{if(!navigator.geolocation)return;document.getElementById('prayerStatus').textContent='Finding your location…';navigator.geolocation.getCurrentPosition(async p=>{loc={lat:p.coords.latitude,lon:p.coords.longitude,name:'Your current location'};document.getElementById('prayerLocation').textContent=loc.name;await loadPrayer()},()=>{document.getElementById('prayerStatus').textContent='Location not found; showing prayer times for Burewala.'},{timeout:10000,maximumAge:3600000})});
  const reportAppParam=new URLSearchParams(location.search).get('reportApp');
  const reportAppSelect=document.getElementById('reportApp');
  if(reportAppParam&&reportAppSelect&&[...reportAppSelect.options].some(option=>option.value===reportAppParam||option.textContent===reportAppParam)){
@@ -134,6 +129,7 @@ import{firebaseConfig}from'./firebase-config.js';
 const root=document.getElementById('promotionFeed');
 try{const app=initializeApp(firebaseConfig),db=getFirestore(app);const snap=await getDocs(query(collection(db,'publicPromotions'),where('status','==','active'),limit(20)));root.replaceChildren();if(!snap.size){root.textContent='There are no approved promotions yet.'}else{snap.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0)).forEach(doc=>{const x=doc.data(),card=document.createElement('article');card.className='hub-panel';const title=document.createElement('h3');title.textContent=x.title|| (x.type==='ad'?'Promotion':'Featured Profile');card.append(title);const p=document.createElement('p');p.textContent=x.details||'';card.append(p);(Array.isArray(x.media)?x.media:[]).forEach(m=>{let url;try{const u=new URL(m.url);if(u.protocol!=='https:'||u.username||u.password)return;url=u.href}catch{return}if((m.type||'').startsWith('image/')){const el=document.createElement('img');el.src=url;el.alt='RoGo promotion image';el.loading='lazy';el.className='hub-media-image';card.append(el)}else if((m.type||'').startsWith('video/')){const el=document.createElement('video');el.src=url;el.controls=true;el.playsInline=true;el.preload='metadata';el.className='hub-media';card.append(el)}else if((m.type||'').startsWith('audio/')){const el=document.createElement('audio');el.src=url;el.controls=true;el.preload='none';card.append(el)}});root.append(card)})}}catch(e){console.warn('Promotion feed unavailable',e);root.textContent='The promotion feed is not available yet.'}
 </script>
+<script src="clock-widget.js" defer></script>
 <script src="language.js" defer></script>
 <a class="rogo-help-fab" href="help.html" aria-label="مدد / Help"><span>HELP!</span><small>مدد</small></a><style>
 .rogo-help-fab{position:fixed;z-index:9999;right:16px;bottom:16px;width:62px;height:62px;border:5px solid #aeb4ba;border-radius:50%;background:radial-gradient(circle at 35% 25%,#ff5555,#df0018 65%,#87000c);color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 0 #777,0 10px 20px #0004;text-shadow:0 2px 2px #69000a;font-weight:1000;transform:translateZ(0)}
