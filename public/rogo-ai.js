@@ -6,6 +6,11 @@ const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const functions = getFunctions(app, 'asia-south1');
 const askRoGoAI = httpsCallable(functions, 'rogoAiAssistant', { timeout: 60000 });
 
+if (!document.getElementById('rogoAiHelperStyles')) {
+  const style = document.createElement('style'); style.id = 'rogoAiHelperStyles';
+  style.textContent = '.rogo-report-ai-helper{margin:8px 0 14px;padding:10px;border:1px solid #cbd8e4;border-radius:12px;background:#f8fbff}.rogo-report-ai-helper button{padding:9px 13px;border:0;border-radius:9px;background:#138c2d;color:#fff;font-weight:800}.rogo-report-ai-helper p{font-size:13px}.rogo-ai-answer{white-space:pre-wrap;line-height:1.7;margin-top:8px;padding:10px;border-radius:10px;background:#fff}';
+  document.head.append(style);
+}
 document.querySelectorAll('[data-rogo-ai-form]').forEach(form => {
   form.addEventListener('submit', async event => {
     event.preventDefault();
