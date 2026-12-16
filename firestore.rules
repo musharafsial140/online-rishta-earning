@@ -713,6 +713,7 @@ service cloud.firestore {
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.text is string && request.resource.data.text.size() <= 2000
           && (request.resource.data.text.size() > 0 || request.resource.data.keys().hasAll(['attachmentPath','attachmentName','attachmentType','attachmentSize']))
+          && (!request.resource.data.keys().hasAny(['attachmentName','attachmentType','attachmentSize']) || request.resource.data.keys().hasAll(['attachmentPath','attachmentName','attachmentType','attachmentSize']))
           && (!request.resource.data.keys().hasAny(['attachmentPath']) || (
             request.resource.data.attachmentPath is string
             && request.resource.data.attachmentPath.matches('^groupChatAttachments/' + groupId + '/' + request.auth.uid + '/[0-9]+_[A-Za-z0-9._-]{1,100}
