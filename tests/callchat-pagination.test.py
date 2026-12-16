@@ -9,7 +9,7 @@ workflow = Path(".github/workflows/rogo-checks.yml").read_text(encoding="utf-8")
 checks = {
     "Gmail link and Google are the active new-account methods": "sendSignInLinkToEmail(auth,email,emailLinkSettings())" in chat and "signInWithPopup(auth,rogoGoogleProvider)" in chat,
     "Call profile is saved only after verified email or phone": "if(!user||!(user.emailVerified||user.phoneNumber))" in chat and "uid:user.uid,name,about,photoUrl:''" in chat,
-    "Get Started opens the method chooser": 'id="callAuthChoices" hidden' in chat and "showOnly(choices)" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8") and "showOnly(phoneForm)" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8"),
+    "Get Started opens the method chooser": 'id="callAuthChoices" hidden' in chat and "render('choices')" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8") and "render('phone')" in Path("public/callchat-onboarding.js").read_text(encoding="utf-8"),
     "phone entry keeps the Pakistani leading-zero example": 'placeholder="03416994240"' in chat and 'id="phoneNumber"' in chat,
     "global country calling-code dataset is loaded": 'src="./country-codes.js"' in chat and "ROGO_COUNTRY_CODES" in chat,
     "profile name page is shown after verified sign-in": 'id="callProfileNameStep"' in chat and "$('callProfileNameStep').hidden=false" in chat and "user.emailVerified||user.phoneNumber" in chat,
@@ -113,7 +113,7 @@ checks = {
     "call UI is hidden for group conversations": "$('rogoCallControls').hidden=true" in chat and "$('rogoCallControls').hidden=false" in chat,
     "close chat control exists": 'id="closeChatRoom"' in chat,
     "close chat stops live listener and clears active room": "if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct'" in chat,
-    "service worker cache version refreshed": "rogo-shell-v102" in worker,
+    "service worker cache version refreshed": "rogo-shell-v103" in worker,
     "Call & Chat page accurately describes experimental foreground calling and offline Mesh limits": "Experimental one-to-one audio and video calling is available" in chat and "TURN relay and background call notifications are not yet configured" in chat and "Offline Mesh is not available yet" in chat and "آڈیو/ویڈیو کال اور آف لائن میش نیٹ ورک ابھی فعال نہیں" not in chat,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
     "channels are created only after verified account and profile": "if(!me||!callProfileReady)" in chat and "اکاؤنٹ کی تصدیق اور پروفائل مکمل کریں" in chat,
