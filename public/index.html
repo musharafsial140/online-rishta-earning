@@ -168,7 +168,7 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
    if(details.length<5){reportStatus.textContent='Please enter a short description of the problem.';return;}
    const app=document.getElementById('reportApp').value,type=document.getElementById('reportType').value,email=document.getElementById('reportEmail').value.trim();
    const subject=encodeURIComponent('RoGo Support — '+app+' — '+type);
-   const body=encodeURIComponent('Related App: '+app+'\\nIssue Type: '+type+'\\nContact email: '+email+'\\nDetails: '+details);
+   const body=encodeURIComponent('Related App: '+app+'\nIssue Type: '+type+'\nContact email: '+email+'\nDetails: '+details);
    location.href='mailto:creationsm786@gmail.com?subject='+subject+'&body='+body;
    reportStatus.textContent='The report is ready in your email app. Press Send to submit it.';
  });
