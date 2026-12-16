@@ -5,7 +5,7 @@ const onboarding=readFileSync('public/callchat-onboarding.js','utf8');
 const firebase=JSON.parse(readFileSync('firebase.json','utf8'));
 assert.match(onboarding,/document\.addEventListener\('click'/);
 assert.match(onboarding,/closest\('#callGetStartedButton'\)/);
-assert.match(onboarding,/\},\\s*true\)/);
+assert.match(onboarding,/\},\s*true\)/);
 assert.match(onboarding,/showOnly\(choices\)/);
 assert.match(onboarding,/showOnly\(emailForm\)/);
 assert.match(onboarding,/showOnly\(phoneForm\)/);
