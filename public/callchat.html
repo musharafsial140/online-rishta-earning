@@ -658,6 +658,34 @@ async function toggleMessageReaction(messageId,emoji){
 async function loadMessageReactions(messageId,box){
  try{const path=roomType==='group'?['groupChats',room,'messages',messageId,'reactions']:['chatRooms',room,'messages',messageId,'reactions'],snap=await getDocs(collection(db,...path)),counts=new Map(),mine=new Set();snap.forEach(d=>{const em=d.data().emoji;if(reactionChoices.includes(em)){counts.set(em,(counts.get(em)||0)+1);if(d.id===me?.uid)mine.add(em)}});box.replaceChildren();for(const em of reactionChoices){const count=counts.get(em)||0;if(!count&&!mine.has(em))continue;const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=em+' '+count;btn.setAttribute('aria-pressed',String(mine.has(em)));btn.onclick=()=>toggleMessageReaction(messageId,em);box.append(btn)}}catch(e){console.warn('Reaction load failed:',e)}
 }
+async function editOwnMessage(m){
+ if(!me||!m||m.uid!==me.uid||!m.id||!String(m.text||'').trim())return;
+ const activeRoom=room,activeRoomType=roomType;
+ const revised=prompt('اپنا پیغام تبدیل کریں (زیادہ سے زیادہ 2000 حروف):',String(m.text||''));
+ if(revised===null)return;
+ const next=revised.trim();
+ if(!next||next.length>2000)return show('پیغام 1 سے 2000 حروف کے درمیان ہونا چاہیے۔');
+ if(room!==activeRoom||roomType!==activeRoomType)return show('گفتگو تبدیل ہوگئی؛ دوبارہ کوشش کریں۔');
+ try{
+  const collectionName=activeRoomType==='group'?'groupChats':'chatRooms';
+  await updateDoc(doc(db,collectionName,activeRoom,'messages',m.id),{text:next,editedAt:serverTimestamp()});
+  show('آپ کا پیغام تبدیل ہوگیا۔');
+ }catch(error){console.error('Message edit failed:',error);show('پیغام تبدیل نہیں ہو سکا؛ اجازت چیک کریں۔')}
+}
+async function deleteOwnMessage(m){
+ if(!me||!m||m.uid!==me.uid||!m.id)return;
+ if(!confirm('کیا آپ یہ پیغام اور اس کا منسلکہ حذف کرنا چاہتے ہیں؟'))return;
+ const activeRoom=room,activeRoomType=roomType;
+ try{
+  if(m.attachmentPath){
+   try{await deleteObject(storageRef(storage,m.attachmentPath))}
+   catch(error){if(error?.code!=='storage/object-not-found')throw error}
+  }
+  const collectionName=activeRoomType==='group'?'groupChats':'chatRooms';
+  await deleteDoc(doc(db,collectionName,activeRoom,'messages',m.id));
+  show('آپ کا پیغام حذف ہوگیا۔');
+ }catch(error){console.error('Message delete failed:',error);show('پیغام حذف نہیں ہو سکا؛ فائل یا پیغام کی اجازت چیک کریں۔')}
+}
 async function forwardMessage(m){
  if(!me||!m)return;const target=(prompt('جس RoGo صارف کو پیغام فارورڈ کرنا ہے اس کی RoGo ID درج کریں:')||'').trim();if(!target)return;if(target===me.uid)return show('اپنے ہی اکاؤنٹ کو فارورڈ نہیں کیا جا سکتا۔');
  try{let p=await getDoc(doc(db,'callProfiles',target));if(!p.exists()||p.data().status!=='active'){p=await getDoc(doc(db,'profiles',target));if(!p.exists()||p.data().status!=='approved')throw Error('INVALID_USER')}const x=await getDoc(doc(db,'userBlocks',me.uid+'_'+target)),y=await getDoc(doc(db,'userBlocks',target+'_'+me.uid));if(x.exists()||y.exists())throw Error('BLOCKED');const id=[me.uid,target].sort().join('_');await setDoc(doc(db,'chatRooms',id),{participants:[me.uid,target].sort(),updatedAt:serverTimestamp()},{merge:true});const content=String(m.text||'منسلکہ: '+String(m.attachmentName||'فائل')).slice(0,1900);await addDoc(collection(db,'chatRooms',id,'messages'),{uid:me.uid,text:'↪ فارورڈ کیا گیا: '+content,createdAt:serverTimestamp(),forwardedFrom:String(m.uid||'').slice(0,128)});show('پیغام فارورڈ کر دیا گیا۔')}catch(e){console.error('Forward failed:',e);show(e.message==='INVALID_USER'?'یہ RoGo ID منظور شدہ صارف کی نہیں۔':e.message==='BLOCKED'?'اس صارف کے ساتھ گفتگو دستیاب نہیں۔':'پیغام فارورڈ نہیں ہو سکا۔')}
@@ -668,7 +696,7 @@ async function draw(m){
  if(m.replyTo&&typeof m.replyTo==='object'){const q=safeText('div','↪ '+String(m.replyTo.text||'اصل پیغام').slice(0,300));q.style.cssText='padding:7px 10px;border-inline-start:3px solid #1685f8;background:#ffffff99;border-radius:8px;font-size:12px';n.append(q)}
  if(m.text){const body=safeText('p',m.text);body.style.cssText='margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6';n.append(body);const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='پیغام کاپی کریں';copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);show('پیغام کاپی ہوگیا۔')}catch(e){show('پیغام کاپی نہیں ہو سکا۔')}};n.append(copy)}
  if(m.attachmentPath){n.append(safeText('p','منسلکہ: '+(m.attachmentName||'فائل')));try{const url=await getDownloadURL(storageRef(storage,m.attachmentPath)),type=m.attachmentType||'';if(type.startsWith('image/')){const img=document.createElement('img');img.src=url;img.alt=m.attachmentName||'منسلک تصویر';img.loading='lazy';img.style.maxWidth='100%';img.style.maxHeight='320px';img.style.borderRadius='12px';n.append(img)}else if(type.startsWith('video/')){const v=document.createElement('video');v.src=url;v.controls=true;v.preload='metadata';v.playsInline=true;v.style.maxWidth='100%';v.style.maxHeight='320px';v.style.borderRadius='12px';n.append(v)}else if(type.startsWith('audio/')){const au=document.createElement('audio');au.src=url;au.controls=true;au.preload='metadata';au.style.width='100%';n.append(au)}const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='فائل کھولیں / ڈاؤن لوڈ کریں';n.append(link)}catch(e){console.error('Attachment access failed:',e);n.append(safeText('p','یہ منسلکہ دستیاب نہیں۔'))}}
- const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px';const reply=document.createElement('button');reply.type='button';reply.className='secondary';reply.textContent='جواب دیں';reply.onclick=()=>setReplyTarget(m);actions.append(reply);const forward=document.createElement('button');forward.type='button';forward.className='secondary';forward.textContent='فارورڈ';forward.onclick=()=>forwardMessage(m);actions.append(forward);for(const em of reactionChoices){const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=em;btn.setAttribute('aria-label','ری ایکشن '+em);btn.onclick=()=>toggleMessageReaction(m.id,em);actions.append(btn)}n.append(actions);const summary=document.createElement('div');summary.className='message-reaction-summary';summary.style.cssText='display:flex;flex-wrap:wrap;gap:5px';n.append(summary);if(m.id)loadMessageReactions(m.id,summary);if(m.createdAt?.toDate){const stamp=safeText('small',m.createdAt.toDate().toLocaleString());stamp.className='muted';n.append(stamp)}$('messages').append(n);$('messages').scrollTop=$('messages').scrollHeight;
+ const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px';if(mine){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='ترمیم';edit.disabled=!String(m.text||'').trim();edit.onclick=()=>editOwnMessage(m);actions.append(edit);const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='حذف';remove.onclick=()=>deleteOwnMessage(m);actions.append(remove)}const reply=document.createElement('button');reply.type='button';reply.className='secondary';reply.textContent='جواب دیں';reply.onclick=()=>setReplyTarget(m);actions.append(reply);const forward=document.createElement('button');forward.type='button';forward.className='secondary';forward.textContent='فارورڈ';forward.onclick=()=>forwardMessage(m);actions.append(forward);for(const em of reactionChoices){const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=em;btn.setAttribute('aria-label','ری ایکشن '+em);btn.onclick=()=>toggleMessageReaction(m.id,em);actions.append(btn)}n.append(actions);const summary=document.createElement('div');summary.className='message-reaction-summary';summary.style.cssText='display:flex;flex-wrap:wrap;gap:5px';n.append(summary);if(m.id)loadMessageReactions(m.id,summary);if(m.createdAt?.toDate){const stamp=safeText('small',m.createdAt.toDate().toLocaleString()+(m.editedAt?' · ترمیم شد':''));stamp.className='muted';n.append(stamp)}$('messages').append(n);$('messages').scrollTop=$('messages').scrollHeight;
 }
 let phoneConfirmation=null,phoneVerifier=null,phoneWasLinked=false,callProfileReady=false,pendingPhoneE164='';
 function signupStatus(message){$('phoneSignupStatus').textContent=message}
