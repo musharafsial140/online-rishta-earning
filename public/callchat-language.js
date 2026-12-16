@@ -43,7 +43,12 @@
   'OTP بھیجیں':'Send OTP','تصدیق کریں':'Verify','دوبارہ کوڈ بھیجیں':'Resend code',
   'اکاؤنٹ تبدیل نہیں ہو سکا؛ دوبارہ کوشش کریں۔':'Could not switch accounts. Please try again.',
   'پروفائل محفوظ نہیں ہو سکی۔':'Could not save the profile.',
-  'معلومات درست درج کریں۔':'Please enter valid information.'
+  'معلومات درست درج کریں۔':'Please enter valid information.',
+  'اگر انسٹال کا باکس نہ آئے تو Chrome کے ⋮ مینو میں Install app یا Add to Home Screen منتخب کریں۔ iPhone پر Share → Add to Home Screen استعمال کریں۔':'If no install prompt appears, open Chrome’s ⋮ menu and select Install app or Add to Home Screen. On iPhone, use Share → Add to Home Screen.',
+  'RoGo Call & Chat کی انسٹالیشن شروع ہوگئی۔':'RoGo Call & Chat installation has started.',
+  'انسٹالیشن منسوخ ہوگئی۔':'Installation was cancelled.',
+  'انسٹالیشن شروع نہیں ہو سکی؛ Chrome مینو سے Install app منتخب کریں۔':'Installation could not start. Select Install app from the Chrome menu.',
+  'RoGo Call & Chat انسٹال ہو گئی۔':'RoGo Call & Chat has been installed.'
  }));
  const lang=()=>document.documentElement.lang==='en'?'en':'ur';
  const original=node=>node.__rogoOriginal??node.__rogoCallOriginal??(node.__rogoCallOriginal=node.nodeValue);
