@@ -32,6 +32,20 @@ assert.equal(firebase.functions?.source,'functions');
 // Keep the requested small brand footer and do not expose a phone-like contact number.
 assert.ok(html.includes('<footer class="rogo-brand-footer" aria-label="RoGo Call and Chat credit"><small>Made in Pakistan 🇵🇰 | Created by Musharaf Sial | Burewala, Pakistan | RoGo Call &amp; Chat</small></footer>'));
 assert.doesNotMatch(html,/0341xxx4240|Pvt\\. Ltd\\./);
+
+// Call & Chat privacy controls are independent, persistent, and visibly obscure the page on focus loss.
+for(const id of ['rogoScreenSecurity','rogoScreenshotProtection','rogoRecordingProtection','rogoScreenSecurityStatus']) {
+  assert.ok(html.includes('id="'+id+'"'), 'screen security control exists: '+id);
+}
+assert.match(html,/rogoCallScreenSecurityV1/,'screen privacy preferences persist on this device');
+assert.match(html,/rogo-screen-blurred/,'privacy settings activate the blur state');
+assert.match(html,/body\.rogo-callchat-page\.rogo-screen-blurred::after/,'privacy state displays a full-screen shield');
+assert.match(html,/visibilitychange/,'privacy shield responds to app backgrounding');
+assert.match(html,/window\.addEventListener\('blur'/,'privacy shield responds to window focus loss');
+assert.match(html,/براؤزر اسکرین شاٹ یا بیرونی ریکارڈنگ کو مکمل طور پر بلاک نہیں کر سکتا/,'browser limitations are disclosed honestly');
+assert.doesNotMatch(html,/rogo-help-fab|help\.html\?from=callchat/,'Call & Chat no longer shows the floating help shortcut');
+assert.doesNotMatch(html,/rogoPrayerTimes|clock-widget\.js|نماز کے اوقات|لوکیشن سروس|navigator\.geolocation/,'prayer-time and geolocation widgets are absent from Call & Chat');
+
 console.log('RoGo Call & Chat three-stage onboarding tests passed.');
 
 assert.match(html,/id="backToCallAuthChoicesEmail"/);
