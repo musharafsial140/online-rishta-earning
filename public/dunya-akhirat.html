@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b3b">
+<title>RoGo Dunya &amp; Akhirat</title>
+<style>
+:root{font-family:system-ui,"Noto Nastaliq Urdu",Arial,sans-serif;color:#20342b;background:#f4f7f2}
+*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(135deg,#123d31,#287452);color:white;padding:25px 16px 30px;border-radius:0 0 26px 26px}
+.wrap{max-width:780px;margin:auto;padding:0 14px}.brand{font-size:12px;opacity:.9;letter-spacing:.3px}.title{font-size:25px;margin:8px 0}.subtitle{font-size:14px;line-height:1.8;opacity:.94}
+main{padding:16px 0 24px}.panel{background:#fff;border:1px solid #e2e9e2;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 5px 18px #183b2610}
+h2{font-size:19px;margin:0 0 12px}.muted{color:#68786d;font-size:13px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:13px;padding:15px 10px;background:#eaf2eb;color:#174b3b;font-weight:750}
+.sect{min-height:74px;border:1px solid #d8e6da}.sect.active{background:#174b3b;color:#fff}
+.category{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.category button{background:#f2f6f1;border:1px solid #e0e9df;text-align:right}
+.back{background:#e8eee8;padding:9px 14px;margin-bottom:12px}
+.hidden{display:none}.page-title{margin:3px 0 8px;font-size:21px}
+footer{text-align:center;background:#e8eee8;padding:17px 12px;color:#43584b;font-size:12px;line-height:2}
+footer strong{color:#174b3b}
+@media(max-width:420px){.title{font-size:22px}.grid,.category{gap:8px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">ROGO ISLAMIC GUIDE</div><h1 class="title">RoGo Dunya &amp; Akhirat</h1><div class="subtitle">دنیا میں نیک زندگی اور آخرت کی تیاری کے لیے اسلامی رہنمائی</div></div></header>
+<main class="wrap">
+<section id="home" class="panel">
+<h2>اپنا مسلک منتخب کریں</h2>
+<p class="muted">اپنے منتخب کردہ مکتبِ فکر کے بٹن پر کلک کریں۔ اگلے صفحے پر اسی حصے کی رہنمائی اور موضوعات کھلیں گے۔</p>
+<div class="grid">
+<button class="sect" onclick="openSchool('sunni','سنی')">سنی</button>
+<button class="sect" onclick="openSchool('ahl','اہلِ حدیث')">اہلِ حدیث</button>
+<button class="sect" onclick="openSchool('shia','شیعہ')">شیعہ</button>
+<button class="sect" onclick="openSchool('other','دیگر اسلامی مکاتبِ فکر')">دیگر اسلامی مکاتبِ فکر</button>
+</div>
+</section>
+<section id="school" class="panel hidden">
+<button class="back" onclick="goHome()">← واپس</button>
+<h2 id="schoolTitle" class="page-title"></h2>
+<p class="muted">اس حصے میں منتخب مکتبِ فکر کے مطابق مواد الگ رکھا جائے گا۔ اختلافی مسائل میں مستند اہلِ علم اور اصل ماخذ کی طرف رجوع کریں۔</p>
+<div class="category" id="categories"></div>
+</section>
+<section id="topic" class="panel hidden">
+<button class="back" onclick="goSchool()">← موضوعات پر واپس</button>
+<h2 id="topicTitle" class="page-title"></h2>
+<p id="topicText" class="muted"></p>
+<p class="muted">نوٹ: یہ موضوعاتی صفحہ ہے۔ تفصیلی شرعی حکم کے لیے قرآن، معتبر حدیثی مصادر اور اپنے مکتبِ فکر کے مستند عالم سے رجوع کریں۔</p>
+</section>
+</main>
+<footer><strong>RoGo Dunya &amp; Akhirat</strong><br>Made in Pakistan 🇵🇰<br>Owner Musharaf Sial<br>City burewala<br>Number 0341xxx4240</footer>
+<script>
+const topics=['قرآنِ مجید','نماز اور طہارت','روزہ اور زکوٰۃ','دعائیں اور اذکار','سیرتِ نبوی ﷺ','حقوق العباد','روزانہ اپنا محاسبہ','قبر اور برزخ','آخرت کی تیاری','وصیت، قرض اور وراثت','جنازہ اور تدفین','اسلامی سوال و جواب'];
+const descriptions={
+'قرآنِ مجید':'قرآن پڑھنے، سمجھنے اور مستند تفسیر سے رہنمائی حاصل کرنے کا حصہ۔',
+'نماز اور طہارت':'وضو، غسل، پاکی اور نماز کے بنیادی مسائل؛ تفصیلی طریقہ منتخب مکتبِ فکر کے معتبر ماخذ سے شامل کیا جائے گا۔',
+'روزہ اور زکوٰۃ':'روزے، زکوٰۃ اور متعلقہ بنیادی رہنمائی۔',
+'دعائیں اور اذکار':'روزمرہ کی مسنون دعائیں اور اذکار، حوالوں کے ساتھ۔',
+'سیرتِ نبوی ﷺ':'رسول اللہ ﷺ کی سیرت اور اخلاق سے رہنمائی۔',
+'حقوق العباد':'والدین، اہلِ خانہ، پڑوسیوں اور دوسرے انسانوں کے حقوق۔',
+'روزانہ اپنا محاسبہ':'اپنے اعمال، نیت، معاملات اور توبہ کا روزانہ جائزہ۔',
+'قبر اور برزخ':'موت، قبر اور برزخ سے متعلق مستند نصوص کی محتاط وضاحت۔',
+'آخرت کی تیاری':'قیامت، حساب، اعمال اور آخرت کی تیاری سے متعلق رہنمائی۔',
+'وصیت، قرض اور وراثت':'قرض کی ادائیگی، وصیت اور وراثت کے مسائل؛ عملی فیصلے مستند عالم اور قانونی ماہر سے تصدیق کے بعد۔',
+'جنازہ اور تدفین':'میت کے احترام، جنازے اور تدفین کے بنیادی آداب۔',
+'اسلامی سوال و جواب':'سوال لکھیں؛ جوابات مستند حوالوں کے ساتھ فراہم کیے جائیں گے، اختلافی امور میں اختلاف واضح رکھا جائے گا۔'
+};
+let selected='';
+function openSchool(id,name){selected=id;document.getElementById('home').classList.add('hidden');document.getElementById('topic').classList.add('hidden');document.getElementById('school').classList.remove('hidden');document.getElementById('schoolTitle').textContent=name;document.getElementById('categories').innerHTML='';topics.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>openTopic(t);document.getElementById('categories').appendChild(b)});}
+function openTopic(t){document.getElementById('school').classList.add('hidden');document.getElementById('topic').classList.remove('hidden');document.getElementById('topicTitle').textContent=t;document.getElementById('topicText').textContent=descriptions[t];}
+function goHome(){document.getElementById('school').classList.add('hidden');document.getElementById('topic').classList.add('hidden');document.getElementById('home').classList.remove('hidden')}
+function goSchool(){document.getElementById('topic').classList.add('hidden');document.getElementById('school').classList.remove('hidden')}
+</script>
+</body></html>
