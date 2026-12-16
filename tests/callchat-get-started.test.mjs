@@ -69,7 +69,7 @@ assert.match(html,/id="rogoScreenSecurity"/);
 assert.match(html,/id="rogoScreenshotProtection" type="checkbox" checked/);
 assert.match(html,/id="rogoRecordingProtection" type="checkbox" checked/);
 assert.match(html,/localStorage\.setItem\(key,JSON\.stringify\(preferences\)\)/);
-assert.match(html,/window\.addEventListener\('blur',obscure\)/);
+assert.match(html,/window\.addEventListener\('blur',syncBlur\)/);
 assert.match(html,/document\.addEventListener\('visibilitychange'/);
 assert.match(html,/rogo-screen-security-change/);
 assert.match(html,/FLAG_SECURE/);
