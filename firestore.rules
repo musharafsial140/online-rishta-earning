@@ -27,7 +27,9 @@ service cloud.firestore {
         && request.resource.data.about is string && request.resource.data.about.size() <= 500
         && (!request.resource.data.keys().hasAny(['photoUrl']) || (request.resource.data.photoUrl is string && (request.resource.data.photoUrl == '' || request.resource.data.photoUrl.matches('https://.*'))))
         && (!request.resource.data.keys().hasAny(['qualificationFileName']) || (request.resource.data.qualificationFileName is string && request.resource.data.qualificationFileName.size() <= 150))
-        && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
     }
     match /userPrivate/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -54,12 +56,16 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['value','normalized','createdAt'])
         && request.resource.data.keys().hasOnly(['value','normalized','createdAt'])
         && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
         && request.resource.data.value is string && request.resource.data.value.size() > 0 && request.resource.data.value.size() <= 100
         && request.resource.data.normalized is string && request.resource.data.normalized.size() > 0 && request.resource.data.normalized.size() <= 100;
       allow create, update: if isAdmin() && kind in ['castes','addas','villages']
         && request.resource.data.keys().hasAll(['value','normalized','createdAt'])
         && request.resource.data.keys().hasOnly(['value','normalized','createdAt','district','city','adda'])
         && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
         && request.resource.data.value is string && request.resource.data.value.size() > 0 && request.resource.data.value.size() <= 100
         && request.resource.data.normalized is string && request.resource.data.normalized.size() > 0 && request.resource.data.normalized.size() <= 100
         && (!request.resource.data.keys().hasAny(['district']) || (request.resource.data.district is string && request.resource.data.district.size() <= 80))
@@ -79,7 +85,9 @@ service cloud.firestore {
         && (!request.resource.data.keys().hasAny(['city']) || (request.resource.data.city is string && request.resource.data.city.size() <= 80))
         && (!request.resource.data.keys().hasAny(['adda']) || (request.resource.data.adda is string && request.resource.data.adda.size() <= 80))
         && request.resource.data.status == 'pending'
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])
         && request.resource.data.status in ['approved','rejected'] && request.resource.data.reviewedAt is timestamp;
@@ -96,7 +104,9 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/profiles/$(profileId)).data.status == 'approved'
           && request.resource.data.keys().hasOnly(['uid','createdAt'])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.createdAt is timestamp;
+          && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
         allow delete: if signedIn() && request.auth.uid == followerUid;
         allow update: if false;
       }
@@ -137,7 +147,9 @@ service cloud.firestore {
         && request.resource.data.proofUrl is string && (request.resource.data.proofUrl == '' || request.resource.data.proofUrl.matches('https://.*'))
         && request.resource.data.note is string && request.resource.data.note.size() <= 500
         && request.resource.data.status == 'pending'
-        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128)) && request.resource.data.updatedAt is timestamp;
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['approved','rejected'];
       allow delete: if isAdmin();
@@ -152,6 +164,8 @@ service cloud.firestore {
           && request.resource.data.plan in ['1day','7days','1month','6months','1year','lifetime','monetized']
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
           && (request.resource.data.plan != 'monetized' || (request.resource.data.keys().hasAll(['creatorPlatform','creatorLink']) && request.resource.data.creatorPlatform in ['youtube','tiktok','instagram','facebook'] && request.resource.data.creatorLink is string && request.resource.data.creatorLink.matches('https://.*')));
       }
       allow create: if signedIn() && validBlueTickApplication();
@@ -189,7 +203,9 @@ service cloud.firestore {
         && request.resource.data.body is string && request.resource.data.body.size() <= 500
         && request.resource.data.kind in ['alert','good']
         && request.resource.data.read == false
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow update: if signedIn() && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
@@ -216,7 +232,9 @@ service cloud.firestore {
         && (!request.resource.data.keys().hasAny(['contactWhatsApp']) || (request.resource.data.contactWhatsApp is string && request.resource.data.contactWhatsApp.size() <= 20))
         && (!request.resource.data.keys().hasAny(['attachments']) || (request.resource.data.attachments is list && request.resource.data.attachments.size() <= 3))
         && (!request.resource.data.keys().hasAny(['videoAttachment']) || (request.resource.data.module == 'rishta' && request.resource.data.stage == 'registration' && request.resource.data.videoAttachment is map && request.resource.data.videoAttachment.keys().hasOnly(['path','url','contentType','name','size']) && request.resource.data.videoAttachment.path is string && request.resource.data.videoAttachment.path.matches('^rishtaReportVideos/' + request.auth.uid + '/[A-Za-z0-9_-]+/evidence\\.(mp4|webm|mov)$') && request.resource.data.videoAttachment.url is string && request.resource.data.videoAttachment.url.matches('https://.*') && request.resource.data.videoAttachment.contentType in ['video/mp4','video/webm','video/quicktime'] && request.resource.data.videoAttachment.size is int && request.resource.data.videoAttachment.size > 0 && request.resource.data.videoAttachment.size <= 20971520))
-        && request.resource.data.status == 'open' && request.resource.data.adminReply == '' && request.resource.data.createdAt is timestamp;
+        && request.resource.data.status == 'open' && request.resource.data.adminReply == '' && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminReply']) && request.resource.data.status in ['open','in_progress','resolved','rejected'] && request.resource.data.adminReply is string && request.resource.data.adminReply.size() <= 1500;
       allow delete: if isAdmin();
@@ -232,6 +250,8 @@ service cloud.firestore {
         && request.resource.data.lastMessage is string
         && request.resource.data.lastMessage.size() <= 300
         && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
         && request.resource.data.updatedAt is timestamp;
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if isAdmin()
@@ -251,6 +271,8 @@ service cloud.firestore {
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 1500
           && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
           && (isAdmin() || get(/databases/$(database)/documents/supportChats/$(chatId)).data.uid == request.auth.uid);
         allow update, delete: if isAdmin();
       }
@@ -282,7 +304,9 @@ service cloud.firestore {
         && request.resource.data.sizeBytes > 0
         && request.resource.data.sizeBytes <= 262144000
         && request.resource.data.status == 'pending'
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
       allow read: if isAdmin()
         || (signedIn() && resource.data.uid == request.auth.uid)
         || (resource.data.status == 'approved'
@@ -308,6 +332,8 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['uid','createdAt'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
           && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
         allow delete: if signedIn() && request.auth.uid == userUid
           && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
@@ -322,6 +348,8 @@ service cloud.firestore {
           && request.resource.data.text.size() >= 2
           && request.resource.data.text.size() <= 1000
           && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
           && get(/databases/$(database)/documents/videoPosts/$(postId)).data.status == 'approved';
         allow delete: if signedIn()
           && (request.auth.uid == resource.data.uid || isAdmin());
@@ -343,6 +371,8 @@ service cloud.firestore {
         && request.resource.data.description is string
         && request.resource.data.description.size() <= 500
         && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
         && request.resource.data.updatedAt is timestamp;
       allow read: if true;
       allow update: if signedIn()
@@ -365,7 +395,9 @@ service cloud.firestore {
           && request.auth.uid == subscriberUid
           && request.resource.data.keys().hasOnly(['uid','createdAt'])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.createdAt is timestamp;
+          && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
         allow delete: if signedIn() && request.auth.uid == subscriberUid;
         allow update: if false;
       }
@@ -391,6 +423,8 @@ service cloud.firestore {
         && request.resource.data.title.size() <= 60
         && request.resource.data.visibility == 'private'
         && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
         && request.resource.data.updatedAt is timestamp
         || (signedIn()
         && request.auth.uid == libraryUid
@@ -448,7 +482,9 @@ service cloud.firestore {
         && request.resource.data.about is string && request.resource.data.about.size() <= 120
         && request.resource.data.photoUrl == ''
         && request.resource.data.status == 'active'
-        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128)) && request.resource.data.updatedAt is timestamp
         && (request.auth.token.phone_number is string || request.auth.token.email_verified == true);
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','about','photoUrl','updatedAt'])
@@ -473,7 +509,9 @@ service cloud.firestore {
         && request.resource.data.get('imagePath','') in ['', 'rogoChannelImages/' + request.auth.uid + '/' + request.resource.data.handle]
         && request.resource.data.get('imageUrl','') is string && request.resource.data.get('imageUrl','').size() <= 2048
         && (request.resource.data.get('imageUrl','') == '' || request.resource.data.get('imageUrl','').matches('^https://firebasestorage\\.googleapis\\.com/.*'))
-        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128)) && request.resource.data.updatedAt is timestamp;
       allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','imagePath','imageUrl','updatedAt'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
@@ -491,7 +529,9 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/callChannels/$(channelId)).data.handle == channelId
           && request.resource.data.keys().hasOnly(['uid','createdAt'])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.createdAt is timestamp;
+          && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
         allow delete: if signedIn() && request.auth.uid == followerUid && exists(/databases/$(database)/documents/callChannels/$(channelId));
         allow update: if false;
       }
@@ -502,7 +542,9 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['ownerUid','text','createdAt'])
           && request.resource.data.ownerUid == request.auth.uid
           && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 5000
-          && request.resource.data.createdAt is timestamp;
+          && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
         allow update: if false;
         allow delete: if signedIn()
           && get(/databases/$(database)/documents/callChannels/$(channelId)).data.ownerUid == request.auth.uid
@@ -554,11 +596,13 @@ service cloud.firestore {
         }
         allow read: if roomMember();
         allow create: if roomMember()
-          && request.resource.data.keys().hasOnly(['uid','text','createdAt','attachmentPath','attachmentName','attachmentType','attachmentSize'])
+          && request.resource.data.keys().hasOnly(['uid','text','createdAt','attachmentPath','attachmentName','attachmentType','attachmentSize','replyTo','forwardedFrom'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.text is string && request.resource.data.text.size() <= 2000
           && (request.resource.data.text.size() > 0 || request.resource.data.keys().hasAny(['attachmentPath']))
           && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
           && (!request.resource.data.keys().hasAny(['attachmentPath']) ||
             (request.resource.data.attachmentPath is string
               && request.resource.data.attachmentPath.matches('^chatAttachments/' + roomId + '/' + request.auth.uid + '/[A-Za-z0-9._-]{1,140}$')
@@ -567,6 +611,15 @@ service cloud.firestore {
               && request.resource.data.attachmentSize is int && request.resource.data.attachmentSize > 0 && request.resource.data.attachmentSize <= 10 * 1024 * 1024));
         allow update, delete: if false;
       }
+        match /reactions/{uid} {
+          allow read: if roomMember();
+          allow create, update: if roomMember() && request.auth.uid == uid
+            && request.resource.data.keys().hasOnly(['uid','emoji','updatedAt'])
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.emoji in ['👍','❤️','😂','😮','😢','🙏']
+            && request.resource.data.updatedAt is timestamp;
+          allow delete: if roomMember() && request.auth.uid == uid;
+        }
       match /calls/{callId} {
         function callRoomData() {
           return get(/databases/$(database)/documents/chatRooms/$(roomId)).data;
@@ -597,6 +650,8 @@ service cloud.firestore {
           && request.resource.data.offer.sdp.size() > 0
           && request.resource.data.offer.sdp.size() <= 12000
           && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128))
           && request.resource.data.updatedAt is timestamp;
         allow read: if callRoomMember();
         allow update: if callRoomMember()
@@ -641,7 +696,9 @@ service cloud.firestore {
             && request.resource.data.sdpMLineIndex is int
             && request.resource.data.sdpMLineIndex >= 0
             && request.resource.data.sdpMLineIndex <= 16
-            && request.resource.data.createdAt is timestamp;
+            && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
           allow update, delete: if false;
         }
         match /receiverCandidates/{candidateId} {
@@ -662,7 +719,9 @@ service cloud.firestore {
             && request.resource.data.sdpMLineIndex is int
             && request.resource.data.sdpMLineIndex >= 0
             && request.resource.data.sdpMLineIndex <= 16
-            && request.resource.data.createdAt is timestamp;
+            && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
           allow update, delete: if false;
         }
       }
@@ -678,7 +737,9 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
         && request.resource.data.memberUids is list && request.resource.data.memberUids.size() >= 2 && request.resource.data.memberUids.size() <= 20
         && request.auth.uid in request.resource.data.memberUids
-        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128)) && request.resource.data.updatedAt is timestamp;
       allow read: if groupMember();
       allow update: if signedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','memberUids','updatedAt'])
@@ -709,7 +770,7 @@ service cloud.firestore {
         }
         allow read: if groupMemberForMessages();
         allow create: if groupMemberForMessages()
-          && request.resource.data.keys().hasOnly(['uid','text','createdAt','attachmentPath','attachmentName','attachmentType','attachmentSize'])
+          && request.resource.data.keys().hasOnly(['uid','text','createdAt','attachmentPath','attachmentName','attachmentType','attachmentSize','replyTo','forwardedFrom'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.text is string && request.resource.data.text.size() <= 2000
           && (request.resource.data.text.size() > 0 || request.resource.data.keys().hasAll(['attachmentPath','attachmentName','attachmentType','attachmentSize']))
@@ -719,9 +780,20 @@ service cloud.firestore {
             && request.resource.data.attachmentPath.matches('^groupChatAttachments/' + groupId + '/' + request.auth.uid + '/[0-9]+_[A-Za-z0-9._-]{1,100}
         allow update, delete: if false;
       }
+        match /reactions/{uid} {
+          allow read: if groupMemberForMessages();
+          allow create, update: if groupMemberForMessages() && request.auth.uid == uid
+            && request.resource.data.keys().hasOnly(['uid','emoji','updatedAt'])
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.emoji in ['👍','❤️','😂','😮','😢','🙏']
+            && request.resource.data.updatedAt is timestamp;
+          allow delete: if groupMemberForMessages() && request.auth.uid == uid;
+        }
     }
     match /userBlocks/{blockId} {
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['owner','blocked','createdAt']) && request.resource.data.owner==request.auth.uid && request.resource.data.blocked is string && request.resource.data.blocked!=request.auth.uid && request.resource.data.createdAt is timestamp && blockId == request.auth.uid + '_' + request.resource.data.blocked;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['owner','blocked','createdAt']) && request.resource.data.owner==request.auth.uid && request.resource.data.blocked is string && request.resource.data.blocked!=request.auth.uid && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128)) && blockId == request.auth.uid + '_' + request.resource.data.blocked;
       allow read: if signedIn() && resource.data.owner==request.auth.uid;
       allow delete: if signedIn() && resource.data.owner==request.auth.uid;
       allow update: if false;
@@ -739,7 +811,9 @@ service cloud.firestore {
       && request.resource.data.reward == get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.reward
       && request.resource.data.reward is number && request.resource.data.reward > 0
       && request.resource.data.proof is string && request.resource.data.proof.size() > 0 && request.resource.data.proof.size() <= 500
-      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
     allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['approved','rejected'];
     allow delete: if isAdmin();
@@ -778,7 +852,9 @@ service cloud.firestore {
       && request.resource.data.price is int && request.resource.data.price >= 0 && request.resource.data.price <= 10000000
       && request.resource.data.reach is int && request.resource.data.reach >= 1 && request.resource.data.reach <= 10000000
       && request.resource.data.follow is bool && request.resource.data.active is bool
-      && request.resource.data.createdAt is timestamp;
+      && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
     allow update: if isAdmin()
       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','kind','days','price','reach','follow','active','updatedAt'])
       && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
@@ -815,7 +891,9 @@ service cloud.firestore {
         && request.resource.data.targetApps is list && request.resource.data.targetApps.size() > 0 && request.resource.data.targetApps.size() <= 4
         && request.resource.data.targetApps.hasOnly(['rishta','earning','video','callchat'])
       ))
-      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
     allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     allow update: if isAdmin()
       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt','paymentStatus'])
@@ -853,7 +931,9 @@ service cloud.firestore {
         && (request.resource.data.youtubeUrl == '' || request.resource.data.youtubeUrl.matches('^https://(www[.]youtube[.]com|youtube[.]com|youtu[.]be)/.*'))
         && request.resource.data.active is bool && request.resource.data.sortOrder is int
         && request.resource.data.sortOrder >= 0 && request.resource.data.sortOrder <= 10000
-        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128)) && request.resource.data.updatedAt is timestamp;
     }
     allow read: if isAdmin() || resource.data.active == true;
     allow create: if isAdmin() && validTutorial();
@@ -924,7 +1004,9 @@ service cloud.firestore {
         && request.resource.data.description is string && request.resource.data.description.size() <= 500
         && request.resource.data.itemCode is string && request.resource.data.itemCode.size() <= 40
         && (request.resource.data.stock == null || (request.resource.data.stock is int && request.resource.data.stock >= 0 && request.resource.data.stock <= 1000000))
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
       allow update: if false;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
@@ -936,7 +1018,9 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.shortcut is string && request.resource.data.shortcut.matches('^/[a-z0-9_]{1,23}$')
         && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
       allow update: if false;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
@@ -947,7 +1031,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['ownerUid','name','createdAt'])
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 30
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
       allow update: if false;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
@@ -960,12 +1046,16 @@ service cloud.firestore {
             && request.resource.data.attachmentType in ['image/jpeg','image/png','image/webp','application/pdf','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']
             && request.resource.data.attachmentSize is int && request.resource.data.attachmentSize > 0 && request.resource.data.attachmentSize <= 10 * 1024 * 1024
           ))
-          && request.resource.data.createdAt is timestamp;
+          && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
         allow update, delete: if false;
       }
     }
     match /userBlocks/{blockId} {
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['owner','blocked','createdAt']) && request.resource.data.owner==request.auth.uid && request.resource.data.blocked is string && request.resource.data.blocked!=request.auth.uid && request.resource.data.createdAt is timestamp && blockId == request.auth.uid + '_' + request.resource.data.blocked;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['owner','blocked','createdAt']) && request.resource.data.owner==request.auth.uid && request.resource.data.blocked is string && request.resource.data.blocked!=request.auth.uid && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128)) && blockId == request.auth.uid + '_' + request.resource.data.blocked;
       allow read: if signedIn() && resource.data.owner==request.auth.uid;
       allow delete: if signedIn() && resource.data.owner==request.auth.uid;
       allow update: if false;
@@ -983,7 +1073,9 @@ service cloud.firestore {
       && request.resource.data.reward == get(/databases/$(database)/documents/earningTasks/$(request.resource.data.taskId)).data.reward
       && request.resource.data.reward is number && request.resource.data.reward > 0
       && request.resource.data.proof is string && request.resource.data.proof.size() > 0 && request.resource.data.proof.size() <= 500
-      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
     allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['approved','rejected'];
     allow delete: if isAdmin();
@@ -1022,7 +1114,9 @@ service cloud.firestore {
       && request.resource.data.price is int && request.resource.data.price >= 0 && request.resource.data.price <= 10000000
       && request.resource.data.reach is int && request.resource.data.reach >= 1 && request.resource.data.reach <= 10000000
       && request.resource.data.follow is bool && request.resource.data.active is bool
-      && request.resource.data.createdAt is timestamp;
+      && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
     allow update: if isAdmin()
       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','kind','days','price','reach','follow','active','updatedAt'])
       && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
@@ -1059,7 +1153,9 @@ service cloud.firestore {
         && request.resource.data.targetApps is list && request.resource.data.targetApps.size() > 0 && request.resource.data.targetApps.size() <= 4
         && request.resource.data.targetApps.hasOnly(['rishta','earning','video','callchat'])
       ))
-      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp;
+      && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
     allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     allow update: if isAdmin()
       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNote','reviewedAt','paymentStatus'])
@@ -1097,7 +1193,9 @@ service cloud.firestore {
         && (request.resource.data.youtubeUrl == '' || request.resource.data.youtubeUrl.matches('^https://(www[.]youtube[.]com|youtube[.]com|youtu[.]be)/.*'))
         && request.resource.data.active is bool && request.resource.data.sortOrder is int
         && request.resource.data.sortOrder >= 0 && request.resource.data.sortOrder <= 10000
-        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128)) && request.resource.data.updatedAt is timestamp;
     }
     allow read: if isAdmin() || resource.data.active == true;
     allow create: if isAdmin() && validTutorial();
@@ -1168,7 +1266,9 @@ service cloud.firestore {
         && request.resource.data.description is string && request.resource.data.description.size() <= 500
         && request.resource.data.itemCode is string && request.resource.data.itemCode.size() <= 40
         && (request.resource.data.stock == null || (request.resource.data.stock is int && request.resource.data.stock >= 0 && request.resource.data.stock <= 1000000))
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
       allow update: if false;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
@@ -1180,7 +1280,9 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.shortcut is string && request.resource.data.shortcut.matches('^/[a-z0-9_]{1,23}$')
         && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
       allow update: if false;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
@@ -1191,7 +1293,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['ownerUid','name','createdAt'])
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 30
-        && request.resource.data.createdAt is timestamp;
+        && request.resource.data.createdAt is timestamp
+          && (!request.resource.data.keys().hasAny(['replyTo']) || (request.resource.data.replyTo is map && request.resource.data.replyTo.keys().hasOnly(['id','uid','text']) && request.resource.data.replyTo.id is string && request.resource.data.replyTo.id.size() <= 128 && request.resource.data.replyTo.uid is string && request.resource.data.replyTo.uid.size() <= 128 && request.resource.data.replyTo.text is string && request.resource.data.replyTo.text.size() <= 300))
+          && (!request.resource.data.keys().hasAny(['forwardedFrom']) || (request.resource.data.forwardedFrom is string && request.resource.data.forwardedFrom.size() <= 128));
       allow update: if false;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
