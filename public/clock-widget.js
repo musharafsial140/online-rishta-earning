@@ -126,7 +126,13 @@
     }).format(now);
     setText('clockModeLabel', labels[lang].mode);
     setText('prayerHeading', labels[lang].prayer);
-    setText('rogoTimeNote', labels[lang].note);
+    const selectedMethod = document.querySelector('.rogo-method-option[aria-pressed="true"]')?.dataset.method || 'sunni-barelvi';
+    const methodNotes = {
+      ur: { 'shia': 'شیعہ اثنا عشری حساب منتخب ہے؛ مقامی مذہبی مرکز کے اعلان سے اوقات میں فرق ممکن ہے۔', 'ahl-e-hadith': 'اہلِ حدیث کے لیے شافعی عصر سیٹنگ استعمال ہے؛ مقامی مسجد کے اعلان کو ترجیح دیں۔', 'sunni-barelvi': 'پاکستان کراچی حساب اور حنفی عصر سیٹنگ؛ مقامی مسجد کے اعلان سے چند منٹ فرق ہو سکتا ہے۔', 'deobandi': 'پاکستان کراچی حساب اور حنفی عصر سیٹنگ؛ مقامی مسجد کے اعلان سے چند منٹ فرق ہو سکتا ہے۔' },
+      en: { 'shia': 'Shia Ithna-Ashari calculation selected; local religious centre timings may differ.', 'ahl-e-hadith': 'Shafi Asr setting selected for Ahl-e-Hadith; follow your local mosque timetable.', 'sunni-barelvi': labels.en.note, 'deobandi': labels.en.note },
+      ar: { 'shia': 'تم اختيار حساب الشيعة الاثني عشرية؛ قد تختلف المواقيت المحلية.', 'ahl-e-hadith': 'تم اختيار إعداد العصر الشافعي؛ اتبع إعلان المسجد المحلي.', 'sunni-barelvi': labels.ar.note, 'deobandi': labels.ar.note }
+    };
+    setText('rogoTimeNote', methodNotes[lang][selectedMethod] || labels[lang].note);
     const locationButton = $('changePrayerLocation');
     if (locationButton) locationButton.textContent = labels[lang].location;
   const toggle = $('dateToggle');
@@ -144,7 +150,7 @@
         latitude: String(place.lat),
         longitude: String(place.lon),
         method: document.querySelector('.rogo-method-option[aria-pressed="true"]')?.dataset.method === 'shia' ? '0' : '1',
-        school: document.querySelector('.rogo-method-option[aria-pressed="true"]')?.dataset.method === 'ahl-e-hadith' ? '0' : '1',
+        school: ['ahl-e-hadith','shia'].includes(document.querySelector('.rogo-method-option[aria-pressed="true"]')?.dataset.method) ? '0' : '1',
         timezonestring: timeZone
       }).toString();
       const response = await fetch(url.toString(), { cache: 'no-store' });
