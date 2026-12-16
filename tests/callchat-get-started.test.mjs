@@ -21,6 +21,8 @@ assert.match(html,/signInWithPhoneNumber\(auth,fullPhone,phoneVerifier\)/);
 assert.match(html,/await phoneConfirmation\.confirm\(otp\)/);
 // Returning users must stay signed in across reloads and reopen their saved profile.
 assert.match(html,/await setPersistence\(auth,browserLocalPersistence\)/);
+assert.match(html,/inMemoryPersistence/);
+assert.match(html,/catch\(persistenceError\)/);
 assert.match(html,/onAuthStateChanged\(auth,async u=>/);
 assert.match(html,/if\(profile\.exists\(\)\)\{/);
 assert.match(html,/window\.__rogoCallProfileReady=true/);
