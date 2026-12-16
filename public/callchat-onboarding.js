@@ -1,38 +1,58 @@
 (() => {
  'use strict';
  function init(){
-  if(document.documentElement.dataset.rogoGetStartedGuard==='1')return;
-  document.documentElement.dataset.rogoGetStartedGuard='1';
+  if(document.documentElement.dataset.rogoGetStartedGuard==='2')return;
+  document.documentElement.dataset.rogoGetStartedGuard='2';
   const main=document.querySelector('main.wrap'),welcome=document.getElementById('callGetStarted');
   const start=document.getElementById('callGetStartedButton'),choices=document.getElementById('callAuthChoices');
   const emailForm=document.getElementById('emailSignup'),phoneForm=document.getElementById('phoneSignup');
   const profileStages=['callProfileNameStep','callProfileAboutStep','callProfileReviewStep'].map(id=>document.getElementById(id));
+  const allNodes=[welcome,choices,emailForm,phoneForm,...profileStages];
   const hide=node=>{if(node)node.hidden=true};
-  if(!main||!welcome||!start||!choices||!emailForm||!phoneForm||profileStages.some(node=>!node))return;
-  const onboardingNodes=[welcome,choices,emailForm,phoneForm,...profileStages];
-  const appSections=Array.from(main.children).filter(node=>!onboardingNodes.includes(node));
-  appSections.forEach(hide);onboardingNodes.forEach(hide);welcome.hidden=false;
-  const showOnly=node=>{onboardingNodes.forEach(hide);if(node)node.hidden=false;node?.scrollIntoView({behavior:'smooth',block:'start'})};
-  document.addEventListener('click', event =>{
-   const trigger=event.target&&typeof event.target.closest==='function'?event.target.closest('#callGetStartedButton'):null;
-   if(!trigger)return;event.preventDefault();showOnly(choices);
-   const status=document.getElementById('callGetStartedStatus');if(status)status.textContent='اکاؤنٹ بنانے کا طریقہ منتخب کریں۔';
-   trigger.setAttribute('aria-expanded','true');window.__rogoCallStarted=true;
-  }, true);
-  document.getElementById('chooseGmailSignup')?.addEventListener('click',()=>{
-   showOnly(emailForm);document.getElementById('callGoogleSignup').hidden=true;document.getElementById('callEmailLinkSignup').hidden=false;
-  });
-  document.getElementById('chooseGoogleSignup')?.addEventListener('click',()=>{
-   showOnly(emailForm);document.getElementById('callGoogleSignup').hidden=false;document.getElementById('callEmailLinkSignup').hidden=true;
-  });
-  document.getElementById('choosePhoneSignup')?.addEventListener('click',()=>showOnly(phoneForm));
-  if(window.__rogoCallProfileReady){appSections.forEach(node=>{node.hidden=false});onboardingNodes.forEach(hide)}
-  else if(window.__rogoCallAuthVerified){showOnly(profileStages[0])}
-  window.addEventListener('rogo-call-profile-ready',()=>{
-   if(window.__rogoCallProfileReady){appSections.forEach(node=>{node.hidden=false});onboardingNodes.forEach(hide)}
-  });
-  const card=document.getElementById('callchatInstallCard');
-  if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
+  if(!main||allNodes.some(node=>!node))return;
+  const appSections=Array.from(main.children).filter(node=>!allNodes.includes(node));
+  appSections.forEach(hide);allNodes.forEach(hide);
+  let current='welcome',stack=['welcome'],renderingPop=false;
+  const routes={welcome,choices,google:emailForm,gmail:emailForm,phone:phoneForm,'phone-otp':phoneForm,'profile-name':profileStages[0],'profile-about':profileStages[1],'profile-review':profileStages[2]};
+  function render(route,push=true){
+   if(!routes[route])route='welcome';
+   allNodes.forEach(hide);current=route;const node=routes[route];node.hidden=false;
+   if(route==='phone'||route==='phone-otp'){
+    const otp=document.getElementById('phoneOtpStep'),entry=document.getElementById('phoneStep');
+    if(otp&&entry){otp.hidden=route!=='phone-otp';entry.hidden=route==='phone-otp'}
+    for(const id of ['phoneSignupHeading','phoneSignupIntro','callIntroVideo'])document.getElementById(id)?.toggleAttribute('hidden',route==='phone-otp');
+   }
+   if(route==='google'||route==='gmail'){
+    const google=document.getElementById('callGoogleSignup'),gmail=document.getElementById('callEmailLinkSignup');
+    const instructions=document.getElementById('callGmailInstructions'),label=document.getElementById('callGmailLabel'),input=document.getElementById('callEmail');
+    if(google)google.hidden=route!=='google';if(gmail)gmail.hidden=route!=='gmail';
+    if(instructions)instructions.hidden=route!=='gmail';if(label)label.hidden=route!=='gmail';if(input)input.hidden=route!=='gmail';
+    if(route==='gmail')input?.focus();
+   }
+   node.scrollIntoView({behavior:'smooth',block:'start'});
+   if(push&&!renderingPop){stack.push(route);history.pushState({rogoCallRoute:route},'',location.pathname+location.search+'#call-'+route)}
+  }
+  function back(){if(stack.length>1)history.back();else render('choices')}
+  history.replaceState({rogoCallRoute:'welcome'},'',location.pathname+location.search+'#call-welcome');render('welcome',false);
+  start.addEventListener('click',()=>render('choices'));
+  async function clearPreviousAccount(){if(window.rogoCallSignOut)await window.rogoCallSignOut()}
+  document.getElementById('chooseGoogleSignup')?.addEventListener('click',async()=>{try{await clearPreviousAccount();window.__rogoCallAuthChosen=true;render('google')}catch{const s=document.getElementById('callGetStartedStatus');if(s)s.textContent='اکاؤنٹ تبدیل نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}});
+  document.getElementById('chooseGmailSignup')?.addEventListener('click',async()=>{try{await clearPreviousAccount();window.__rogoCallAuthChosen=false;render('gmail')}catch{const s=document.getElementById('callGetStartedStatus');if(s)s.textContent='اکاؤنٹ تبدیل نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}});
+  document.getElementById('choosePhoneSignup')?.addEventListener('click',async()=>{try{await clearPreviousAccount();window.__rogoCallAuthChosen=false;render('phone')}catch{const s=document.getElementById('callGetStartedStatus');if(s)s.textContent='اکاؤنٹ تبدیل نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}});
+  document.getElementById('backToCallAuthChoicesEmail')?.addEventListener('click',()=>{document.getElementById('callGoogleSignup').hidden=false;document.getElementById('callEmailLinkSignup').hidden=false;back()});
+  document.getElementById('backToCallAuthChoicesPhone')?.addEventListener('click',back);
+  document.getElementById('backToCallAuthChoicesProfile')?.addEventListener('click',async()=>{try{window.__rogoCallAuthChosen=false;await clearPreviousAccount();render('choices')}catch{const s=document.getElementById('signupStatus');if(s)s.textContent='اکاؤنٹ سے واپسی نہیں ہو سکی؛ دوبارہ کوشش کریں۔'}});
+  document.getElementById('backToPhoneFromOtp')?.addEventListener('click',()=>render('phone'));
+  document.getElementById('callProfileNameNext')?.addEventListener('click',()=>render('profile-about'));
+  document.getElementById('callProfileAboutBack')?.addEventListener('click',back);
+  document.getElementById('callProfileAboutNext')?.addEventListener('click',()=>render('profile-review'));
+  document.getElementById('callProfileReviewBack')?.addEventListener('click',back);
+  const otp=document.getElementById('phoneOtpStep');if(otp)new MutationObserver(()=>{if(!otp.hidden&&current==='phone')render('phone-otp')}).observe(otp,{attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('rogo-call-auth-complete',()=>{if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}else render('profile-name')});
+  window.addEventListener('rogo-call-profile-ready',()=>{if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}});
+  window.addEventListener('popstate',event=>{const route=event.state?.rogoCallRoute;renderingPop=true;if(route&&routes[route]){current=route;const index=stack.lastIndexOf(route);stack=index>=0?stack.slice(0,index+1):[route];render(route,false)}else if(stack.length>1){stack.pop();render(stack[stack.length-1],false)}else render('welcome',false);renderingPop=false});
+  if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}else if(window.__rogoCallAuthVerified)render('choices',false);
+  const card=document.getElementById('callchatInstallCard');if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
