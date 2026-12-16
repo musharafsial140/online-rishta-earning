@@ -135,8 +135,7 @@
     setText('rogoTimeNote', methodNotes[lang][selectedMethod] || labels[lang].note);
     const locationButton = $('changePrayerLocation');
     if (locationButton) locationButton.textContent = labels[lang].location;
-  const toggle = $('dateToggle');
-    if (toggle) toggle.textContent = lang === 'ur' ? 'تاریخ اور نماز' : lang === 'ar' ? 'التاريخ والصلاة' : 'Date & Prayer';
+    // Keep the header label exactly: Date & Prayer Times.
     if (prayerData) renderPrayer();
   }
 
