@@ -119,3 +119,14 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - Authentication now attempts browser-local persistence first and falls back to in-memory persistence if the browser blocks persistent storage. The fallback preserves the active tab session but cannot promise sign-in survives closing the tab/browser.
 - Firebase Hosting again reported that it could not automatically authorize the preview domain for Firebase Authentication. Phone/Google sign-in may therefore require the owner to add the preview domain under Firebase Authentication authorized domains.
 - PR #42 remains Draft. No merge or production deployment was performed. Passing CI is not a substitute for two-device/cross-carrier call tests, TURN configuration, or background incoming-call notifications.
+
+## Incoming-call push implementation — 16 December 2026 (Draft only)
+
+- Added an opt-in per-device Call & Chat notification panel. The signed-in user grants browser notification permission before an FCM token is requested and stored under the dedicated `callChatNotificationTokens` collection.
+- Corrected token lifecycle handling so registration, local device state, Firestore deletion, and Firebase Messaging token revocation use the same Call & Chat token keys and collection.
+- The FCM service worker is registered with the narrower `/firebase-messaging/` scope so it does not replace the existing root-scope RoGo offline app-shell worker.
+- Added a trusted Firestore-triggered Cloud Function that validates the call room participants and sends a generic incoming-call notification to the receiver's registered devices. The lock-screen text does not reveal the caller's display name.
+- Notification clicks carry validated room/call identifiers to Call & Chat. The page verifies that the signed-in user is the intended receiver, the user belongs to the room, the call is still ringing, and the invitation has not exceeded its 45-second ring window; it then opens the matching direct chat where the existing accept/reject controls appear.
+- Added CI coverage for token ownership rules, token registration/revocation consistency, service-worker scope isolation, same-origin notification routing, and authenticated/active incoming-call deep links.
+- **Not live yet:** the Cloud Function has not been deployed from this Draft branch. Firebase Hosting preview deployment does not deploy Cloud Functions. Deployment affects the Firebase project and must be explicitly approved; do not deploy functions or change production services without the owner's approval. Browser notification permission and real-device FCM delivery still need testing on two physical phones.
+- This feature provides a push alert and opens the relevant chat; it does not automatically answer a call or guarantee Android background delivery under every browser/battery setting.
