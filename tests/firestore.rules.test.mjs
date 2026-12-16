@@ -148,6 +148,11 @@ try {
   }));
   await assertSucceeds(getDoc(callPushToken));
   await assertFails(getDoc(doc(callerTwo, 'callChatNotificationTokens/caller-one-device')));
+  await assertSucceeds(updateDoc(callPushToken, { updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(callerTwo, 'callChatNotificationTokens/caller-one-device'), {
+    updatedAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(callPushToken, { token: 'z'.repeat(80), updatedAt: serverTimestamp() }));
   await assertFails(setDoc(doc(callerTwo, 'callChatNotificationTokens/forged-owner'), {
     uid: 'caller-one', token: 'y'.repeat(80), updatedAt: serverTimestamp()
   }));
