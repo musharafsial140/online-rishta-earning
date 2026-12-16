@@ -22,3 +22,16 @@ assert.match(html,/await phoneConfirmation\.confirm\(otp\)/);
 assert.match(html,/user\.emailVerified\|\|user\.phoneNumber/);
 assert.equal(firebase.functions?.source,'functions');
 console.log('RoGo Call & Chat three-stage onboarding tests passed.');
+
+assert.match(html,/id="backToCallAuthChoicesEmail"/);
+assert.match(html,/id="backToCallAuthChoicesPhone"/);
+assert.match(html,/id="backToCallAuthChoicesProfile"/);
+assert.match(onboarding,/addEventListener\('popstate'/);
+assert.match(onboarding,/history\.pushState/);
+assert.match(onboarding,/window\.rogoCallSignOut/);
+assert.match(onboarding,/render\('choices',false\)/);
+assert.match(onboarding,/render\('profile-name'\)/);
+assert.match(html,/window\.__rogoCallAuthChosen=false/);
+assert.match(html,/if\(!window\.__rogoCallAuthChosen&&!profile\.exists\(\)\)/);
+assert.match(html,/id="callGmailInstructions"/);
+console.log('RoGo Call & Chat back navigation and explicit account-choice tests passed.');
