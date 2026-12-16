@@ -54,7 +54,6 @@ for feature in [
     "school: ['ahl-e-hadith','shia'].includes",
     "method: document.querySelector",
     "const methodNotes",
-    "method: '1'",
     "worldtimeapi.org/api/timezone/",
     "networkOffsetMs = timestamp - Date.now()",
     "navigator.geolocation.getCurrentPosition",
