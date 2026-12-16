@@ -264,7 +264,7 @@ print('RoGo Rishta registration report validation and private evidence audit pas
 # Separate Dunya & Akhirat app: installable, offline-shell cached, and AI-enabled.
 akhirat = (ROOT / 'akhirat.html').read_text(encoding='utf-8')
 assert 'RoGo Dunya &amp; Akhirat Preparation' in akhirat and 'data-rogo-ai-form' in akhirat, 'Islamic preparation app title or AI chat is missing'
-for section in ['روزمرہ تیاری', 'قبر اور برزخ', 'حقوق العباد', 'وصیت اور قرض', 'جنازہ اور تدفین']:
+for section in ['روزمرہ تیاری', 'قبر اور برزخ', 'حقوق العباد', 'وصیت، قرض', 'جنازہ اور تدفین']:
     assert section in akhirat, 'Islamic preparation section missing: ' + section
 assert 'rogo-ai.js' in akhirat and 'manifest-akhirat.webmanifest' in akhirat, 'Islamic app must connect AI and its own install manifest'
 print('RoGo Dunya & Akhirat installability and content audit passed.')
