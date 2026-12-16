@@ -15,11 +15,13 @@ assert.match(client, /deleteDoc\(doc\(db,'callChatNotificationTokens',token\)\)/
 assert.match(client, /deleteToken\(getMessaging\(app\)\)/);
 assert.doesNotMatch(client, /rogoFcmToken|rogoFcmUid|doc\(db,'notificationTokens'/);
 assert.match(client, /Notification\.requestPermission\(\)/);
-assert.match(client, /navigator\.serviceWorker\.register\('\/firebase-messaging-sw\.js'\)/);
+assert.match(client, /navigator\.serviceWorker\.register\('\/firebase-messaging-sw\.js',\{scope:'\/firebase-messaging\/'\}\)/, 'FCM worker uses a separate scope and cannot replace the main offline app-shell worker');
 
 assert.match(backend, /exports\.notifyRoGoIncomingCall\s*=\s*onDocumentCreated/);
 assert.match(backend, /callChatNotificationTokens/);
 assert.match(backend, /call\.receiverUid/);
+assert.match(backend, /آپ کے RoGo اکاؤنٹ پر کال آ رہی ہے/);
+assert.doesNotMatch(backend.slice(backend.indexOf('exports.notifyRoGoIncomingCall')), /callerName/, 'lock-screen notification does not expose a caller display name');
 assert.match(rules, /match \/callChatNotificationTokens\/\{tokenId\}/);
 assert.match(rules, /request\.resource\.data\.uid == request\.auth\.uid/);
 
