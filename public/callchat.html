@@ -79,13 +79,32 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
   <img src="/icons/callchat.svg" alt="RoGo Call & Chat" width="104" height="104" style="display:block;margin:0 auto 12px">
   <h1>RoGo Call & Chat</h1>
   <p>خوش آمدید! پہلے اکاؤنٹ بنانے کا طریقہ منتخب کریں، پھر تصدیق کے بعد اپنی پروفائل مکمل کریں۔</p>
-  <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">نیا اکاؤنٹ بنائیں</button>
+  <button type="button" id="callGetStartedButton" style="min-width:190px;font-size:18px">Get Started</button>
   <p id="callGetStartedStatus" role="status" aria-live="polite"></p>
-  <p class="muted">Google یا مفت Gmail تصدیق؛ موبائل نمبر فی الحال لازمی نہیں۔</p>
+  <p class="muted">آگے بڑھنے کے لیے Get Started دبائیں۔</p>
   
 </section>
+<section class="card" id="callAccountActions" hidden style="border:2px solid #0759c7;text-align:center">
+  <h2>روگو کال اور چیٹ میں خوش آمدید</h2>
+  <p>بتائیں آپ نیا اکاؤنٹ بنانا چاہتے ہیں یا اپنے پہلے سے موجود اکاؤنٹ میں داخل ہونا چاہتے ہیں؟</p>
+  <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px">
+    <button type="button" id="callCreateNewAccount" style="min-height:58px">Create New Account — نیا اکاؤنٹ بنائیں</button>
+    <button type="button" id="callOpenExistingLogin" class="secondary" style="min-height:58px;background:#fff;color:#0759c7;border:2px solid #0759c7">Already Have an Account? — پہلے سے اکاؤنٹ ہے؟ Login</button>
+  </div>
+</section>
+<section class="card" id="callLoginChoices" hidden style="border:2px solid #0759c7;text-align:center">
+  <h2>پہلے سے موجود اکاؤنٹ میں لاگ اِن کریں</h2>
+  <p>اپنا وہی طریقہ منتخب کریں جس سے آپ نے اکاؤنٹ بنایا تھا۔</p>
+  <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px">
+    <button type="button" id="callLoginGoogle" style="min-height:58px">🔵 Google سے Login</button>
+    <button type="button" id="callLoginGmail" style="min-height:58px">✉️ Gmail تصدیقی لنک سے Login</button>
+    <button type="button" id="callLoginPhone" style="min-height:58px">📱 موبائل نمبر OTP سے Login</button>
+    <button type="button" id="callLoginBack" class="secondary" style="background:#fff;color:#0759c7;border:1px solid #9bbce8">← واپس</button>
+  </div>
+  <p class="muted">Gmail یا فون کی تصدیق اسی ایڈریس/نمبر سے کریں جو پہلے اکاؤنٹ کے ساتھ استعمال کیا تھا۔</p>
+</section>
 <section class="card" id="callAuthChoices" hidden style="border:2px solid #0759c7;text-align:center">
-  <h2 data-ur="اکاؤنٹ بنانے کا طریقہ" data-en="Choose a sign-up method">اکاؤنٹ بنانے کا طریقہ</h2>
+  <h2 data-ur="اکاؤنٹ بنانے کا طریقہ" data-en="Choose a sign-up method">نیا اکاؤنٹ بنانے کا طریقہ</h2>
   <p id="authMethodHint">ایک طریقہ منتخب کریں۔ تصدیق کے بعد ہی پروفائل کھلے گی۔</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px">
     <button type="button" id="chooseGoogleSignup" style="min-height:64px">🔵 Google سے جاری رکھیں</button>
