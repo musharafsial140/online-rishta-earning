@@ -107,19 +107,6 @@
     setText('rogoTimeNote', labels[lang].note);
     const locationButton = $('changePrayerLocation');
     if (locationButton) locationButton.textContent = labels[lang].location;
-    document.querySelectorAll('.rogo-method-option').forEach(button => {
-    button.addEventListener('click', () => {
-      document.querySelectorAll('.rogo-method-option').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-      const names = {
-        'ahl-e-hadith': 'اہلِ حدیث',
-        'shia': 'شیعہ (اثنا عشری)',
-        'sunni-barelvi': 'سنی بریلوی',
-        'deobandi': 'دیوبندی'
-      };
-      setText('rogoMethodStatus', 'منتخب طریقہ: ' + names[button.dataset.method] + ' — مکمل مرحلہ وار رہنمائی تیار کی جا رہی ہے۔');
-    });
-  });
-
   const toggle = $('dateToggle');
     if (toggle) toggle.textContent = lang === 'ur' ? 'تاریخ اور نماز' : lang === 'ar' ? 'التاريخ والصلاة' : 'Date & Prayer';
     if (prayerData) renderPrayer();
@@ -194,6 +181,19 @@
       console.info('RoGo network time check unavailable; using device clock.', error);
     }
   }
+
+  document.querySelectorAll('.rogo-method-option').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.rogo-method-option').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      const names = {
+        'ahl-e-hadith': 'اہلِ حدیث',
+        'shia': 'شیعہ (اثنا عشری)',
+        'sunni-barelvi': 'سنی بریلوی',
+        'deobandi': 'دیوبندی'
+      };
+      setText('rogoMethodStatus', 'منتخب طریقہ: ' + names[button.dataset.method] + ' — مکمل مرحلہ وار رہنمائی تیار کی جا رہی ہے۔');
+    });
+  });
 
   const toggle = $('dateToggle');
   const panel = $('rogoTimeCard');
