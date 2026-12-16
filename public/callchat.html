@@ -495,17 +495,33 @@ async function loadGroupChats(){
  }catch(e){console.error('Group list failed:',e);const code=String(e?.code||'');groupStatus(code==='permission-denied'?'گروپس پڑھنے کی Firestore اجازت نہیں؛ سیکیورٹی رولز چیک کریں۔':code==='failed-precondition'?'گروپس کے لیے Firebase انڈیکس درکار ہے؛ منتظم کو انڈیکس بنانا ہوگا۔':code==='unavailable'?'سرور یا انٹرنیٹ عارضی طور پر دستیاب نہیں؛ دوبارہ کوشش کریں۔':'گروپس لوڈ نہیں ہو سکے۔ خرابی کوڈ: '+(code||'نامعلوم'))}
 }
 $('groupChatSearch').addEventListener('input',()=>{const term=$('groupChatSearch').value.trim().toLocaleLowerCase();[...$('groupChatList').children].forEach(card=>{card.hidden=!!term&&!String(card.dataset.search||'').includes(term)})});
-$('copyGroupMembers').onclick=async()=>{const ids=[...$('groupRosterList').children].map(item=>item.textContent.split(' — ')[0]).filter(Boolean);if(!ids.length)return show('کاپی کرنے کے لیے اراکین موجود نہیں۔');try{await navigator.clipboard.writeText(ids.join('\n'));show('گروپ کے اراکین کے IDs کاپی ہوگئے۔')}catch(e){console.error('Group member copy failed:',e);show('IDs کاپی نہیں ہو سکے؛ براؤزر کی کلپ بورڈ اجازت چیک کریں۔')}};
-function renderGroupRoster(data){
+$('copyGroupMembers').onclick=async()=>{const ids=[...$('groupRosterList').children].map(item=>item.dataset.uid).filter(Boolean);if(!ids.length)return show('کاپی کرنے کے لیے اراکین موجود نہیں۔');try{await navigator.clipboard.writeText(ids.join('\n'));show('گروپ کے اراکین کے IDs کاپی ہوگئے۔')}catch(e){console.error('Group member copy failed:',e);show('IDs کاپی نہیں ہو سکے؛ براؤزر کی کلپ بورڈ اجازت چیک کریں۔')}};
+async function renderGroupRoster(data,groupId){
  const list=$('groupRosterList');list.replaceChildren();const members=Array.isArray(data.memberUids)?data.memberUids:[];
- members.forEach(uid=>{const li=document.createElement('li');const label=uid===data.ownerUid?'گروپ مالک':(uid===me?.uid?'آپ':'رکن');li.textContent=uid+' — '+label;list.append(li)});
  $('groupRoster').hidden=false;
+ const loading=safeText('li','اراکین کے نام لوڈ ہو رہے ہیں…','muted');list.append(loading);
+ const rows=await Promise.all(members.map(async uid=>{
+  let name=uid===me?.uid?($('callDisplayName').value.trim()||'آپ'):'';
+  if(!name){
+   try{let profile=await getDoc(doc(db,'callProfiles',uid));if(profile.exists())name=String(profile.data().name||'');if(!name){profile=await getDoc(doc(db,'profiles',uid));if(profile.exists())name=String(profile.data().name||'')}}
+   catch(error){console.warn('Group roster name lookup failed:',error)}
+  }
+  return {uid,name:name||'RoGo صارف',role:uid===data.ownerUid?'گروپ مالک':(uid===me?.uid?'آپ':'رکن')};
+ }));
+ if(room!==groupId||roomType!=='group')return;
+ list.replaceChildren();
+ rows.forEach(member=>{
+  const li=document.createElement('li');li.dataset.uid=member.uid;
+  li.append(safeText('strong',member.name),safeText('span',' — '+member.role+' · '+member.uid,'muted'));
+  list.append(li);
+ });
+ if(!rows.length)list.append(safeText('li','اس گروپ میں کوئی رکن موجود نہیں۔','muted'));
 }
 async function openGroupChat(id,data){
  if(!me||!callProfileReady||!Array.isArray(data.memberUids)||!data.memberUids.includes(me.uid))return groupStatus('یہ گروپ آپ کے لیے دستیاب نہیں۔');
  try{
   if(unsub){unsub();unsub=null}
-  if(callRoomUnsub){callRoomUnsub();callRoomUnsub=null}if(activeCallId)finishRogoCall('ended').catch(()=>{});room=id;roomType='group';peer=null;$('rogoCallControls').hidden=true;$('rogoCallPanel').hidden=true;$('groupManage').hidden=data.ownerUid!==me.uid;$('groupRename').value=data.name||'';renderGroupRoster(data);currentMessages=[];olderMessageDocs=[];liveMessageDocs=[];canLoadOlderMessages=false;$('loadOlderMessages').hidden=true;$('messageSearch').value='';$('messages').replaceChildren();
+  if(callRoomUnsub){callRoomUnsub();callRoomUnsub=null}if(activeCallId)finishRogoCall('ended').catch(()=>{});room=id;roomType='group';peer=null;$('rogoCallControls').hidden=true;$('rogoCallPanel').hidden=true;$('groupManage').hidden=data.ownerUid!==me.uid;$('groupRename').value=data.name||'';renderGroupRoster(data,id);currentMessages=[];olderMessageDocs=[];liveMessageDocs=[];canLoadOlderMessages=false;$('loadOlderMessages').hidden=true;$('messageSearch').value='';$('messages').replaceChildren();
   $('room').hidden=false;$('roomTitle').textContent='گروپ: '+(data.name||'RoGo Group');
   $('chatAttachment').disabled=true;$('recordVoice').disabled=true;
   $('block').disabled=true;$('unblock').disabled=true;$('report').disabled=true;
