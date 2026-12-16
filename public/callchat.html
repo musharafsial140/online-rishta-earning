@@ -237,21 +237,21 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
     <button type="button" id="rogoOfflineMode" aria-pressed="false" data-ur="آف لائن میش نیٹ ورک" data-en="Offline Mesh">آف لائن میش نیٹ ورک</button>
   </div>
   <p id="rogoNetworkStatus" role="status" aria-live="polite" data-ur="کنکشن کی حالت معلوم کی جا رہی ہے…" data-en="Checking connection status…">کنکشن کی حالت معلوم کی جا رہی ہے…</p>
-  <p id="rogoModeExplanation" class="muted" data-ur="آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ آڈیو/ویڈیو کال فی الحال دستیاب نہیں۔" data-en="Online messaging requires mobile data or Wi-Fi. Audio/video calling is not currently available.">آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ آڈیو/ویڈیو کال فی الحال دستیاب نہیں۔</p>
+  <p id="rogoModeExplanation" class="muted" data-ur="آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ آڈیو/ویڈیو کال کے لیے مائیکروفون/کیمرہ اجازت اور مستحکم نیٹ ورک ضروری ہے؛ بعض نیٹ ورکس پر قابلِ اعتماد رابطے کے لیے TURN ریلے سرور بھی درکار ہوگا۔" data-en="Online messaging requires mobile data or Wi-Fi. Audio/video calls need microphone/camera permission and a stable network; some networks also require a TURN relay server for reliable connectivity.">آن لائن پیغام رسانی کے لیے موبائل ڈیٹا یا Wi-Fi درکار ہے۔ آڈیو/ویڈیو کال فی الحال دستیاب نہیں۔</p>
 </section>
 <section class="card" id="rogoScreenSecurity" style="border:2px solid #287bd1">
   <h2 data-ur="پرائیویسی اور اسکرین سکیورٹی" data-en="Privacy and screen security">پرائیویسی اور اسکرین سکیورٹی</h2>
   <p class="muted" data-ur="اپنی پسند کے مطابق دونوں سکیورٹی اختیارات الگ الگ آن یا آف کریں۔" data-en="Turn each privacy option on or off independently.">اپنی پسند کے مطابق دونوں سکیورٹی اختیارات الگ الگ آن یا آف کریں۔</p>
   <label for="rogoScreenshotProtection" style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #c8d9ef;border-radius:12px;margin:10px 0">
     <input id="rogoScreenshotProtection" type="checkbox" checked style="width:22px;height:22px">
-    <span><strong data-ur="اسکرین شاٹ پرائیویسی" data-en="Screenshot privacy">اسکرین شاٹ پرائیویسی</strong><small class="muted" style="display:block" data-ur="ونڈو فوکس سے باہر ہونے پر اسکرین دھندلی ہوگی۔" data-en="Blurs the page when its window loses focus.">ونڈو فوکس سے باہر ہونے پر اسکرین دھندلی ہوگی۔</small></span>
+    <span><strong data-ur="فوکس ختم ہونے پر اسکرین بلر" data-en="Blur when window loses focus">فوکس ختم ہونے پر اسکرین بلر</strong><small class="muted" style="display:block" data-ur="ونڈو فوکس ختم ہو تو صفحہ دھندلا ہوگا؛ یہ اسکرین شاٹ کو بلاک نہیں کرتا۔" data-en="Blurs the page on window focus loss; it does not block screenshots.">ونڈو فوکس ختم ہو تو صفحہ دھندلا ہوگا؛ یہ اسکرین شاٹ کو بلاک نہیں کرتا۔</small></span>
   </label>
   <label for="rogoRecordingProtection" style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #c8d9ef;border-radius:12px;margin:10px 0">
     <input id="rogoRecordingProtection" type="checkbox" checked style="width:22px;height:22px">
-    <span><strong data-ur="اسکرین ریکارڈنگ پرائیویسی" data-en="Screen recording privacy">اسکرین ریکارڈنگ پرائیویسی</strong><small class="muted" style="display:block" data-ur="ایپ پس منظر میں جانے پر اسکرین دھندلی ہوگی۔" data-en="Blurs the page when the app moves to the background.">ایپ پس منظر میں جانے پر اسکرین دھندلی ہوگی۔</small></span>
+    <span><strong data-ur="پس منظر میں جانے پر اسکرین بلر" data-en="Blur when app goes to background">پس منظر میں جانے پر اسکرین بلر</strong><small class="muted" style="display:block" data-ur="ایپ پس منظر میں جائے تو صفحہ دھندلا ہوگا؛ بیرونی ریکارڈنگ مکمل طور پر بند نہیں ہوتی۔" data-en="Blurs the page in the background; external recording is not fully blocked.">ایپ پس منظر میں جائے تو صفحہ دھندلا ہوگا؛ بیرونی ریکارڈنگ مکمل طور پر بند نہیں ہوتی۔</small></span>
   </label>
   <p id="rogoScreenSecurityStatus" class="muted" role="status" aria-live="polite">ترتیبات لوڈ ہو رہی ہیں…</p>
-  <p class="help-note">اہم: ویب براؤزر یا PWA ہر موبائل پر اسکرین شاٹ یا سسٹم اسکرین ریکارڈنگ کو مکمل طور پر روک نہیں سکتا۔ یہ اختیارات صرف فوکس ختم ہونے یا ایپ پس منظر میں جانے پر اسکرین کو دھندلا کرتے ہیں۔ مکمل پابندی کے لیے مقامی Android ایپ میں FLAG_SECURE نافذ کرنا ضروری ہے۔</p>
+  <p class="help-note">اہم: ویب براؤزر یا PWA اسکرین شاٹ یا سسٹم ریکارڈنگ کو مکمل طور پر نہیں روک سکتا۔ یہ دونوں اختیارات صرف الگ الگ حالات میں صفحہ دھندلا کرتے ہیں۔ مکمل پابندی کے لیے مقامی Android ایپ میں FLAG_SECURE نافذ کرنا ہوگا۔</p>
 </section>
 <section class="card" id="phoneSignup" hidden style="border:2px solid #128c7e">
 <h2 id="phoneSignupHeading">موبائل نمبر کی تصدیق</h2>
@@ -1136,21 +1136,22 @@ body.rogo-callchat-page.rogo-screen-blurred{overflow:hidden!important}
   try{const parsed=JSON.parse(localStorage.getItem(key)||'null');if(parsed&&typeof parsed==='object'){saved.screenshot=parsed.screenshot!==false;saved.recording=parsed.recording!==false;}}catch(error){console.warn('RoGo screen privacy preferences could not be read:',error);}
   screenshot.checked=saved.screenshot;
   recording.checked=saved.recording;
-  const obscuringEnabled=()=>screenshot.checked||recording.checked;
-  const obscure=()=>{if(obscuringEnabled())document.body.classList.add('rogo-screen-blurred')};
-  const reveal=()=>document.body.classList.remove('rogo-screen-blurred');
+  const syncBlur=()=>{
+    const shouldBlur=(screenshot.checked&&!document.hasFocus())||(recording.checked&&document.hidden);
+    document.body.classList.toggle('rogo-screen-blurred',shouldBlur);
+  };
   const apply=()=>{
     const preferences={screenshot:screenshot.checked,recording:recording.checked};
     try{localStorage.setItem(key,JSON.stringify(preferences));}catch(error){console.warn('RoGo screen privacy preferences could not be saved:',error);}
-    if(!obscuringEnabled())reveal();
-    status.textContent='ترتیبات اس ڈیوائس پر محفوظ ہیں۔ براؤزر اسکرین شاٹ یا بیرونی ریکارڈنگ کو مکمل طور پر بلاک نہیں کر سکتا؛ پس منظر/فوکس ختم ہونے پر صرف پرائیویسی بلر فعال ہوگا۔';
+    syncBlur();
+    status.textContent='دونوں بلر اختیارات الگ الگ محفوظ ہیں۔ یہ براؤزر کی سطح کی پرائیویسی ہے، اسکرین شاٹ یا بیرونی ریکارڈنگ بلاک نہیں کرتی۔';
     window.dispatchEvent(new CustomEvent('rogo-screen-security-change',{detail:preferences}));
   };
   screenshot.addEventListener('change',apply);
   recording.addEventListener('change',apply);
-  window.addEventListener('blur',obscure);
-  window.addEventListener('focus',reveal);
-  document.addEventListener('visibilitychange',()=>document.hidden?obscure():reveal());
+  window.addEventListener('blur',syncBlur);
+  window.addEventListener('focus',syncBlur);
+  document.addEventListener('visibilitychange',syncBlur);
   apply();
 })();
 </script>
