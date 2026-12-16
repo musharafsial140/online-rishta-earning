@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const client = readFileSync('public/callchat-device-notifications.js', 'utf8');
+const worker = readFileSync('public/firebase-messaging-sw.js', 'utf8');
+const rules = readFileSync('firestore.rules', 'utf8');
+const backend = readFileSync('functions/index.js', 'utf8');
+
+assert.match(client, /localStorage\.setItem\('rogoCallChatFcmToken',token\)/);
+assert.match(client, /localStorage\.setItem\('rogoCallChatFcmUid',user\.uid\)/);
+assert.match(client, /localStorage\.getItem\('rogoCallChatFcmToken'\)/);
+assert.match(client, /localStorage\.getItem\('rogoCallChatFcmUid'\)/);
+assert.match(client, /doc\(db,'callChatNotificationTokens',token\)/);
+assert.match(client, /deleteDoc\(doc\(db,'callChatNotificationTokens',token\)\)/);
+assert.match(client, /deleteToken\(getMessaging\(app\)\)/);
+assert.doesNotMatch(client, /rogoFcmToken|rogoFcmUid|doc\(db,'notificationTokens'/);
+assert.match(client, /Notification\.requestPermission\(\)/);
+assert.match(client, /navigator\.serviceWorker\.register\('\/firebase-messaging-sw\.js'\)/);
+
+assert.match(backend, /exports\.notifyRoGoIncomingCall\s*=\s*onDocumentCreated/);
+assert.match(backend, /callChatNotificationTokens/);
+assert.match(backend, /call\.receiverUid/);
+assert.match(rules, /match \/callChatNotificationTokens\/\{tokenId\}/);
+assert.match(rules, /request\.resource\.data\.uid == request\.auth\.uid/);
+
+assert.match(worker, /data: \{ \.\.\.payload\.data, url: payload\.data\?\.url \|\| '\/' \}/);
+assert.match(worker, /data\.kind === 'incoming_call'/);
+assert.match(worker, /destination\.searchParams\.set\('roomId', data\.roomId\)/);
+assert.match(worker, /destination\.searchParams\.set\('callId', data\.callId\)/);
+assert.match(worker, /safeNotificationTarget\(destination\.href\)/);
+assert.match(worker, /url\.origin !== self\.location\.origin/);
+
+console.log('RoGo Call & Chat device notification registration, revocation, and click routing audit passed.');
