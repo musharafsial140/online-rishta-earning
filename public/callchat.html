@@ -495,8 +495,8 @@ async function renderGroupRoster(data){
  const members=Array.isArray(data.memberUids)?data.memberUids:[];
  $('groupRoster').hidden=false;$('leaveGroupChat').hidden=data.ownerUid===me?.uid;
  members.forEach(uid=>{
-  const isOwner=uid===data.ownerUid,isCurrent=uid===me?.uid;
-  const label=isOwner?'گروپ مالک':(isCurrent?'آپ':'رکن');
+  const label=uid===data.ownerUid?'گروپ مالک':(uid===me?.uid?'آپ':'رکن');
+  const isCurrent=uid===me?.uid;
   const li=document.createElement('li');li.dataset.uid=uid;
   li.append(safeText('strong',isCurrent?($('callDisplayName').value.trim()||'آپ'):(isOwner?'گروپ مالک':'گروپ رکن')),safeText('span',' — '+label+' · '+uid,'muted'));
   if(data.ownerUid===me?.uid&&uid!==me.uid){
