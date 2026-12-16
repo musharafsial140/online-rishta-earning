@@ -4,16 +4,16 @@
   if(document.documentElement.dataset.rogoGetStartedGuard==='2')return;
   document.documentElement.dataset.rogoGetStartedGuard='2';
   const main=document.querySelector('main.wrap'),welcome=document.getElementById('callGetStarted');
-  const start=document.getElementById('callGetStartedButton'),choices=document.getElementById('callAuthChoices');
+  const start=document.getElementById('callGetStartedButton'),choices=document.getElementById('callAuthChoices'),accountMenu=document.getElementById('callAccountActions'),loginChoices=document.getElementById('callLoginChoices');
   const emailForm=document.getElementById('emailSignup'),phoneForm=document.getElementById('phoneSignup');
   const profileStages=['callProfileNameStep','callProfileAboutStep','callProfileReviewStep'].map(id=>document.getElementById(id));
-  const allNodes=[welcome,choices,emailForm,phoneForm,...profileStages];
+  const allNodes=[welcome,accountMenu,loginChoices,choices,emailForm,phoneForm,...profileStages];
   const hide=node=>{if(node)node.hidden=true};
   if(!main||allNodes.some(node=>!node))return;
   const appSections=Array.from(main.children).filter(node=>!allNodes.includes(node));
   appSections.forEach(hide);allNodes.forEach(hide);
   let current='welcome',stack=['welcome'],renderingPop=false;
-  const routes={welcome,choices,google:emailForm,gmail:emailForm,phone:phoneForm,'phone-otp':phoneForm,'profile-name':profileStages[0],'profile-about':profileStages[1],'profile-review':profileStages[2]};
+  const routes={welcome,account:accountMenu,login:loginChoices,choices,google:emailForm,gmail:emailForm,phone:phoneForm,'phone-otp':phoneForm,'profile-name':profileStages[0],'profile-about':profileStages[1],'profile-review':profileStages[2]};
   function render(route,push=true){
    if(!routes[route])route='welcome';
    allNodes.forEach(hide);current=route;const node=routes[route];node.hidden=false;
@@ -32,16 +32,22 @@
    node.scrollIntoView({behavior:'smooth',block:'start'});
    if(push&&!renderingPop){stack.push(route);history.pushState({rogoCallRoute:route},'',location.pathname+location.search+'#call-'+route)}
   }
-  function back(){if(stack.length>1)history.back();else render('choices')}
+  function back(){if(stack.length>1)history.back();else render('account')}
   history.replaceState({rogoCallRoute:'welcome'},'',location.pathname+location.search+'#call-welcome');render('welcome',false);
-  document.addEventListener('click',event=>{const button=event.target&&typeof event.target.closest==='function'?event.target.closest('#callGetStartedButton'):null;if(!button)return;event.preventDefault();render('choices')}, true);
+  document.addEventListener('click',event=>{const button=event.target&&typeof event.target.closest==='function'?event.target.closest('#callGetStartedButton'):null;if(!button)return;event.preventDefault();render('account')}, true);
+  document.getElementById('callCreateNewAccount')?.addEventListener('click',()=>{window.__rogoCallAuthIntent='create';render('choices')});
+  document.getElementById('callOpenExistingLogin')?.addEventListener('click',()=>{window.__rogoCallAuthIntent='login';render('login')});
+  document.getElementById('callLoginBack')?.addEventListener('click',back);
+  document.getElementById('callLoginGoogle')?.addEventListener('click',()=>document.getElementById('chooseGoogleSignup')?.click());
+  document.getElementById('callLoginGmail')?.addEventListener('click',()=>document.getElementById('chooseGmailSignup')?.click());
+  document.getElementById('callLoginPhone')?.addEventListener('click',()=>document.getElementById('choosePhoneSignup')?.click());
   async function clearPreviousAccount(){if(window.rogoCallSignOut)await window.rogoCallSignOut()}
   document.getElementById('chooseGoogleSignup')?.addEventListener('click',async()=>{try{await clearPreviousAccount();window.__rogoCallAuthChosen=true;render('google')}catch{const s=document.getElementById('callGetStartedStatus');if(s)s.textContent='اکاؤنٹ تبدیل نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}});
   document.getElementById('chooseGmailSignup')?.addEventListener('click',async()=>{try{await clearPreviousAccount();window.__rogoCallAuthChosen=false;render('gmail')}catch{const s=document.getElementById('callGetStartedStatus');if(s)s.textContent='اکاؤنٹ تبدیل نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}});
   document.getElementById('choosePhoneSignup')?.addEventListener('click',async()=>{try{await clearPreviousAccount();window.__rogoCallAuthChosen=false;render('phone')}catch{const s=document.getElementById('callGetStartedStatus');if(s)s.textContent='اکاؤنٹ تبدیل نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}});
   document.getElementById('backToCallAuthChoicesEmail')?.addEventListener('click',()=>{document.getElementById('callGoogleSignup').hidden=false;document.getElementById('callEmailLinkSignup').hidden=false;back()});
   document.getElementById('backToCallAuthChoicesPhone')?.addEventListener('click',back);
-  document.getElementById('backToCallAuthChoicesProfile')?.addEventListener('click',async()=>{try{window.__rogoCallAuthChosen=false;await clearPreviousAccount();stack=['choices'];history.replaceState({rogoCallRoute:'choices'},'',location.pathname+location.search+'#call-choices');render('choices',false)}catch{const s=document.getElementById('signupStatus');if(s)s.textContent='اکاؤنٹ سے واپسی نہیں ہو سکی؛ دوبارہ کوشش کریں۔'}});
+  document.getElementById('backToCallAuthChoicesProfile')?.addEventListener('click',async()=>{try{window.__rogoCallAuthChosen=false;await clearPreviousAccount();stack=['account'];history.replaceState({rogoCallRoute:'account'},'',location.pathname+location.search+'#call-account');render('account',false)}catch{const s=document.getElementById('signupStatus');if(s)s.textContent='اکاؤنٹ سے واپسی نہیں ہو سکی؛ دوبارہ کوشش کریں۔'}});
   document.getElementById('backToPhoneFromOtp')?.addEventListener('click',()=>render('phone'));
   document.getElementById('callProfileNameNext')?.addEventListener('click',()=>render('profile-about'));
   document.getElementById('callProfileAboutBack')?.addEventListener('click',back);
@@ -51,7 +57,7 @@
   window.addEventListener('rogo-call-auth-complete',()=>{if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}else render('profile-name')});
   window.addEventListener('rogo-call-profile-ready',()=>{if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}});
   window.addEventListener('popstate',event=>{const route=event.state?.rogoCallRoute;renderingPop=true;if(route&&routes[route]){current=route;const index=stack.lastIndexOf(route);stack=index>=0?stack.slice(0,index+1):[route];render(route,false)}else if(stack.length>1){stack.pop();render(stack[stack.length-1],false)}else render('welcome',false);renderingPop=false});
-  if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}else if(window.__rogoCallAuthVerified)render('choices',false);
+  if(window.__rogoCallProfileReady){appSections.forEach(n=>{n.hidden=false});allNodes.forEach(hide)}else if(window.__rogoCallAuthVerified)render('account',false);
   const card=document.getElementById('callchatInstallCard');if(new URLSearchParams(location.search).get('embedded')==='1'&&card)card.hidden=true;
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
