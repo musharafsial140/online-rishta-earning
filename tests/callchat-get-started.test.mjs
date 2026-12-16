@@ -19,6 +19,11 @@ assert.match(html,/id="denyOtpAutofill"/);
 assert.match(html,/navigator\.credentials\.get/);
 assert.match(html,/signInWithPhoneNumber\(auth,fullPhone,phoneVerifier\)/);
 assert.match(html,/await phoneConfirmation\.confirm\(otp\)/);
+// Returning users must stay signed in across reloads and reopen their saved profile.
+assert.match(html,/await setPersistence\(auth,browserLocalPersistence\)/);
+assert.match(html,/onAuthStateChanged\(auth,async u=>/);
+assert.match(html,/if\(profile\.exists\(\)\)\{/);
+assert.match(html,/window\.__rogoCallProfileReady=true/);
 assert.match(html,/user\.emailVerified\|\|user\.phoneNumber/);
 assert.equal(firebase.functions?.source,'functions');
 console.log('RoGo Call & Chat three-stage onboarding tests passed.');
