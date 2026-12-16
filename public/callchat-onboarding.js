@@ -34,7 +34,7 @@
   }
   function back(){if(stack.length>1)history.back();else render('choices')}
   history.replaceState({rogoCallRoute:'welcome'},'',location.pathname+location.search+'#call-welcome');render('welcome',false);
-  start.addEventListener('click',()=>render('choices'));
+  document.addEventListener('click',event=>{const button=event.target&&typeof event.target.closest==='function'?event.target.closest('#callGetStartedButton'):null;if(!button)return;event.preventDefault();render('choices')}, true);
   async function clearPreviousAccount(){if(window.rogoCallSignOut)await window.rogoCallSignOut()}
   document.getElementById('chooseGoogleSignup')?.addEventListener('click',async()=>{try{await clearPreviousAccount();window.__rogoCallAuthChosen=true;render('google')}catch{const s=document.getElementById('callGetStartedStatus');if(s)s.textContent='اکاؤنٹ تبدیل نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}});
   document.getElementById('chooseGmailSignup')?.addEventListener('click',async()=>{try{await clearPreviousAccount();window.__rogoCallAuthChosen=false;render('gmail')}catch{const s=document.getElementById('callGetStartedStatus');if(s)s.textContent='اکاؤنٹ تبدیل نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}});
