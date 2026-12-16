@@ -122,6 +122,10 @@ checks = {
     "channel discovery reads real user-created Firestore channels only": "query(collection(db,'callChannels'),orderBy('createdAt','desc'),limit(40))" in chat and "snap.forEach(item=>" in chat,
     "empty discovery invites the user to create the first channel instead of showing samples": "ابھی کوئی چینل موجود نہیں۔ پہلا چینل آپ بنائیں۔" in chat,
     "channel creation does not inject demo or seeded channel records": "setDoc(channelRef,{ownerUid:me.uid,name,handle,description" in chat and "seedChannels" not in chat and "demoChannels" not in chat,
+    "Call & Chat offers opt-in FCM incoming-call notifications": 'src="callchat-device-notifications.js"' in chat and "callchatPushOn" in Path("public/callchat-device-notifications.js").read_text(encoding="utf-8"),
+    "Call & Chat push tokens are saved only for the signed-in user": "doc(db,'notificationTokens',token)" in Path("public/callchat-device-notifications.js").read_text(encoding="utf-8") and "uid:user.uid" in Path("public/callchat-device-notifications.js").read_text(encoding="utf-8"),
+    "incoming-call cloud trigger sends high-priority push without exposing SDP": "exports.notifyRoGoIncomingCall" in Path("functions/index.js").read_text(encoding="utf-8") and "sendEachForMulticast" in Path("functions/index.js").read_text(encoding="utf-8") and "call.offer.sdp" not in Path("functions/index.js").read_text(encoding="utf-8"),
+    "call notification worker is registered and cached in offline shell": "navigator.serviceWorker.register('/firebase-messaging-sw.js')" in Path("public/callchat-device-notifications.js").read_text(encoding="utf-8") and "'/callchat-device-notifications.js'" in Path("public/sw.js").read_text(encoding="utf-8"),
 }
 failed = [name for name, passed in checks.items() if not passed]
 for name, passed in checks.items():
