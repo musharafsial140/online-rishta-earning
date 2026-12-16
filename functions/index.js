@@ -152,3 +152,65 @@ exports.verifyCallEmailOtp = onCall(
     return { ok: true, customToken };
   }
 );
+
+
+const ROGO_AI_API_KEY = defineSecret('ROGO_AI_API_KEY');
+const AI_BLOCKED_TERMS = ['fuck','motherfucker','bitch','bastard','asshole','shit','لعنتی','حرامی','کمینہ'];
+const aiRateKey = value => createHash('sha256').update(String(value || 'anonymous')).digest('hex');
+
+exports.rogoAiAssistant = onCall(
+  { region: REGION, secrets: [ROGO_AI_API_KEY], enforceAppCheck: true },
+  async (request) => {
+    const question = String(request.data && request.data.question || '').trim();
+    const appName = String(request.data && request.data.app || 'help').slice(0, 40);
+    const context = String(request.data && request.data.context || 'RoGo Help Centre').slice(0, 160);
+    const school = String(request.data && request.data.school || '').slice(0, 40);
+    if (question.length < 3 || question.length > 1500) {
+      throw new HttpsError('invalid-argument', 'سوال 3 سے 1500 حروف کے درمیان لکھیں۔');
+    }
+    const normalized = question.toLowerCase().normalize('NFKC').replace(/[ـًٌٍَُِّْٰ]/g, '');
+    if (AI_BLOCKED_TERMS.some(term => normalized.includes(term))) {
+      throw new HttpsError('invalid-argument', 'یہ باادب مدد کا مرکز ہے۔ براہِ کرم نامناسب الفاظ حذف کرکے سوال دوبارہ لکھیں۔');
+    }
+    const ip = request.rawRequest && request.rawRequest.ip || 'unknown';
+    const actor = request.auth && request.auth.uid ? 'uid:' + request.auth.uid : 'ip:' + ip;
+    const rateRef = db.collection('rogoAiRateLimits').doc(aiRateKey(actor));
+    const now = Date.now();
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(rateRef);
+      const data = snap.exists ? snap.data() : {};
+      const start = Number(data.windowStartMs || 0);
+      const count = start && now - start < 60 * 60 * 1000 ? Number(data.count || 0) : 0;
+      if (count >= 15) throw new HttpsError('resource-exhausted', 'AI سوالات کی فی گھنٹہ حد پوری ہوگئی۔ ایک گھنٹے بعد دوبارہ کوشش کریں۔');
+      tx.set(rateRef, { windowStartMs: count ? start : now, count: count + 1, updatedAt: FieldValue.serverTimestamp() });
+    });
+    const isPrayer = appName === 'prayer';
+    const systemInstruction = isPrayer
+      ? 'You are RoGo Islamic guidance assistant. Answer in the language used by the user, Urdu by default. Be respectful and nonjudgmental, including for sensitive health, breastfeeding, menstruation, family and purity questions. Distinguish established consensus from school-specific differences. The selected school is: ' + (school || 'not specified') + '. Never fabricate Quran verses, hadith, citations, page numbers, or fatwas. If you cannot verify a religious ruling, say so and recommend a qualified scholar. For medical issues, provide general information and recommend a clinician; never diagnose. Do not shame the user. Keep answers clear and practical.'
+      : 'You are RoGo Help Centre assistant. Answer in the language used by the user, Urdu by default. Give practical, concise and safe support. Never ask for passwords, OTPs, payment credentials or identity document numbers. For immediate danger or medical emergency, tell the user to contact local emergency services immediately; do not imply that you can dispatch help. Do not invent RoGo features or claim a report was submitted.';
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(ROGO_AI_API_KEY.value()), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: 'user', parts: [{ text: 'RoGo context: ' + context + '\\nUser question: ' + question }] }],
+        generationConfig: { temperature: 0.25, maxOutputTokens: 900 },
+        safetySettings: [
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_LOW_AND_ABOVE' },
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_LOW_AND_ABOVE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }
+        ]
+      })
+    });
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      console.error('RoGo AI provider error:', response.status, detail.slice(0, 300));
+      throw new HttpsError('unavailable', 'AI جواب ابھی دستیاب نہیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔');
+    }
+    const payload = await response.json();
+    const answer = (payload.candidates && payload.candidates[0] && payload.candidates[0].content && payload.candidates[0].content.parts || []).map(part => part.text || '').join(' ').trim();
+    if (!answer) throw new HttpsError('unavailable', 'اس سوال کا محفوظ جواب تیار نہیں ہو سکا۔');
+    return { answer };
+  }
+);
