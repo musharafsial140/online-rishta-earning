@@ -237,7 +237,7 @@ exports.notifyRoGoIncomingCall = onDocumentCreated(
         !participants.includes(call.callerUid) ||
         !participants.includes(call.receiverUid)) return;
 
-    const tokenSnap = await db.collection('notificationTokens')
+    const tokenSnap = await db.collection('callChatNotificationTokens')
       .where('uid', '==', call.receiverUid).get();
     if (tokenSnap.empty) return;
     const tokenDocs = tokenSnap.docs.filter(doc => {
