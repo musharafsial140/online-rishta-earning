@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rogo-shell-v102';
+const CACHE_NAME = 'rogo-shell-v103';
 const APP_SHELL = [
   '/',
   '/index.html',
