@@ -48,6 +48,16 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
 .hub-help-entry-button small{display:block;width:100%;font-size:13px;font-weight:600;text-shadow:none}
 
 </style>
+
+<style>
+.rogo-ai-box,.rogo-method-guide{margin-top:16px;padding:16px;border:1px solid #d6e3ee;border-radius:14px;background:#f8fbff}
+.rogo-ai-box h3,.rogo-method-guide h3{margin:0 0 8px}
+.rogo-ai-box label{display:block;font-weight:700}
+.rogo-ai-box textarea,.help-card textarea{box-sizing:border-box;width:100%;margin-top:8px;padding:12px;border:1px solid #cbd8e4;border-radius:10px;font:inherit}
+.rogo-ai-box button,.help-card form button{margin-top:10px;padding:11px 16px;border:0;border-radius:10px;background:#138c2d;color:#fff;font-weight:800}
+.rogo-ai-box button:disabled,.help-card form button:disabled{opacity:.6}
+.rogo-ai-answer{white-space:pre-wrap;line-height:1.7;margin-top:10px;padding:12px;border-radius:10px;background:#fff}
+</style>
 </head>
 <body class="rogo-hub">
 <header class="hub-wrap hub-header">
@@ -82,6 +92,20 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
   </div>
   <p id="rogoMethodStatus" role="status">منتخب طریقہ: سنی بریلوی — مکمل مرحلہ وار رہنمائی تیار کی جا رہی ہے۔</p>
   <p class="rogo-method-note">ختمِ نبوت پر ایمان ان چاروں بڑے مکاتبِ فکر میں مشترک عقیدہ ہے؛ طریقۂ نماز اور بعض فقہی تفصیلات میں اختلاف ہو سکتا ہے۔</p>
+
+<div class="rogo-method-guide" id="rogoMethodGuide" aria-live="polite">
+  <h3>نماز کی بنیادی ترتیب</h3>
+  <p>نیت دل کے ارادے کا نام ہے۔ قبلہ رخ کھڑے ہو کر تکبیرِ تحریمہ کہیں، قیام میں قراءت کریں، رکوع، قومہ، دو سجدے اور اگلی رکعت ادا کریں۔ آخری قعدے میں تشہد، درود اور دعا کے بعد سلام پھیریں۔ رکعتوں، قراءت اور بعض جزئیات میں فقہی طریقوں کے مطابق فرق ہو سکتا ہے؛ اپنی منتخب فقہ کے مطابق مستند عالم سے تفصیل سیکھیں۔</p>
+  <p><strong>اہم:</strong> یہ مختصر عمومی تعارف ہے، مکمل فقہی فتویٰ یا ہر مسلک کی مکمل نماز کی کتاب نہیں۔</p>
+</div>
+<section class="rogo-ai-box" aria-labelledby="prayerAiTitle">
+  <h3 id="prayerAiTitle">🤖 نماز اور اسلامی سوالات — AI مددگار</h3>
+  <p>وضو، نماز، روزہ، طہارت، خاندان یا حساس سوال بھی باادب انداز میں پوچھ سکتے ہیں۔ جواب عمومی رہنمائی ہے؛ اختلافی مسئلے میں مستند عالم سے تصدیق کریں۔</p>
+  <form data-rogo-ai-form data-ai-app="prayer" data-ai-context="Islamic and prayer guidance" data-ai-school="sunni-barelvi">
+    <label>اپنا سوال لکھیں<textarea name="question" maxlength="1500" rows="3" required placeholder="اپنا سوال یہاں لکھیں…"></textarea></label>
+    <button type="submit">سوال بھیجیں</button><p data-ai-status role="status" aria-live="polite"></p><div data-ai-answer class="rogo-ai-answer" aria-live="polite"></div>
+  </form>
+</section>
 </div>
 </section>
 <section class="hub-section">
@@ -130,8 +154,16 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
    const matchingOption=[...reportAppSelect.options].find(option=>option.value===reportAppParam||option.textContent===reportAppParam);
    reportAppSelect.value=matchingOption.value||matchingOption.textContent;
  }
- const reportStatus=document.getElementById('reportStatus');const containsAbuse=text=>{const normalized=String(text||'').toLowerCase().normalize('NFKC').replace(/[ـًٌٍَُِّْٰ]/g,'').replace(/[!|@|$|*._-]/g,' ');const terms=['fuck','motherfucker','bitch','bastard','asshole','shit','لعنتی','حرامی','کمینہ','بکواس'];return terms.some(term=>new RegExp('(^|[^\\p{L}\\p{N}])'+term.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\document.getElementById('sendReport').addEventListener('click',()=>{const details=document.getElementById('reportDetails').value.trim();if(details.length<5){document.getElementById('reportStatus').textContent='Please enter a short description of the problem.';return}')+'([^\\p{L}\\p{N}]|$)','u').test(normalized))};document.getElementById('sendReport').addEventListener('click',()=>{const details=document.getElementById('reportDetails').value.trim();if(containsAbuse(details)){document.getElementById('reportDetails').value='';reportStatus.textContent='یہ پاکیزہ اور بااحترام مدد کا مرکز ہے۔ براہِ کرم نامناسب الفاظ حذف کرکے اپنی بات شائستہ انداز میں دوبارہ لکھیں۔ اگلی بار مناسب الفاظ استعمال کریں۔';return}if(details.length<5){document.getElementById('reportStatus').textContent='Please enter a short description of the problem.';return}const app=document.getElementById('reportApp').value,type=document.getElementById('reportType').value,email=document.getElementById('reportEmail').value.trim();const subject=encodeURIComponent('RoGo Support — '+app+' — '+type);const body=encodeURIComponent('Related App: '+app+'\nIssue Type: '+type+'\nContact email: '+email+'\nDetails: '+details);location.href='mailto:creationsm786@gmail.com?subject='+subject+'&body='+body;document.getElementById('reportStatus').textContent='The report is ready in your email app. Press Send to submit it.'});
-
+ const reportStatus=document.getElementById('reportStatus');
+ document.getElementById('sendReport').addEventListener('click',()=>{
+   const details=document.getElementById('reportDetails').value.trim();
+   if(details.length<5){reportStatus.textContent='Please enter a short description of the problem.';return;}
+   const app=document.getElementById('reportApp').value,type=document.getElementById('reportType').value,email=document.getElementById('reportEmail').value.trim();
+   const subject=encodeURIComponent('RoGo Support — '+app+' — '+type);
+   const body=encodeURIComponent('Related App: '+app+'\\nIssue Type: '+type+'\\nContact email: '+email+'\\nDetails: '+details);
+   location.href='mailto:creationsm786@gmail.com?subject='+subject+'&body='+body;
+   reportStatus.textContent='The report is ready in your email app. Press Send to submit it.';
+ });
  if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));
 })();
 </script>
@@ -143,6 +175,7 @@ const root=document.getElementById('promotionFeed');
 try{const app=initializeApp(firebaseConfig),db=getFirestore(app);const snap=await getDocs(query(collection(db,'publicPromotions'),where('status','==','active'),limit(20)));root.replaceChildren();if(!snap.size){root.textContent='There are no approved promotions yet.'}else{snap.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0)).forEach(doc=>{const x=doc.data(),card=document.createElement('article');card.className='hub-panel';const title=document.createElement('h3');title.textContent=x.title|| (x.type==='ad'?'Promotion':'Featured Profile');card.append(title);const p=document.createElement('p');p.textContent=x.details||'';card.append(p);(Array.isArray(x.media)?x.media:[]).forEach(m=>{let url;try{const u=new URL(m.url);if(u.protocol!=='https:'||u.username||u.password)return;url=u.href}catch{return}if((m.type||'').startsWith('image/')){const el=document.createElement('img');el.src=url;el.alt='RoGo promotion image';el.loading='lazy';el.className='hub-media-image';card.append(el)}else if((m.type||'').startsWith('video/')){const el=document.createElement('video');el.src=url;el.controls=true;el.playsInline=true;el.preload='metadata';el.className='hub-media';card.append(el)}else if((m.type||'').startsWith('audio/')){const el=document.createElement('audio');el.src=url;el.controls=true;el.preload='none';card.append(el)}});root.append(card)})}}catch(e){console.warn('Promotion feed unavailable',e);root.textContent='The promotion feed is not available yet.'}
 </script>
 <script src="clock-widget.js" defer></script>
+<script type="module" src="rogo-ai.js"></script>
 <script src="language.js" defer></script>
 <a class="rogo-help-fab" href="help.html" aria-label="مدد / Help"><span>HELP!</span><small>مدد</small></a><style>
 .rogo-help-fab{position:fixed;z-index:9999;right:16px;bottom:16px;width:62px;height:62px;border:5px solid #aeb4ba;border-radius:50%;background:radial-gradient(circle at 35% 25%,#ff5555,#df0018 65%,#87000c);color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 0 #777,0 10px 20px #0004;text-shadow:0 2px 2px #69000a;font-weight:1000;transform:translateZ(0)}
