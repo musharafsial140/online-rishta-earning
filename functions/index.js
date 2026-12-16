@@ -159,7 +159,7 @@ const AI_BLOCKED_TERMS = ['fuck','motherfucker','bitch','bastard','asshole','shi
 const aiRateKey = value => createHash('sha256').update(String(value || 'anonymous')).digest('hex');
 
 exports.rogoAiAssistant = onCall(
-  { region: REGION, secrets: [ROGO_AI_API_KEY], enforceAppCheck: true },
+  { region: REGION, secrets: [ROGO_AI_API_KEY] },
   async (request) => {
     const question = String(request.data && request.data.question || '').trim();
     const appName = String(request.data && request.data.app || 'help').slice(0, 40);
@@ -185,9 +185,12 @@ exports.rogoAiAssistant = onCall(
       tx.set(rateRef, { windowStartMs: count ? start : now, count: count + 1, updatedAt: FieldValue.serverTimestamp() });
     });
     const isPrayer = appName === 'prayer';
+    const isReport = appName === 'report';
     const systemInstruction = isPrayer
       ? 'You are RoGo Islamic guidance assistant. Answer in the language used by the user, Urdu by default. Be respectful and nonjudgmental, including for sensitive health, breastfeeding, menstruation, family and purity questions. Distinguish established consensus from school-specific differences. The selected school is: ' + (school || 'not specified') + '. Never fabricate Quran verses, hadith, citations, page numbers, or fatwas. If you cannot verify a religious ruling, say so and recommend a qualified scholar. For medical issues, provide general information and recommend a clinician; never diagnose. Do not shame the user. Keep answers clear and practical.'
-      : 'You are RoGo Help Centre assistant. Answer in the language used by the user, Urdu by default. Give practical, concise and safe support. Never ask for passwords, OTPs, payment credentials or identity document numbers. For immediate danger or medical emergency, tell the user to contact local emergency services immediately; do not imply that you can dispatch help. Do not invent RoGo features or claim a report was submitted.';
+      : isReport
+        ? 'You help a user write a clear, factual, respectful support report in the language they used. Do not invent facts, names, dates, evidence, or claim that the report was submitted. Suggest a concise version and remind them to remove passwords, OTPs and private identifiers.'
+        : 'You are RoGo Help Centre assistant. Answer in the language used by the user, Urdu by default. Give practical, concise and safe support. Never ask for passwords, OTPs, payment credentials or identity document numbers. For immediate danger or medical emergency, tell the user to contact local emergency services immediately; do not imply that you can dispatch help. Do not invent RoGo features or claim a report was submitted.';
     const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(ROGO_AI_API_KEY.value()), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
