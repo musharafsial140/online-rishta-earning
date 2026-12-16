@@ -352,7 +352,7 @@ async function loadRogoChannels({reset=false}={}){
   rogoChannelHasMore=snap.size===40;more.hidden=!rogoChannelHasMore;more.disabled=false;more.textContent='مزید چینلز دکھائیں';
   $('rogoChannelPageStatus').textContent='اب تک '+rogoChannelCount+' چینلز دکھائے گئے۔'+(rogoChannelHasMore?' مزید بھی دستیاب ہیں۔':' تمام دستیاب چینلز دکھا دیے گئے۔');
   filterRogoChannels();
- }catch(e){console.error('Channel list load failed:',e);if(!rogoChannelCount)list.textContent='چینلز لوڈ نہیں ہو سکے۔';$('rogoChannelNoResults').hidden=true;more.hidden=rogoChannelCount===0;more.textContent='دوبارہ کوشش کریں'}
+ }catch(e){console.error('Channel list load failed:',e);const code=String(e?.code||'');const detail=code==='permission-denied'?'آپ کے اکاؤنٹ کو چینلز دیکھنے کی اجازت نہیں۔':code==='failed-precondition'?'چینلز کے ڈیٹا کے لیے Firebase انڈیکس درکار ہے؛ منتظم کو انڈیکس بنانا ہوگا۔':code==='unavailable'?'سرور یا انٹرنیٹ عارضی طور پر دستیاب نہیں؛ دوبارہ کوشش کریں۔':'خرابی: '+(code||'نامعلوم');if(!rogoChannelCount)list.textContent='چینلز لوڈ نہیں ہو سکے۔ '+detail;$('rogoChannelNoResults').hidden=true;more.hidden=false;more.textContent='دوبارہ کوشش کریں';$('rogoChannelPageStatus').textContent=detail}
  finally{rogoChannelLoading=false;more.disabled=false}
 }
 $('loadMoreRogoChannels').onclick=()=>loadRogoChannels();
@@ -400,7 +400,7 @@ async function loadGroupChats(){
   if(snap.empty){list.append(safeText('p','ابھی آپ کسی گروپ میں شامل نہیں۔','muted'));return}
   const groups=snap.docs.slice().sort((a,b)=>(b.data().createdAt?.toMillis?.()||0)-(a.data().createdAt?.toMillis?.()||0));
   groups.forEach(item=>{const data=item.data(),card=document.createElement('article');card.className='bubble';card.dataset.search=[data.name,...(data.memberUids||[])].join(' ').toLocaleLowerCase();card.append(safeText('strong',data.name||'RoGo Group'),safeText('p',(data.memberUids?.length||0)+' اراکین','muted'));const open=document.createElement('button');open.type='button';open.textContent='گروپ کھولیں';open.onclick=()=>openGroupChat(item.id,data);card.append(open);list.append(card)});
- }catch(e){console.error('Group list failed:',e);groupStatus('گروپس لوڈ نہیں ہو سکے۔')}
+ }catch(e){console.error('Group list failed:',e);const code=String(e?.code||'');groupStatus(code==='permission-denied'?'گروپس پڑھنے کی Firestore اجازت نہیں؛ سیکیورٹی رولز چیک کریں۔':code==='failed-precondition'?'گروپس کے لیے Firebase انڈیکس درکار ہے؛ منتظم کو انڈیکس بنانا ہوگا۔':code==='unavailable'?'سرور یا انٹرنیٹ عارضی طور پر دستیاب نہیں؛ دوبارہ کوشش کریں۔':'گروپس لوڈ نہیں ہو سکے۔ خرابی کوڈ: '+(code||'نامعلوم'))}
 }
 $('groupChatSearch').addEventListener('input',()=>{const term=$('groupChatSearch').value.trim().toLocaleLowerCase();[...$('groupChatList').children].forEach(card=>{card.hidden=!!term&&!String(card.dataset.search||'').includes(term)})});
 $('copyGroupMembers').onclick=async()=>{const ids=[...$('groupRosterList').children].map(item=>item.textContent.split(' — ')[0]).filter(Boolean);if(!ids.length)return show('کاپی کرنے کے لیے اراکین موجود نہیں۔');try{await navigator.clipboard.writeText(ids.join('\n'));show('گروپ کے اراکین کے IDs کاپی ہوگئے۔')}catch(e){console.error('Group member copy failed:',e);show('IDs کاپی نہیں ہو سکے؛ براؤزر کی کلپ بورڈ اجازت چیک کریں۔')}};
