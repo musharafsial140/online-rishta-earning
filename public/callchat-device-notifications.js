@@ -8,19 +8,23 @@ const panel=document.createElement('section');panel.id='callchatDeviceNotificati
 panel.innerHTML='<h3>آنے والی کال کی نوٹیفیکیشن</h3><p>اجازت دینے پر اس ڈیوائس پر RoGo کی آنے والی آڈیو اور ویڈیو کال کی اطلاع مل سکتی ہے۔ آپ اسے کسی بھی وقت بند کر سکتے ہیں۔</p><button id="callchatPushOn" type="button">کال نوٹیفیکیشن آن کریں</button><button id="callchatPushOff" type="button" hidden>نوٹیفیکیشن آف کریں</button><p id="callchatPushStatus" role="status" aria-live="polite"></p>';
 document.querySelector('main')?.append(panel);
 const $=id=>document.getElementById(id);
-let activeUid=null;
+let activeUid=null,authRevision=0;
 function status(message){$('callchatPushStatus').textContent=message}
 async function refresh(user){
+ const revision=++authRevision;
  const nextUid=user?.uid||null;
  const savedUid=localStorage.getItem('rogoCallChatFcmUid');
  const savedToken=localStorage.getItem('rogoCallChatFcmToken');
  if(savedUid&&savedUid!==nextUid){
-  try{if(savedToken)await deleteDoc(doc(db,'callChatNotificationTokens',savedToken))}catch{}
-  try{await deleteToken(getMessaging(app))}catch{}
   localStorage.removeItem('rogoCallChatFcmToken');
   localStorage.removeItem('rogoCallChatFcmUid');
-  if(!nextUid)status('لاگ آؤٹ کے بعد اس ڈیوائس کی کال نوٹیفیکیشن منسوخ کر دی گئی ہیں۔');
+  try{if(savedToken)await deleteDoc(doc(db,'callChatNotificationTokens',savedToken))}catch{}
+  if(revision!==authRevision)return;
+  try{await deleteToken(getMessaging(app))}catch{}
+  if(revision!==authRevision)return;
+  if(!nextUid)status('لاگ آؤٹ کے بعد اس ڈیوائس کی کال نوٹیفکیشن منسوخ کر دی گئی ہیں۔');
  }
+ if(revision!==authRevision)return;
  activeUid=nextUid;
  panel.hidden=!user;
  if(!user)return;
