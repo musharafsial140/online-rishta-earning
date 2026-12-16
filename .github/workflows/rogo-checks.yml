@@ -143,6 +143,8 @@ jobs:
 
       - name: Audit RoGo Call & Chat WebRTC media and ICE diagnostics
         run: node tests/callchat-webrtc-readiness.test.mjs
+      - name: Audit RoGo Call & Chat device notifications
+        run: node tests/callchat-device-notifications.test.mjs
 
       - name: Audit complete Urdu and English language switching
         run: python3 tests/rogo-language-audit.test.py
@@ -188,6 +190,8 @@ jobs:
       - name: Check application module syntax
         run: |
           node --check public/callchat-onboarding.js
+          node --check public/callchat-device-notifications.js
+          node --check public/firebase-messaging-sw.js
           node --check public/app.js
           node --check public/auth-gate.js
           node --check public/earning-entry.js
