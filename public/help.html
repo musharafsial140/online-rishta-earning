@@ -16,13 +16,15 @@ body{margin:0;padding:16px;background:#f4f7fb}.help-wrap{max-width:900px;margin:
 .help-card h2{margin-top:0}.urgent{border-inline-start:5px solid #c90018}
 .help-call{display:inline-block;padding:11px 18px;margin:5px;border-radius:12px;background:#b90016;color:white;text-decoration:none;font-weight:900}
 .help-note{background:#fff7df;border:1px solid #f1d68c;padding:12px;border-radius:12px}
-.help-fab{position:fixed;z-index:1000;bottom:18px;right:18px;width:100px;height:100px;border:8px solid #b7b7b7;border-radius:50%;background:radial-gradient(circle at 35% 25%,#ff5a5a,#d60016 65%,#85000d);color:white;font-size:24px;font-weight:1000;text-shadow:0 2px 2px #65000a;box-shadow:0 7px 0 #777,0 12px 20px #0005;display:grid;place-items:center;text-decoration:none}
-@media(max-width:480px){.help-fab{width:78px;height:78px;font-size:19px;border-width:6px;bottom:14px;right:14px}}
+.help-fab{position:fixed;z-index:1000;bottom:18px;right:18px;width:62px;height:62px;border:5px solid #b7b7b7;border-radius:50%;background:radial-gradient(circle at 35% 25%,#ff5a5a,#d60016 65%,#85000d);color:white;font-size:24px;font-weight:1000;text-shadow:0 2px 2px #65000a;box-shadow:0 7px 0 #777,0 12px 20px #0005;display:grid;place-items:center;text-decoration:none}
+@media(max-width:480px){.help-fab{width:56px;height:56px;font-size:15px;border-width:4px;bottom:14px;right:14px}}
 </style>
 </head>
 <body>
 <main class="help-wrap">
 <header class="help-head"><h1>🆘 RoGo مدد مرکز</h1><p>ہر وقت رہنمائی، حفاظت اور ہنگامی مدد</p><p lang="en" dir="ltr">Help • Safety • Emergency</p></header>
+<section class="help-card" id="help-choice"><h2>آپ کو کس قسم کی مدد چاہیے؟ / What help do you need?</h2><div class="help-grid"><a class="help-tile" href="index.html#report"><span>📲</span>RoGo App کی رپورٹ<br><small>ایپ، اکاؤنٹ یا صارف کا مسئلہ</small></a><button class="help-tile" id="otherHelpChoice" type="button"><span>🆘</span>دیگر مدد / رپورٹ<br><small>میڈیکل، پولیس، حادثہ یا عام رہنمائی</small></button></div></section>
+<div id="otherHelpContent" hidden>
 <section class="help-card urgent">
 <h2>🚨 فوری خطرہ؟ / Emergency</h2>
 <p><strong>پاکستان میں:</strong> ریسکیو/ایمبولینس کے لیے 1122، پولیس کے لیے 15۔ اپنے علاقے میں سروس کی دستیابی کی تصدیق کریں۔</p>
@@ -86,5 +88,7 @@ body{margin:0;padding:16px;background:#f4f7fb}.help-wrap{max-width:900px;margin:
 <section class="help-card" id="digital"><h2>📱 آن لائن اور اکاؤنٹ کی حفاظت</h2><p>OTP، پاس ورڈ یا شناختی معلومات کسی کو نہ دیں۔ مشکوک لنک نہ کھولیں۔ دھوکا، ہراسانی یا بلیک میلنگ ہو تو ثبوت محفوظ کریں، صارف کو بلاک/رپورٹ کریں اور حقیقی خطرے میں پولیس سے رابطہ کریں۔</p></section>
 <section class="help-card" id="ai-helper"><h2>🤖 RoGo AI مددگار</h2><p>AI مددگار کے لیے انٹرفیس اگلے مرحلے میں جوڑا جائے گا۔ یہ عام رہنمائی دے سکتا ہے، مگر تشخیص، ایمرجنسی ڈسپیچ یا ڈاکٹر/ریسکیو کا متبادل نہیں ہوگا۔ ہنگامی خطرے میں AI کے جواب کا انتظار نہ کریں۔</p><p>یہ ہدایات عمومی ابتدائی رہنمائی ہیں؛ مقامی ایمرجنسی آپریٹر اور طبی ماہر کی ہدایات کو ترجیح دیں۔</p></section>
 <p><a href="callchat.html">RoGo Call & Chat</a> · <a href="index.html">RoGo All-in-One ہوم</a></p>
+</div>
 </main>
+<script>document.getElementById("otherHelpChoice").addEventListener("click",()=>{document.getElementById("otherHelpContent").hidden=false;document.getElementById("help-choice").hidden=true;window.scrollTo({top:0,behavior:"smooth"});});</script>
 </body></html>
