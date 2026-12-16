@@ -35,6 +35,7 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
 .hub-media{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;background:#101522;border-radius:14px;margin-top:10px}
 .hub-media-image{width:100%;height:auto;max-height:560px;object-fit:contain;border-radius:14px;margin-top:10px}
 .hub-date[hidden]{display:none}\n.rogo-clock-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.rogo-clock-head strong{font-size:clamp(25px,6vw,38px);color:#138c2d;font-variant-numeric:tabular-nums}#rogoHijri{font-weight:700}.rogo-prayer-item{display:flex;flex-direction:column;gap:4px;padding:10px;background:#f2f8fc;border-radius:10px;text-align:center}.rogo-prayer-item span{font-weight:800;color:#138c2d}
+.rogo-method-box{margin-top:18px;padding:14px;border:1px solid #d9e5ed;border-radius:14px;background:#fbfdff}.rogo-method-box h3{margin:0 0 6px}.rogo-method-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rogo-method-option{border:1px solid #cbd8e4;border-radius:10px;padding:10px;background:#fff;color:#172334;font:inherit;font-weight:800;cursor:pointer}.rogo-method-option[aria-pressed="true"]{background:#138c2d;color:white;border-color:#138c2d}.rogo-method-note{font-size:13px;color:#64748b}
 .hub-prayers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hub-prayer{padding:10px;background:#f2f8fc;border-radius:10px;text-align:center}
 .hub-prayer strong,.hub-prayer span{display:block}
@@ -70,6 +71,18 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
 <p id="rogoLocation">بورےوالا، پاکستان</p>
 <div class="hub-prayers" id="rogoPrayerTimes">نماز کے اوقات لوڈ ہو رہے ہیں…</div>
 <p id="rogoHijri"></p>
+<div class="rogo-method-box" aria-labelledby="rogoMethodHeading">
+  <h3 id="rogoMethodHeading">نماز کا طریقہ منتخب کریں</h3>
+  <p>اپنے فقہی/مسلکی طریقے کے مطابق رہنمائی منتخب کریں۔ ہر مکتبِ فکر کی تفصیل احترام اور مستند حوالوں کے ساتھ دکھائی جائے گی۔</p>
+  <div class="rogo-method-options" role="group" aria-label="نماز کے طریقے">
+    <button type="button" class="rogo-method-option" data-method="ahl-e-hadith" aria-pressed="false">اہلِ حدیث</button>
+    <button type="button" class="rogo-method-option" data-method="shia" aria-pressed="false">شیعہ (اثنا عشری)</button>
+    <button type="button" class="rogo-method-option" data-method="sunni-barelvi" aria-pressed="true">سنی بریلوی</button>
+    <button type="button" class="rogo-method-option" data-method="deobandi" aria-pressed="false">دیوبندی</button>
+  </div>
+  <p id="rogoMethodStatus" role="status">منتخب طریقہ: سنی بریلوی — مکمل مرحلہ وار رہنمائی تیار کی جا رہی ہے۔</p>
+  <p class="rogo-method-note">ختمِ نبوت پر ایمان ان چاروں بڑے مکاتبِ فکر میں مشترک عقیدہ ہے؛ طریقۂ نماز اور بعض فقہی تفصیلات میں اختلاف ہو سکتا ہے۔</p>
+</div>
 </section>
 <section class="hub-section">
 <h2>Open or Install Your Preferred RoGo App</h2>
