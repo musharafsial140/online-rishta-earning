@@ -25,6 +25,10 @@ The PR #42 Call & Chat page contains an opt-in client bridge for these endpoints
 
 `/otp/consume` atomically consumes the short-lived proof and returns a Firebase custom token signed with the service-account key. The browser signs in with Firebase `signInWithCustomToken`; it never receives the service-account key. Phone-derived Firebase UIDs are deterministic. The token carries `phone_verified` and `phone_e164` as top-level developer claims, which become custom claims in the Firebase ID token. This still requires Cloudflare secrets, the D1 migration, a configured Worker URL, deployed end-to-end tests, and real SMS delivery verification before production use.
 
+## Firebase Authentication domain requirement
+
+The latest Firebase Hosting preview job completed, but Firebase CLI warned that it could not add the preview channel hostname to Firebase Authentication's authorized domains. Before testing Firebase phone/custom-token sign-in from a preview, ensure the exact page origin is present under Firebase Console → Authentication → Settings → Authorized domains. For the current PR #42 preview, the origin is `https://online-rishta-earning--pr-42-syrmypyr.web.app`; preview channel URLs expire and can change, so re-check the current preview hostname each time. The Worker `APP_ORIGIN` must match the exact origin used by the app, including scheme and hostname, with no trailing slash. This is separate from Firebase Hosting deployment success.
+
 ## Configure the app bridge
 Before enabling Worker-backed OTP, deploy and test this Worker, then define `window.ROGO_OTP_API = 'https://YOUR-WORKER-DOMAIN'` before the Call & Chat Firebase module runs. Do not guess the workers.dev hostname. The bridge uses Worker OTP only for +92 numbers; other country codes continue using Firebase Phone Auth. After the Worker returns a verified custom token, the app signs in with `signInWithCustomToken` and checks the `phone_verified` / `phone_e164` claims for the profile flow. Firestore `callProfiles` rules accept these claims as well as Firebase's built-in phone number claim.
 
