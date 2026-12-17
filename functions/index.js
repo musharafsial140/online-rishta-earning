@@ -276,6 +276,24 @@ exports.notifyRoGoIncomingCall = onDocumentCreated(
     });
     if (!claimed) return;
 
+    // A call can be cancelled or blocked after the first validation while tokens
+    // are being read. Re-check immediately before sending the push.
+    const [latestCall, latestCallerBlock, latestReceiverBlock] = await Promise.all([
+      callRef.get(),
+      db.doc('userBlocks/' + call.callerUid + '_' + call.receiverUid).get(),
+      db.doc('userBlocks/' + call.receiverUid + '_' + call.callerUid).get()
+    ]);
+    if (!latestCall.exists || latestCall.get('status') !== 'ringing' ||
+        latestCallerBlock.exists || latestReceiverBlock.exists) {
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(deliveryRef);
+        if (snap.exists && snap.get('owner') === deliveryOwner && snap.get('status') === 'sending') {
+          tx.delete(deliveryRef);
+        }
+      });
+      return;
+    }
+
     const callLabel = call.type === 'video' ? 'ویڈیو کال' : 'آڈیو کال';
     const baseMessage = {
       notification: {
