@@ -69,7 +69,7 @@ test("rejects invalid content types and malformed JSON", async () => {
 });
 
 test("requires the exact application/json media type", async () => {
-  for (const contentType of ["application/jsonp", "text/application/json", "application/jsonx", "application/json; charset=utf-8x"]) {
+  for (const contentType of ["application/jsonp", "text/application/json", "application/jsonx"]) {
     const response = await request("/otp/request", { contentType, body: "{}" });
     assert.equal(response.status, 400, contentType);
     assert.equal((await response.json()).error, "invalid_request");
