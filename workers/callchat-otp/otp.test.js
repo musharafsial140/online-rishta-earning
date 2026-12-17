@@ -63,6 +63,35 @@ test("rejects oversized request bodies before parsing", async () => {
   assert.equal(response.status, 413);
 });
 
+test("rejects oversized streamed bodies even when Content-Length is absent", async () => {
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(1500));
+      controller.enqueue(new Uint8Array(1500));
+      controller.close();
+    }
+  });
+  const response = await worker.fetch(new Request("https://otp.example/otp/request", {
+    method: "POST",
+    headers: { Origin: ORIGIN, "content-type": "application/json" },
+    body,
+    duplex: "half"
+  }), configuredEnv);
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).error, "request_too_large");
+});
+
+test("rejects invalid UTF-8 request bodies safely", async () => {
+  const body = new Uint8Array([0xc3, 0x28]);
+  const response = await worker.fetch(new Request("https://otp.example/otp/request", {
+    method: "POST",
+    headers: { Origin: ORIGIN, "content-type": "application/json" },
+    body
+  }), configuredEnv);
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "invalid_json");
+});
+
 test("rejects invalid phone numbers before accessing the database", async () => {
   const response = await request("/otp/request", { body: JSON.stringify({ phone: "12345" }) });
   assert.equal(response.status, 400);
