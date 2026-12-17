@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, { normalizePakistanPhone, randomOtp } from "./src/index.js";
+import worker, { firebaseCustomToken, normalizePakistanPhone, randomOtp } from "./src/index.js";
+import { generateKeyPairSync } from "node:crypto";
 
 const ORIGIN = "https://example-rogo.web.app";
 const configuredEnv = {
@@ -81,4 +82,23 @@ test("does not reveal internal errors for an unknown OTP endpoint", async () => 
   const response = await request("/otp/unknown", { body: JSON.stringify({ phone: "03416994240" }) });
   assert.equal(response.status, 404);
   assert.equal((await response.json()).error, "not_found");
+});
+
+
+test("Firebase custom token carries verified phone claims in the claims object", async () => {
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const pem = privateKey.export({ type: "pkcs8", format: "pem" });
+  const token = await firebaseCustomToken({
+    FIREBASE_CLIENT_EMAIL: "firebase-admin@example.iam.gserviceaccount.com",
+    FIREBASE_PROJECT_ID: "rogo-test-project",
+    FIREBASE_PRIVATE_KEY: pem
+  }, "+923416994240", "a".repeat(64));
+  const [header, payload, signature] = token.split(".");
+  assert.equal(header, Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url"));
+  const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  assert.equal(claims.uid, "phone_" + "a".repeat(48));
+  assert.equal(claims.claims.phone_verified, true);
+  assert.equal(claims.claims.phone_e164, "+923416994240");
+  assert.equal(claims.phone_verified, undefined);
+  assert.ok(signature.length > 100);
 });
