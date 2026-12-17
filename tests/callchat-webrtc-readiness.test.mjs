@@ -119,7 +119,7 @@ const profileSaveStart = html.indexOf("$('saveCallProfile').onclick=async()=>{")
 const profileSaveEnd = html.indexOf("async function refreshCallProfile", profileSaveStart);
 assert.ok(profileSaveStart >= 0 && profileSaveEnd > profileSaveStart, 'profile save handler exists');
 const profileSave = html.slice(profileSaveStart, profileSaveEnd);
-assert.match(profileSave, /await refreshCallProfile\(user\);[\s\S]*await openIncomingCallFromNotification\(\)/, 'pending incoming notification resumes after a new profile is saved');
+assert.ok(profileSave.indexOf('await refreshCallProfile(user);') >= 0 && profileSave.indexOf('await openIncomingCallFromNotification()') > profileSave.indexOf('await refreshCallProfile(user);'), 'pending incoming notification resumes after a new profile is saved');
 const notificationWorker = readFileSync('public/firebase-messaging-sw.js', 'utf8');
 assert.match(notificationWorker, /data\.kind === 'incoming_call'/, 'service worker recognizes incoming call notifications');
 assert.match(notificationWorker, /searchParams\.set\('incomingCall', '1'\)/, 'notification click routes to incoming call handler');
