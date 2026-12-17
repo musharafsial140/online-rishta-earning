@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker, { firebaseCustomToken, normalizePakistanPhone, randomOtp } from "./src/index.js";
-import { createPublicKey, generateKeyPairSync, verify as verifySignature } from "node:crypto";
+import { generateKeyPairSync, verify as verifySignature } from "node:crypto";
 
 const ORIGIN = "https://example-rogo.web.app";
 const configuredEnv = {
@@ -100,7 +100,7 @@ test("Firebase custom token is correctly signed and carries verified phone claim
   assert.equal(claims.sub, claims.iss);
   assert.equal(claims.aud, "https://identitytoolkit.googleapis.com/google.identitytoolkit.v1.IdentityToolkit");
   assert.ok(claims.exp > claims.iat);
-  assert.equal(verifySignature("RSA-SHA256", Buffer.from(header + "." + payload), createPublicKey(publicKey), Buffer.from(signature, "base64url")), true);
+  assert.equal(verifySignature("RSA-SHA256", Buffer.from(header + "." + payload), publicKey, Buffer.from(signature, "base64url")), true);
   assert.equal(claims.uid, "phone_" + "a".repeat(48));
   assert.equal(claims.phone_verified, true);
   assert.equal(claims.phone_e164, "+923416994240");
