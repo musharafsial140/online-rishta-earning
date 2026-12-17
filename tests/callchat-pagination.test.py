@@ -106,7 +106,7 @@ checks = {
     "one-to-one audio and video call controls are present": 'id="startAudioCall"' in chat and 'id="startVideoCall"' in chat and 'id="endRogoCall"' in chat,
     "call controls expose accessible Urdu/English labels": 'aria-label="آڈیو کال شروع کریں"' in chat and 'data-en="Audio call"' in chat and 'aria-label="ویڈیو کال شروع کریں"' in chat and 'data-en="Video call"' in chat and 'data-en="End call"' in chat,
     "WebRTC uses secure browser media and peer connection APIs": "navigator.mediaDevices?.getUserMedia" in chat and "await createRogoPeerConnection()" in chat and "window.isSecureContext" in chat,
-    "call offers and answers use Firestore signaling": "createOffer()" in chat and "createAnswer()" in chat and "setRemoteDescription(new RTCSessionDescription(data.answer))" in chat and "callerCandidates" in chat and "receiverCandidates" in chat,
+    "call offers and answers use Firestore signaling": "createOffer()" in chat and "createAnswer()" in chat and "applyRogoCallAnswer(id,data.answer)" in chat and "setRemoteDescription(new RTCSessionDescription(answer))" in chat and "callerCandidates" in chat and "receiverCandidates" in chat,
     "incoming calls can be accepted or rejected from the open chat": 'id="acceptIncomingCall"' in chat and 'id="rejectIncomingCall"' in chat and "data.receiverUid===me?.uid&&data.status==='ringing'" in chat,
     "call resources and media tracks are cleaned up": "function stopRogoCallResources()" in chat and "track.stop()" in chat and "callRoomUnsub()" in chat,
     "call signaling is restricted to verified chat participants": "match /calls/{callId}" in rules and "function callRoomMember()" in rules and "match /callerCandidates/{candidateId}" in rules and "match /receiverCandidates/{candidateId}" in rules,
