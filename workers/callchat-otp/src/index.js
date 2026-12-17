@@ -36,7 +36,7 @@ export function randomOtp() {
   return String(value % 1000000).padStart(6, "0");
 }
 
-async function firebaseCustomToken(env, phone, phoneHash) {
+export async function firebaseCustomToken(env, phone, phoneHash) {
   const email = env.FIREBASE_CLIENT_EMAIL, pem = env.FIREBASE_PRIVATE_KEY;
   if (!email || !env.FIREBASE_PROJECT_ID || !pem) throw new Error('firebase_not_configured');
   const now = Math.floor(Date.now() / 1000);
