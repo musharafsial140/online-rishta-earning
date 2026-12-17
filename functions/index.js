@@ -257,6 +257,25 @@ exports.notifyRoGoIncomingCall = onDocumentCreated(
     });
     if (!tokenDocs.length) return;
 
+    const deliveryRef = db.collection('callChatPushDeliveries')
+      .doc(createHash('sha256').update(String(event.params.roomId) + ':' + String(event.params.callId)).digest('hex'));
+    const deliveryOwner = String(event.id || event.params.callId);
+    const claimed = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(deliveryRef);
+      const prior = snap.exists ? snap.data() : {};
+      if (prior.status === 'sent') return false;
+      if (prior.status === 'sending' &&
+          Number(prior.leaseUntilMs || 0) > Date.now()) return false;
+      tx.set(deliveryRef, {
+        status: 'sending',
+        owner: deliveryOwner,
+        leaseUntilMs: Date.now() + 2 * 60 * 1000,
+        updatedAt: FieldValue.serverTimestamp()
+      });
+      return true;
+    });
+    if (!claimed) return;
+
     const callLabel = call.type === 'video' ? 'ویڈیو کال' : 'آڈیو کال';
     const baseMessage = {
       notification: {
@@ -291,28 +310,47 @@ exports.notifyRoGoIncomingCall = onDocumentCreated(
     let attempted = 0, sent = 0, failed = 0;
     const stale = [];
     // FCM multicast accepts at most 500 registration tokens per request.
-    for (let offset = 0; offset < tokenDocs.length; offset += 500) {
-      const batch = tokenDocs.slice(offset, offset + 500);
-      const result = await getMessaging().sendEachForMulticast({
-        ...baseMessage,
-        tokens: batch.map(doc => doc.get('token'))
+    try {
+      for (let offset = 0; offset < tokenDocs.length; offset += 500) {
+        const batch = tokenDocs.slice(offset, offset + 500);
+        const result = await getMessaging().sendEachForMulticast({
+          ...baseMessage,
+          tokens: batch.map(doc => doc.get('token'))
+        });
+        attempted += batch.length;
+        sent += result.successCount;
+        failed += result.failureCount;
+        result.responses.forEach((response, index) => {
+          const code = response.error && response.error.code;
+          if (code === 'messaging/registration-token-not-registered' ||
+              code === 'messaging/invalid-registration-token') stale.push(batch[index].ref.delete());
+        });
+      }
+      if (stale.length) await Promise.all(stale);
+      await deliveryRef.set({
+        status: 'sent',
+        owner: deliveryOwner,
+        attempted,
+        sent,
+        failed,
+        sentAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
       });
-      attempted += batch.length;
-      sent += result.successCount;
-      failed += result.failureCount;
-      result.responses.forEach((response, index) => {
-        const code = response.error && response.error.code;
-        if (code === 'messaging/registration-token-not-registered' ||
-            code === 'messaging/invalid-registration-token') stale.push(batch[index].ref.delete());
+      console.info('RoGo incoming-call push result', {
+        roomId: event.params.roomId,
+        callId: event.params.callId,
+        attempted,
+        sent,
+        failed
       });
+    } catch (error) {
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(deliveryRef);
+        if (snap.exists && snap.get('owner') === deliveryOwner && snap.get('status') === 'sending') {
+          tx.delete(deliveryRef);
+        }
+      });
+      throw error;
     }
-    if (stale.length) await Promise.all(stale);
-    console.info('RoGo incoming-call push result', {
-      roomId: event.params.roomId,
-      callId: event.params.callId,
-      attempted,
-      sent,
-      failed
-    });
   }
 );
