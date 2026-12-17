@@ -649,6 +649,7 @@ service cloud.firestore {
           }
           allow read: if callRoomMember();
           allow create: if callRoomMember()
+            && callData().status in ['ringing','accepted']
             && request.auth.uid == callData().callerUid
             && request.resource.data.keys().hasAll(['uid','candidate','sdpMid','sdpMLineIndex','createdAt'])
             && request.resource.data.keys().hasOnly(['uid','candidate','sdpMid','sdpMLineIndex','createdAt'])
@@ -670,6 +671,7 @@ service cloud.firestore {
           }
           allow read: if callRoomMember();
           allow create: if callRoomMember()
+            && callData().status in ['ringing','accepted']
             && request.auth.uid == callData().receiverUid
             && request.resource.data.keys().hasAll(['uid','candidate','sdpMid','sdpMLineIndex','createdAt'])
             && request.resource.data.keys().hasOnly(['uid','candidate','sdpMid','sdpMLineIndex','createdAt'])
