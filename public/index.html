@@ -158,10 +158,53 @@ body.rogo-hub{background:var(--hub);color:var(--ink)}
 <footer class="hub-wrap" style="text-align:center;padding:24px;color:#526274">© <span data-ur="RoGo All-in-One" data-en="RoGo All-in-One">RoGo All-in-One</span></footer>
 <script>
 (()=>{
- let deferred=null;const install=document.getElementById('installHub');
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;install.hidden=false});
- install.addEventListener('click',async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else document.getElementById('installStatus').textContent='Open the Chrome menu and select Install app or Add to Home Screen.'});
- addEventListener('appinstalled',()=>{document.getElementById('installStatus').textContent='RoGo All-in-One has been installed.'});
+ let deferred=null;
+ const install=document.getElementById('installHub');
+ const status=document.getElementById('installStatus');
+ const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const setStatus=message=>{if(status)status.textContent=message};
+ const showManualHelp=()=>{
+   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+   setStatus(isIOS
+     ? 'On iPhone or iPad: tap Share, then choose Add to Home Screen.'
+     : 'In Chrome, open the ⋮ menu and choose Install app. If Install app is not shown, choose Add to Home Screen.');
+ };
+ if(isStandalone()){
+   install.textContent='RoGo Installed';
+   install.disabled=true;
+   setStatus('RoGo All-in-One is already installed on this device.');
+ }else{
+   install.hidden=false;
+   addEventListener('beforeinstallprompt',event=>{
+     event.preventDefault();
+     deferred=event;
+     install.disabled=false;
+     install.textContent='Install RoGo All-in-One';
+     setStatus('RoGo is ready to install on this device.');
+   });
+   install.addEventListener('click',async()=>{
+     if(!deferred){showManualHelp();return;}
+     const promptEvent=deferred;
+     deferred=null;
+     install.disabled=true;
+     try{
+       await promptEvent.prompt();
+       const choice=await promptEvent.userChoice;
+       if(choice?.outcome==='accepted')setStatus('Installation accepted. RoGo will appear on your home screen.');
+       else setStatus('Installation was cancelled. You can install RoGo later from the browser menu.');
+     }catch(error){
+       console.warn('RoGo install prompt failed',error);
+       showManualHelp();
+     }finally{
+       install.disabled=false;
+     }
+   });
+ }
+ addEventListener('appinstalled',()=>{
+   install.textContent='RoGo Installed';
+   install.disabled=true;
+   setStatus('RoGo All-in-One has been installed on this device.');
+ });
  const reportAppParam=new URLSearchParams(location.search).get('reportApp');
  const reportAppSelect=document.getElementById('reportApp');
  if(reportAppParam&&reportAppSelect&&[...reportAppSelect.options].some(option=>option.value===reportAppParam||option.textContent===reportAppParam)){
