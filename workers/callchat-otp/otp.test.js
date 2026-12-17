@@ -367,7 +367,7 @@ test("D1 integration: rejects an OTP after its two-minute expiry", async () => {
   const originalFetch = globalThis.fetch;
   let deliveredOtp = null;
   globalThis.fetch = async (_url, options) => {
-    deliveredOtp = JSON.parse(options.body).text.match(/(\\d{6})/)[1];
+    deliveredOtp = JSON.parse(options.body).text.match(/(\d{6})/)[1];
     return new Response("{}", { status: 202 });
   };
   try {
@@ -389,7 +389,7 @@ test("D1 integration: verified proof is bound to the exact phone number", async 
   const originalFetch = globalThis.fetch;
   let deliveredOtp = null;
   globalThis.fetch = async (_url, options) => {
-    deliveredOtp = JSON.parse(options.body).text.match(/(\\d{6})/)[1];
+    deliveredOtp = JSON.parse(options.body).text.match(/(\d{6})/)[1];
     return new Response("{}", { status: 202 });
   };
   try {
@@ -414,7 +414,7 @@ test("D1 integration: verified proof expires before Firebase token can be minted
   const originalFetch = globalThis.fetch;
   let deliveredOtp = null;
   globalThis.fetch = async (_url, options) => {
-    deliveredOtp = JSON.parse(options.body).text.match(/(\\d{6})/)[1];
+    deliveredOtp = JSON.parse(options.body).text.match(/(\d{6})/)[1];
     return new Response("{}", { status: 202 });
   };
   try {
