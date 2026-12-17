@@ -79,6 +79,7 @@ reportFields.forEach(selector => {
     'index.html':['all-in-one','RoGo All-in-One'],
     'rishta.html':['rishta','RoGo Rishta'],
     'earning.html':['earning','RoGo Earning'],
+    'earning-welcome.html':['earning','RoGo Earning'],
     'video.html':['video','RoGo Video'],
     'callchat.html':['callchat','RoGo Call & Chat'],
     'akhirat.html':['akhirat','RoGo Dunya & Akhirat'],
@@ -144,5 +145,6 @@ reportFields.forEach(selector => {
   const mic=panel.querySelector('#rogoAiMic');
   if(SpeechRecognition){mic.addEventListener('click',()=>{const recognition=new SpeechRecognition();recognition.lang='ur-PK';recognition.interimResults=false;recognition.maxAlternatives=1;status.textContent='سن رہا ہوں…';mic.disabled=true;recognition.onresult=e=>{input.value=(input.value+' '+e.results[0][0].transcript).trim();status.textContent='آواز متن میں تبدیل ہوگئی؛ بھیجنے کے لیے بٹن دبائیں۔';};recognition.onerror=()=>status.textContent='وائس ان پٹ دستیاب نہیں؛ اجازت یا براؤزر چیک کریں۔';recognition.onend=()=>mic.disabled=false;try{recognition.start();}catch(_){mic.disabled=false;status.textContent='مائیک شروع نہیں ہو سکا۔';}});}
   else {mic.disabled=true;mic.title='اس براؤزر میں وائس ٹائپنگ سپورٹ نہیں؛ کی بورڈ مائیک استعمال کریں۔';}
-  speak.addEventListener('click',()=>{if(!latestAnswer||!window.speechSynthesis)return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(latestAnswer);utterance.lang='ur-PK';window.speechSynthesis.speak(utterance);});
+  if(!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { speak.disabled=true; speak.title='اس ڈیوائس پر جواب سنانے کی سہولت دستیاب نہیں۔'; }
+  speak.addEventListener('click',()=>{if(!latestAnswer)return;if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){status.textContent='اس ڈیوائس پر آواز میں جواب دستیاب نہیں؛ متن پڑھ سکتے ہیں۔';return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(latestAnswer);utterance.lang='ur-PK';window.speechSynthesis.speak(utterance);});
 })();
