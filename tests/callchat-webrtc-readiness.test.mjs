@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync('public/callchat.html', 'utf8');
+const firestoreRules = readFileSync('firestore.rules', 'utf8');
 const helperStart = html.indexOf('function attachRogoRemoteMedia');
 const helperEnd = html.indexOf('function watchRogoPeerConnection', helperStart);
 assert.ok(helperStart >= 0 && helperEnd > helperStart, 'remote media helper is defined');
@@ -101,3 +102,14 @@ assert.match(incomingRoute, /createdAt>Date\.now\(\)\+30000/, 'incoming route re
 assert.match(incomingRoute, /Date\.now\(\)-createdAt>45000/, 'incoming route rejects expired ringing calls');
 assert.match(incomingRoute, /!\['audio','video'\]\.includes\(callType\)/, 'incoming route accepts only audio and video call types');
 console.log('RoGo incoming-call notification identity and freshness audit passed.');
+
+
+const callerIceStart = firestoreRules.indexOf("match /callerCandidates/{candidateId}");
+const receiverIceStart = firestoreRules.indexOf("match /receiverCandidates/{candidateId}");
+const callsRulesEnd = firestoreRules.indexOf("match /groupChats/{groupId}", receiverIceStart);
+assert.ok(callerIceStart >= 0 && receiverIceStart > callerIceStart && callsRulesEnd > receiverIceStart, 'both call ICE candidate rule blocks exist');
+const iceRules = firestoreRules.slice(callerIceStart, callsRulesEnd);
+assert.equal((iceRules.match(/callData\(\)\.status in \['ringing','accepted'\]/g) || []).length, 2, 'both caller and receiver can only add ICE candidates while a call is active');
+assert.match(iceRules, /request\.auth\.uid == callData\(\)\.callerUid/, 'only the caller can write caller ICE candidates');
+assert.match(iceRules, /request\.auth\.uid == callData\(\)\.receiverUid/, 'only the receiver can write receiver ICE candidates');
+console.log('RoGo Call & Chat Firestore ICE lifecycle rules audit passed.');
