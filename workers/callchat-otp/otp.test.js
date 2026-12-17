@@ -45,6 +45,16 @@ test("rejects unapproved origins and non-POST methods", async () => {
   assert.equal(method.status, 405);
 });
 
+test("applies no-cache and browser security headers to API errors", async () => {
+  const response = await request("/otp/request", { contentType: "text/plain", body: "{}" });
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("pragma"), "no-cache");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(response.headers.get("x-frame-options"), "DENY");
+  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+  assert.match(response.headers.get("content-security-policy"), /default-src 'none'/);
+});
+
 test("handles preflight only for the configured app origin", async () => {
   const response = await request("/otp/request", { method: "OPTIONS" });
   assert.equal(response.status, 204);
