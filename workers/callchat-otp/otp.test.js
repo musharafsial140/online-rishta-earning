@@ -219,14 +219,14 @@ test("D1 integration: queues OTP, verifies it, and consumes proof only once", as
   let deliveredOtp = null;
   globalThis.fetch = async (_url, options) => {
     const sms = JSON.parse(options.body);
-    deliveredOtp = sms.text.match(/(\\d{6})/)[1];
+    deliveredOtp = sms.text.match(/(\d{6})/)[1];
     return new Response("{}", { status: 202 });
   };
   try {
     const sent = await callWorker("/otp/request", { phone: "03416994240" }, env);
     assert.equal(sent.status, 202);
     assert.equal((await sent.json()).delivery, "queued");
-    assert.match(deliveredOtp, /^\\d{6}$/);
+    assert.match(deliveredOtp, /^\d{6}$/);
 
     const cooldown = await callWorker("/otp/request", { phone: "03416994240" }, env);
     assert.equal(cooldown.status, 429);
@@ -255,7 +255,7 @@ test("D1 integration: rejects wrong OTP and caps attempts", async () => {
   const originalFetch = globalThis.fetch;
   let deliveredOtp = null;
   globalThis.fetch = async (_url, options) => {
-    deliveredOtp = JSON.parse(options.body).text.match(/(\\d{6})/)[1];
+    deliveredOtp = JSON.parse(options.body).text.match(/(\d{6})/)[1];
     return new Response("{}", { status: 202 });
   };
   try {
