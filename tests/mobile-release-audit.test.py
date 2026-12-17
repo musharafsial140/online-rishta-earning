@@ -159,6 +159,18 @@ for label, passed in hub_checks.items():
     if not passed:
         failures.append(f"All-in-One PWA: {label}")
 
+# Chromium installability requires a declared 192px or 512px app icon.
+for manifest_path in ["public/manifest.webmanifest", *[item[0] for item in manifest_checks.values()]]:
+    data = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    has_install_size = any(
+        icon.get("sizes") == "any" or {"192x192", "512x512"} <= set(icon.get("sizes", "").split())
+        for icon in data.get("icons", [])
+    )
+    print(("PASS" if has_install_size else "FAIL") + f": {manifest_path} — install-size app icon declared")
+    if not has_install_size:
+        failures.append(f"{manifest_path}: no install-size app icon")
+
+
 for manifest_path in ["public/manifest.webmanifest", *[item[0] for item in manifest_checks.values()]]:
     data = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     for icon in data.get("icons", []):
