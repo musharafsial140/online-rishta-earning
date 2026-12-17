@@ -408,6 +408,35 @@ test("D1 integration: verified proof is bound to the exact phone number", async 
 });
 
 
+test("D1 integration: preserves verified proof when Firebase token signing fails", async () => {
+  const db = new MemoryD1();
+  const env = {
+    ...configuredEnv,
+    DB: db,
+    FIREBASE_CLIENT_EMAIL: "firebase-admin@example.iam.gserviceaccount.com",
+    FIREBASE_PROJECT_ID: "online-rishta-earning",
+    FIREBASE_PRIVATE_KEY: "invalid-private-key"
+  };
+  const originalFetch = globalThis.fetch;
+  let deliveredOtp = null;
+  globalThis.fetch = async (_url, options) => {
+    deliveredOtp = JSON.parse(options.body).text.match(/(\\d{6})/)[1];
+    return new Response("{}", { status: 202 });
+  };
+  try {
+    assert.equal((await callWorker("/otp/request", { phone: "03416994240" }, env)).status, 202);
+    const verified = await callWorker("/otp/verify", { phone: "03416994240", code: deliveredOtp }, env);
+    assert.equal(verified.status, 200);
+    const proof = (await verified.json()).proof;
+    const failed = await callWorker("/otp/consume", { phone: "03416994240", proof }, env);
+    assert.equal(failed.status, 503);
+    assert.equal((await failed.json()).error, "firebase_token_unavailable");
+    assert.equal(db.verified[0].consumed, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("D1 integration: verified proof expires before Firebase token can be minted", async () => {
   const db = new MemoryD1();
   const env = { ...configuredEnv, DB: db, FIREBASE_CLIENT_EMAIL: "firebase-admin@example.iam.gserviceaccount.com", FIREBASE_PROJECT_ID: "online-rishta-earning", FIREBASE_PRIVATE_KEY: "not-used-for-expired-proof" };
