@@ -161,3 +161,13 @@ This section supersedes earlier statements above that described background incom
 - **Automated verification:** commit `3a0cc7887e361728f5e8e9db27c50b43e34e4f7e` passed JavaScript/design/Call & Chat audits and Firebase Firestore/Storage emulator security tests; the temporary Hosting Preview deployment succeeded.
 - **Remaining release gates:** owner-configured TURN credentials, Firebase Authentication preview-domain authorization for phone sign-in, actual SMS/OTP provider deployment and delivery, approved Cloud Functions deployment, and two-physical-device audio/video plus background-notification tests across different networks.
 
+
+
+## FCM total-delivery failure retry hardening — 17 December 2026
+
+- Firebase Admin `sendEachForMulticast` can resolve normally even when every individual device send fails. The incoming-call trigger now detects a zero-success result with non-stale token failures, throws into its retry path, and releases only its own active delivery lease so a transient FCM outage does not permanently suppress the alert.
+- Invalid/unregistered tokens are removed. If every token is stale and no device accepted the message, the delivery record is marked `no_valid_tokens` rather than falsely marked `sent`; the removed-token count is recorded.
+- Added regression assertions for retry ordering, lease-release path, stale-token outcome, and delivery status.
+- Code and audit commits: `ce75f50ae795998d98594ca38d39da4b399ec9bb`, `ae666c59b538c623d2c74f679f4cce1dac5a9220`.
+- CI results are pending. This is a code-level reliability fix; actual FCM delivery still requires approved Cloud Functions deployment and two-device testing.
+
