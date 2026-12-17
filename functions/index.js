@@ -325,7 +325,7 @@ exports.notifyRoGoIncomingCall = onDocumentCreated(
         }
       }
     };
-    let attempted = 0, sent = 0, failed = 0;
+    let attempted = 0, sent = 0, failed = 0, staleCount = 0;
     const stale = [];
     // FCM multicast accepts at most 500 registration tokens per request.
     try {
@@ -341,16 +341,26 @@ exports.notifyRoGoIncomingCall = onDocumentCreated(
         result.responses.forEach((response, index) => {
           const code = response.error && response.error.code;
           if (code === 'messaging/registration-token-not-registered' ||
-              code === 'messaging/invalid-registration-token') stale.push(batch[index].ref.delete());
+              code === 'messaging/invalid-registration-token') {
+            staleCount += 1;
+            stale.push(batch[index].ref.delete());
+          }
         });
       }
       if (stale.length) await Promise.all(stale);
+      // sendEachForMulticast resolves even when every individual send fails.
+      // Do not permanently consume the idempotency lease for a transient
+      // all-device failure: throw so the trigger can retry after clearing it.
+      if (sent === 0 && failed > staleCount) {
+        throw new Error('RoGo incoming-call push had no successful device delivery; retrying transient FCM failures.');
+      }
       await deliveryRef.set({
-        status: 'sent',
+        status: sent > 0 ? 'sent' : 'no_valid_tokens',
         owner: deliveryOwner,
         attempted,
         sent,
         failed,
+        staleTokensRemoved: staleCount,
         sentAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp()
       });
