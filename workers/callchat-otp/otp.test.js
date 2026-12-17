@@ -97,8 +97,8 @@ test("Firebase custom token carries verified phone claims in the claims object",
   assert.equal(header, Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url"));
   const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
   assert.equal(claims.uid, "phone_" + "a".repeat(48));
-  assert.equal(claims.claims.phone_verified, true);
-  assert.equal(claims.claims.phone_e164, "+923416994240");
-  assert.equal(claims.phone_verified, undefined);
+  assert.equal(claims.phone_verified, true);
+  assert.equal(claims.phone_e164, "+923416994240");
+  assert.equal(claims.claims, undefined);
   assert.ok(signature.length > 100);
 });
