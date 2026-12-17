@@ -113,3 +113,18 @@ assert.equal((iceRules.match(/callData\(\)\.status in \['ringing','accepted'\]/g
 assert.match(iceRules, /request\.auth\.uid == callData\(\)\.callerUid/, 'only the caller can write caller ICE candidates');
 assert.match(iceRules, /request\.auth\.uid == callData\(\)\.receiverUid/, 'only the receiver can write receiver ICE candidates');
 console.log('RoGo Call & Chat Firestore ICE lifecycle rules audit passed.');
+
+
+const profileSaveStart = html.indexOf("$('saveCallProfile').onclick=async()=>{");
+const profileSaveEnd = html.indexOf("async function refreshCallProfile", profileSaveStart);
+assert.ok(profileSaveStart >= 0 && profileSaveEnd > profileSaveStart, 'profile save handler exists');
+const profileSave = html.slice(profileSaveStart, profileSaveEnd);
+assert.match(profileSave, /await refreshCallProfile\(user\);[\\s\\S]*await openIncomingCallFromNotification\(\)/, 'pending incoming notification resumes after a new profile is saved');
+const notificationWorker = readFileSync('public/firebase-messaging-sw.js', 'utf8');
+assert.match(notificationWorker, /data\.kind === 'incoming_call'/, 'service worker recognizes incoming call notifications');
+assert.match(notificationWorker, /searchParams\.set\('incomingCall', '1'\)/, 'notification click routes to incoming call handler');
+assert.match(notificationWorker, /searchParams\.set\('roomId', data\.roomId\)/, 'notification click preserves the call room');
+assert.match(notificationWorker, /searchParams\.set\('callId', data\.callId\)/, 'notification click preserves the call identifier');
+assert.match(notificationWorker, /searchParams\.set\('callType', data\.callType\)/, 'notification click preserves audio or video type');
+assert.match(notificationWorker, /url\.origin !== self\.location\.origin/, 'notification click rejects external navigation targets');
+console.log('RoGo incoming-call notification resume and service-worker routing audit passed.');
