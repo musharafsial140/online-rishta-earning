@@ -68,3 +68,81 @@ reportFields.forEach(selector => {
   });
   wrap.append(button, status, suggestion); field.insertAdjacentElement('afterend', wrap);
 });
+
+
+// Universal AI chat launcher for every RoGo service. Voice input/output use
+// browser-native speech APIs; AI replies continue through the existing callable.
+(function installRoGoAiChat(){
+  if(document.getElementById('rogoAiChatLauncher')) return;
+  const path=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+  const appMap={
+    'index.html':['all-in-one','RoGo All-in-One'],
+    'rishta.html':['rishta','RoGo Rishta'],
+    'earning.html':['earning','RoGo Earning'],
+    'video.html':['video','RoGo Video'],
+    'callchat.html':['callchat','RoGo Call & Chat'],
+    'akhirat.html':['akhirat','RoGo Dunya & Akhirat'],
+    'help.html':['help','RoGo Help Centre']
+  };
+  const [appName,appTitle]=appMap[path]||['help','RoGo'];
+  const style=document.createElement('style');
+  style.id='rogoAiChatStyles';
+  style.textContent=`
+    #rogoAiChatLauncher{position:fixed;z-index:10020;inset-inline-end:16px;bottom:18px;border:0;border-radius:999px;padding:13px 18px;background:#145fc4;color:#fff;font:800 15px system-ui;box-shadow:0 5px 20px #102b4a55;cursor:pointer}
+    #rogoAiChatPanel{position:fixed;z-index:10021;inset-inline:12px;bottom:78px;margin-inline:auto;width:min(430px,calc(100% - 24px));height:min(590px,calc(100dvh - 110px));background:#fff;color:#172334;border:1px solid #cbd8e4;border-radius:18px;box-shadow:0 12px 40px #102b4a44;display:none;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif;direction:rtl}
+    #rogoAiChatPanel[aria-hidden="false"]{display:flex}
+    #rogoAiChatPanel .ra-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 15px;background:#145fc4;color:white}
+    #rogoAiChatPanel .ra-head strong{font-size:17px}
+    #rogoAiChatPanel button{cursor:pointer;font:700 14px system-ui}
+    #rogoAiChatClose{border:1px solid #ffffff88;background:transparent;color:white;border-radius:9px;padding:6px 10px}
+    #rogoAiChatMessages{flex:1;overflow:auto;padding:12px;background:#f4f7fb;display:flex;flex-direction:column;gap:9px}
+    #rogoAiChatMessages .ra-msg{max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:10px 12px;border-radius:13px;background:#fff;align-self:flex-start}
+    #rogoAiChatMessages .ra-user{background:#e1efff;align-self:flex-end}
+    #rogoAiChatForm{padding:10px;border-top:1px solid #e2e8f0;background:white}
+    #rogoAiChatInput{box-sizing:border-box;width:100%;min-height:62px;max-height:120px;resize:vertical;padding:10px;border:1px solid #cbd5e1;border-radius:11px;font:15px system-ui}
+    #rogoAiChatActions{display:flex;align-items:center;gap:7px;margin-top:8px}
+    #rogoAiChatActions button{border:0;border-radius:10px;padding:10px 12px;background:#145fc4;color:#fff}
+    #rogoAiChatActions #rogoAiMic{background:#e8f1ff;color:#124d98}
+    #rogoAiChatStatus{font-size:12px;color:#64748b;min-height:18px;margin:5px 0 0}
+    @media(min-width:700px){#rogoAiChatPanel{inset-inline:auto;right:18px;bottom:82px}}
+  `;
+  document.head.append(style);
+  const launcher=document.createElement('button');
+  launcher.id='rogoAiChatLauncher';launcher.type='button';
+  launcher.textContent='🤖 AI میسج';
+  launcher.setAttribute('aria-controls','rogoAiChatPanel');launcher.setAttribute('aria-expanded','false');
+  const panel=document.createElement('section');
+  panel.id='rogoAiChatPanel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','false');
+  panel.setAttribute('aria-label',appTitle+' AI چیٹ');panel.setAttribute('aria-hidden','true');
+  panel.innerHTML=`
+    <header class="ra-head"><strong>🤖 ${appTitle} AI</strong><button id="rogoAiChatClose" type="button">بند کریں ✕</button></header>
+    <div id="rogoAiChatMessages" aria-live="polite"><div class="ra-msg">السلام علیکم! ${appTitle} کے بارے میں اپنا سوال لکھیں یا مائیک سے بولیں۔</div></div>
+    <form id="rogoAiChatForm"><textarea id="rogoAiChatInput" maxlength="1500" required placeholder="AI سے میسج کریں…"></textarea>
+    <div id="rogoAiChatActions"><button type="submit" id="rogoAiSend">بھیجیں</button><button type="button" id="rogoAiMic">🎙️ وائس</button><button type="button" id="rogoAiSpeak" disabled>🔊 جواب سنیں</button></div><p id="rogoAiChatStatus" role="status" aria-live="polite">وائس فیچر براؤزر اور ڈیوائس کی سپورٹ کے مطابق کام کرے گا۔</p></form>`;
+  document.body.append(launcher,panel);
+  const messages=panel.querySelector('#rogoAiChatMessages');
+  const input=panel.querySelector('#rogoAiChatInput');
+  const status=panel.querySelector('#rogoAiChatStatus');
+  const send=panel.querySelector('#rogoAiSend');
+  const speak=panel.querySelector('#rogoAiSpeak');
+  let latestAnswer='';
+  const addMessage=(value,who)=>{const node=document.createElement('div');node.className='ra-msg'+(who==='user'?' ra-user':'');node.textContent=value;messages.append(node);messages.scrollTop=messages.scrollHeight;};
+  const open=()=>{panel.setAttribute('aria-hidden','false');launcher.setAttribute('aria-expanded','true');input.focus();};
+  const close=()=>{panel.setAttribute('aria-hidden','true');launcher.setAttribute('aria-expanded','false');};
+  launcher.addEventListener('click',()=>panel.getAttribute('aria-hidden')==='true'?open():close());
+  panel.querySelector('#rogoAiChatClose').addEventListener('click',close);
+  panel.querySelector('#rogoAiChatForm').addEventListener('submit',async event=>{
+    event.preventDefault();const question=input.value.trim();if(question.length<3){status.textContent='براہِ کرم سوال واضح لکھیں۔';return;}
+    addMessage(question,'user');input.value='';send.disabled=true;status.textContent='AI جواب تیار کر رہا ہے…';speak.disabled=true;
+    try{
+      const result=await askRoGoAI({app:appName,context:appTitle+' کے صارف کی رہنمائی کریں۔ اسی ایپ کے فیچرز اور استعمال پر توجہ دیں۔ اردو میں جواب دیں، ضرورت پر مختصر واضح سوال کریں۔',question});
+      latestAnswer=String(result.data.answer||'جواب دستیاب نہیں۔');addMessage(latestAnswer,'ai');speak.disabled=!latestAnswer;status.textContent='جواب آ گیا۔ آپ اگلا سوال بھی پوچھ سکتے ہیں۔';
+    }catch(error){status.textContent=error?.message||'AI جواب نہیں دے سکا؛ دوبارہ کوشش کریں۔';}
+    finally{send.disabled=false;input.focus();}
+  });
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const mic=panel.querySelector('#rogoAiMic');
+  if(SpeechRecognition){mic.addEventListener('click',()=>{const recognition=new SpeechRecognition();recognition.lang='ur-PK';recognition.interimResults=false;recognition.maxAlternatives=1;status.textContent='سن رہا ہوں…';mic.disabled=true;recognition.onresult=e=>{input.value=(input.value+' '+e.results[0][0].transcript).trim();status.textContent='آواز متن میں تبدیل ہوگئی؛ بھیجنے کے لیے بٹن دبائیں۔';};recognition.onerror=()=>status.textContent='وائس ان پٹ دستیاب نہیں؛ اجازت یا براؤزر چیک کریں۔';recognition.onend=()=>mic.disabled=false;try{recognition.start();}catch(_){mic.disabled=false;status.textContent='مائیک شروع نہیں ہو سکا۔';}});}
+  else {mic.disabled=true;mic.title='اس براؤزر میں وائس ٹائپنگ سپورٹ نہیں؛ کی بورڈ مائیک استعمال کریں۔';}
+  speak.addEventListener('click',()=>{if(!latestAnswer||!window.speechSynthesis)return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(latestAnswer);utterance.lang='ur-PK';window.speechSynthesis.speak(utterance);});
+})();
