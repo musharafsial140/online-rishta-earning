@@ -253,12 +253,17 @@ test("D1 integration: rejects wrong OTP and caps attempts", async () => {
   const db = new MemoryD1();
   const env = { ...configuredEnv, DB: db };
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () => new Response("{}", { status: 202 });
+  let deliveredOtp = null;
+  globalThis.fetch = async (_url, options) => {
+    deliveredOtp = JSON.parse(options.body).text.match(/(\\d{6})/)[1];
+    return new Response("{}", { status: 202 });
+  };
   try {
     const sent = await callWorker("/otp/request", { phone: "03416994240" }, env);
     assert.equal(sent.status, 202);
+    const wrongOtp = deliveredOtp === "000000" ? "000001" : "000000";
     for (let i = 0; i < 5; i++) {
-      const response = await callWorker("/otp/verify", { phone: "03416994240", code: "000000" }, env);
+      const response = await callWorker("/otp/verify", { phone: "03416994240", code: wrongOtp }, env);
       assert.equal(response.status, 400);
     }
     assert.equal(db.codes[0].attempts, 5);
