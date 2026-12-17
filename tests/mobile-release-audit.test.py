@@ -245,3 +245,15 @@ for label, passed in {
     print(("PASS" if passed else "FAIL") + f": RoGo AI backend — {label}")
     if not passed:
         failures.append(f"RoGo AI backend: {label}")
+
+
+# The shared AI module must be refreshed for installed PWAs after an update.
+sw_ai = Path("public/sw.js").read_text(encoding="utf-8")
+for label, passed in {
+    "service worker caches shared AI module": "'/rogo-ai.js'" in sw_ai,
+    "service worker cache version refreshed for AI update": "const CACHE_NAME = 'rogo-shell-v136';" in sw_ai,
+    "Earning welcome page has AI chat": 'src="rogo-ai.js"' in Path("public/earning-welcome.html").read_text(encoding="utf-8"),
+}.items():
+    print(("PASS" if passed else "FAIL") + f": RoGo AI cache — {label}")
+    if not passed:
+        failures.append(f"RoGo AI cache: {label}")
