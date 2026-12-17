@@ -359,3 +359,50 @@ test("D1 integration: removes pending OTP when SMS provider rejects delivery", a
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("D1 integration: rejects an OTP after its two-minute expiry", async () => {
+  const db = new MemoryD1();
+  const env = { ...configuredEnv, DB: db };
+  const originalFetch = globalThis.fetch;
+  let deliveredOtp = null;
+  globalThis.fetch = async (_url, options) => {
+    deliveredOtp = JSON.parse(options.body).text.match(/(\\d{6})/)[1];
+    return new Response("{}", { status: 202 });
+  };
+  try {
+    const sent = await callWorker("/otp/request", { phone: "03416994240" }, env);
+    assert.equal(sent.status, 202);
+    db.codes[0].expires_at = Date.now() - 1;
+    const expired = await callWorker("/otp/verify", { phone: "03416994240", code: deliveredOtp }, env);
+    assert.equal(expired.status, 400);
+    assert.equal((await expired.json()).error, "invalid_or_expired_code");
+    assert.equal(db.verified.length, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("D1 integration: verified proof is bound to the exact phone number", async () => {
+  const db = new MemoryD1();
+  const env = { ...configuredEnv, DB: db };
+  const originalFetch = globalThis.fetch;
+  let deliveredOtp = null;
+  globalThis.fetch = async (_url, options) => {
+    deliveredOtp = JSON.parse(options.body).text.match(/(\\d{6})/)[1];
+    return new Response("{}", { status: 202 });
+  };
+  try {
+    const sent = await callWorker("/otp/request", { phone: "03416994240" }, env);
+    assert.equal(sent.status, 202);
+    const verified = await callWorker("/otp/verify", { phone: "03416994240", code: deliveredOtp }, env);
+    assert.equal(verified.status, 200);
+    const proof = (await verified.json()).proof;
+    const wrongPhone = await callWorker("/otp/consume", { phone: "03001234567", proof }, env);
+    assert.equal(wrongPhone.status, 400);
+    assert.equal((await wrongPhone.json()).error, "proof_invalid_or_expired");
+    assert.equal(db.verified[0].consumed, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
