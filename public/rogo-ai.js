@@ -138,7 +138,17 @@ reportFields.forEach(selector => {
     try{
       const result=await askRoGoAI({app:appName,context:appTitle+' کے صارف کی رہنمائی کریں۔ اسی ایپ کے فیچرز اور استعمال پر توجہ دیں۔ اردو میں جواب دیں، ضرورت پر مختصر واضح سوال کریں۔',question});
       latestAnswer=String(result.data.answer||'جواب دستیاب نہیں۔');addMessage(latestAnswer,'ai');speak.disabled=!latestAnswer;status.textContent='جواب آ گیا۔ آپ اگلا سوال بھی پوچھ سکتے ہیں۔';
-    }catch(error){status.textContent=error?.message||'AI جواب نہیں دے سکا؛ دوبارہ کوشش کریں۔';}
+    }catch(error){
+      console.error('RoGo AI chat failed:', {code:error?.code, message:error?.message});
+      const code=String(error?.code||'');
+      let friendly='AI سروس سے جواب نہیں ملا۔ براہِ کرم دوبارہ کوشش کریں۔';
+      if(code==='functions/failed-precondition') friendly='AI کی سرور کنفیگریشن مکمل نہیں۔ منتظم کو ROGO_AI_API_KEY اور Firebase Function چیک کرنا ہوگا۔';
+      else if(code==='functions/not-found' || code==='functions/unavailable') friendly='AI سرور دستیاب نہیں یا ابھی تعینات نہیں ہوا۔ منتظم کو rogoAiAssistant Function چیک کرنا ہوگا۔';
+      else if(code==='functions/unauthenticated') friendly='درخواست کی تصدیق نہیں ہو سکی۔ صفحہ ریفریش کرکے دوبارہ کوشش کریں۔';
+      else if(code==='functions/resource-exhausted') friendly='AI کی عارضی سوال حد پوری ہوگئی۔ کچھ دیر بعد دوبارہ کوشش کریں۔';
+      else if(code==='functions/invalid-argument') friendly=error?.message||'سوال کی عبارت درست نہیں؛ دوبارہ لکھیں۔';
+      addMessage(friendly,'ai');status.textContent='خرابی: '+(code||'unknown')+' — تفصیل محفوظ لاگ میں درج ہے۔';
+    }
     finally{send.disabled=false;input.focus();}
   });
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
