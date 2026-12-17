@@ -21,9 +21,12 @@ Cloudflare Worker + D1. This service sends a 6-digit OTP to the registering user
 Run `npm install` and `npm test` from this directory. Tests cover Pakistan mobile-number normalization and six-digit OTP formatting; they do not replace deployed end-to-end tests.
 
 ## Phone sign-in integration status — not yet connected to PR #42
-This Worker exposes the request, verify, and consume endpoints, but the current RoGo Call & Chat onboarding in PR #42 still uses its existing Firebase phone-auth flow. It does **not** call this Worker yet. Do not set `window.ROGO_OTP_API` or describe phone sign-in as Worker-backed until a reviewed integration change is made on the current PR #42 branch and tested end to end.
+The PR #42 Call & Chat page now contains an opt-in client bridge for these endpoints. It activates only when the hosting page defines `window.ROGO_OTP_API` as the deployed HTTPS Worker base URL. Until that URL is configured and the Worker secrets, D1 database and Firebase service account are deployed, the app continues using its existing Firebase Phone Auth flow. A code change alone is not proof of live SMS delivery.
 
 When integration is implemented, `/otp/consume` will atomically consume the short-lived proof and return a Firebase custom token signed with the service-account key. The browser should sign in with Firebase `signInWithCustomToken`; it must never receive the service-account key. Phone-derived Firebase UIDs are deterministic. The integration still requires Cloudflare secrets, the D1 migration, a configured Worker URL, Firebase claim/rules review, and deployed end-to-end tests before production use.
+
+## Configure the app bridge
+Before enabling Worker-backed OTP, deploy and test this Worker, then define `window.ROGO_OTP_API = 'https://YOUR-WORKER-DOMAIN'` before the Call & Chat Firebase module runs. Do not guess the workers.dev hostname. The bridge uses Worker OTP only for +92 numbers; other country codes continue using Firebase Phone Auth. After the Worker returns a verified custom token, the app signs in with `signInWithCustomToken` and checks the `phone_verified` / `phone_e164` claims for the profile flow. Firestore `callProfiles` rules accept these claims as well as Firebase's built-in phone number claim.
 
 ## Security and deployment notes
 - Do not expose the service-account private key or SMS Gateway key in the browser or repository.
