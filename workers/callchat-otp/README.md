@@ -5,6 +5,7 @@ Cloudflare Worker + D1. This service sends a 6-digit OTP to the registering user
 ## Endpoints
 - POST /otp/request { "phone": "03xxxxxxxxx" } — queues SMS; OTP expires in 120 seconds; resend cooldown 30 seconds.
 - POST /otp/verify { "phone": "03xxxxxxxxx", "code": "123456" } — max 5 attempts, one-time code; returns a short-lived proof.
+- POST /otp/consume { "phone": "03xxxxxxxxx", "proof": "..." } — consumes the proof once and returns a Firebase custom token. Requires the Firebase service-account secrets.
 
 ## Required Worker secrets / variables
 - Secret SMS_GATEWAY_API_KEY — add with `wrangler secret put SMS_GATEWAY_API_KEY`; never commit it.
@@ -19,8 +20,10 @@ Cloudflare Worker + D1. This service sends a 6-digit OTP to the registering user
 ## Local tests
 Run `npm install` and `npm test` from this directory. Tests cover Pakistan mobile-number normalization and six-digit OTP formatting; they do not replace deployed end-to-end tests.
 
-## Phone sign-in integration
-The Call & Chat page now contains the OTP request, verify, and consume flow. After OTP verification, `/otp/consume` atomically consumes the short-lived proof and returns a Firebase custom token signed with the service-account key. The browser signs in with Firebase `signInWithCustomToken`; it never receives the service-account key. Set `window.ROGO_OTP_API` to the deployed Worker base URL before using the page. Phone-derived Firebase UIDs are deterministic. This integration still requires the Cloudflare secrets, D1 migration, a configured Worker URL, and deployed end-to-end tests before production use.
+## Phone sign-in integration status — not yet connected to PR #42
+This Worker exposes the request, verify, and consume endpoints, but the current RoGo Call & Chat onboarding in PR #42 still uses its existing Firebase phone-auth flow. It does **not** call this Worker yet. Do not set `window.ROGO_OTP_API` or describe phone sign-in as Worker-backed until a reviewed integration change is made on the current PR #42 branch and tested end to end.
+
+When integration is implemented, `/otp/consume` will atomically consume the short-lived proof and return a Firebase custom token signed with the service-account key. The browser should sign in with Firebase `signInWithCustomToken`; it must never receive the service-account key. Phone-derived Firebase UIDs are deterministic. The integration still requires Cloudflare secrets, the D1 migration, a configured Worker URL, Firebase claim/rules review, and deployed end-to-end tests before production use.
 
 ## Security and deployment notes
 - Do not expose the service-account private key or SMS Gateway key in the browser or repository.
