@@ -147,6 +147,7 @@ assert "olderMessageDocs=[];liveMessageDocs=[];canLoadOlderMessages=false" in ch
 # Push delivery revalidates call status and both block directions after claiming its lease,
 # immediately before FCM, and releases only its own in-progress lease if the call is stale.
 push_function = Path("functions/index.js").read_text(encoding="utf-8")
+assert "region: REGION, retry: true" in push_function, "incoming-call event trigger retries transient delivery failures"
 push_claim = push_function.index("if (!claimed) return;")
 push_recheck = push_function.index("const [latestCall, latestCallerBlock, latestReceiverBlock]", push_claim)
 push_send = push_function.index("sendEachForMulticast", push_recheck)
