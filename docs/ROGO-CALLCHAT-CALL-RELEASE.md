@@ -148,3 +148,16 @@ Keep PR #42 Draft. Do not merge, deploy production, create a signing key, or pub
 - Added regression assertions for sign-out/account-switch cleanup, stale auth callback protection, and owner-only token updates.
 - These changes are committed to the Draft branch. The newest workflow results are not yet available; do not describe this increment as CI-verified until Actions reports it.
 - The incoming-call Cloud Function remains undeployed. Do not deploy Firebase Functions or alter production services without explicit owner approval.
+
+
+## Current status correction — 17 December 2026
+
+This section supersedes earlier statements above that described background incoming-call notifications as unimplemented. The historical sections are retained to preserve the implementation record.
+
+- **Foreground WebRTC calling:** one-to-one browser audio/video signaling, local mute/camera controls, guarded remote media playback, ICE diagnostics, queued fast-answer handling, and call cleanup are implemented in the Draft branch. This is not native Android calling.
+- **TURN:** the client supports an optional Metered credential-scoped ICE-server endpoint with timeout, no-store fetch, response validation, short-lived caching, and STUN fallback. The endpoint is intentionally unconfigured; STUN fallback is not a relay and may fail on restrictive networks.
+- **Background incoming-call alert:** opt-in FCM device token registration/revocation, a scoped messaging service worker, same-origin notification click routing, and a trusted Firestore-triggered Cloud Function are implemented in code. The function rechecks live ringing state and both block directions immediately before FCM send, uses an owner-matched delivery lease, sends in batches of at most 500 tokens, and removes invalid tokens.
+- **Not deployed/live:** PR #42 Hosting Preview deploys static hosting only. The Cloud Function has not been deployed; real FCM delivery has not been verified on physical devices. Do not deploy Functions or change production Firebase services without explicit owner approval.
+- **Automated verification:** commit `3a0cc7887e361728f5e8e9db27c50b43e34e4f7e` passed JavaScript/design/Call & Chat audits and Firebase Firestore/Storage emulator security tests; the temporary Hosting Preview deployment succeeded.
+- **Remaining release gates:** owner-configured TURN credentials, Firebase Authentication preview-domain authorization for phone sign-in, actual SMS/OTP provider deployment and delivery, approved Cloud Functions deployment, and two-physical-device audio/video plus background-notification tests across different networks.
+
