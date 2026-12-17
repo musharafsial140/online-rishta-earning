@@ -134,6 +134,20 @@ for label, passed in {
         failures.append(f"embedded install UI: {label}")
 
 # Hub manifest and every declared standalone icon must resolve to a real hosted file.
+# All-in-One install controller must handle browser prompt, manual fallback, and already-installed state.
+hub_source = Path("public/index.html").read_text(encoding="utf-8")
+for label, passed in {
+    "install controller detects standalone installed mode": "matchMedia('(display-mode: standalone)').matches" in hub_source and "navigator.standalone===true" in hub_source,
+    "install controller handles accepted and dismissed prompt outcomes": "choice?.outcome==='accepted'" in hub_source and "Installation was cancelled" in hub_source,
+    "install controller gives Chrome manual-install instructions": "choose Install app" in hub_source and "Add to Home Screen" in hub_source,
+    "install controller gives iOS Share-sheet instructions": "tap Share, then choose Add to Home Screen" in hub_source,
+    "install button is disabled after successful installation": "install.textContent='RoGo Installed'" in hub_source and "install.disabled=true" in hub_source,
+}.items():
+    print(("PASS" if passed else "FAIL") + f": All-in-One install UX — {label}")
+    if not passed:
+        failures.append(f"All-in-One install UX: {label}")
+
+
 hub_manifest = json.loads(Path("public/manifest.webmanifest").read_text(encoding="utf-8"))
 hub_checks = {
     "hub identity": hub_manifest.get("name") == "RoGo App" and hub_manifest.get("start_url") == "/",
