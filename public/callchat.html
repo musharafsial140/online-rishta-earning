@@ -1127,9 +1127,9 @@ async function openIncomingCallFromNotification(){
   const callSnap=await getDoc(doc(db,'chatRooms',roomId,'calls',callId));
   if(!callSnap.exists())throw new Error('کال ختم ہو چکی ہے۔');
   const call=callSnap.data(),createdAt=call.createdAt?.toDate?.().getTime?.()||0;
-  if(call.receiverUid!==me.uid||call.status!=='ringing'||call.type!==callType||!createdAt||Date.now()-createdAt>45000)throw new Error('یہ کال اب دستیاب نہیں؛ نئی کال کی درخواست کریں۔');
   const otherUid=participants.find(uid=>uid!==me.uid);
-  if(!otherUid)throw new Error('کال کرنے والے کا اکاؤنٹ نہیں ملا۔');
+  if(!otherUid||call.callerUid!==otherUid)throw new Error('کال کرنے والے کا اکاؤنٹ اس گفتگو سے مطابقت نہیں رکھتا۔');
+  if(call.receiverUid!==me.uid||call.status!=='ringing'||call.type!==callType||!createdAt||createdAt>Date.now()+30000||Date.now()-createdAt>45000)throw new Error('یہ کال اب دستیاب نہیں؛ نئی کال کی درخواست کریں۔');
   $('peer').value=otherUid;
   await $('start').onclick();
   if(room!==roomId)throw new Error('گفتگو نہیں کھل سکی۔');
