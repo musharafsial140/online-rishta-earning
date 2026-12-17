@@ -49,6 +49,39 @@ const unsigned = enc({alg:'RS256',typ:'JWT'}) + '.' + enc({iss:email,sub:email,a
   const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,new TextEncoder().encode(unsigned)));
   return unsigned + '.' + btoa(String.fromCharCode(...sig)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
 }
+async function readBodyLimited(request, maxBytes) {
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength !== null) {
+    if (!/^\\d+$/.test(declaredLength)) throw new Error("invalid_content_length");
+    if (Number(declaredLength) > maxBytes) throw new RangeError("request_too_large");
+  }
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel("request_too_large").catch(() => {});
+        throw new RangeError("request_too_large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+}
+
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin") || "";
   return origin === env.APP_ORIGIN ? origin : "null";
@@ -69,14 +102,14 @@ export default {
 
     const contentType = request.headers.get("content-type") || "";
     if (!contentType.toLowerCase().includes("application/json")) return json({ error: "invalid_request" }, 400, origin);
-    // Enforce the limit on actual bytes, even when Content-Length is missing or false.
+    // Enforce the byte limit while streaming, including requests without Content-Length.
     let rawBody;
     try {
-      rawBody = await request.text();
-    } catch {
+      rawBody = await readBodyLimited(request, 2048);
+    } catch (error) {
+      if (error instanceof RangeError) return json({ error: "request_too_large" }, 413, origin);
       return json({ error: "invalid_json" }, 400, origin);
     }
-    if (new TextEncoder().encode(rawBody).byteLength > 2048) return json({ error: "request_too_large" }, 413, origin);
     let body;
     try { body = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400, origin); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request" }, 400, origin);
