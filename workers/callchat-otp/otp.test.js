@@ -107,3 +107,162 @@ test("Firebase custom token is correctly signed and carries verified phone claim
   assert.equal(claims.claims, undefined);
   assert.ok(signature.length > 100);
 });
+
+
+class MemoryD1 {
+  constructor() {
+    this.codes = [];
+    this.verified = [];
+    this.requests = [];
+  }
+  prepare(sql) {
+    const db = this;
+    let values = [];
+    const statement = {
+      bind(...args) { values = args; return statement; },
+      async first() {
+        const s = sql.replace(/\\s+/g, " ").trim().toLowerCase();
+        if (s.startsWith("select created_at from otp_request_log")) {
+          return db.requests.filter(x => x.phone_hash === values[0]).sort((a,b) => b.created_at-a.created_at)[0] || null;
+        }
+        if (s.startsWith("select count(*) as n from otp_request_log")) {
+          const [key, since] = values;
+          const field = s.includes("ip_hash") ? "ip_hash" : "phone_hash";
+          return { n: db.requests.filter(x => x[field] === key && x.created_at > since).length };
+        }
+        if (s.startsWith("select id, code_hash, expires_at, attempts, used from otp_codes")) {
+          return db.codes.filter(x => x.phone_hash === values[0]).sort((a,b) => b.created_at-a.created_at)[0] || null;
+        }
+        if (s.startsWith("select phone_hash from verified_phones")) {
+          return db.verified.find(x => x.proof_hash === values[0] && x.consumed === 0 && x.expires_at >= values[1]) || null;
+        }
+        return null;
+      },
+      async run() {
+        const s = sql.replace(/\\s+/g, " ").trim().toLowerCase();
+        if (s.startsWith("delete from otp_codes where expires_at")) {
+          const before = db.codes.length; db.codes = db.codes.filter(x => x.expires_at >= values[0]); return { meta: { changes: before-db.codes.length } };
+        }
+        if (s.startsWith("delete from otp_codes where phone_hash")) {
+          const before = db.codes.length; db.codes = db.codes.filter(x => x.phone_hash !== values[0]); return { meta: { changes: before-db.codes.length } };
+        }
+        if (s.startsWith("delete from otp_codes where id")) {
+          const before = db.codes.length; db.codes = db.codes.filter(x => x.id !== values[0]); return { meta: { changes: before-db.codes.length } };
+        }
+        if (s.startsWith("delete from verified_phones")) {
+          const before = db.verified.length;
+          db.verified = db.verified.filter(x => !(x.expires_at < values[0] || (x.consumed === 1 && x.created_at < values[1])));
+          return { meta: { changes: before-db.verified.length } };
+        }
+        if (s.startsWith("delete from otp_request_log")) {
+          const before = db.requests.length; db.requests = db.requests.filter(x => x.created_at >= values[0]); return { meta: { changes: before-db.requests.length } };
+        }
+        if (s.startsWith("insert into otp_request_log")) {
+          const [id, phone_hash, ip_hash, created_at, cooldownPhone, cooldownSince, quotaPhone, daySince, quotaIp, hourSince] = values;
+          const allowed = !db.requests.some(x => x.phone_hash === cooldownPhone && x.created_at > cooldownSince)
+            && db.requests.filter(x => x.phone_hash === quotaPhone && x.created_at > daySince).length < 5
+            && db.requests.filter(x => x.ip_hash === quotaIp && x.created_at > hourSince).length < 20;
+          if (allowed) db.requests.push({ id, phone_hash, ip_hash, created_at });
+          return { meta: { changes: allowed ? 1 : 0 } };
+        }
+        if (s.startsWith("insert into otp_codes")) {
+          const [id, phone_hash, ip_hash, code_hash, created_at, expires_at] = values;
+          db.codes.push({ id, phone_hash, ip_hash, code_hash, created_at, expires_at, attempts: 0, used: 0 });
+          return { meta: { changes: 1 } };
+        }
+        if (s.startsWith("update otp_codes set attempts = attempts + 1")) {
+          const row = db.codes.find(x => x.id === values[0] && x.used === 0 && x.attempts < 5 && x.expires_at >= values[1]);
+          if (row) row.attempts++;
+          return { meta: { changes: row ? 1 : 0 } };
+        }
+        if (s.startsWith("update otp_codes set used = 1")) {
+          const row = db.codes.find(x => x.id === values[0] && x.used === 0 && x.attempts < 5 && x.expires_at >= values[1]);
+          if (row) row.used = 1;
+          return { meta: { changes: row ? 1 : 0 } };
+        }
+        if (s.startsWith("insert into verified_phones")) {
+          const [proof_hash, phone_hash, created_at, expires_at] = values;
+          db.verified.push({ proof_hash, phone_hash, created_at, expires_at, consumed: 0 });
+          return { meta: { changes: 1 } };
+        }
+        if (s.startsWith("update verified_phones set consumed = 1")) {
+          const row = db.verified.find(x => x.proof_hash === values[0] && x.consumed === 0 && x.expires_at >= values[1]);
+          if (row) row.consumed = 1;
+          return { meta: { changes: row ? 1 : 0 } };
+        }
+        throw new Error("Unhandled test SQL: " + s);
+      }
+    };
+    return statement;
+  }
+}
+
+async function callWorker(path, body, env) {
+  return worker.fetch(new Request("https://otp.example" + path, {
+    method: "POST",
+    headers: { Origin: ORIGIN, "content-type": "application/json", "CF-Connecting-IP": "198.51.100.10" },
+    body: JSON.stringify(body)
+  }), env);
+}
+
+test("D1 integration: queues OTP, verifies it, and consumes proof only once", async () => {
+  const db = new MemoryD1();
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const pem = privateKey.export({ type: "pkcs8", format: "pem" });
+  const env = {
+    ...configuredEnv, DB: db,
+    FIREBASE_CLIENT_EMAIL: "firebase-admin@example.iam.gserviceaccount.com",
+    FIREBASE_PROJECT_ID: "online-rishta-earning",
+    FIREBASE_PRIVATE_KEY: pem.replace(/\\n/g, "\\\\n")
+  };
+  const originalFetch = globalThis.fetch;
+  let deliveredOtp = null;
+  globalThis.fetch = async (_url, options) => {
+    const sms = JSON.parse(options.body);
+    deliveredOtp = sms.text.match(/(\\d{6})/)[1];
+    return new Response("{}", { status: 202 });
+  };
+  try {
+    const sent = await callWorker("/otp/request", { phone: "03416994240" }, env);
+    assert.equal(sent.status, 202);
+    assert.equal((await sent.json()).delivery, "queued");
+    assert.match(deliveredOtp, /^\\d{6}$/);
+
+    const cooldown = await callWorker("/otp/request", { phone: "03416994240" }, env);
+    assert.equal(cooldown.status, 429);
+
+    const verified = await callWorker("/otp/verify", { phone: "03416994240", code: deliveredOtp }, env);
+    assert.equal(verified.status, 200);
+    const proof = (await verified.json()).proof;
+    assert.match(proof, /^[a-f0-9]{64}$/);
+
+    const consumed = await callWorker("/otp/consume", { phone: "03416994240", proof }, env);
+    assert.equal(consumed.status, 200);
+    const result = await consumed.json();
+    assert.equal(result.phone, "+923416994240");
+    assert.ok(result.customToken.split(".").length === 3);
+
+    const replay = await callWorker("/otp/consume", { phone: "03416994240", proof }, env);
+    assert.equal(replay.status, 400);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("D1 integration: rejects wrong OTP and caps attempts", async () => {
+  const db = new MemoryD1();
+  const env = { ...configuredEnv, DB: db };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("{}", { status: 202 });
+  try {
+    const sent = await callWorker("/otp/request", { phone: "03416994240" }, env);
+    assert.equal(sent.status, 202);
+    for (let i = 0; i < 5; i++) {
+      const response = await callWorker("/otp/verify", { phone: "03416994240", code: "000000" }, env);
+      assert.equal(response.status, 400);
+    }
+    assert.equal(db.codes[0].attempts, 5);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
