@@ -420,7 +420,7 @@ test("D1 integration: preserves verified proof when Firebase token signing fails
   const originalFetch = globalThis.fetch;
   let deliveredOtp = null;
   globalThis.fetch = async (_url, options) => {
-    deliveredOtp = JSON.parse(options.body).text.match(/(\\d{6})/)[1];
+    deliveredOtp = JSON.parse(options.body).text.match(/(\d{6})/)[1];
     return new Response("{}", { status: 202 });
   };
   try {
