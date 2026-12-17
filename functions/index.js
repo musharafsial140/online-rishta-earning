@@ -230,10 +230,20 @@ exports.notifyRoGoIncomingCall = onDocumentCreated(
     if (!call || call.status !== 'ringing' || !call.callerUid || !call.receiverUid) return;
     if (call.callerUid === call.receiverUid || !['audio', 'video'].includes(call.type)) return;
 
-    const roomSnap = await db.doc('chatRooms/' + event.params.roomId).get();
-    if (!roomSnap.exists) return;
+    const callRef = db.doc('chatRooms/' + event.params.roomId + '/calls/' + event.params.callId);
+    const [currentCall, roomSnap, callerBlock, receiverBlock] = await Promise.all([
+      callRef.get(),
+      db.doc('chatRooms/' + event.params.roomId).get(),
+      db.doc('userBlocks/' + call.callerUid + '_' + call.receiverUid).get(),
+      db.doc('userBlocks/' + call.receiverUid + '_' + call.callerUid).get()
+    ]);
+    // The create event can arrive after a caller has already cancelled the invitation.
+    // Re-check live state and both block directions before notifying any device.
+    if (!currentCall.exists || currentCall.get('status') !== 'ringing' ||
+        !roomSnap.exists || callerBlock.exists || receiverBlock.exists) return;
     const participants = roomSnap.get('participants');
     if (!Array.isArray(participants) ||
+        participants.length !== 2 ||
         !participants.includes(call.callerUid) ||
         !participants.includes(call.receiverUid)) return;
 
@@ -242,13 +252,13 @@ exports.notifyRoGoIncomingCall = onDocumentCreated(
     if (tokenSnap.empty) return;
     const tokenDocs = tokenSnap.docs.filter(doc => {
       const token = doc.get('token');
-      return typeof token === 'string' && token.length >= 50 && token.length <= 4096;
+      return doc.get('uid') === call.receiverUid &&
+        typeof token === 'string' && token.length >= 50 && token.length <= 4096;
     });
     if (!tokenDocs.length) return;
 
     const callLabel = call.type === 'video' ? 'ویڈیو کال' : 'آڈیو کال';
-    const message = {
-      tokens: tokenDocs.map(doc => doc.get('token')),
+    const baseMessage = {
       notification: {
         title: 'RoGo پر آنے والی ' + callLabel,
         body: 'آپ کے RoGo اکاؤنٹ پر کال آ رہی ہے۔ تفصیل دیکھنے کے لیے ایپ کھولیں۔'
@@ -278,20 +288,31 @@ exports.notifyRoGoIncomingCall = onDocumentCreated(
         }
       }
     };
-    const result = await getMessaging().sendEachForMulticast(message);
+    let attempted = 0, sent = 0, failed = 0;
     const stale = [];
-    result.responses.forEach((response, index) => {
-      const code = response.error && response.error.code;
-      if (code === 'messaging/registration-token-not-registered' ||
-          code === 'messaging/invalid-registration-token') stale.push(tokenDocs[index].ref.delete());
-    });
+    // FCM multicast accepts at most 500 registration tokens per request.
+    for (let offset = 0; offset < tokenDocs.length; offset += 500) {
+      const batch = tokenDocs.slice(offset, offset + 500);
+      const result = await getMessaging().sendEachForMulticast({
+        ...baseMessage,
+        tokens: batch.map(doc => doc.get('token'))
+      });
+      attempted += batch.length;
+      sent += result.successCount;
+      failed += result.failureCount;
+      result.responses.forEach((response, index) => {
+        const code = response.error && response.error.code;
+        if (code === 'messaging/registration-token-not-registered' ||
+            code === 'messaging/invalid-registration-token') stale.push(batch[index].ref.delete());
+      });
+    }
     if (stale.length) await Promise.all(stale);
     console.info('RoGo incoming-call push result', {
       roomId: event.params.roomId,
       callId: event.params.callId,
-      attempted: tokenDocs.length,
-      sent: result.successCount,
-      failed: result.failureCount
+      attempted,
+      sent,
+      failed
     });
   }
 );
