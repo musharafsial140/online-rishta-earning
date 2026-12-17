@@ -100,6 +100,7 @@ export default {
       const codeHash = await hmac(env.OTP_HMAC_SECRET, phoneHash + ":" + otp);
       const id = crypto.randomUUID();
       await env.DB.prepare("DELETE FROM otp_codes WHERE expires_at < ?").bind(now).run();
+      await env.DB.prepare("DELETE FROM verified_phones WHERE expires_at < ? OR (consumed = 1 AND created_at < ?)").bind(now, now - 86400000).run();
       await env.DB.prepare("DELETE FROM otp_request_log WHERE created_at < ?").bind(now - 86400000).run();
       // Re-check cooldown and quotas inside the INSERT so simultaneous requests cannot
       // all pass the earlier advisory SELECT checks.
