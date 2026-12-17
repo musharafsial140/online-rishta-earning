@@ -18,7 +18,7 @@ checks={
  "OTP verification precedes profile": "await phoneConfirmation.confirm(otp)" in page and "await refreshCallProfile(credential.user)" in page,
  "Profile has separate name, about, and review screens":all(x in page for x in ['id="callProfileNameStep"','id="callProfileAboutStep"','id="callProfileReviewStep']),
  "Profile accepts Firebase phone auth or verified SMS Worker claims":"workerPhoneVerified" in page and "phone_verified" in page and "phone_e164" in page,
- "Firestore permits verified phone or email":"request.auth.token.phone_number is string || request.auth.token.email_verified == true" in rules,
+ "Firestore permits Firebase or trusted Worker phone claims":"request.auth.token.phone_number is string" in rules and "request.auth.token.phone_verified == true && request.auth.token.phone_e164 is string" in rules,
  "Auto-fill is optional":'id="allowOtpAutofill"' in page and 'id="denyOtpAutofill"' in page and "navigator.credentials.get({otp:{transport:['sms']}" in page,
  "Manual OTP remains available":'id="phoneOtpBoxes"' in page and "خود کوڈ درج کریں" in page,
  "OTP screen is compact on mobile": "#phoneOtpStep.rogo-otp-screen{min-height:0!important}" in page and "#phoneOtpStep .rogo-otp-content{min-height:0;padding:22px 16px 18px}" in page,
