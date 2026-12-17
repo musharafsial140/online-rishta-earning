@@ -78,6 +78,11 @@ assert.match(answerHelper, /!callPeerConnection\.localDescription/, 'fast callee
 assert.match(answerHelper, /pendingRogoCallAnswer=\{id,answer\}/, 'answer is retained during the offer setup race');
 assert.match(answerHelper, /setRemoteDescription/, 'queued answer is applied after local description');
 assert.match(html, /pendingRogoCallAnswer\?\.id===callRef\.id/, 'caller flushes a fast answer immediately after setting its local offer');
+const startCallStart = html.indexOf('async function startRogoCall');
+const startCallEnd = html.indexOf('async function acceptRogoCall', startCallStart);
+assert.ok(startCallStart >= 0 && startCallEnd > startCallStart, 'outgoing call setup exists');
+const startCallBody = html.slice(startCallStart, startCallEnd);
+assert.ok(startCallBody.indexOf("callRole='caller'") >= 0 && startCallBody.indexOf("callRole='caller'") < startCallBody.indexOf('await callPeerConnection.setLocalDescription(offer)'), 'caller role is assigned before local SDP so an immediate accepted snapshot can queue its answer');
 assert.match(html, /applyRogoCallAnswer\(id,data\.answer\)/, 'accepted call snapshots use the guarded answer helper');
 console.log('RoGo Call & Chat fast-answer signaling race audit passed.');
 
