@@ -119,7 +119,7 @@ export default {
     }
 
     const contentType = request.headers.get("content-type") || "";
-    if (!contentType.toLowerCase().includes("application/json")) return json({ error: "invalid_request" }, 400, origin);
+    if (!/^application\/json(?:\s*;\s*[^;=\s]+\s*=\s*(?:"[^"]*"|[^;\s]+))*\s*$/i.test(contentType)) return json({ error: "invalid_request" }, 400, origin);
     // Enforce the byte limit while streaming, including requests without Content-Length.
     let rawBody;
     try {
