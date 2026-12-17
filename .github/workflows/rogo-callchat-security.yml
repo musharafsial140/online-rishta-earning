@@ -1,0 +1,17 @@
+name: RoGo CallChat security contract
+on:
+  pull_request:
+    paths:
+      - "firestore.rules"
+      - "public/callchat.html"
+      - "workers/callchat-otp/src/index.js"
+      - "tests/callchat-security-contract.test.mjs"
+jobs:
+  security-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/callchat-security-contract.test.mjs

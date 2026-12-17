@@ -1,0 +1,27 @@
+name: RoGo CallChat OTP tests
+on:
+  pull_request:
+    paths:
+      - "workers/callchat-otp/**"
+      - "public/callchat.html"
+      - "tests/callchat-otp-ui.test.mjs"
+  push:
+    branches:
+      - main
+    paths:
+      - "workers/callchat-otp/**"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/callchat-otp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Run Call & Chat UI checks
+        working-directory: .
+        run: node --test tests/callchat-otp-ui.test.mjs

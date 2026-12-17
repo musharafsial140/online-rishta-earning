@@ -1,0 +1,33 @@
+name: RoGo Call & Chat OTP Tests
+
+on:
+  push:
+    branches: [rogo-callchat-sms-otp-backend-draft-2026-12-15]
+    paths:
+      - "workers/callchat-otp/**"
+      - ".github/workflows/callchat-otp-tests.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "workers/callchat-otp/**"
+      - ".github/workflows/callchat-otp-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker-tests:
+    name: OTP Worker unit and D1-compatible tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/callchat-otp
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Worker tests
+        run: node --test otp.test.js
