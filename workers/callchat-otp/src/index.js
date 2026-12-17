@@ -1,6 +1,23 @@
+const securityHeaders = {
+  "cache-control": "no-store",
+  "pragma": "no-cache",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "no-referrer",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "permissions-policy": "camera=(), microphone=(), geolocation=()"
+};
+
 const json = (data, status = 200, origin = "*") => new Response(JSON.stringify(data), {
   status,
-  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", "vary": "Origin" }
+  headers: {
+    ...securityHeaders,
+    "content-type": "application/json; charset=utf-8",
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "POST, OPTIONS",
+    "access-control-allow-headers": "content-type",
+    "vary": "Origin"
+  }
 });
 
 export function normalizePakistanPhone(value) {
@@ -92,6 +109,7 @@ export default {
     const origin = allowedOrigin(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS",
+      ...securityHeaders,
       "access-control-allow-headers": "content-type", "vary": "Origin"
     }});
     if (origin === "null") return json({ error: "origin_not_allowed" }, 403, "null");
