@@ -133,6 +133,98 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 .rogo-callchat-page #createRogoChannel:before{content:"📢 "}
 .rogo-callchat-page #installStandaloneApp:before{content:"⬇️ "}
 </style>
+
+<style id="rogo-clean-modern-refresh">
+/* Fresh RoGo visual language: original components, not copied icons or assets. */
+.rogo-callchat-page{
+ --rc-blue:#1769d2;--rc-deep:#124d98;--rc-soft:#edf4fc;--rc-line:#e5eaf1;
+ --rc-ink:#182433;--rc-muted:#687789;--rc-shadow:0 2px 12px rgba(20,42,70,.045);
+ background:#f6f8fb!important;color:var(--rc-ink)!important
+}
+.rogo-callchat-page .site-header{
+ position:sticky;top:0;z-index:50;background:#fff!important;color:var(--rc-ink)!important;
+ border-bottom:1px solid var(--rc-line);box-shadow:0 1px 5px #14283d0a!important;backdrop-filter:none
+}
+.rogo-callchat-page .site-header h2,.rogo-callchat-page .site-header a{color:var(--rc-ink)!important}
+.rogo-callchat-page .site-header a{border:1px solid var(--rc-line);background:#fff;border-radius:9px}
+.rogo-callchat-page main.wrap{width:min(100% - 24px,860px);padding-top:10px}
+.rogo-callchat-page .card{
+ border:1px solid var(--rc-line)!important;border-radius:16px!important;background:#fff!important;
+ box-shadow:var(--rc-shadow)!important;padding:clamp(15px,3vw,22px)!important;margin:12px 0!important
+}
+.rogo-callchat-page .card h1,.rogo-callchat-page .card h2,.rogo-callchat-page .card h3{
+ color:#1b3554!important;letter-spacing:0!important
+}
+.rogo-callchat-page .card h2{font-size:clamp(18px,4vw,21px);font-weight:800}
+.rogo-callchat-page .card p{line-height:1.7;color:#526276}
+.rogo-callchat-page button,.rogo-callchat-page .button{
+ background:var(--rc-blue)!important;color:#fff!important;border:1px solid var(--rc-blue)!important;
+ border-radius:10px!important;box-shadow:none!important;font-weight:700;min-height:44px
+}
+.rogo-callchat-page button.secondary,.rogo-callchat-page .secondary{
+ background:#fff!important;color:var(--rc-blue)!important;border:1px solid #cbd9ea!important
+}
+.rogo-callchat-page button:disabled{background:#e8edf3!important;color:#8491a1!important;border-color:#e8edf3!important}
+.rogo-callchat-page input,.rogo-callchat-page textarea,.rogo-callchat-page select{
+ background:#fff!important;border:1px solid #d9e1eb!important;border-radius:10px!important;color:#1d2b3b!important
+}
+.rogo-callchat-page input:focus,.rogo-callchat-page textarea:focus,.rogo-callchat-page select:focus{
+ outline:3px solid #1769d21c!important;border-color:#1769d2!important
+}
+.rogo-callchat-page label{color:#354b65!important;font-weight:650}
+.rogo-callchat-page #callGetStarted{
+ min-height:0!important;border:1px solid var(--rc-line)!important;border-radius:18px!important;
+ background:#fff!important;box-shadow:0 4px 20px #163c6810!important;padding:28px 18px!important
+}
+.rogo-callchat-page #callGetStarted:after{display:none}
+.rogo-callchat-page #callGetStarted img{filter:none!important;width:82px;height:82px}
+.rogo-callchat-page #callGetStarted h1{color:#183c67!important;font-size:clamp(24px,5vw,30px)}
+.rogo-callchat-page #callGetStartedButton{min-width:190px!important;min-height:48px!important;border-radius:10px!important}
+.rogo-callchat-page #callAccountActions,.rogo-callchat-page #callLoginChoices,.rogo-callchat-page #callAuthChoices,
+.rogo-callchat-page #emailSignup,#callProfileStep{border:1px solid var(--rc-line)!important;background:#fff!important}
+.rogo-callchat-page #callProfileStep .call-wizard-head,
+.rogo-callchat-page #callProfileStep .call-profile-preview{border:1px solid var(--rc-line);background:#fbfcfe}
+.rogo-callchat-page #callProfileStep .call-wizard-dots span{background:#f1f4f8;color:#53657a}
+.rogo-callchat-page #callProfileStep .call-wizard-dots span[aria-current=step]{background:#1769d2;color:#fff}
+.rogo-callchat-page #callProfileStep .call-wizard-progress{background:#e9eef5}
+.rogo-callchat-page #callProfileStep .call-wizard-progress span{background:#1769d2}
+.rogo-callchat-page #phoneOtpStep.rogo-otp-screen{background:#fff!important;border:1px solid var(--rc-line)!important;border-radius:16px!important}
+.rogo-callchat-page #phoneOtpStep .rogo-otp-top{background:#fff;border-bottom:1px solid #edf0f4}
+.rogo-callchat-page #phoneOtpStep .rogo-otp-icon{background:#edf4fc;color:#1769d2}
+.rogo-callchat-page #phoneOtpStep .rogo-otp-digit{border:1px solid #dce3ec;background:#fff;border-radius:10px}
+.rogo-callchat-page #phoneOtpStep .rogo-otp-verify{background:#1769d2!important}
+.rogo-callchat-page #phoneOtpStep .rogo-otp-resend{color:#1769d2!important}
+.rogo-callchat-page .chatbox{
+ background:#f4f7fb!important;background-image:none!important;border:1px solid #e2e8f0!important;
+ border-radius:14px!important;padding:12px!important
+}
+.rogo-callchat-page .bubble{background:#fff!important;color:#26374a!important;border:1px solid #e5eaf0!important;box-shadow:none!important;border-radius:14px!important}
+.rogo-callchat-page .bubble.mine{background:#e8f2ff!important;border-color:#d6e7fc!important;border-radius:14px 14px 4px 14px!important}
+.rogo-callchat-page #rogoChannels,.rogo-callchat-page #rogoCallCompanion,
+.rogo-callchat-page #rogoConnectionMode,.rogo-callchat-page #rogoScreenSecurity,
+.rogo-callchat-page #groupChatPanel,.rogo-callchat-page #rogoBusinessHub,
+.rogo-callchat-page #rogoCallPanel,.rogo-callchat-page #rogoKycPanel{
+ border:1px solid var(--rc-line)!important;background:#fff!important;border-radius:15px!important
+}
+.rogo-callchat-page #rogoChannels>.card{background:#fbfcfe!important;box-shadow:none!important}
+.rogo-callchat-page #rogoConnectionMode button[aria-pressed=true]{background:#1769d2!important;outline:2px solid #1769d21a}
+.rogo-callchat-page #rogoKycPanel{background:#fbfcfe!important}
+.rogo-callchat-page .rogo-brand-footer{color:#758397;border-color:#e5eaf1}
+.rogo-callchat-page #rogoCallCompanion>h2:before,.rogo-callchat-page #rogoConnectionMode>h2:before,
+.rogo-callchat-page #rogoScreenSecurity>h2:before,.rogo-callchat-page #groupChatPanel>h2:before,
+.rogo-callchat-page #room>div:first-child>h2:before,.rogo-callchat-page #rogoCallHistory>div>strong:before,
+.rogo-callchat-page #rogoChannels>h2:before,.rogo-callchat-page #rogoBusinessHub>h2:before,
+.rogo-callchat-page #rogoKycPanel>h2:before,.rogo-callchat-page #send:before,
+.rogo-callchat-page #startAudioCall:before,.rogo-callchat-page #startVideoCall:before,
+.rogo-callchat-page #createGroup:before,.rogo-callchat-page #createRogoChannel:before,
+.rogo-callchat-page #installStandaloneApp:before{content:none!important;display:none!important}
+@media(max-width:420px){
+ .rogo-callchat-page main.wrap{width:calc(100% - 16px)}
+ .rogo-callchat-page .card{border-radius:14px!important;padding:14px!important}
+ .rogo-callchat-page .site-header .header-inner{min-height:58px}
+}
+@media(prefers-reduced-motion:reduce){.rogo-callchat-page *{transition:none!important;animation:none!important}}
+</style>
 </head><body class="rogo-callchat-page"><header class="site-header"><div class="wrap header-inner"><h2>RoGo Call & Chat</h2><div class="callchat-header-actions" style="display:flex;flex-direction:column;align-items:flex-start;gap:6px"><a href="index.html">ہوم</a><span class="rogo-install-action" id="callchatInstallCard"><button type="button" id="installStandaloneApp" class="rogo-install-button" aria-describedby="standaloneInstallStatus">📲 RoGo انسٹال کریں</button><small id="standaloneInstallStatus" role="status" aria-live="polite"></small></span></div></div></header><main class="wrap">
 <section class="card" id="callGetStarted" style="border:2px solid #0759c7;background:linear-gradient(145deg,#fff,#edf5ff);text-align:center;padding:28px 18px">
   <img src="/icons/callchat.svg" alt="RoGo Call & Chat" width="104" height="104" style="display:block;margin:0 auto 12px">
