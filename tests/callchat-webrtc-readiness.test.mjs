@@ -68,3 +68,14 @@ assert.match(html, /id="rogoCallHistoryList"/, 'call history is visible in the c
 assert.match(html, /finishRogoCall\('ended','no_answer'\)/, 'unanswered outgoing calls are recorded');
 assert.match(html, /status:'missed'/, 'expired incoming calls are recorded as missed');
 console.log('RoGo Call & Chat local call history audit passed.');
+
+const answerStart = html.indexOf('async function applyRogoCallAnswer');
+const answerEnd = html.indexOf('function watchRogoRemoteIce', answerStart);
+assert.ok(answerStart >= 0 && answerEnd > answerStart, 'caller answer application helper is defined');
+const answerHelper = html.slice(answerStart, answerEnd);
+assert.match(answerHelper, /!callPeerConnection\.localDescription/, 'fast callee answer is queued until caller local offer is ready');
+assert.match(answerHelper, /pendingRogoCallAnswer=\{id,answer\}/, 'answer is retained during the offer setup race');
+assert.match(answerHelper, /setRemoteDescription/, 'queued answer is applied after local description');
+assert.match(html, /pendingRogoCallAnswer\?\.id===callRef\.id/, 'caller flushes a fast answer immediately after setting its local offer');
+assert.match(html, /applyRogoCallAnswer\(id,data\.answer\)/, 'accepted call snapshots use the guarded answer helper');
+console.log('RoGo Call & Chat fast-answer signaling race audit passed.');
