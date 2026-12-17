@@ -406,3 +406,36 @@ test("D1 integration: verified proof is bound to the exact phone number", async 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("D1 integration: verified proof expires before Firebase token can be minted", async () => {
+  const db = new MemoryD1();
+  const env = { ...configuredEnv, DB: db, FIREBASE_CLIENT_EMAIL: "firebase-admin@example.iam.gserviceaccount.com", FIREBASE_PROJECT_ID: "online-rishta-earning", FIREBASE_PRIVATE_KEY: "not-used-for-expired-proof" };
+  const originalFetch = globalThis.fetch;
+  let deliveredOtp = null;
+  globalThis.fetch = async (_url, options) => {
+    deliveredOtp = JSON.parse(options.body).text.match(/(\\d{6})/)[1];
+    return new Response("{}", { status: 202 });
+  };
+  try {
+    assert.equal((await callWorker("/otp/request", { phone: "03416994240" }, env)).status, 202);
+    const verified = await callWorker("/otp/verify", { phone: "03416994240", code: deliveredOtp }, env);
+    assert.equal(verified.status, 200);
+    const proof = (await verified.json()).proof;
+    db.verified[0].expires_at = Date.now() - 1;
+    const expired = await callWorker("/otp/consume", { phone: "03416994240", proof }, env);
+    assert.equal(expired.status, 400);
+    assert.equal((await expired.json()).error, "proof_invalid_or_expired");
+    assert.equal(db.verified[0].consumed, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("rejects JSON arrays and null instead of treating them as OTP request objects", async () => {
+  for (const body of ["[]", "null", '"phone"']) {
+    const response = await request("/otp/request", { body });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "invalid_request");
+  }
+});
