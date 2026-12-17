@@ -204,3 +204,44 @@ for label, passed in {
     print(("PASS" if passed else "FAIL") + f": Call & Chat onboarding — {label}")
     if not passed:
         failures.append(f"Call & Chat onboarding: {label}")
+
+
+# Every user-facing RoGo app entry point exposes the shared AI assistant.
+ai_pages = {
+    "All-in-One": Path("public/index.html"),
+    "Rishta": Path("public/rishta.html"),
+    "Earning welcome": Path("public/earning-welcome.html"),
+    "Earning": Path("public/earning.html"),
+    "Video": Path("public/video.html"),
+    "Call & Chat": Path("public/callchat.html"),
+    "Dunya & Akhirat": Path("public/akhirat.html"),
+}
+ai_script = Path("public/rogo-ai.js").read_text(encoding="utf-8")
+for app, path in ai_pages.items():
+    source = path.read_text(encoding="utf-8")
+    passed = 'src="rogo-ai.js"' in source
+    print(("PASS" if passed else "FAIL") + f": {app} — shared AI assistant script is loaded")
+    if not passed:
+        failures.append(f"{app}: shared AI assistant script is missing")
+
+for label, passed in {
+    "AI message launcher is present": "rogoAiChatLauncher" in ai_script and "AI میسج" in ai_script,
+    "AI messages use the existing secure callable": "askRoGoAI({" in ai_script and "rogoAiAssistant" in ai_script,
+    "voice input uses browser speech recognition": "SpeechRecognition" in ai_script and "recognition.lang='ur-PK'" in ai_script,
+    "voice output uses speech synthesis": "SpeechSynthesisUtterance" in ai_script and "speechSynthesis.speak" in ai_script,
+    "unsupported voice output is handled": "اس ڈیوائس پر آواز میں جواب دستیاب نہیں" in ai_script,
+    "AI button identifies the current app": "'callchat.html':['callchat','RoGo Call & Chat']" in ai_script and "'earning-welcome.html':['earning','RoGo Earning']" in ai_script,
+}.items():
+    print(("PASS" if passed else "FAIL") + f": RoGo AI — {label}")
+    if not passed:
+        failures.append(f"RoGo AI: {label}")
+
+backend = Path("functions/index.js").read_text(encoding="utf-8")
+for label, passed in {
+    "AI callable protects provider key with Firebase secret": "secrets: [ROGO_AI_API_KEY]" in backend,
+    "AI endpoint limits per-actor request rate": "count >= 15" in backend,
+    "AI system prompt uses selected app context": "You are the AI assistant inside " in backend,
+}.items():
+    print(("PASS" if passed else "FAIL") + f": RoGo AI backend — {label}")
+    if not passed:
+        failures.append(f"RoGo AI backend: {label}")
