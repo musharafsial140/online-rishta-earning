@@ -271,3 +271,21 @@ test("D1 integration: rejects wrong OTP and caps attempts", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("D1 integration: removes pending OTP when SMS provider rejects delivery", async () => {
+  const db = new MemoryD1();
+  const env = { ...configuredEnv, DB: db };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("rejected", { status: 400 });
+  try {
+    const response = await callWorker("/otp/request", { phone: "03416994240" }, env);
+    assert.equal(response.status, 502);
+    assert.equal((await response.json()).error, "sms_provider_rejected");
+    assert.equal(db.codes.length, 0);
+    // The request log intentionally remains to enforce the resend cooldown.
+    assert.equal(db.requests.length, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
