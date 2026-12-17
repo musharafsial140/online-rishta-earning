@@ -68,6 +68,17 @@ test("rejects invalid content types and malformed JSON", async () => {
   assert.equal(malformed.status, 400);
 });
 
+test("requires the exact application/json media type", async () => {
+  for (const contentType of ["application/jsonp", "text/application/json", "application/jsonx", "application/json; charset=utf-8x"]) {
+    const response = await request("/otp/request", { contentType, body: "{}" });
+    assert.equal(response.status, 400, contentType);
+    assert.equal((await response.json()).error, "invalid_request");
+  }
+  const valid = await request("/otp/request", { contentType: "application/json; charset=utf-8", body: "{}" });
+  assert.equal(valid.status, 400); // Valid media type reaches normal phone validation.
+  assert.equal((await valid.json()).error, "invalid_pakistan_number");
+});
+
 test("rejects oversized request bodies before parsing", async () => {
   const response = await request("/otp/request", { body: JSON.stringify({ phone: "0".repeat(3000) }) });
   assert.equal(response.status, 413);
