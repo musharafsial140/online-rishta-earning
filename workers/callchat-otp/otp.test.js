@@ -63,6 +63,26 @@ test("rejects oversized request bodies before parsing", async () => {
   assert.equal(response.status, 413);
 });
 
+test("accepts a valid numeric Content-Length header", async () => {
+  const response = await worker.fetch(new Request("https://otp.example/otp/request", {
+    method: "POST",
+    headers: { Origin: ORIGIN, "content-type": "application/json", "content-length": "15" },
+    body: JSON.stringify({ phone: "bad" })
+  }), configuredEnv);
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "invalid_pakistan_number");
+});
+
+test("rejects a malformed Content-Length header", async () => {
+  const response = await worker.fetch(new Request("https://otp.example/otp/request", {
+    method: "POST",
+    headers: { Origin: ORIGIN, "content-type": "application/json", "content-length": "2x" },
+    body: "{}"
+  }), configuredEnv);
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "invalid_json");
+});
+
 test("rejects oversized streamed bodies even when Content-Length is absent", async () => {
   const body = new ReadableStream({
     start(controller) {
