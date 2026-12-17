@@ -224,7 +224,7 @@ exports.rogoAiAssistant = onCall(
 // Deliver a privacy-minimal incoming-call push to the receiver's registered devices.
 // The Firestore create rule already restricts invitations to approved, unblocked chat participants.
 exports.notifyRoGoIncomingCall = onDocumentCreated(
-  { document: 'chatRooms/{roomId}/calls/{callId}', region: REGION },
+  { document: 'chatRooms/{roomId}/calls/{callId}', region: REGION, retry: true },
   async (event) => {
     const call = event.data && event.data.data();
     if (!call || call.status !== 'ringing' || !call.callerUid || !call.receiverUid) return;
