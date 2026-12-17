@@ -143,3 +143,15 @@ assert "liveMessageDocs=s.docs;canLoadOlderMessages=s.size===100;refreshMessageW
 assert "liveMessageDocs=snap.docs;canLoadOlderMessages=snap.size===100;refreshMessageWindow()" in chat
 assert "const olderIds=new Set(olderMessageDocs.map(item=>item.id))" in chat
 assert "olderMessageDocs=[];liveMessageDocs=[];canLoadOlderMessages=false" in chat
+
+# Push delivery revalidates call status and both block directions after claiming its lease,
+# immediately before FCM, and releases only its own in-progress lease if the call is stale.
+push_function = Path("functions/index.js").read_text(encoding="utf-8")
+push_claim = push_function.index("if (!claimed) return;")
+push_recheck = push_function.index("const [latestCall, latestCallerBlock, latestReceiverBlock]", push_claim)
+push_send = push_function.index("sendEachForMulticast", push_recheck)
+assert push_claim < push_recheck < push_send, "incoming-call push rechecks state after lease claim and before FCM send"
+push_guard = push_function[push_recheck:push_send]
+assert "latestCall.get('status') !== 'ringing'" in push_guard, "cancelled calls are not pushed after the lease is claimed"
+assert "latestCallerBlock.exists || latestReceiverBlock.exists" in push_guard, "both block directions are rechecked immediately before push"
+assert "snap.get('owner') === deliveryOwner" in push_guard and "tx.delete(deliveryRef)" in push_guard, "stale push releases only its own sending lease"
