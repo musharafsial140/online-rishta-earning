@@ -155,3 +155,9 @@ push_guard = push_function[push_recheck:push_send]
 assert "latestCall.get('status') !== 'ringing'" in push_guard, "cancelled calls are not pushed after the lease is claimed"
 assert "latestCallerBlock.exists || latestReceiverBlock.exists" in push_guard, "both block directions are rechecked immediately before push"
 assert "snap.get('owner') === deliveryOwner" in push_guard and "tx.delete(deliveryRef)" in push_guard, "stale push releases only its own sending lease"
+
+push_delivery = push_function[push_send:]
+assert "if (sent === 0 && failed > staleCount)" in push_delivery, "all-device transient FCM failures release the lease and allow trigger retry"
+assert "status: sent > 0 ? 'sent' : 'no_valid_tokens'" in push_delivery, "zero-success stale-token batches are not mislabeled as delivered"
+assert "staleTokensRemoved: staleCount" in push_delivery, "push delivery result records stale token cleanup count"
+assert "throw new Error('RoGo incoming-call push had no successful device delivery" in push_delivery, "all valid-device failures throw into retry cleanup"
