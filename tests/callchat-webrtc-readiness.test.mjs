@@ -87,3 +87,17 @@ assert.match(liveConnectionCode, /state==='connected'.*previous\?\.connectedAt/,
 assert.doesNotMatch(liveConnectionCode, /status:'accepted',connectedAt:/, 'accepted signaling does not falsely mark media as connected');
 assert.match(html, /function stopRogoCallResources\(\)\{pendingRogoCallAnswer=null;applyingRogoCallAnswer=false;/, 'call teardown clears pending signaling state');
 console.log('RoGo Call & Chat connected-duration and teardown audit passed.');
+
+
+const incomingRouteStart = html.indexOf('async function openIncomingCallFromNotification');
+const incomingRouteEnd = html.indexOf('let voiceRecorder=', incomingRouteStart);
+assert.ok(incomingRouteStart >= 0 && incomingRouteEnd > incomingRouteStart, 'incoming notification route handler is defined');
+const incomingRoute = html.slice(incomingRouteStart, incomingRouteEnd);
+assert.match(incomingRoute, /participants\.length!==2/, 'incoming route requires an exact two-person direct chat');
+assert.match(incomingRoute, /participants\.includes\(me\.uid\)/, 'incoming route verifies the signed-in user belongs to the room');
+assert.match(incomingRoute, /call\.callerUid!==otherUid/, 'incoming route binds the caller identity to the other room participant');
+assert.match(incomingRoute, /call\.receiverUid!==me\.uid/, 'incoming route binds the receiver identity to the signed-in user');
+assert.match(incomingRoute, /createdAt>Date\.now\(\)\+30000/, 'incoming route rejects implausibly future-dated calls');
+assert.match(incomingRoute, /Date\.now\(\)-createdAt>45000/, 'incoming route rejects expired ringing calls');
+assert.match(incomingRoute, /!\['audio','video'\]\.includes\(callType\)/, 'incoming route accepts only audio and video call types');
+console.log('RoGo incoming-call notification identity and freshness audit passed.');
