@@ -126,6 +126,16 @@ try {
   const callerOne = testEnv.authenticatedContext('caller-one', { phone_number: '+923001111111' }).firestore();
   const callerTwo = testEnv.authenticatedContext('caller-two', { phone_number: '+923002222222' }).firestore();
   const callerOutsider = testEnv.authenticatedContext('caller-outsider', { phone_number: '+923003333333' }).firestore();
+  const workerPhoneUser = testEnv.authenticatedContext('worker-phone-user', { phone_verified: true, phone_e164: '+923004444444' }).firestore();
+  const workerPhoneWithoutNumber = testEnv.authenticatedContext('worker-phone-no-number', { phone_verified: true }).firestore();
+  await assertSucceeds(setDoc(doc(workerPhoneUser, 'callProfiles/worker-phone-user'), {
+    uid: 'worker-phone-user', name: 'Worker Phone', about: '', photoUrl: '', status: 'active',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(workerPhoneWithoutNumber, 'callProfiles/worker-phone-no-number'), {
+    uid: 'worker-phone-no-number', name: 'Missing Phone Claim', about: '', photoUrl: '', status: 'active',
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
   const callerOneProfile = doc(callerOne, 'callProfiles/caller-one');
   const callerTwoProfile = doc(callerTwo, 'callProfiles/caller-two');
   await assertSucceeds(setDoc(callerOneProfile, {
