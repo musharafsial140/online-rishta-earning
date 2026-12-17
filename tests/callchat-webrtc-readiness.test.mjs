@@ -79,3 +79,11 @@ assert.match(answerHelper, /setRemoteDescription/, 'queued answer is applied aft
 assert.match(html, /pendingRogoCallAnswer\?\.id===callRef\.id/, 'caller flushes a fast answer immediately after setting its local offer');
 assert.match(html, /applyRogoCallAnswer\(id,data\.answer\)/, 'accepted call snapshots use the guarded answer helper');
 console.log('RoGo Call & Chat fast-answer signaling race audit passed.');
+
+const connectionStart = html.indexOf('function watchRogoPeerConnection');
+const connectionEnd = html.indexOf('function clearRogoCallSubscriptions', connectionStart);
+const liveConnectionCode = html.slice(connectionStart, connectionEnd);
+assert.match(liveConnectionCode, /state==='connected'.*previous\?\.connectedAt/, 'call duration begins only when media connection is established');
+assert.doesNotMatch(liveConnectionCode, /status:'accepted',connectedAt:/, 'accepted signaling does not falsely mark media as connected');
+assert.match(html, /function stopRogoCallResources\(\)\{pendingRogoCallAnswer=null;applyingRogoCallAnswer=false;/, 'call teardown clears pending signaling state');
+console.log('RoGo Call & Chat connected-duration and teardown audit passed.');
