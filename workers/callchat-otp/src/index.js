@@ -52,7 +52,7 @@ const unsigned = enc({alg:'RS256',typ:'JWT'}) + '.' + enc({iss:email,sub:email,a
 async function readBodyLimited(request, maxBytes) {
   const declaredLength = request.headers.get("content-length");
   if (declaredLength !== null) {
-    if (!/^\\d+$/.test(declaredLength)) throw new Error("invalid_content_length");
+    if (!/^\d+$/.test(declaredLength)) throw new Error("invalid_content_length");
     if (Number(declaredLength) > maxBytes) throw new RangeError("request_too_large");
   }
   if (!request.body) return "";
