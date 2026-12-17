@@ -1005,6 +1005,7 @@ $('saveCallProfile').onclick=async()=>{
   if(file&&previousData.photoPath&&previousData.photoPath!==photoPath){try{await deleteObject(storageRef(storage,previousData.photoPath))}catch(cleanupError){console.warn('Old RoGo avatar cleanup deferred:',cleanupError)}}
   signupStatus('آپ کی تصدیق اور RoGo Call & Chat رجسٹریشن مکمل ہوگئی۔');
   await refreshCallProfile(user);
+  await openIncomingCallFromNotification().catch(routeError=>{console.error('Pending incoming call route could not resume after profile setup:',routeError)});
  }catch(e){if(uploadedRef){try{await deleteObject(uploadedRef)}catch(cleanupError){console.warn('Unused avatar cleanup failed:',cleanupError)}}console.error('RoGo call profile save failed:',e);signupStatus('پروفائل محفوظ نہیں ہوئی: '+(e.code||'دوبارہ کوشش کریں۔'))}
  finally{$('saveCallProfile').disabled=false}
 };
