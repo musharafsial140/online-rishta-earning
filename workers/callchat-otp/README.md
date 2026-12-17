@@ -17,8 +17,8 @@ Cloudflare Worker + D1. This service sends a 6-digit OTP to the registering user
 - D1 binding DB and migration in migrations/0001_init.sql.
 - Replace database_id in wrangler.toml with the D1 database id.
 
-## Local tests
-Run `npm install` and `npm test` from this directory. Tests cover Pakistan mobile-number normalization and six-digit OTP formatting; they do not replace deployed end-to-end tests.
+## Local tests and current coverage
+Run `npm install` and `npm test` from this directory. The current Worker suite checks Pakistani number normalization, six-digit OTP generation, origin/method/content-type/body validation, oversized requests, missing configuration, and safe handling of unknown endpoints. It does **not** yet simulate D1-backed OTP request/verify/consume flows, concurrent rate-limit behavior, the SMS provider, or Firebase custom-token exchange. Those end-to-end checks and a real delivery test remain release gates.
 
 ## Phone sign-in integration status — not yet connected to PR #42
 The PR #42 Call & Chat page now contains an opt-in client bridge for these endpoints. It activates only when the hosting page defines `window.ROGO_OTP_API` as the deployed HTTPS Worker base URL. Until that URL is configured and the Worker secrets, D1 database and Firebase service account are deployed, the app continues using its existing Firebase Phone Auth flow. A code change alone is not proof of live SMS delivery.
