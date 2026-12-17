@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker, { firebaseCustomToken, normalizePakistanPhone, randomOtp } from "./src/index.js";
-import { generateKeyPairSync } from "node:crypto";
+import { createPublicKey, generateKeyPairSync, verify as verifySignature } from "node:crypto";
 
 const ORIGIN = "https://example-rogo.web.app";
 const configuredEnv = {
@@ -85,8 +85,8 @@ test("does not reveal internal errors for an unknown OTP endpoint", async () => 
 });
 
 
-test("Firebase custom token carries verified phone claims in the claims object", async () => {
-  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+test("Firebase custom token is correctly signed and carries verified phone claims at the top level", async () => {
+  const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const pem = privateKey.export({ type: "pkcs8", format: "pem" });
   const token = await firebaseCustomToken({
     FIREBASE_CLIENT_EMAIL: "firebase-admin@example.iam.gserviceaccount.com",
@@ -96,6 +96,11 @@ test("Firebase custom token carries verified phone claims in the claims object",
   const [header, payload, signature] = token.split(".");
   assert.equal(header, Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url"));
   const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  assert.equal(claims.iss, "firebase-admin@example.iam.gserviceaccount.com");
+  assert.equal(claims.sub, claims.iss);
+  assert.equal(claims.aud, "https://identitytoolkit.googleapis.com/google.identitytoolkit.v1.IdentityToolkit");
+  assert.ok(claims.exp > claims.iat);
+  assert.equal(verifySignature("RSA-SHA256", Buffer.from(header + "." + payload), createPublicKey(publicKey), Buffer.from(signature, "base64url")), true);
   assert.equal(claims.uid, "phone_" + "a".repeat(48));
   assert.equal(claims.phone_verified, true);
   assert.equal(claims.phone_e164, "+923416994240");
