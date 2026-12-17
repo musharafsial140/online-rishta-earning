@@ -91,7 +91,7 @@ test("Firebase custom token carries verified phone claims in the claims object",
   const token = await firebaseCustomToken({
     FIREBASE_CLIENT_EMAIL: "firebase-admin@example.iam.gserviceaccount.com",
     FIREBASE_PROJECT_ID: "rogo-test-project",
-    FIREBASE_PRIVATE_KEY: pem
+    FIREBASE_PRIVATE_KEY: pem.replace(/\n/g, "\\n")
   }, "+923416994240", "a".repeat(64));
   const [header, payload, signature] = token.split(".");
   assert.equal(header, Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url"));
