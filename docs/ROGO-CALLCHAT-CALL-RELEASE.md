@@ -171,3 +171,7 @@ This section supersedes earlier statements above that described background incom
 - Code and audit commits: `ce75f50ae795998d98594ca38d39da4b399ec9bb`, `ae666c59b538c623d2c74f679f4cce1dac5a9220`.
 - CI results are pending. This is a code-level reliability fix; actual FCM delivery still requires approved Cloud Functions deployment and two-device testing.
 
+
+
+- Follow-up correction: enabled `retry: true` on the Firestore event trigger itself and added an audit assertion. This is required for the thrown transient-failure path to be retried by the event platform; merely throwing from the handler would not be sufficient with retries disabled.
+- Trigger retry configuration commit: `2b38d6127712544bc561904f5a789f3f380525fb`; regression assertion commit: `14fb6bf6af73bbcd2a996e0f7e5f6ec243819a08`.
