@@ -190,12 +190,12 @@ export default {
     }
 
     if (path === '/otp/consume') {
-      if (!env.FIREBASE_CLIENT_EMAIL || !env.FIREBASE_PRIVATE_KEY || !env.FIREBASE_PROJECT_ID) return json({ error: 'firebase_not_configured' }, 503, origin);
       const proof = String(body.proof || '');
       if (!/^[a-f0-9]{64}$/.test(proof)) return json({ error: 'invalid_proof' }, 400, origin);
       const proofHash = await hmac(env.OTP_HMAC_SECRET, 'proof:' + proof);
       const record = await env.DB.prepare('SELECT phone_hash FROM verified_phones WHERE proof_hash = ? AND consumed = 0 AND expires_at >= ?').bind(proofHash, now).first();
       if (!record || record.phone_hash !== phoneHash) return json({ error: 'proof_invalid_or_expired' }, 400, origin);
+      if (!env.FIREBASE_CLIENT_EMAIL || !env.FIREBASE_PRIVATE_KEY || !env.FIREBASE_PROJECT_ID) return json({ error: 'firebase_not_configured' }, 503, origin);
       // Mint first so a temporary signing/configuration failure does not burn a valid proof.
       let token;
       try {
