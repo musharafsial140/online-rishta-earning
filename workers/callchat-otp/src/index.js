@@ -11,6 +11,13 @@ export function normalizePakistanPhone(value) {
   return null;
 }
 
+function constantTimeEqual(left, right) {
+  if (typeof left !== "string" || typeof right !== "string" || left.length !== right.length) return false;
+  let difference = 0;
+  for (let i = 0; i < left.length; i++) difference |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  return difference === 0;
+}
+
 async function hmac(secret, value) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const bytes = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
@@ -35,7 +42,7 @@ async function firebaseCustomToken(env, phone, phoneHash) {
   const now = Math.floor(Date.now() / 1000);
   const uid = 'phone_' + phoneHash.slice(0, 48);
   const enc = value => btoa(JSON.stringify(value)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-const unsigned = enc({alg:'RS256',typ:'JWT'}) + '.' + enc({iss:email,sub:email,aud:'https://identitytoolkit.googleapis.com/google.identitytoolkit.v1.IdentityToolkit',iat:now,exp:now+3600,uid,phone_verified:true,phone_e164:phone});
+const unsigned = enc({alg:'RS256',typ:'JWT'}) + '.' + enc({iss:email,sub:email,aud:'https://identitytoolkit.googleapis.com/google.identitytoolkit.v1.IdentityToolkit',iat:now,exp:now+3600,uid,claims:{phone_verified:true,phone_e164:phone}});
   const raw = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, '');
   const keyData = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('pkcs8',keyData,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
@@ -155,7 +162,7 @@ export default {
       const row = await env.DB.prepare("SELECT id, code_hash, expires_at, attempts, used FROM otp_codes WHERE phone_hash = ? ORDER BY created_at DESC LIMIT 1").bind(phoneHash).first();
       if (!row || row.used || row.expires_at < now || row.attempts >= 5) return json({ error: "invalid_or_expired_code" }, 400, origin);
       const submittedHash = await hmac(env.OTP_HMAC_SECRET, phoneHash + ":" + code);
-      if (submittedHash !== row.code_hash) {
+      if (!constantTimeEqual(submittedHash, row.code_hash)) {
         await env.DB.prepare("UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ? AND used = 0 AND attempts < 5 AND expires_at >= ?").bind(row.id, now).run();
         return json({ error: "invalid_or_expired_code" }, 400, origin);
       }
