@@ -6,7 +6,7 @@ const firebase=JSON.parse(readFileSync('firebase.json','utf8'));
 assert.match(onboarding,/document\.addEventListener\('click'/);
 assert.match(onboarding,/closest\('#callGetStartedButton'\)/);
 assert.match(onboarding,/\},\s*true\)/);
-assert.match(onboarding,/render\('choices'\)/);
+assert.match(onboarding,/window\.__rogoCallAuthIntent='create';window\.__rogoCallAuthChosen=false;try\{await clearPreviousAccount\(\);render\('phone'\)/);
 assert.match(onboarding,/render\('gmail'\)/);
 assert.match(onboarding,/render\('phone'\)/);
 assert.match(html,/id="callGetStartedButton"/);
