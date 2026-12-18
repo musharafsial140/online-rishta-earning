@@ -35,7 +35,7 @@
   function back(){if(stack.length>1)history.back();else render('account')}
   history.replaceState({rogoCallRoute:'welcome'},'',location.pathname+location.search+'#call-welcome');render('welcome',false);
   document.addEventListener('click',event=>{const button=event.target&&typeof event.target.closest==='function'?event.target.closest('#callGetStartedButton'):null;if(!button)return;event.preventDefault();render('account')}, true);
-  document.getElementById('callCreateNewAccount')?.addEventListener('click',()=>{window.__rogoCallAuthIntent='create';render('choices')});
+  document.getElementById('callCreateNewAccount')?.addEventListener('click',async()=>{window.__rogoCallAuthIntent='create';window.__rogoCallAuthChosen=false;try{await clearPreviousAccount();render('phone')}catch{const s=document.getElementById('callGetStartedStatus');if(s)s.textContent='پچھلا اکاؤنٹ بند نہیں ہو سکا؛ دوبارہ کوشش کریں۔'}});
   document.getElementById('callOpenExistingLogin')?.addEventListener('click',()=>{window.__rogoCallAuthIntent='login';render('login')});
   document.getElementById('callLoginBack')?.addEventListener('click',back);
   document.getElementById('callLoginGoogle')?.addEventListener('click',()=>document.getElementById('chooseGoogleSignup')?.click());
