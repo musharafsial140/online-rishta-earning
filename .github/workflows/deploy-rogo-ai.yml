@@ -2,6 +2,12 @@ name: Deploy RoGo AI callable (manual)
 
 on:
   workflow_dispatch:
+    inputs:
+      confirm_live_deploy:
+        description: "I approve deploying the RoGo AI callable to the live Firebase project"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,6 +19,7 @@ concurrency:
 
 jobs:
   deploy-ai:
+    if: ${{ inputs.confirm_live_deploy == true }}
     name: Verify secret and deploy only RoGo AI callable
     runs-on: ubuntu-latest
     steps:
