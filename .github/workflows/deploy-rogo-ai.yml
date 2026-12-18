@@ -1,0 +1,53 @@
+name: Deploy RoGo AI callable (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: rogo-ai-function-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-ai:
+    name: Verify secret and deploy only RoGo AI callable
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: feature/global-rogo-rollout
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/457347878417/locations/global/workloadIdentityPools/rogo-github-actions/providers/github
+          service_account: github-action-1484744117@online-rishta-earning.iam.gserviceaccount.com
+          create_credentials_file: true
+
+      - name: Verify AI secret exists without revealing its value
+        run: |
+          gcloud secrets describe ROGO_AI_API_KEY --project online-rishta-earning >/dev/null
+          echo "ROGO_AI_API_KEY exists in Secret Manager."
+
+      - name: Install Functions dependencies
+        working-directory: functions
+        run: npm ci
+
+      - name: Check Functions syntax
+        working-directory: functions
+        run: node --check index.js
+
+      - name: Deploy only rogoAiAssistant to the live Firebase project
+        run: firebase deploy --only functions:rogoAiAssistant --project online-rishta-earning --non-interactive
