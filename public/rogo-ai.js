@@ -142,7 +142,7 @@ reportFields.forEach(selector => {
       console.error('RoGo AI chat failed:', {code:error?.code, message:error?.message});
       const code=String(error?.code||'');
       let friendly='AI سروس سے جواب نہیں ملا۔ براہِ کرم دوبارہ کوشش کریں۔';
-      if(code==='functions/failed-precondition') friendly='AI کی سرور کنفیگریشن مکمل نہیں۔ منتظم کو ROGO_AI_API_KEY اور Firebase Function چیک کرنا ہوگا۔';
+      if(code==='functions/failed-precondition') friendly='AI کی سرور کنفیگریشن مکمل نہیں۔ منتظم کو خفیہ سروس سیٹنگ اور Firebase Function چیک کرنا ہوگا۔';
       else if(code==='functions/not-found' || code==='functions/unavailable') friendly='AI سرور دستیاب نہیں یا ابھی تعینات نہیں ہوا۔ منتظم کو rogoAiAssistant Function چیک کرنا ہوگا۔';
       else if(code==='functions/unauthenticated') friendly='درخواست کی تصدیق نہیں ہو سکی۔ صفحہ ریفریش کرکے دوبارہ کوشش کریں۔';
       else if(code==='functions/resource-exhausted') friendly='AI کی عارضی سوال حد پوری ہوگئی۔ کچھ دیر بعد دوبارہ کوشش کریں۔';
