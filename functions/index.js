@@ -193,28 +193,41 @@ exports.rogoAiAssistant = onCall(
       : isReport
         ? 'You help a user write a clear, factual, respectful support report in the language they used. Do not invent facts, names, dates, evidence, or claim that the report was submitted. Suggest a concise version and remind them to remove passwords, OTPs and private identifiers.'
         : 'You are the AI assistant inside ' + appName + ' (' + context + '). Answer in the language used by the user, Urdu by default. Give practical, concise guidance relevant to this app and its stated context. If a feature or policy is not confirmed in the supplied context, say you are unsure rather than inventing it. Never ask for passwords, OTPs, payment credentials or identity document numbers. For immediate danger or medical emergency, tell the user to contact local emergency services immediately; do not imply that you can dispatch help. Do not claim a report was submitted.';
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(ROGO_AI_API_KEY.value()), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents: [{ role: 'user', parts: [{ text: 'RoGo context: ' + context + '\\nUser question: ' + question }] }],
-        generationConfig: { temperature: 0.25, maxOutputTokens: 900 },
-        safetySettings: [
-          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_LOW_AND_ABOVE' },
-          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_LOW_AND_ABOVE' },
-          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
-          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }
-        ]
-      })
-    });
+    let response;
+    try {
+      response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(ROGO_AI_API_KEY.value()), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(25000),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: 'user', parts: [{ text: 'RoGo context: ' + context + '\\nUser question: ' + question }] }],
+          generationConfig: { temperature: 0.25, maxOutputTokens: 900 },
+          safetySettings: [
+            { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_LOW_AND_ABOVE' },
+            { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_LOW_AND_ABOVE' },
+            { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+            { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }
+          ]
+        })
+      });
+    } catch (error) {
+      console.error('RoGo AI provider request failed:', error && error.name ? error.name : 'network error');
+      throw new HttpsError('unavailable', 'AI سروس سے رابطہ نہیں ہو سکا۔ کچھ دیر بعد دوبارہ کوشش کریں۔');
+    }
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
       console.error('RoGo AI provider error:', response.status, detail.slice(0, 300));
       throw new HttpsError('unavailable', 'AI جواب ابھی دستیاب نہیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔');
     }
-    const payload = await response.json();
-    const answer = (payload.candidates && payload.candidates[0] && payload.candidates[0].content && payload.candidates[0].content.parts || []).map(part => part.text || '').join(' ').trim();
+    let payload;
+    try {
+      payload = await response.json();
+    } catch (error) {
+      console.error('RoGo AI provider returned invalid JSON.');
+      throw new HttpsError('unavailable', 'AI سروس کا جواب درست نہیں آیا۔ دوبارہ کوشش کریں۔');
+    }
+    const answer = (payload.candidates && payload.candidates[0] && payload.candidates[0].content && payload.candidates[0].content.parts || []).map(part => typeof part.text === 'string' ? part.text : '').join(' ').trim();
     if (!answer) throw new HttpsError('unavailable', 'اس سوال کا محفوظ جواب تیار نہیں ہو سکا۔');
     return { answer };
   }
