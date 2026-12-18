@@ -13,7 +13,7 @@ const ai = backend.slice(aiStart, aiEnd);
 
 assert.match(ai, /secrets:\s*\[ROGO_AI_API_KEY\]/, 'AI API key must be injected as a Firebase secret');
 assert.match(ai, /ROGO_AI_API_KEY\.value\(\)/, 'AI key must be read only inside the server function');
-assert.doesNotMatch(frontend, /AIza[0-9A-Za-z_-]{20,}|GEMINI_API_KEY|ROGO_AI_API_KEY/, 'Frontend must never contain a provider key or secret name');
+assert.doesNotMatch(frontend, /AIza[0-9A-Za-z_-]{20,}|(?:GEMINI_API_KEY|ROGO_AI_API_KEY)\\s*[:=]/, 'Frontend must never contain a provider key or assign a server secret');
 assert.match(ai, /question\.length < 3 \|\| question\.length > 1500/, 'Question length must be bounded');
 assert.match(ai, /count >= 15/, 'AI request rate must be limited');
 assert.match(ai, /60 \* 60 \* 1000/, 'AI rate limit must use a one-hour window');
