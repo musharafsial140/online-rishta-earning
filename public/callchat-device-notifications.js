@@ -30,7 +30,26 @@ async function refresh(user){
  if(!user)return;
  const enabled=localStorage.getItem('rogoCallChatFcmUid')===user.uid&&!!localStorage.getItem('rogoCallChatFcmToken')&&('Notification'in window)&&Notification.permission==='granted';
  $('callchatPushOn').hidden=enabled;$('callchatPushOff').hidden=!enabled;
- if(enabled)status('اس ڈیوائس پر کال نوٹیفیکیشن آن ہیں۔');
+ if(enabled){
+  status('اس ڈیوائس پر کال نوٹیفیکیشن آن ہیں۔');
+  // A previously opted-in device may receive a rotated FCM token. Refresh it
+  // quietly on sign-in/page load and keep the Firestore token owner-scoped.
+  try{
+   if(await isSupported()&&revision===authRevision&&auth.currentUser?.uid===user.uid){
+    const registration=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/firebase-messaging/'});
+    const freshToken=await getToken(getMessaging(app),{vapidKey:firebaseVapidKey,serviceWorkerRegistration:registration});
+    if(revision!==authRevision||auth.currentUser?.uid!==user.uid)return;
+    if(freshToken&&freshToken!==savedToken){
+     await setDoc(doc(db,'callChatNotificationTokens',freshToken),{uid:user.uid,token:freshToken,updatedAt:serverTimestamp()});
+     if(revision!==authRevision||auth.currentUser?.uid!==user.uid)return;
+     if(savedToken)try{await deleteDoc(doc(db,'callChatNotificationTokens',savedToken))}catch{}
+     if(revision!==authRevision||auth.currentUser?.uid!==user.uid)return;
+     localStorage.setItem('rogoCallChatFcmToken',freshToken);
+     localStorage.setItem('rogoCallChatFcmUid',user.uid);
+    }
+   }
+  }catch(error){if(revision===authRevision)status('کال نوٹیفیکیشن آن ہیں؛ ڈیوائس ٹوکن کی تازہ کاری بعد میں دوبارہ ہوگی۔')}
+ }
  else if(!('Notification'in window)||!('serviceWorker'in navigator))status('یہ براؤزر Push نوٹیفیکیشن سپورٹ نہیں کرتا۔');
  else if(Notification.permission==='denied')status('براؤزر کی سیٹنگ میں نوٹیفیکیشن اجازت بند ہے۔');
  else if(!firebaseVapidKey||firebaseVapidKey.length<80)status('Firebase Web Push Key دستیاب نہیں۔');
