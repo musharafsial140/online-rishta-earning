@@ -146,6 +146,14 @@ try {
     uid: 'caller-two', name: 'Caller Two', about: '', photoUrl: '', status: 'active',
     createdAt: serverTimestamp(), updatedAt: serverTimestamp()
   }));
+  // Avatar storage paths must stay under the profile owner's private folder.
+  await assertSucceeds(updateDoc(callerTwoProfile, {
+    photoPath: 'callProfilePhotos/caller-two/1730000000000.jpg', updatedAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(callerTwoProfile, {
+    photoPath: 'callProfilePhotos/caller-one/1730000000001.jpg', updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(updateDoc(callerTwoProfile, { photoPath: '', updatedAt: serverTimestamp() }));
   await assertFails(setDoc(doc(stranger, 'callProfiles/unverified-profile'), {
     uid: 'unverified-profile', name: 'No Phone', about: '', photoUrl: '', status: 'active',
     createdAt: serverTimestamp(), updatedAt: serverTimestamp()
