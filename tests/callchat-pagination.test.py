@@ -114,7 +114,7 @@ checks = {
     "close chat control exists": 'id="closeChatRoom"' in chat,
     "close chat stops live listener and clears active room": "if(unsub){unsub();unsub=null}room=null;peer=null;roomType='direct'" in chat,
     "service worker cache version refreshed": bool(__import__("re").search(r"const CACHE_NAME = 'rogo-shell-v[0-9]+';", worker)),
-    "Call & Chat page accurately describes experimental foreground calling and offline Mesh limits": "Experimental one-to-one audio and video calling is available" in chat and "TURN relay and background call notifications are not yet configured" in chat and "Offline Mesh is not available yet" in chat and "آڈیو/ویڈیو کال اور آف لائن میش نیٹ ورک ابھی فعال نہیں" not in chat,
+    "Call & Chat page accurately describes experimental foreground calling and offline Mesh limits": "Experimental one-to-one audio and video calling is available" in chat and "TURN relay is not configured yet" in chat and "Background incoming-call notification code is present" in chat and "Offline Mesh is not available yet" in chat and "پس منظر کال نوٹیفکیشن کا کوڈ موجود ہے" in chat and "آڈیو/ویڈیو کال اور آف لائن میش نیٹ ورک ابھی فعال نہیں" not in chat,
     "chat history audit runs in CI": "tests/callchat-pagination.test.py" in workflow,
     "channels are created only after verified account and profile": "if(!me||!callProfileReady)" in chat and "اکاؤنٹ کی تصدیق اور پروفائل مکمل کریں" in chat,
     "each channel document is keyed by the user-chosen unique handle": "doc(db,'callChannels',handle)" in chat and "channelId == request.resource.data.handle" in rules,
