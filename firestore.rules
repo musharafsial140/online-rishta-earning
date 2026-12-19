@@ -449,7 +449,7 @@ service cloud.firestore {
     match /callProfiles/{uid} {
       allow read: if signedIn();
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasAll(['uid','name','about','photoUrl','photoPath','status','createdAt','updatedAt'])
+        && request.resource.data.keys().hasAll(['uid','name','about','photoUrl','status','createdAt','updatedAt'])
         && request.resource.data.keys().hasOnly(['uid','name','about','photoUrl','photoPath','status','createdAt','updatedAt'])
         && request.resource.data.uid == uid
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
