@@ -19,6 +19,8 @@ checks={
  "OTP verification precedes profile": "await phoneConfirmation.confirm(otp)" in page and "await refreshCallProfile(credential.user)" in page,
  "Profile has separate name, about, and review screens":all(x in page for x in ['id="callProfileNameStep"','id="callProfileAboutStep"','id="callProfileReviewStep']),
  "Saved Call & Chat profile has a visible summary and edit action": all(x in page for x in ['id="callProfileSummary"','id="savedCallName"','id="savedCallAbout"','id="editCallProfile"']),
+ "Profile owner can explicitly remove their avatar": 'id="removeCallAvatar"' in page and "removeCallAvatarRequested=true" in page and "photoPath=''" in page,
+ "Avatar replacement revokes old preview URLs": "URL.revokeObjectURL(callAvatarPreviewUrl)" in page,
  "Profile photo path is stored without exposing a public download URL": "photoUrl:'',photoPath" in page and "getDownloadURL(storageRef(storage,savedPhoto))" in page,
  "Profile save preserves original creation time": "previous.exists()?previousData.createdAt:serverTimestamp()" in page,
  "Profile accepts Firebase phone auth or verified SMS Worker claims":"workerPhoneVerified" in page and "phone_verified" in page and "phone_e164" in page,
