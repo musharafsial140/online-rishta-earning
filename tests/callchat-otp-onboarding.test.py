@@ -7,7 +7,7 @@ rules=Path("firestore.rules").read_text(encoding="utf-8")
 checks={
  "Get Started starts the flow":'id="callGetStartedButton"' in page,
  "Existing-account login retains separate Google and Gmail methods":'id="callLoginGoogle"' in page and 'id="callLoginGmail"' in page,
- "New account starts directly with phone verification":"window.__rogoCallAuthIntent='create';render('phone')" in onboarding,
+ "New account starts directly with phone verification":"window.__rogoCallAuthIntent='create';window.__rogoCallAuthChosen=false;try{await clearPreviousAccount();render('phone')}" in onboarding,
  "Facebook is marked unavailable until configured":'id="callFacebookSignIn" disabled' in page,
  "Phone signup opens a separate screen":"render('phone')" in onboarding,
  "Call & Chat has only one phone-number input":page.count('type="tel"')==1,
