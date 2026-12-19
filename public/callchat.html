@@ -539,7 +539,7 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
 <p id="phoneSignupStatus" role="status" aria-live="polite"></p>
 </section>
 <section class="card call-profile-stage" id="callProfileNameStep" hidden style="border:2px solid #0759c7">
-  <p class="muted">پروفائل کا مرحلہ 1 از 3</p><h2>آپ کا نام</h2><div class="call-avatar-preview" id="callAvatarFallback" aria-hidden="true">👤</div><img id="callAvatarPreview" alt="پروفائل تصویر کا پیش منظر" hidden style="width:88px;height:88px;object-fit:cover;border-radius:50%;display:block;margin:12px auto;border:3px solid #d5e4f7"><label for="callAvatarFile">پروفائل تصویر (اختیاری)</label><input id="callAvatarFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG، PNG یا WebP؛ زیادہ سے زیادہ 3 MB۔ تصویر صرف RoGo میں لاگ اِن صارفین کو نظر آئے گی۔</small><p id="callAvatarStatus" class="muted" role="status" aria-live="polite"></p>
+  <p class="muted">پروفائل کا مرحلہ 1 از 3</p><h2>آپ کا نام</h2><div class="call-avatar-preview" id="callAvatarFallback" aria-hidden="true">👤</div><img id="callAvatarPreview" alt="پروفائل تصویر کا پیش منظر" hidden style="width:88px;height:88px;object-fit:cover;border-radius:50%;display:block;margin:12px auto;border:3px solid #d5e4f7"><label for="callAvatarFile">پروفائل تصویر (اختیاری)</label><input id="callAvatarFile" type="file" accept="image/jpeg,image/png,image/webp"><button id="removeCallAvatar" type="button" class="secondary" hidden>تصویر ہٹائیں</button><small class="muted">JPG، PNG یا WebP؛ زیادہ سے زیادہ 3 MB۔ تصویر صرف RoGo میں لاگ اِن صارفین کو نظر آئے گی۔</small><p id="callAvatarStatus" class="muted" role="status" aria-live="polite"></p>
   <button id="backToCallAuthChoicesProfile" type="button" class="secondary">← تصدیق کا طریقہ تبدیل کریں</button>
   <label for="callDisplayName">پورا نام لکھیں</label><input id="callDisplayName" maxlength="60" autocomplete="name" placeholder="مثلاً محمد مشرف">
   <button id="callProfileNameNext" type="button" style="width:100%;min-height:54px">اگلا مرحلہ →</button>
@@ -1125,7 +1125,7 @@ function resetPhoneCaptcha(){if(phoneVerifier){phoneVerifier.clear();phoneVerifi
 function getFullPhone(){const code=$('phoneCountryCode').value.trim(),number=$('phoneNumber').value.replace(/[^0-9]/g,'').replace(/^0+/, '');if(!/^\+[1-9][0-9]{0,6}$/.test(code)||number.length<6||code.length-1+number.length>15)throw new Error('ملک کا درست کوڈ اور 15 ہندسوں تک کا موبائل نمبر درج کریں۔');return code+number}
 $('sendPhoneCode').onclick=async()=>{try{window.__rogoCallAuthChosen=false;const fullPhone=getFullPhone();pendingPhoneE164=fullPhone;$('phoneOtpTarget').textContent=fullPhone;$('phoneOtp').value='';otpDigits.forEach(x=>x.value='');$('verifyPhoneCode').disabled=true;$('sendPhoneCode').disabled=true;signupStatus('موبائل نمبر کی تصدیق کی تیاری ہو رہی ہے…');if(callOtpWorkerBase&&fullPhone.startsWith('+92')){phoneWorkerMode=true;phoneConfirmation=null;await callOtpWorker('/otp/request',{phone:fullPhone})}else{phoneWorkerMode=false;resetPhoneCaptcha();phoneVerifier=new RecaptchaVerifier(auth,'recaptcha-container',{size:'normal'});await phoneVerifier.render();phoneWasLinked=!!(auth.currentUser&&!auth.currentUser.phoneNumber);phoneConfirmation=phoneWasLinked?await linkWithPhoneNumber(auth.currentUser,fullPhone,phoneVerifier):await signInWithPhoneNumber(auth,fullPhone,phoneVerifier)}$('verifyPhoneCode').disabled=false;if(!phoneWorkerMode)$('phoneOtpStep').appendChild($('recaptcha-container'));$('phoneStep').hidden=true;$('phoneSignupHeading').hidden=true;$('phoneSignupIntro').hidden=true;$('callIntroVideo').hidden=true;$('phoneOtpStep').hidden=false;$('phoneOtpAutoStatus').textContent='خودکار OTP کے لیے Allow دبائیں، ورنہ خود کوڈ درج کریں۔';otpDigits[0]?.focus();signupStatus('تصدیقی پیغام بھیج دیا گیا ہے؛ اگلے صفحے پر 6 ہندسوں کا کوڈ درج کریں۔');startPhoneResendCooldown();startPhoneOtpExpiry()}catch(e){console.error('RoGo phone verification send failed:',e);const code=e?.code||'';const messages={'auth/operation-not-allowed':'Firebase Authentication میں Phone provider فعال کریں۔','auth/unauthorized-domain':'اس preview ڈومین کو Firebase Authentication → Settings → Authorized domains میں شامل کریں۔','auth/billing-not-enabled':'Firebase project کی SMS billing/plan سیٹنگ مکمل کریں۔','auth/quota-exceeded':'SMS کی روزانہ حد پوری ہوگئی؛ بعد میں دوبارہ کوشش کریں۔','auth/too-many-requests':'بہت زیادہ کوششیں ہوئیں؛ 30 سیکنڈ بعد دوبارہ کوشش کریں۔','auth/captcha-check-failed':'reCAPTCHA تصدیق مکمل نہیں ہوئی؛ صفحہ تازہ کرکے دوبارہ کوشش کریں۔','auth/invalid-phone-number':'ملک کا کوڈ اور موبائل نمبر درست درج کریں۔'};signupStatus(messages[code]||'SMS نہیں بھیجا جا سکا۔ نمبر، انٹرنیٹ، Firebase Phone provider اور SMS کوٹہ چیک کریں۔');resetPhoneCaptcha()}finally{if(Date.now()>=phoneResendUntil)$('sendPhoneCode').disabled=false}};
 $('verifyPhoneCode').onclick=async()=>{const otp=$('phoneOtp').value.trim();if((!phoneConfirmation&&!phoneWorkerMode)||!/^\d{6}$/.test(otp)){signupStatus('پیغام میں موصول ہونے والا 6 ہندسوں کا یک وقتی کوڈ درج کریں۔');return}$('verifyPhoneCode').disabled=true;try{if(getFullPhone()!==pendingPhoneE164)throw new Error('SMS بھیجنے کے بعد نمبر تبدیل ہوا ہے؛ نئے نمبر کے لیے دوبارہ تصدیقی پیغام بھیجیں۔');let credential;if(phoneWorkerMode){const verified=await callOtpWorker('/otp/verify',{phone:pendingPhoneE164,code:otp});const consumed=await callOtpWorker('/otp/consume',{phone:pendingPhoneE164,proof:verified.proof});if(!consumed.customToken)throw new Error('Firebase لاگ اِن ٹوکن موصول نہیں ہوا۔');credential=await signInWithCustomToken(auth,consumed.customToken)}else{credential=await phoneConfirmation.confirm(otp)}window.__rogoCallAuthChosen=true;phoneConfirmation=null;clearPhoneOtpExpiry();if(otpAbortController)otpAbortController.abort();otpDigits.forEach(x=>x.value="");resetPhoneCaptcha();$('phoneCountryCode').disabled=true;$('phoneCountrySelect').disabled=true;$('phoneNumber').disabled=true;$('sendPhoneCode').disabled=true;$('phoneOtpStep').hidden=true;$('phoneSignup').hidden=true;await refreshCallProfile(credential.user);window.dispatchEvent(new Event('rogo-call-auth-complete'));signupStatus('موبائل نمبر کی OTP تصدیق مکمل ہوگئی۔ اب اپنی پروفائل مکمل کریں۔')}catch(e){console.error('RoGo phone OTP verification failed:',e);signupStatus(e.message||'یک وقتی کوڈ درست نہیں یا اس کی مدت ختم ہوگئی ہے؛ دوبارہ کوشش کریں۔')}finally{$('verifyPhoneCode').disabled=false}};
-$('editCallProfile').addEventListener('click',()=>{$('callProfileSummary').hidden=true;$('callProfileNameStep').hidden=false;$('callProfileAboutStep').hidden=true;$('callProfileReviewStep').hidden=true;$('callProfileNameStep').scrollIntoView({behavior:'smooth',block:'start'});});
+$('editCallProfile').addEventListener('click',()=>{removeCallAvatarRequested=false;$('removeCallAvatar').hidden=!$('savedCallAvatar').src;$('callAvatarStatus').textContent='';$('callProfileSummary').hidden=true;$('callProfileNameStep').hidden=false;$('callProfileAboutStep').hidden=true;$('callProfileReviewStep').hidden=true;$('callProfileNameStep').scrollIntoView({behavior:'smooth',block:'start'});});
 $('callProfileNameNext').addEventListener('click',()=>{
  const name=$('callDisplayName').value.trim();
  if(name.length<2||name.length>60){signupStatus('نام کم از کم 2 اور زیادہ سے زیادہ 60 حروف کا درج کریں۔');$('callDisplayName').focus();return}
@@ -1140,11 +1140,22 @@ $('callProfileAboutNext').addEventListener('click',()=>{
  $('callProfileReviewStep').scrollIntoView({behavior:'smooth',block:'start'});
 });
 $('callProfileReviewBack').addEventListener('click',()=>{$('callProfileReviewStep').hidden=true;$('callProfileAboutStep').hidden=false;$('callProfileAboutStep').scrollIntoView({behavior:'smooth',block:'start'})});
+let removeCallAvatarRequested=false,callAvatarPreviewUrl='';
 $('callAvatarFile').addEventListener('change',()=>{
  const file=$('callAvatarFile').files?.[0],status=$('callAvatarStatus');
- if(!file){$('callAvatarPreview').hidden=true;$('callAvatarFallback').hidden=false;status.textContent='';return}
+ if(!file){return}
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3*1024*1024){$('callAvatarFile').value='';status.textContent='صرف JPG، PNG یا WebP تصویر منتخب کریں، زیادہ سے زیادہ 3 MB۔';return}
- $('callAvatarPreview').src=URL.createObjectURL(file);$('callAvatarPreview').hidden=false;$('callAvatarFallback').hidden=true;status.textContent='تصویر منتخب ہوگئی۔';
+ removeCallAvatarRequested=false;
+ $('removeCallAvatar').hidden=false;
+ if(callAvatarPreviewUrl)URL.revokeObjectURL(callAvatarPreviewUrl);
+ callAvatarPreviewUrl=URL.createObjectURL(file);
+ $('callAvatarPreview').src=callAvatarPreviewUrl;$('callAvatarPreview').hidden=false;$('callAvatarFallback').hidden=true;status.textContent='تصویر منتخب ہوگئی۔';
+});
+$('removeCallAvatar').addEventListener('click',()=>{
+ removeCallAvatarRequested=true;$('callAvatarFile').value='';
+ if(callAvatarPreviewUrl){URL.revokeObjectURL(callAvatarPreviewUrl);callAvatarPreviewUrl=''}
+ $('callAvatarPreview').removeAttribute('src');$('callAvatarPreview').hidden=true;$('callAvatarFallback').hidden=false;
+ $('removeCallAvatar').hidden=true;$('callAvatarStatus').textContent='تصویر ہٹانے کے لیے رجسٹریشن مکمل کریں۔';
 });
 $('saveCallProfile').onclick=async()=>{
  const user=auth.currentUser,name=$('callDisplayName').value.trim(),about=$('callAbout').value.trim(),file=$('callAvatarFile').files?.[0];
@@ -1154,15 +1165,17 @@ $('saveCallProfile').onclick=async()=>{
  $('saveCallProfile').disabled=true;let uploadedRef=null;
  try{
   const previous=await getDoc(doc(db,'callProfiles',user.uid)),previousData=previous.exists()?previous.data():{};
-  let photoUrl=previousData.photoUrl||'',photoPath=previousData.photoPath||'';
+  let photoPath=previousData.photoPath||'';
   if(file){
    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
    uploadedRef=storageRef(storage,'callProfilePhotos/'+user.uid+'/'+Date.now()+'.'+ext);
    await uploadBytes(uploadedRef,file,{contentType:file.type,cacheControl:'private,max-age=3600'});
-   photoUrl=await getDownloadURL(uploadedRef);photoPath=uploadedRef.fullPath;
-  }
+   photoPath=uploadedRef.fullPath;
+  }else if(removeCallAvatarRequested){photoPath=''}
   await setDoc(doc(db,'callProfiles',user.uid),{uid:user.uid,name,about,photoUrl:'',photoPath,status:'active',createdAt:previous.exists()?previousData.createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
-  if(file&&previousData.photoPath&&previousData.photoPath!==photoPath){try{await deleteObject(storageRef(storage,previousData.photoPath))}catch(cleanupError){console.warn('Old RoGo avatar cleanup deferred:',cleanupError)}}
+  if(previousData.photoPath&&previousData.photoPath!==photoPath){try{await deleteObject(storageRef(storage,previousData.photoPath))}catch(cleanupError){console.warn('Old RoGo avatar cleanup deferred:',cleanupError)}}
+  removeCallAvatarRequested=false;$('removeCallAvatar').hidden=true;
+  if(callAvatarPreviewUrl){URL.revokeObjectURL(callAvatarPreviewUrl);callAvatarPreviewUrl=''}
   signupStatus('آپ کی تصدیق اور RoGo Call & Chat رجسٹریشن مکمل ہوگئی۔');
   await refreshCallProfile(user);
   await openIncomingCallFromNotification().catch(routeError=>{console.error('Pending incoming call route could not resume after profile setup:',routeError)});
@@ -1203,7 +1216,8 @@ async function refreshCallProfile(user){
   $('callDisplayName').value=data.name||user.displayName||'';$('callAbout').value=data.about||'';
   const savedPhoto=data.photoPath||'';
   if(savedPhoto){try{$('savedCallAvatar').src=await getDownloadURL(storageRef(storage,savedPhoto));$('savedCallAvatar').hidden=false;$('savedCallAvatarFallback').hidden=true}catch(photoError){console.warn('RoGo profile photo could not be loaded:',photoError);$('savedCallAvatar').hidden=true;$('savedCallAvatarFallback').hidden=false}}
-  else{$('savedCallAvatar').hidden=true;$('savedCallAvatarFallback').hidden=false}
+  else{$('savedCallAvatar').removeAttribute('src');$('savedCallAvatar').hidden=true;$('savedCallAvatarFallback').hidden=false}
+  $('removeCallAvatar').hidden=!savedPhoto;
   $('myUid').value=user.uid;$('copyMyUid').disabled=false;$('send').disabled=true;
   show('آپ کی RoGo Call & Chat پروفائل تیار ہے۔ دوست کا شناختی نمبر درج کریں۔');
  }else{
