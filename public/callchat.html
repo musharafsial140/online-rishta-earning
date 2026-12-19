@@ -329,6 +329,52 @@ body.rogo-callchat-page{background:linear-gradient(180deg,#eaf3ff 0,#f5f9ff 260p
  .rogo-callchat-page .call-profile-stage input,.rogo-callchat-page .call-profile-stage textarea{transition:none}
 }
 </style>
+<style id="rogo-call-profile-finish">
+/* Profile-first finishing pass: clear progress, comfortable fields and a WhatsApp-like account card. */
+.rogo-callchat-page .call-profile-stage{
+ width:min(100% - 20px,620px)!important;margin:22px auto!important;padding:clamp(18px,4vw,28px)!important;
+ border:1px solid #d8e5f4!important;border-radius:24px!important;background:#fff!important;
+ box-shadow:0 12px 34px rgba(20,52,92,.08)!important;overflow:hidden
+}
+.rogo-callchat-page .call-profile-stage>p:first-child{
+ display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:7px 11px;
+ border-radius:999px;background:#eaf3ff;color:#1762b5;font-size:12px;font-weight:850
+}
+.rogo-callchat-page .call-profile-stage>p:first-child:before{content:"●";font-size:9px;color:#1684e8}
+.rogo-callchat-page .call-profile-stage h2{display:block;margin:0 0 18px;color:#172b45;font-size:clamp(22px,5vw,27px);font-weight:900}
+.rogo-callchat-page .call-profile-stage label{display:block;margin:16px 0 7px;color:#263d59;font-size:14px;font-weight:800}
+.rogo-callchat-page .call-profile-stage input:not([type=file]),.rogo-callchat-page .call-profile-stage textarea{
+ width:100%;box-sizing:border-box;min-height:52px;padding:13px 15px!important;border:1px solid #d6e0ec!important;
+ border-radius:14px!important;background:#fbfdff!important;color:#182b42!important;font-size:16px
+}
+.rogo-callchat-page .call-profile-stage textarea{min-height:116px;resize:vertical;line-height:1.7}
+.rogo-callchat-page .call-profile-stage input[type=file]{
+ display:block;width:100%;box-sizing:border-box;padding:13px;border:1px dashed #9dbce0;border-radius:14px;
+ background:#f5f9ff;color:#425a75;font-size:13px
+}
+.rogo-callchat-page .call-profile-stage small.muted{display:block;margin:8px 2px;color:#718198;line-height:1.65}
+.rogo-callchat-page .call-profile-stage .call-avatar-preview,.rogo-callchat-page .call-profile-stage #callAvatarPreview{
+ width:104px!important;height:104px!important;margin:8px auto 18px!important;border:4px solid #fff!important;
+ outline:2px solid #c8dcf5;box-shadow:0 7px 22px #174d821c
+}
+.rogo-callchat-page .call-profile-stage .call-avatar-preview{background:linear-gradient(145deg,#1268c5,#56a9f5);font-size:38px}
+.rogo-callchat-page .call-profile-stage button{min-height:50px;border-radius:14px!important;font-weight:850}
+.rogo-callchat-page .call-profile-stage button.secondary{background:#fff!important;color:#1762b5!important;border:1px solid #c8d9ed!important;box-shadow:none!important}
+.rogo-callchat-page .call-profile-stage #callProfileNameNext,.rogo-callchat-page .call-profile-stage #callProfileAboutNext{
+ width:100%;margin-top:18px;background:linear-gradient(110deg,#0759bd,#2189eb)!important
+}
+.rogo-callchat-page .call-profile-stage #saveCallProfile{background:linear-gradient(110deg,#087b4a,#18a56b)!important;border-color:#087b4a!important}
+.rogo-callchat-page #callProfileReviewStep>p:not(.muted){margin:14px 0 5px;padding:0;color:#718198;font-size:12px;font-weight:800}
+.rogo-callchat-page #callProfileReviewStep>strong{display:block;padding:13px 15px;border:1px solid #e0e8f2;border-radius:13px;background:#f8fbff;color:#1b385c;overflow-wrap:anywhere}
+.rogo-callchat-page #callProfileSummary{
+ width:min(100% - 20px,620px)!important;padding:22px!important;border:1px solid #d9e6f4!important;border-radius:24px!important;
+ background:#fff!important;box-shadow:0 12px 32px rgba(20,52,92,.08)!important
+}
+.rogo-callchat-page #callProfileSummary #savedCallName{color:#173b68;font-size:22px;font-weight:900}
+.rogo-callchat-page #callProfileSummary #savedCallIdentity{color:#718198;font-size:13px}
+.rogo-callchat-page #callProfileSummary #savedCallAbout{padding:13px 15px;border-radius:14px;background:#f5f8fc;color:#52657d;line-height:1.8}
+@media(max-width:420px){.rogo-callchat-page .call-profile-stage{width:calc(100% - 12px)!important;padding:18px 15px!important}.rogo-callchat-page #callProfileSummary{width:calc(100% - 12px)!important;padding:17px!important}}
+</style>
 </head><body class="rogo-callchat-page"><header class="site-header"><div class="wrap header-inner"><h2>RoGo Call & Chat</h2><div class="callchat-header-actions" style="display:flex;flex-direction:column;align-items:flex-start;gap:6px"><a href="index.html">ہوم</a><span class="rogo-install-action" id="callchatInstallCard"><button type="button" id="installStandaloneApp" class="rogo-install-button" aria-describedby="standaloneInstallStatus">📲 RoGo انسٹال کریں</button><small id="standaloneInstallStatus" role="status" aria-live="polite"></small></span></div></div></header><main class="wrap">
 <section class="card" id="callGetStarted" style="border:2px solid #0759c7;background:linear-gradient(145deg,#fff,#edf5ff);text-align:center;padding:28px 18px">
   <img src="/icons/callchat.svg" alt="RoGo Call & Chat" width="104" height="104" style="display:block;margin:0 auto 12px">
