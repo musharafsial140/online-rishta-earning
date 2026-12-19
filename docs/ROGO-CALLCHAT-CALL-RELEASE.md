@@ -185,3 +185,13 @@ This section supersedes earlier statements above that described background incom
 - Firebase again warned that it could not add the temporary preview hostname to Authentication Authorized domains. The owner must add `online-rishta-earning--pr-42-syrmypyr.web.app` in Firebase Console → Authentication → Settings → Authorized domains before testing Phone or Google sign-in on this preview.
 - PR #42 remains Draft and unmerged. Hosting Preview deploys static Hosting only: the incoming-call Cloud Function remains undeployed, Metered TURN credentials remain unconfigured, and real two-device/cross-carrier tests remain outstanding.
 - No production Hosting deployment, Firebase Functions deployment, or merge was performed.
+
+
+## Opted-in device token rotation — 19 December 2026
+
+- When a user has already enabled incoming-call notifications on a device, Call & Chat now quietly checks the Firebase Messaging token on sign-in/page load.
+- If Firebase returns a different token, the app registers the replacement against the currently authenticated UID, then removes the previous token document and updates the device-local token record.
+- The refresh path checks the auth-state revision and current UID after asynchronous operations so an old account callback cannot intentionally continue updating a newer account's notification UI.
+- The change does not request notification permission again: it only runs for a device that already has a saved opt-in token and granted browser permission.
+- Static regression checks now cover token rotation detection, owner-scoped registration, old-token cleanup, and account-change guards.
+- This is code-level hardening only. FCM token rotation behavior and delivery must still be tested on physical devices after the Cloud Function and notification configuration are approved and deployed.
