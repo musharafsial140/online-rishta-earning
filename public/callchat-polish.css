@@ -1,0 +1,67 @@
+/* RoGo Call & Chat — polished blue workspace theme */
+body.rogo-callchat-page{
+ --rogo-blue:#1268c5;--rogo-blue-dark:#084a91;--rogo-blue-soft:#edf5ff;
+ background:radial-gradient(ellipse at top,#e7f2ff 0,#f4f8fd 42%,#f8fbff 100%);
+ color:#14243a;
+}
+body.rogo-callchat-page .site-header{
+ background:linear-gradient(115deg,#073b78,#0c64bd 58%,#1685d8);
+ border-bottom:0;box-shadow:0 8px 24px #073b7824;
+}
+body.rogo-callchat-page .site-header .header-inner{min-height:70px;padding-block:8px}
+body.rogo-callchat-page .site-header h2{margin:0;color:#fff;font-size:clamp(19px,4vw,25px);font-weight:850;letter-spacing:.1px}
+body.rogo-callchat-page .site-header a{color:#fff;text-decoration:none;font-weight:700}
+body.rogo-callchat-page main.wrap{max-width:980px;padding-top:12px}
+body.rogo-callchat-page main.wrap>.card{
+ border:1px solid #d8e7f8!important;border-radius:22px!important;
+ background:linear-gradient(155deg,#fff 0%,#fbfdff 100%);
+ box-shadow:0 10px 30px #174d8210,0 2px 7px #174d8208;
+ padding:clamp(18px,3.5vw,28px)!important;
+}
+body.rogo-callchat-page main.wrap>.card h1,
+body.rogo-callchat-page main.wrap>.card h2{color:#103e70;line-height:1.35}
+body.rogo-callchat-page main.wrap>.card h2{font-size:clamp(19px,3.6vw,24px);margin:0 0 12px}
+body.rogo-callchat-page main.wrap>.card h3{color:#17558f;font-size:17px}
+body.rogo-callchat-page main.wrap>.card p{line-height:1.8}
+body.rogo-callchat-page button,
+body.rogo-callchat-page .btn{
+ background:linear-gradient(115deg,#0d58a8,#1682d5)!important;
+ border:1px solid #0d62b8!important;border-radius:13px!important;
+ box-shadow:0 5px 13px #1268c526;
+ min-height:43px;padding:10px 17px;font-weight:750;
+}
+body.rogo-callchat-page button:hover,
+body.rogo-callchat-page .btn:hover{filter:brightness(1.04);box-shadow:0 7px 17px #1268c533}
+body.rogo-callchat-page button:disabled{background:#a9bdd2!important;border-color:#a9bdd2!important;box-shadow:none;cursor:not-allowed}
+body.rogo-callchat-page input:not([type=checkbox]):not([type=radio]),
+body.rogo-callchat-page select,
+body.rogo-callchat-page textarea{
+ border:1px solid #cbdced!important;border-radius:12px!important;
+ background:#fff!important;color:#152c46!important;min-height:45px;
+ padding:11px 13px!important;box-shadow:inset 0 1px 2px #0c37600a;
+}
+body.rogo-callchat-page input:focus,
+body.rogo-callchat-page select:focus,
+body.rogo-callchat-page textarea:focus{
+ outline:none;border-color:#2784d5!important;box-shadow:0 0 0 3px #2784d526!important;
+}
+body.rogo-callchat-page label{color:#254766;font-weight:750}
+body.rogo-callchat-page .muted{color:#637b94}
+body.rogo-callchat-page .chatbox{background:linear-gradient(180deg,#f4f9ff,#eaf3fd);border-color:#cbdff4;border-radius:18px}
+body.rogo-callchat-page .bubble{border:1px solid #cbdff4;border-radius:18px 18px 18px 5px;background:#e5f1ff;box-shadow:0 2px 6px #174d8208}
+body.rogo-callchat-page .bubble.mine{background:#cfe9ff;border-color:#b6dcfa;border-radius:18px 18px 5px 18px}
+body.rogo-callchat-page #rogoChannels,
+body.rogo-callchat-page #groupChatPanel,
+body.rogo-callchat-page #rogoBusinessHub,
+body.rogo-callchat-page #rogoScreenSecurity,
+body.rogo-callchat-page #rogoConnectionMode,
+body.rogo-callchat-page #rogoKycPanel{border-color:#c9def4!important}
+body.rogo-callchat-page .rogo-brand-footer{color:#54708d;border-color:#d6e5f4}
+body.rogo-callchat-page :focus-visible{outline:3px solid #48a3ef;outline-offset:3px}
+@media(max-width:600px){
+ body.rogo-callchat-page .site-header .header-inner{min-height:62px}
+ body.rogo-callchat-page main.wrap{width:calc(100% - 18px)}
+ body.rogo-callchat-page main.wrap>.card{margin:12px 0!important;border-radius:18px!important}
+ body.rogo-callchat-page main.wrap>.card button{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){body.rogo-callchat-page *{scroll-behavior:auto!important;transition:none!important}}
