@@ -39,6 +39,9 @@ assert.match(worker, /destination\.searchParams\.set\('callId', data\.callId\)/)
 assert.match(worker, /safeNotificationTarget\(destination\.href\)/);
 assert.match(worker, /url\.origin !== self\.location\.origin/);
 assert.match(page, /async function openIncomingCallFromNotification\(\)/);
+assert.match(page, /TURN relay is not configured yet/, 'Call & Chat explains the current TURN limitation');
+assert.match(page, /Background incoming-call notification code is present/, 'Call & Chat distinguishes implemented notification code from deployment readiness');
+assert.match(readFileSync('public/sw.js', 'utf8'), /rogo-shell-v137/, 'installed app shell cache is refreshed for the updated Call & Chat page');
 assert.match(page, /call\.receiverUid!==me\.uid\|\|call\.status!=='ringing'/, 'incoming-call route checks receiver identity and live call state');
 assert.match(page, /await \$\('start'\)\.onclick\(\)/, 'notification opens the matching direct chat so the existing accept/reject controls can be used');
 assert.match(page, /Date\.now\(\)-createdAt>45000/, 'expired incoming-call links are rejected');
