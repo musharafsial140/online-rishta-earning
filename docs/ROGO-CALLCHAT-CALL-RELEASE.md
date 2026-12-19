@@ -195,3 +195,15 @@ This section supersedes earlier statements above that described background incom
 - The change does not request notification permission again: it only runs for a device that already has a saved opt-in token and granted browser permission.
 - Static regression checks now cover token rotation detection, owner-scoped registration, old-token cleanup, and account-change guards.
 - This is code-level hardening only. FCM token rotation behavior and delivery must still be tested on physical devices after the Cloud Function and notification configuration are approved and deployed.
+
+
+## CI verification — 20 December 2026
+
+- Latest Draft head: `3e819da95d0a3c0d543c9d9548f32e4e0c38d98e`.
+- GitHub Actions JavaScript syntax/application regression audit: **passed**.
+- Firebase Firestore and Storage Emulator security tests: **passed**.
+- Firebase Hosting Preview deployment: **passed**, version `a6a61094cd522704`; preview URL: https://online-rishta-earning--pr-42-syrmypyr.web.app (expires 26 December 2026 at 18:51 UTC).
+- Firebase could not automatically add the preview hostname to Authentication Authorized domains. Owner authorization is still required before relying on Phone/Google sign-in at the preview URL.
+- The preview workflow's dependency installation reported 15 npm audit findings (14 moderate, 1 high). These have not yet been triaged or remediated; review the dependency tree before production release.
+- PR #42 remains Draft and unmerged. The incoming-call Cloud Function remains undeployed, Metered TURN credentials remain unconfigured, and real two-device/cross-carrier audio/video and FCM delivery tests remain outstanding.
+- No production Hosting deployment, Firebase Functions deployment, or merge was performed.
