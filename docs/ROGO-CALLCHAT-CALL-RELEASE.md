@@ -175,3 +175,13 @@ This section supersedes earlier statements above that described background incom
 
 - Follow-up correction: enabled `retry: true` on the Firestore event trigger itself and added an audit assertion. This is required for the thrown transient-failure path to be retried by the event platform; merely throwing from the handler would not be sufficient with retries disabled.
 - Trigger retry configuration commit: `2b38d6127712544bc561904f5a789f3f380525fb`; regression assertion commit: `14fb6bf6af73bbcd2a996e0f7e5f6ec243819a08`.
+
+
+## CI verification — 19 December 2026
+
+- Draft head `98debcd1aa6773ec6bd9b5a64d59c522c942034e` passed the JavaScript syntax and application regression job (workflow run `50501058603`).
+- Firebase Firestore and Storage Emulator security tests also passed in the same workflow run, including the Call profile avatar-path rules and legacy profile compatibility checks.
+- Temporary Firebase Hosting Preview deployment succeeded (workflow run `50501058508`), publishing version `35cf7d81f1c78852` to https://online-rishta-earning--pr-42-syrmypyr.web.app. The channel expires 26 December 2026 at 14:50 UTC.
+- Firebase again warned that it could not add the temporary preview hostname to Authentication Authorized domains. The owner must add `online-rishta-earning--pr-42-syrmypyr.web.app` in Firebase Console → Authentication → Settings → Authorized domains before testing Phone or Google sign-in on this preview.
+- PR #42 remains Draft and unmerged. Hosting Preview deploys static Hosting only: the incoming-call Cloud Function remains undeployed, Metered TURN credentials remain unconfigured, and real two-device/cross-carrier tests remain outstanding.
+- No production Hosting deployment, Firebase Functions deployment, or merge was performed.
