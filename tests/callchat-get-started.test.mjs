@@ -79,3 +79,11 @@ assert.doesNotMatch(html,/نماز کے اوقات|Prayer times|روگو-پرا�
 assert.doesNotMatch(helpHtml,/پولیس|police|tel:15|#police/i);
 assert.match(helpHtml,/tel:1122/);
 console.log('RoGo Call & Chat back navigation and explicit account-choice tests passed.');
+
+// Guard the finished onboarding/profile page against duplicate DOM IDs and duplicate credit footers.
+const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+assert.equal(new Set(ids).size, ids.length, 'Call & Chat page must not contain duplicate element IDs');
+assert.equal((html.match(/class="rogo-brand-footer"/g) || []).length, 1, 'Call & Chat must render exactly one brand footer');
+assert.match(html, /Date\\.now\\(\\)\\+30000/, 'OTP resend cooldown remains 30 seconds');
+assert.match(html, /Date\\.now\\(\\)\\+120000/, 'OTP expiry remains two minutes');
+assert.match(html, /replace\\(\\/^0\\+\\/, ''\\)/, 'Pakistan local numbers normalize a leading zero for E.164 without rewriting the visible input');
